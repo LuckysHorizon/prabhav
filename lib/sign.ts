@@ -1,6 +1,6 @@
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { SarvamError } from "./sarvam.ts";
-import type { Take } from "./types.ts";
+import type { Draft, Take } from "./types.ts";
 
 function secret() {
   const value = process.env.SESSION_SECRET?.trim();
@@ -8,19 +8,36 @@ function secret() {
   return value;
 }
 
-const digest = (t: Omit<Take, "signature">) =>
-  createHmac("sha256", secret())
-    .update(JSON.stringify([
-      "take", t.id, t.language, t.speaker, t.technique, t.text, t.meaning, t.note,
-      t.delivery, t.beats.map((b) => [b.text, b.acted, b.emotion, b.sound]),
-    ]))
-    .digest("base64url");
+/** Our stamp on a value. `kind` keeps a stamp for one thing from being used on another. */
+export const seal = (kind: string, ...value: unknown[]) =>
+  createHmac("sha256", secret()).update(JSON.stringify([kind, ...value])).digest("base64url");
 
-/** Marks a take as written by us, so our voice route cannot be used to read out anything else. */
-export const sign = (take: Omit<Take, "signature">): Take => ({ ...take, signature: digest(take) });
-
-export function isOurs({ signature, ...take }: Take) {
-  const expected = Buffer.from(digest(take));
+export function sealed(signature: string, kind: string, ...value: unknown[]) {
+  const expected = Buffer.from(seal(kind, ...value));
   const given = Buffer.from(signature);
   return expected.length === given.length && timingSafeEqual(expected, given);
+}
+
+const takeParts = (t: Omit<Take, "signature">) => [
+  t.id, t.language, t.speaker, t.technique, t.text, t.meaning, t.note,
+  t.delivery, t.beats.map((b) => [b.text, b.acted, b.emotion, b.sound]),
+];
+
+/** Marks a take as written by us, so our voice route cannot be used to read out anything else. */
+export const sign = (take: Omit<Take, "signature">): Take => ({ ...take, signature: seal("take", ...takeParts(take)) });
+export const isOurs = ({ signature, ...take }: Take) => sealed(signature, "take", ...takeParts(take));
+
+const draftParts = (d: Omit<Draft, "signature">) => [d.language, d.speaker, d.technique, d.text];
+export const signDraft = (d: Omit<Draft, "signature">): Draft => ({ ...d, signature: seal("draft", ...draftParts(d)) });
+export const isOurDraft = ({ signature, ...d }: Draft) => sealed(signature, "draft", ...draftParts(d));
+
+/** Proof that this exact recording passed the permission check. "expiry.signature" */
+const print = (clip: Buffer) => createHash("sha256").update(clip).digest("hex");
+export function passFor(clip: Buffer, now = Date.now()) {
+  const until = now + 12 * 60 * 60_000;
+  return `${until}.${seal("voice", print(clip), until)}`;
+}
+export function passFits(pass: string, clip: Buffer, now = Date.now()) {
+  const [until, signature = ""] = pass.split(".");
+  return Number(until) > now && sealed(signature, "voice", print(clip), Number(until));
 }

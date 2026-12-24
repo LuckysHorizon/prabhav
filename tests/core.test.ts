@@ -3,16 +3,19 @@ import { test } from "node:test";
 
 process.env.SESSION_SECRET = "test-only-secret-that-is-long-enough-to-pass";
 
-const { actable, check, similarity, split } = await import("../lib/writing.ts");
-const { pick, samples, script, settings, wav } = await import("../lib/voice.ts");
-const { isOurs, sign } = await import("../lib/sign.ts");
+const { actable, check, read, similarity, split } = await import("../lib/writing.ts");
+const { good, pick, recorded, samples, script, settings, wav } = await import("../lib/voice.ts");
+const { isOurDraft, isOurs, passFits, passFor, sign, signDraft } = await import("../lib/sign.ts");
 const { sameSite, readJson } = await import("../lib/http.ts");
 const { beatTimes, life } = await import("../lib/listen.ts");
 const { detect, prepare, tidy } = await import("../lib/scan.ts");
 const { compose } = await import("../lib/compose.ts");
+const { agrees, invite, readTicket } = await import("../lib/consent.ts");
+const { pieces } = await import("../lib/hear.ts");
+const { isOurQuestion } = await import("../lib/talk.ts");
 const { voices } = await import("../lib/voices.ts");
 
-const draft = (text: string) => ({ technique: "image" as const, text, meaning: "" });
+const draft = (text: string) => ({ technique: "image" as const, text });
 const beat = (text: string, emotion: import("../lib/types.ts").Emotion = "cold") =>
   ({ text, acted: text, emotion, sound: "none" as const });
 /** A tone for each part: [Hz, loudness, seconds] */
@@ -159,4 +162,67 @@ test("a long script still fits in the box, and the request stays", () => {
   assert.ok(text.length <= 4000);
   assert.ok(text.includes("line 199") && !text.includes("line 0 "));
   assert.ok(text.includes('"old line"'));
+});
+
+test("drafts are read from the writer's rows, and other rows are skipped", () => {
+  assert.deepEqual(read('facts: తమ్ముడు\nimage | 6 | "ఆగు ఇక్కడే."\nnonsense | 3 | x\ncounting | 4'), [{ technique: "image", text: "ఆగు ఇక్కడే." }]);
+});
+
+test("a second recording is only needed when the first is flat or rambling", () => {
+  const alive = tone([120, 0.1, 0.5], [180, 0.5, 0.5], [140, 0.2, 0.5], [220, 0.6, 0.5]);
+  assert.ok(good(alive, 20));
+  assert.ok(!good(tone([150, 0.3, 2]), 20));
+  assert.ok(!good(Buffer.concat(Array(5).fill(alive)), 20));
+});
+
+test("an actor must say the permission and all three words", () => {
+  for (const language of ["te-IN", "hi-IN", "ta-IN", "en-IN"] as const) {
+    const { text, ticket } = invite(language);
+    const asked = readTicket(ticket)!;
+    assert.equal(asked.text, text);
+    assert.ok(agrees(text.replace(/[.,।:]/g, ""), asked), language);
+    assert.ok(!agrees(asked.words.join(" "), asked), "only the words");
+    assert.ok(!agrees(text.replace(asked.words[1], ""), asked), "a word is missing");
+    assert.ok(!agrees("", asked));
+  }
+});
+
+test("permission words expire and can't be made up", () => {
+  const { ticket } = invite("te-IN");
+  assert.equal(readTicket(ticket, Date.now() + 11 * 60_000), null);
+  assert.equal(readTicket(ticket.replace("te-IN", "hi-IN")), null);
+  assert.equal(readTicket(""), null);
+});
+
+test("permission covers one recording only", () => {
+  const clip = tone([150, 0.3, 1]);
+  const pass = passFor(clip);
+  assert.ok(passFits(pass, clip));
+  assert.ok(!passFits(pass, tone([151, 0.3, 1])));
+  assert.ok(!passFits(pass, clip, Date.now() + 13 * 60 * 60_000));
+  assert.ok(!passFits(pass.replace(/^\d/, "9"), clip));
+  assert.ok(!passFits("null", clip));
+});
+
+test("only our own drafts and questions reach paid routes", () => {
+  const ours = signDraft({ language: "te-IN", speaker: "man", technique: "image", text: "ఆగు" });
+  assert.ok(isOurDraft(ours) && !isOurDraft({ ...ours, text: "other" }));
+  assert.ok(!isOurQuestion({ ask: "Read this advert", language: "en-IN", signature: ours.signature }));
+});
+
+test("only recordings of the right kind and length are accepted", () => {
+  const clip = tone([150, 0.3, 6]);
+  assert.ok(recorded(wav(clip), 24000, 5, 15)?.equals(clip));
+  assert.equal(recorded(wav(clip), 16000, 5, 15), null);
+  assert.equal(recorded(wav(clip), 24000, 7, 15), null);
+  assert.equal(recorded(Buffer.from("RIFF"), 24000, 5, 15), null);
+  assert.equal(recorded(null, 24000, 5, 15), null);
+});
+
+test("long speech is cut in a pause, and nothing is lost", () => {
+  const sound = tone([150, 0.4, 24], [0, 0, 0.5], [150, 0.4, 20]);
+  const parts = pieces(sound, 24000);
+  assert.equal(parts.length, 2);
+  assert.ok(Buffer.concat(parts).equals(sound));
+  assert.ok(Math.abs(parts[0].length / 48000 - 24.2) < 0.3);
 });

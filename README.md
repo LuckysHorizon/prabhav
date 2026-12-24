@@ -8,7 +8,7 @@ Prabhav is a dialogue studio for Indian film writers, directors and actors. You 
 
 *Prabhav* means "impact" in Hindi, with close cousins in Telugu (ప్రభావం) and other Indian languages.
 
-> **Status:** in development for the Sarvam Year-End Hackathon, 25 to 29 December 2026. You can type a scene or scan a script page, and hear three performed takes, when you run it locally. The public studio opens once its usage limits are in place.
+> **Status:** in development for the Sarvam Year-End Hackathon, 25 to 29 December 2026. You can speak, type or scan a scene and hear three performed takes, even in your actor's own voice, when you run it locally. The public studio opens once its usage limits are in place.
 
 ## The problem
 
@@ -18,14 +18,15 @@ It gets harder across languages. Many great lines depend on how words echo each 
 
 ## What Prabhav does
 
-Working today: typing a scene or scanning a script page, and hearing three performed takes in Telugu, Hindi, Tamil or Indian English. The rest is being added this week.
+Working today: steps 1 to 4 below, in Telugu, Hindi, Tamil and Indian English. The rest is being added this week.
 
 1. **Listen.** Describe the scene by voice or text, for example in Telugu mixed with English. Or scan a script page from a photo or PDF.
 2. **Ask.** Prabhav asks up to three questions, only about what is missing. You can skip them.
 3. **Perform.** You hear three original takes, each with a different attitude.
-4. **Push.** Ask for "more intense", "shorter" or "more local" and get a new take.
-5. **Carry.** Hear the line in another language, rewritten so it keeps its punch.
-6. **Pitch.** Add your own images and export a captioned video.
+4. **Cast.** Pick a voice, or let your actor lend theirs and hear the lines as they would say them.
+5. **Push.** Ask for "more intense", "shorter" or "more local" and get a new take.
+6. **Carry.** Hear the line in another language, rewritten so it keeps its punch.
+7. **Pitch.** Add your own images and export a captioned video.
 
 ### An example
 
@@ -56,18 +57,33 @@ This sample was written by hand to show the goal. It is not output from the app.
 | Sarvam Prism | Ranks the drafts, so only the best are performed | In use |
 | Bulbul | Performs the takes | In use |
 | Document AI | Reads scenes from a script page | In use |
-| Saaras | Turns mixed-language speech into text | Planned |
-| Sarvam 105B | Asks what the scene leaves out | Planned |
+| Instant Voice Cloning | Performs the takes in an actor's own voice, with their permission | In use |
+| Saaras | Turns mixed-language speech into text, and checks an actor's permission | In use |
+| Sarvam 105B | Asks what the scene leaves out | In use |
 
 ## How a line gets written
 
-1. **Three writers draft in parallel**, 24 lines in all. Each looks for the line somewhere different, using eight techniques such as reversal, understatement and silence.
+1. **Two writers draft in parallel**, 16 lines in all. Each looks for the line somewhere different, using eight techniques such as reversal, understatement and silence. They are asked for lines another writer would be unlikely to think of.
 2. **Code checks** remove lines in the wrong script, near copies and stray markup.
 3. **A script editor** strikes out lines that contradict the scene or break the grammar, while **Prism** scores sense, punch, natural speech and originality.
 4. **A director** decides how each line is played: its feeling, where it turns, the pauses and a note for the actor. It may change punctuation, never words.
-5. **The voice** performs the whole line in one breath, twice. Code measures the movement in pitch and loudness, and keeps the more alive take. If the main voice is busy, the same speaker is used on the public model.
+5. **The voice** performs the whole line in one breath. Code measures the movement in pitch and loudness. If the take is flat, it is recorded once more and the livelier one is kept. If the main voice is busy, the same speaker is used on the public model.
 
-In our local tests the lines take about 5 seconds, and a scene costs about ₹1.50, voices included.
+In our local tests the lines take about 4 seconds.
+
+### Keeping the cost down
+
+Writing a scene cost ₹0.41 in our first version. It now costs about ₹0.21, measured on two test scenes.
+
+- **Fewer, more varied drafts.** Asking a model for its own unlikely answers brings back variety that training squeezes out ([Verbalized Sampling](https://arxiv.org/abs/2510.01171)). Two writers now do the work of three.
+- **Stop when it's good enough.** A third writer runs only if fewer than three lines hold up, and a second recording is made only if the first is flat. The idea comes from [FrugalGPT](https://arxiv.org/abs/2305.05176) and work on [stopping best-of-N early](https://arxiv.org/abs/2611.26413).
+- **Nothing is made unheard.** The first take is ready when you see it. The next is made while you listen, and the extra lines are directed only when you open them.
+
+### An actor's own voice
+
+The actor reads a short passage aloud. In it they say the voice is theirs, agree to an AI copy, and speak three words picked at random. Saaras checks that all of it was said. The copy is made from that same recording, so a film clip or an old interview can't be used.
+
+The recording is not saved as a voice at Sarvam, and Prabhav does not store it. The browser sends it with each take, along with a signed pass that fits only that recording and expires after 12 hours.
 
 ### From a script page
 
@@ -105,7 +121,8 @@ Then open http://localhost:3000. The landing page needs no API key; the studio d
 - [x] Writing and voice engine
 - [x] Type a scene, hear three takes
 - [x] Scan a script page
-- [ ] Talk, and answer questions
+- [x] Talk, and answer questions
+- [x] An actor's own voice, with permission
 - [ ] Push a take, and carry it to another language
 - [ ] Usage limits, then open the public studio
 - [ ] Pitch video

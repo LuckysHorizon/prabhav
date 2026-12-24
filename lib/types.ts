@@ -47,6 +47,8 @@ export const sceneInput = z.object({
   scene: z.string().trim().min(8, "Tell me a little more about the scene.").max(4000, "This scene is too long. Keep it under 4,000 characters."),
   language: z.enum(languageCodes),
   speaker: z.enum(["man", "woman"]),
+  /** What the writer told us when we asked. */
+  answers: z.array(z.object({ question: z.string().max(300), answer: z.string().trim().min(1).max(400) })).max(3).default([]),
 });
 export type SceneInput = z.infer<typeof sceneInput>;
 
@@ -64,10 +66,16 @@ export const take = z.object({
 });
 export type Take = z.infer<typeof take>;
 
+/** A line that has been written and chosen, but not yet directed for an actor. */
+export const draft = take.pick({ language: true, speaker: true, technique: true, text: true, signature: true });
+export type Draft = z.infer<typeof draft>;
+
+export type Question = { ask: string; choices: string[]; language: Language; signature: string };
+
 /** What /api/takes sends, one JSON object per line. */
 export type TakesEvent =
   | { step: "writing" | "choosing" | "directing" }
-  | { takes: Take[]; more: Take[] }
+  | { takes: Take[]; more: Draft[] }
   | { error: string };
 
 export type ScannedScene = {

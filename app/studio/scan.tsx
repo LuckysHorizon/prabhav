@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { compose } from "../../lib/compose.ts";
 import { languages, type Language, type Scan, type ScanEvent, type ScannedScene } from "../../lib/types.ts";
+import { Icon } from "./icons.tsx";
 import { explain, follow } from "./stream.ts";
 
 export type Picked = { scene: string; language: Language; speaker?: "man" | "woman"; message: string };
@@ -29,7 +30,8 @@ async function shrink(file: File): Promise<Blob> {
   throw new Error("This photo couldn't be made small enough. Try a closer photo of one page.");
 }
 
-export function Scanner({ onPick }: { onPick: (picked: Picked) => void }) {
+/** The button sits in the composer. What was found opens below it. */
+export function useScanner(onPick: (picked: Picked) => void) {
   const [step, setStep] = useState<keyof typeof steps | null>(null);
   const [error, setError] = useState("");
   const [scan, setScan] = useState<Scan | null>(null);
@@ -74,8 +76,8 @@ export function Scanner({ onPick }: { onPick: (picked: Picked) => void }) {
   }
 
   const language = scan && languages[scan.language].html;
-  return (
-    <div className="scan">
+  const button = (
+    <>
       <input
         ref={input} type="file" accept="image/*,application/pdf" hidden
         onChange={(e) => {
@@ -84,16 +86,16 @@ export function Scanner({ onPick }: { onPick: (picked: Picked) => void }) {
           if (file) read(file);
         }}
       />
-      <button type="button" className="scan-button" aria-disabled={Boolean(step)} aria-describedby="scan-hint" onClick={() => { if (!step) input.current?.click(); }}>
-        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-          <path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 9h8M8 12h8M8 15h5" />
-        </svg>
-        {step ? `${steps[step]}…` : "Scan a script page"}
+      <button type="button" className="tool" aria-disabled={Boolean(step)} aria-describedby="scan-hint" onClick={() => { if (!step) input.current?.click(); }}>
+        <Icon name="scan" />{step ? `${steps[step]}…` : "Scan a page"}
       </button>
-      <p id="scan-hint" className="hint">A photo or PDF, typed or handwritten. We read the first 5 pages. Sarvam reads the file, and we don&rsquo;t keep a copy.</p>
+    </>
+  );
+  const panel = (
+    <>
+      <p id="scan-hint" className="small">Scan a photo or PDF, typed or handwritten, up to 5 pages. Sarvam reads your pages and recordings. We don&rsquo;t keep a copy.</p>
       <p className="hidden" role="status">{step ? steps[step] : ""}</p>
       {error && <p className="problem" role="alert">{error}</p>}
-
       {scan && (
         <section className="found" aria-labelledby="found-title">
           <h2 id="found-title" ref={heading} tabIndex={-1}>
@@ -110,7 +112,7 @@ export function Scanner({ onPick }: { onPick: (picked: Picked) => void }) {
                     <span id={`who-${i}`}>Write a new line for</span>
                     <ul aria-labelledby={`who-${i}`}>
                       {scene.people.map((p) => (
-                        <li key={p.name}><button type="button" className="quiet-button" lang={language!} onClick={() => pick(scene, p.name)}>{p.name}</button></li>
+                        <li key={p.name}><button type="button" className="tool" lang={language!} onClick={() => pick(scene, p.name)}>{p.name}</button></li>
                       ))}
                     </ul>
                   </div>
@@ -122,7 +124,7 @@ export function Scanner({ onPick }: { onPick: (picked: Picked) => void }) {
                       {scene.lines.map((l, n) => (
                         <li key={n}>
                           <p lang={language!}><strong>{l.by}</strong> {l.text}</p>
-                          <button type="button" className="quiet-button" aria-label={`Make it stronger: ${l.text}`} onClick={() => pick(scene, l.by, l.text)}>Make it stronger</button>
+                          <button type="button" className="tool" aria-label={`Make it stronger: ${l.text}`} onClick={() => pick(scene, l.by, l.text)}>Make it stronger</button>
                         </li>
                       ))}
                     </ul>
@@ -133,6 +135,7 @@ export function Scanner({ onPick }: { onPick: (picked: Picked) => void }) {
           </ol>
         </section>
       )}
-    </div>
+    </>
   );
+  return { button, panel };
 }

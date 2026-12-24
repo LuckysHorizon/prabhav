@@ -9,9 +9,9 @@ import { voices } from "../lib/voices.ts";
 import { writeTakes } from "../lib/writing.ts";
 
 const scenes: SceneInput[] = [
-  { language: "te-IN", speaker: "man", scene: "ఒక action scene. Hero ఒక్కడే, villains ఇరవై మంది. Hero ఇప్పుడే villain తమ్ముడిని కొట్టాడు. ఇప్పుడు villain gang తో వచ్చి చుట్టుముట్టాడు. Hero కి భయం లేదు." },
-  { language: "te-IN", speaker: "woman", scene: "A mother sees her son off at a village bus stand at 5 am. He is leaving for Dubai for three years. She has packed him pickle. She refuses to cry in front of him." },
-  { language: "hi-IN", speaker: "man", scene: "एक शादी में villain बिना बुलाए आ जाता है. दुल्हन के पिता ने उसे दस साल पहले धोखा दिया था. Villain एक लड्डू उठाता है और बोलता है." },
+  { language: "te-IN", speaker: "man", answers: [], scene: "ఒక action scene. Hero ఒక్కడే, villains ఇరవై మంది. Hero ఇప్పుడే villain తమ్ముడిని కొట్టాడు. ఇప్పుడు villain gang తో వచ్చి చుట్టుముట్టాడు. Hero కి భయం లేదు." },
+  { language: "te-IN", speaker: "woman", answers: [], scene: "A mother sees her son off at a village bus stand at 5 am. He is leaving for Dubai for three years. She has packed him pickle. She refuses to cry in front of him." },
+  { language: "hi-IN", speaker: "man", answers: [], scene: "एक शादी में villain बिना बुलाए आ जाता है. दुल्हन के पिता ने उसे दस साल पहले धोखा दिया था. Villain एक लड्डू उठाता है और बोलता है." },
 ];
 const meter = new Meter();
 await Promise.all(scenes.map(async (scene, n) => {

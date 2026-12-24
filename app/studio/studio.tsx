@@ -1,12 +1,19 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { languageCodes, languages, type Language, type SceneInput, type Take, type TakesEvent } from "../../lib/types.ts";
+import { languageCodes, languages, type Draft, type Language, type Question, type SceneInput, type Take, type TakesEvent } from "../../lib/types.ts";
 import { voices } from "../../lib/voices.ts";
-import { Scanner, type Picked } from "./scan.tsx";
+import { ActorVoice, type Actor } from "./actor.tsx";
+import { Questions, type Answers } from "./questions.tsx";
+import { quiet } from "./record.ts";
+import { useScanner, type Picked } from "./scan.tsx";
+import { Speak } from "./speak.tsx";
 import { explain, follow } from "./stream.ts";
+import { TakeView, type Voice } from "./take.tsx";
 
-const examples: (SceneInput & { name: string })[] = [
+type Scene = Omit<SceneInput, "answers">;
+
+const examples: (Scene & { name: string })[] = [
   {
     name: "Twenty against one", language: "te-IN", speaker: "man",
     scene: "ఒక action scene. Hero ఒక్కడే, villains ఇరవై మంది. Hero ఇప్పుడే villain తమ్ముడిని కొట్టాడు. ఇప్పుడు villain gang తో వచ్చి చుట్టుముట్టాడు. Hero కి భయం లేదు. Audience కి goosebumps రావాలి.",
@@ -26,25 +33,15 @@ const examples: (SceneInput & { name: string })[] = [
 ];
 
 const steps = {
-  writing: "Three writers are drafting 24 lines",
+  asking: "Reading your scene",
+  writing: "Two writers are drafting 16 lines",
   choosing: "Picking the ones that hit hardest",
   directing: "Directing the performances",
 };
 
-const feelings = {
-  cold: "cold", warm: "warm", joyful: "joyful", sad: "sad", angry: "angry",
-  afraid: "afraid", unsure: "unsure", whisper: "whispered", shout: "shouted",
-};
-const techniqueNames = {
-  wordplay: "Wordplay", reversal: "Reversal", understatement: "Understatement", politeness: "Dangerous politeness",
-  counting: "Counting", image: "One image", silence: "Left unsaid", confession: "Confession",
-};
-
-type Sound = { url: string; times: number[]; backup: boolean };
+type Result = { input: Scene; takes: Take[]; more: Draft[] };
 const draftKey = "prabhav:scene";
-
-// One take plays at a time across the page.
-let stopOther: (() => void) | null = null;
+const same = (a: Scene, b: Scene) => a.scene === b.scene && a.speaker === b.speaker && a.language === b.language;
 
 export function Studio() {
   const [scene, setScene] = useState("");
@@ -53,9 +50,13 @@ export function Studio() {
   const [step, setStep] = useState<keyof typeof steps | null>(null);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
-  const [result, setResult] = useState<{ takes: Take[]; more: Take[] } | null>(null);
-  const heading = useRef<HTMLHeadingElement>(null);
+  const [questions, setQuestions] = useState<Question[]>([]);
+  const [result, setResult] = useState<Result | null>(null);
+  const [actor, setActor] = useState<(Actor & { key: string }) | null>(null);
   const field = useRef<HTMLTextAreaElement>(null);
+  // Asked once for each scene. Writing it again uses the same answers.
+  const asked = useRef<{ input: Scene; answers: Answers } | null>(null);
+  const scanner = useScanner(fill);
 
   useEffect(() => {
     try {
@@ -71,23 +72,24 @@ export function Studio() {
     if (!scene) return;
     try { localStorage.setItem(draftKey, JSON.stringify({ scene, language, speaker })); } catch { /* Storage is off. */ }
   }, [scene, language, speaker]);
-  useEffect(() => {
-    if (!result) return;
-    heading.current?.focus({ preventScroll: true });
-    heading.current?.scrollIntoView({ block: "start" });
-  }, [result]);
+
+  function change(text: string) {
+    setScene(text.slice(0, 4000));
+    setQuestions([]);
+    setMessage("");
+    setError("");
+  }
 
   function fill(picked: Picked) {
-    setScene(picked.scene);
+    change(picked.scene);
     setLanguage(picked.language);
     if (picked.speaker) setSpeaker(picked.speaker);
     setMessage(picked.message);
-    setError("");
     field.current?.focus({ preventScroll: true });
     field.current?.scrollIntoView({ block: "center" });
   }
 
-  async function write(event: React.FormEvent) {
+  async function begin(event: React.FormEvent) {
     event.preventDefault();
     if (step) return;
     if (scene.trim().length < 8) {
@@ -95,20 +97,42 @@ export function Studio() {
       field.current?.focus();
       return;
     }
-    stopOther?.();
+    quiet();
     setError("");
     setMessage("");
+    const input = { scene, language, speaker };
+    if (asked.current && same(asked.current.input, input)) return write(input, asked.current.answers);
+
+    setStep("asking");
+    setQuestions([]);
+    try {
+      const response = await fetch("/api/questions", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(input), signal: AbortSignal.timeout(6000),
+      });
+      const list: Question[] = response.ok ? (await response.json()).questions : [];
+      if (list.length) {
+        setStep(null);
+        setQuestions(list);
+        return;
+      }
+    } catch { /* Questions help, but the lines matter more. */ }
+    await write(input, []);
+  }
+
+  async function write(input: Scene, answers: Answers) {
+    quiet();
+    asked.current = { input, answers };
+    setQuestions([]);
     setResult(null);
     setStep("writing");
     try {
       const response = await fetch("/api/takes", {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ scene, language, speaker } satisfies SceneInput),
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...input, answers }),
       });
       let finished = false;
       await follow<TakesEvent>(response, (update) => {
         if ("step" in update) setStep(update.step);
-        else { setResult(update); finished = true; }
+        else { setResult({ input, ...update }); finished = true; }
       });
       if (!finished) throw new Error("The connection dropped. Your scene is safe. Try again.");
     } catch (problem) {
@@ -120,29 +144,11 @@ export function Studio() {
 
   return (
     <>
-      <form className="opening" onSubmit={write} noValidate>
+      <form className="opening" onSubmit={begin} noValidate>
         <h1><label htmlFor="scene">What&rsquo;s happening in your scene?</label></h1>
         <p id="hint">Who is there, what just happened, and what should the audience feel? Mix languages freely.</p>
-        <textarea
-          id="scene" ref={field} value={scene} rows={5} maxLength={4000}
-          aria-describedby={error ? "hint problem" : "hint"} aria-invalid={Boolean(error) && scene.trim().length < 8}
-          onChange={(e) => setScene(e.target.value)}
-        />
-        <p className="message" role="status">{message}</p>
-        <Scanner onPick={fill} />
-        <div className="tries">
-          <span id="tries">Or start from one of these</span>
-          <ul aria-labelledby="tries">
-            {examples.map((e) => (
-              <li key={e.name}>
-                <button type="button" className="quiet-button" onClick={() => {
-                  setScene(e.scene); setLanguage(e.language); setSpeaker(e.speaker); setError(""); setMessage("");
-                }}>{e.name}</button>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div className="choices">
+
+        <div className="setup">
           <fieldset>
             <legend>Lines in</legend>
             <div className="options">
@@ -166,164 +172,158 @@ export function Studio() {
             </div>
           </fieldset>
         </div>
-        <button className="button go" aria-disabled={Boolean(step)}>{step ? "Writing…" : result ? "Write new lines" : "Write the lines"}</button>
-        <p className="progress" role="status">{step ? steps[step] : ""}</p>
+
+        <div className="frame">
+          <div className="composer">
+            <textarea
+              id="scene" ref={field} value={scene} rows={4} maxLength={4000} placeholder="Type it, say it, or scan a page"
+              aria-describedby={error ? "hint problem" : "hint"} aria-invalid={Boolean(error) && scene.trim().length < 8}
+              onChange={(e) => change(e.target.value)}
+            />
+            <div className="tools">
+              <Speak label="Speak" onText={(text) => { change([scene.trim(), text].filter(Boolean).join(" ")); setMessage("We wrote down what you said. Check it, then write the lines."); }} />
+              {scanner.button}
+              <button className="button go" aria-disabled={Boolean(step)}>{step ? "Working…" : result ? "Write new lines" : "Write the lines"}</button>
+            </div>
+          </div>
+        </div>
+        <p className="message" role="status">{step ? steps[step] : message}</p>
+        {step && <span className="working" aria-hidden="true" />}
         {error && <p className="problem" id="problem" role="alert">{error}</p>}
+        {scanner.panel}
+        {!result && !step && !questions.length && (
+          <div className="tries">
+            <span id="tries">Or start from one of these</span>
+            <ul aria-labelledby="tries">
+              {examples.map((e) => (
+                <li key={e.name}>
+                  <button type="button" className="tool" onClick={() => { change(e.scene); setLanguage(e.language); setSpeaker(e.speaker); }}>{e.name}</button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </form>
 
-      {result && (
-        <section className="results" aria-labelledby="takes-title">
-          <h2 id="takes-title" ref={heading} tabIndex={-1}>Three takes. Which one lands?</h2>
-          <ol className="take-list">
-            {result.takes.map((t) => <li key={t.id}><TakeView take={t} ready /></li>)}
-          </ol>
-          {result.more.length > 0 && (
-            <details className="more">
-              <summary>{result.more.length} more lines from this scene</summary>
-              <ol className="take-list small">
-                {result.more.map((t) => <li key={t.id}><TakeView take={t} /></li>)}
-              </ol>
-            </details>
-          )}
-        </section>
-      )}
+      {questions.length > 0 && <Questions list={questions} onDone={(answers) => write({ scene, language, speaker }, answers)} />}
+      {result && <Results key={result.takes[0]?.id} result={result} actor={actor} onActor={setActor} />}
     </>
   );
 }
 
-/** `ready` loads the voice straight away. Otherwise it is made on the first press, to save cost. */
-function TakeView({ take, ready = false }: { take: Take; ready?: boolean }) {
-  const choices = voices[take.language][take.speaker];
-  const [voice, setVoice] = useState(choices[0].id);
-  const [state, setState] = useState<"idle" | "loading" | "playing">("idle");
-  const [beat, setBeat] = useState(-1);
-  const [error, setError] = useState("");
-  const [copied, setCopied] = useState(false);
-  const cache = useRef(new Map<string, Promise<Sound>>());
-  const audio = useRef<HTMLAudioElement | null>(null);
-  const turn = useRef(0);
-
-  function load(id: string) {
-    const known = cache.current.get(id);
-    if (known) return known;
-    const made = (async (): Promise<Sound> => {
-      const response = await fetch("/api/speak", {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ take, voice: id }),
-      });
-      if (!response.ok) throw new Error((await response.json()).error);
-      return {
-        url: URL.createObjectURL(await response.blob()),
-        times: (response.headers.get("X-Beat-Times") ?? "0").split(",").map(Number),
-        backup: response.headers.get("X-Voice") === "backup",
-      };
-    })();
-    cache.current.set(id, made);
-    made.catch(() => cache.current.delete(id)); // A failed take can be tried again.
-    return made;
-  }
+function Results({ result, actor, onActor }: {
+  result: Result; actor: (Actor & { key: string }) | null; onActor: (actor: (Actor & { key: string }) | null) => void;
+}) {
+  const { language, speaker } = result.input;
+  const choices = voices[language][speaker];
+  const [chosen, setChosen] = useState(actor?.key ?? choices[0].id);
+  const [lending, setLending] = useState(false);
+  const [notice, setNotice] = useState("");
+  // The first take is made straight away, and each one after it while the one before is playing.
+  const [made, setMade] = useState(0);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const lend = useRef<HTMLButtonElement>(null);
+  const voice: Voice = actor && chosen === actor.key ? { key: actor.key, actor } : { key: chosen };
 
   useEffect(() => {
-    const kept = cache.current;
-    if (ready) load(voice).catch(() => {});
-    return () => {
-      turn.current++;
-      audio.current?.pause();
-      for (const sound of kept.values()) sound.then((s) => URL.revokeObjectURL(s.url), () => {});
-      kept.clear();
-    };
-    // Runs once for each take: choosing another voice waits for Play.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    heading.current?.focus({ preventScroll: true });
+    heading.current?.scrollIntoView({ block: "start" });
   }, []);
 
-  function stop() {
-    turn.current++;
-    audio.current?.pause();
-    audio.current = null;
-    setState("idle");
-    setBeat(-1);
-  }
-
-  function again() {
-    cache.current.get(voice)?.then((s) => URL.revokeObjectURL(s.url), () => {});
-    cache.current.delete(voice);
-    stop();
-    play();
-  }
-
-  async function play(id = voice) {
-    if (stopOther !== stop) stopOther?.();
-    stopOther = stop;
-    const mine = ++turn.current;
-    setError("");
-    setState("loading");
-    try {
-      const sound = await load(id);
-      if (mine !== turn.current) return;
-      const player = new Audio(sound.url);
-      audio.current = player;
-      const follow = () => {
-        if (mine !== turn.current) return;
-        setBeat(sound.times.findLastIndex((t) => t <= player.currentTime + 0.05));
-        requestAnimationFrame(follow);
-      };
-      player.onended = () => { if (mine === turn.current) stop(); };
-      await player.play();
-      if (mine !== turn.current) { player.pause(); return; }
-      setState("playing");
-      follow();
-    } catch (problem) {
-      if (mine !== turn.current) return;
-      stop();
-      setError(problem instanceof Error && !(problem instanceof TypeError) && problem.name !== "NotAllowedError"
-        ? problem.message : "This take couldn't be played. Try again.");
-    }
-  }
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(`${take.text}\n${take.meaning}`);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      setError("Copying isn't allowed here. Select the line and copy it instead.");
-    }
-  }
-
-  const active = state !== "idle";
-  const summary = [...new Set(take.beats.map((b) => feelings[b.emotion]))].join(", then ");
   return (
-    <article className="take" data-playing={state === "playing" || undefined}>
-      <h3>{techniqueNames[take.technique]}, <span>{summary}</span></h3>
-      <p className="line" lang={languages[take.language].html}>
-        {take.beats.map((b, i) => (
-          <span key={i} className="beat" data-emotion={b.emotion} data-now={beat === i || undefined}>{b.text}{" "}</span>
-        ))}
-      </p>
-      {take.language !== "en-IN" && <p className="meaning">{take.meaning}</p>}
-      <p className="direction"><span>Director&rsquo;s note:</span> {take.note}</p>
-      <div className="controls">
-        <button type="button" className="button play" onClick={() => (active ? stop() : play())}>
-          <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
-            {active ? <rect x="4" y="4" width="12" height="12" rx="2" /> : <path d="M5 3.2v13.6a1 1 0 0 0 1.5.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 5 3.2Z" />}
-          </svg>
-          {state === "loading" ? "Getting ready…" : state === "playing" ? "Stop" : "Play"}
-          <span className="hidden"> this take</span>
-        </button>
-        <label className="voice">
-          <span>Voice</span>
-          <select value={voice} onChange={(e) => { stop(); setVoice(e.target.value); }}>
-            {choices.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}{c.home === languages[take.language].name || take.language === "en-IN" ? "" : ` (${c.home} accent)`}
-              </option>
+    <section className="results" aria-labelledby="takes-title">
+      <h2 id="takes-title" ref={heading} tabIndex={-1}>Three takes. Which one lands?</h2>
+      <div className="frame">
+        <div className="sheet">
+          <div className="cast">
+            <fieldset>
+              <legend>Voice</legend>
+              <div className="pills">
+                {choices.map((c) => (
+                  <label key={c.id} className="pill">
+                    <input type="radio" name="voice" checked={chosen === c.id} onChange={() => { setChosen(c.id); setNotice(""); }} />
+                    <span>{c.name}{c.home === languages[language].name || language === "en-IN" ? "" : `, ${c.home} accent`}</span>
+                  </label>
+                ))}
+                {actor && (
+                  <label className="pill">
+                    <input type="radio" name="voice" checked={chosen === actor.key} onChange={() => setChosen(actor.key)} />
+                    <span>Your actor, AI copy</span>
+                  </label>
+                )}
+              </div>
+            </fieldset>
+            {!lending && (
+              <div className="lend">
+                <button type="button" ref={lend} className="button light" onClick={() => { quiet(); setNotice(""); setLending(true); }}>
+                  {actor ? "Record a different actor" : "Use your actor’s voice"}
+                </button>
+                {actor && <button type="button" className="tool" onClick={() => {
+                  if (chosen === actor.key) setChosen(choices[0].id);
+                  onActor(null);
+                  setNotice("The actor’s voice is removed.");
+                  lend.current?.focus();
+                }}>Remove voice</button>}
+              </div>
+            )}
+          </div>
+          {lending && <ActorVoice start={language}
+            onClose={() => { setLending(false); requestAnimationFrame(() => lend.current?.focus()); }}
+            onReady={(ready) => {
+              const key = crypto.randomUUID();
+              onActor({ ...ready, key });
+              setChosen(key);
+              setLending(false);
+              setNotice("The voice is ready. Press Play on any take to hear it.");
+              requestAnimationFrame(() => lend.current?.focus());
+            }} />}
+          <p className="message" role="status">{notice}</p>
+          <ol className="take-list">
+            {result.takes.map((t, i) => (
+              <li key={t.id}><TakeView take={t} voice={voice} ready={i <= made} onPlay={() => setMade((n) => Math.max(n, i + 1))} /></li>
             ))}
-          </select>
-        </label>
-        <button type="button" className="quiet-button" aria-disabled={state === "loading"} onClick={() => { if (state !== "loading") again(); }}>Another take</button>
-        <button type="button" className="quiet-button" onClick={copy}>{copied ? "Copied" : "Copy line"}</button>
+          </ol>
+          {result.more.length > 0 && <More result={result} voice={voice} />}
+        </div>
       </div>
-      <p className="problem" role="alert">{error}</p>
-    </article>
+    </section>
+  );
+}
+
+/** The next best lines. They are directed only when someone opens them. */
+function More({ result, voice }: { result: Result; voice: Voice }) {
+  const [takes, setTakes] = useState<Take[] | null>(null);
+  const [error, setError] = useState("");
+  const asked = useRef(false);
+
+  async function open() {
+    if (asked.current) return;
+    asked.current = true;
+    setError("");
+    try {
+      const response = await fetch("/api/more", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ scene: result.input.scene, drafts: result.more }),
+      });
+      const reply = await response.json().catch(() => null);
+      if (!response.ok || !reply?.takes) throw new Error(reply?.error ?? "These lines couldn't be opened. Try again.");
+      setTakes(reply.takes);
+    } catch (problem) {
+      asked.current = false;
+      setError(explain(problem));
+    }
+  }
+
+  return (
+    <details className="more" onToggle={(e) => { if (e.currentTarget.open) open(); }}>
+      <summary>{result.more.length === 1 ? "1 more line from this scene" : `${result.more.length} more lines from this scene`}</summary>
+      {error && <p className="problem" role="alert">{error} <button type="button" className="tool" onClick={open}>Try again</button></p>}
+      <ol className="take-list small">
+        {takes
+          ? takes.map((t) => <li key={t.id}><TakeView take={t} voice={voice} /></li>)
+          : result.more.map((d) => <li key={d.signature}><p className="line" lang={languages[d.language].html}>{d.text}</p></li>)}
+      </ol>
+      <span className="hidden" role="status">{takes ? "The lines are ready to play" : ""}</span>
+    </details>
   );
 }

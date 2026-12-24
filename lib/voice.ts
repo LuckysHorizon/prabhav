@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { beatTimes, life } from "./listen.ts";
 import { call, Meter, SarvamError } from "./sarvam.ts";
+import { voices } from "./voices.ts";
 import type { Beat, Delivery, Emotion, Language } from "./types.ts";
 
 // The model understands only its own tags. A beat without one sounds read, not acted, so every beat gets one.
@@ -10,7 +11,7 @@ const tags: Record<Emotion, string> = {
 };
 const soundTags = { none: "", laugh: "[LAUGH] ", cry: "[CRY] ", sigh: "[SIGH] " };
 
-const rate = 24000;
+export const rate = 24000;
 const response = z.object({ audios: z.array(z.string()).min(1) });
 
 /** Takes the sound out of a WAV file. 16-bit, one channel. */
@@ -27,11 +28,24 @@ export function samples(wav: Buffer): Buffer {
   throw new SarvamError("unreadable");
 }
 
-export function wav(sound: Buffer): Buffer {
+/** Sound sent by a browser. Null unless it is exactly the kind our recorder makes. */
+export function recorded(file: Buffer | null, hz: number, least: number, most: number): Buffer | null {
+  if (!file || file.length < 44 || file.toString("ascii", 0, 4) !== "RIFF" || file.toString("ascii", 12, 16) !== "fmt ") return null;
+  if (file.readUInt16LE(20) !== 1 || file.readUInt16LE(22) !== 1 || file.readUInt32LE(24) !== hz || file.readUInt16LE(34) !== 16) return null;
+  try {
+    const sound = samples(file);
+    const seconds = sound.length / 2 / hz;
+    return seconds >= least && seconds <= most ? sound : null;
+  } catch {
+    return null;
+  }
+}
+
+export function wav(sound: Buffer, hz = rate): Buffer {
   const head = Buffer.alloc(44);
   head.write("RIFF", 0); head.writeUInt32LE(36 + sound.length, 4); head.write("WAVEfmt ", 8);
   head.writeUInt32LE(16, 16); head.writeUInt16LE(1, 20); head.writeUInt16LE(1, 22);
-  head.writeUInt32LE(rate, 24); head.writeUInt32LE(rate * 2, 28);
+  head.writeUInt32LE(hz, 24); head.writeUInt32LE(hz * 2, 28);
   head.writeUInt16LE(2, 32); head.writeUInt16LE(16, 34);
   head.write("data", 36); head.writeUInt32LE(sound.length, 40);
   return Buffer.concat([head, sound]);
@@ -84,7 +98,25 @@ async function inTurn<T>(work: () => Promise<T>): Promise<T> {
 
 type Line = { beats: Beat[]; delivery: Delivery; speaker: "man" | "woman"; language: Language };
 
-/** Records a line twice and keeps the more alive take. Falls back to the public voice, same speaker. */
+/** Below this a recording sounds read, not acted. Set from 190 of our own recordings. */
+const alive = 4.2;
+
+/** False for a recording that is flat, or so long that the voice must have wandered off the script. */
+export const good = (sound: Buffer, letters: number) =>
+  life(sound) >= alive && sound.length / 2 / rate < 1.5 + letters * 0.2;
+
+/** Pays for a second recording only when the first one isn't good enough. */
+async function best(record: () => Promise<Buffer>, letters: number): Promise<Buffer> {
+  const first = await record();
+  if (good(first, letters)) return first;
+  const second = await record().catch(() => null);
+  return second ? pick([first, second])! : first;
+}
+
+const length = (beats: Beat[]) => beats.reduce((sum, b) => sum + b.text.length, 0);
+const finish = (sound: Buffer, beats: Beat[]) => ({ audio: wav(sound), times: beatTimes(sound, beats.map((b) => b.text.length)) });
+
+/** Performs a line in one of our voices. Falls back to the public voice model, same speaker. */
 export async function perform({ beats, delivery, speaker, language }: Line, voice: string, meter: Meter) {
   const main = process.env.SARVAM_TTS_MODEL?.trim();
   const backup = process.env.SARVAM_TTS_BACKUP_MODEL?.trim() || "bulbul:v4-flash";
@@ -101,14 +133,50 @@ export async function perform({ beats, delivery, speaker, language }: Line, voic
   let sound: Buffer | undefined;
   if (main) {
     const text = script(beats);
-    const tries = await Promise.allSettled([0, 1].map(() => inTurn(() => record(main, text, 60_000))));
-    sound = pick(tries.flatMap((t) => (t.status === "fulfilled" ? [t.value] : [])));
-    const failed = tries.find((t) => t.status === "rejected");
-    if (!sound && failed?.reason instanceof SarvamError && ["setup", "credits"].includes(failed.reason.kind)) throw failed.reason;
+    try {
+      sound = await best(() => inTurn(() => record(main, text, 60_000)), length(beats));
+    } catch (error) {
+      if (error instanceof SarvamError && ["setup", "credits"].includes(error.kind)) throw error;
+    }
   }
   const usedBackup = !sound;
   sound ??= await record(backup, beats.map((b) => b.acted).join(" "), 30_000);
-  return { audio: wav(sound), times: beatTimes(sound, beats.map((b) => b.text.length)), usedBackup };
+  return { ...finish(sound, beats), usedBackup };
+}
+
+/** Reads one of our questions aloud. A plain, friendly voice is right here, so the cheaper model does it. */
+export async function say(text: string, language: Language, meter: Meter) {
+  const start = Date.now();
+  const result = response.parse(await call("/text-to-speech", {
+    model: process.env.SARVAM_TTS_BACKUP_MODEL?.trim() || "bulbul:v4-flash",
+    text, language_code: language, speaker: voices[language].woman[0].id, speech_sample_rate: rate, output_audio_codec: "wav",
+  }, 30_000));
+  meter.add("say", Date.now() - start, (text.length * 2) / 1000);
+  return Buffer.from(result.audios[0], "base64");
+}
+
+const cloned = z.object({ audio_b64: z.string().min(1) });
+
+/**
+ * Performs a line in an actor's own voice. The clip goes along with each request, so no copy
+ * of the voice is saved at Sarvam or with us. The clone takes its mood from the clip, not from tags.
+ */
+export async function performAs(clip: Buffer, { beats, delivery, language }: Line, meter: Meter) {
+  const text = beats.map((b) => b.acted).join(" ");
+  const record = async () => {
+    const form = new FormData();
+    form.set("ref_audio", new Blob([new Uint8Array(wav(clip))], { type: "audio/wav" }), "voice.wav");
+    form.set("text", text);
+    form.set("language_code", language);
+    form.set("pace", String(settings(beats, delivery, "man").pace));
+    form.set("speech_sample_rate", String(rate));
+    form.set("output_audio_codec", "wav");
+    const start = Date.now();
+    const result = cloned.parse(await call("/voices/clone", form, 60_000));
+    meter.add("clone", Date.now() - start, (text.length * 2) / 1000);
+    return samples(Buffer.from(result.audio_b64, "base64"));
+  };
+  return finish(await best(record, length(beats)), beats);
 }
 
 export function pick(takes: Buffer[]): Buffer | undefined {

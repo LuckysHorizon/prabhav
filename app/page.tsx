@@ -120,8 +120,7 @@ export default function Home() {
             <h2 id="talk-title">It asks before it writes</h2>
             <p>
               Talk the way you would to a co-writer. Prabhav asks up to three short
-              questions, only about what you left out. In a hurry? Say
-              &ldquo;just write it&rdquo;.
+              questions, only about what you left out. In a hurry? Skip them.
             </p>
           </div>
           <ol className="script">
@@ -208,7 +207,7 @@ export default function Home() {
             <h2 id="build-title">Being built this week, in the open</h2>
             <p>
               Prabhav is an entry in Sarvam&rsquo;s Year-End Hackathon, 25 to 29
-              December 2026. {open ? "You can already type a scene or scan a script page, and hear three takes. Talking, pushing a take and changing language come next." : "The studio isn’t open yet."}{" "}
+              December 2026. {open ? "You can already speak, type or scan a scene, answer a question or two, and hear three takes, even in your actor’s own voice. Pushing a take and changing language come next." : "The studio isn’t open yet."}{" "}
               The sample lines on this page were written by hand.
             </p>
             <a className="button" href={repo}>

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { explain, problem, readJson, sameSite } from "../../../lib/http.ts";
+import { audio, explain, note, problem, readJson, sameSite } from "../../../lib/http.ts";
 import { Meter } from "../../../lib/sarvam.ts";
 import { isOurs } from "../../../lib/sign.ts";
 import { take } from "../../../lib/types.ts";
@@ -22,15 +22,8 @@ export async function POST(request: Request) {
 
     const meter = new Meter();
     const result = await perform(line, voice, meter);
-    console.log(JSON.stringify({ event: "speak", language: line.language, backup: result.usedBackup, rupees: Number(meter.rupees.toFixed(3)), ms: Math.max(...meter.calls.map((c) => c.ms)) }));
-    return new Response(new Uint8Array(result.audio), {
-      headers: {
-        "Content-Type": "audio/wav",
-        "Cache-Control": "no-store",
-        "X-Beat-Times": result.times.join(","),
-        "X-Voice": result.usedBackup ? "backup" : "main",
-      },
-    });
+    note("speak", meter, { language: line.language, backup: result.usedBackup });
+    return audio(result.audio, { "X-Beat-Times": result.times.join(","), "X-Voice": result.usedBackup ? "backup" : "main" });
   } catch (error) {
     const { message, status } = explain(error);
     return problem(message, status);
