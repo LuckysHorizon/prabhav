@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { speech, type PlaceId } from "./places.ts";
 import { ask, SarvamError, type Meter } from "./sarvam.ts";
 import { languages, type Change, type Language, type Take } from "./types.ts";
 import { check, direct, similarity } from "./writing.ts";
@@ -34,12 +35,14 @@ export function choose(versions: string[], best: number, old: string, language: 
 }
 
 /** Pushes a line further, or carries it to another language. One call writes, one directs. */
-export async function rework(scene: string, line: Take, change: Change, language: Language, meter: Meter) {
+export async function rework(scene: string, line: Take, change: Change, language: Language, place: PlaceId, meter: Meter) {
+  // A line carried to another language leaves its region behind.
+  const guide = change === "carry" ? "" : speech(language, place);
   for (let attempt = 0; attempt < 2; attempt++) {
     const { versions, best } = await ask({
       name: "rework", model: "deepseekv4.1-flash-1017-interactive", system: rewriter, shape,
-      user: `Scene:\n"""\n${scene}\n"""\n\nSpeaker: a ${line.speaker}\nLine, in ${languages[line.language].name}: ${line.text}\nTarget language: ${languages[language].name}\nWhat to change: ${
-        change === "carry" ? `Carry it into ${languages[language].name} so an audience there feels the same hit.` : wants[change]}`,
+      user: `Scene:\n"""\n${scene}\n"""\n\nSpeaker: a ${line.speaker}\nLine, in ${languages[line.language].name}: ${line.text}\nTarget language: ${languages[language].name}\n${guide && `${guide}\n`}What to change: ${
+        change === "carry" ? `Carry it into ${languages[language].name} so an audience there feels the same hit.` : change === "local" && guide ? "Say it the way someone from that place would at home, using the forms above wherever they fit." : wants[change]}`,
       maxTokens: 700, temperature: 0.8, meter,
     });
     const text = choose(versions, best, line.text, language);

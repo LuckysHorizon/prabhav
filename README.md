@@ -8,7 +8,7 @@ Prabhav is a dialogue studio for Indian film writers, directors and actors. You 
 
 *Prabhav* means "impact" in Hindi, with close cousins in Telugu (ప్రభావం) and other Indian languages.
 
-> **Status:** in development for the Sarvam Year-End Hackathon, 25 to 29 December 2026. You can speak, type or scan a scene and hear three performed takes, even in your actor's own voice, when you run it locally. The public studio opens once its usage limits are in place.
+> **Status:** in development for the Sarvam Year-End Hackathon, 25 to 29 December 2026. You can speak, type or scan a scene and hear three performed takes, even in your actor's own voice, when you run it locally. The public studio opens soon.
 
 ## The problem
 
@@ -18,15 +18,17 @@ It gets harder across languages. Many great lines depend on how words echo each 
 
 ## What Prabhav does
 
-Working today: steps 1 to 6 below, in Telugu, Hindi, Tamil and Indian English. The pitch video is being added this week.
+All seven steps work today, in Telugu, Hindi, Tamil and Indian English.
 
 1. **Listen.** Describe the scene by voice or text, for example in Telugu mixed with English. Or scan a script page from a photo or PDF.
-2. **Ask.** Prabhav asks up to three questions, only about what is missing. You can skip them.
+2. **Ask.** Prabhav asks up to three questions, only about what is missing. You can skip them. It also shows how it understood the scene, so you can correct it before anything is written.
 3. **Perform.** You hear three original takes, each with a different attitude.
 4. **Cast.** Pick a voice, or let your actor lend theirs and hear the lines as they would say them.
 5. **Push.** Ask for "more intense", "shorter" or "more local" and get a new take.
 6. **Carry.** Hear the line in another language, rewritten so it keeps its punch.
-7. **Pitch.** Add your own images and export a captioned video.
+7. **Pitch.** Add a title and a picture, and export a short video where the words arrive as the voice says them. It can carry the same line through several languages.
+
+Your scenes, lines and takes are saved in your browser, so you can come back to them without paying for them again.
 
 ### An example
 
@@ -60,6 +62,22 @@ This sample was written by hand to show the goal. It is not output from the app.
 | Instant Voice Cloning | Performs the takes in an actor's own voice, with their permission | In use |
 | Saaras | Turns mixed-language speech into text, and checks an actor's permission | In use |
 | Sarvam 105B | Asks what the scene leaves out | In use |
+
+## Speech from a real place
+
+Choose where a character is from, and the lines follow how people talk there. If your scene names a town we know, Prabhav offers its speech.
+
+| Language | Places |
+|---|---|
+| Telugu | Telangana, Rayalaseema, Godavari, Uttarandhra |
+| Hindi | Mumbai, Haryana, Kanpur and Lucknow, Bihar, Hyderabad |
+| Tamil | Chennai, Kongu (Coimbatore), Madurai, Tirunelveli |
+
+Each place is a short list of pairs: the everyday form and the local one. Studies found that [matched pairs](https://arxiv.org/abs/2512.14179) and [rules, words and a check together](https://arxiv.org/abs/2511.21761) help models write dialects. In our test runs, writing a scene with a place cost ₹0.22 to ₹0.29, against about ₹0.21 without.
+
+**These lists still need native speakers.** Some forms come from published pages, others from general knowledge, and none has been reviewed by a speaker of that dialect yet. If one is wrong, please correct [lib/places.ts](lib/places.ts).
+
+You can also choose the kind of film. A thriller and a family drama want different things from the same scene.
 
 ## How a line gets written
 
@@ -95,7 +113,7 @@ A photo or PDF is read by Document AI. A model then finds the scenes, the people
 - **No counters, no spending.** If the counters can't be reached, the public site stops paid work.
 - **People, not scripts.** Vercel BotID checks each request without a puzzle.
 - **Only our own lines are voiced.** Each line carries a signature, so the voice can't be used to read out other text.
-- **Little is kept.** Scenes stay in your browser. The counters hold amounts against scrambled IDs, never words, sound or IP addresses.
+- **Little is kept.** Scenes and takes stay in your browser, and an actor's voice is gone when you close the page. Videos are made on your device and always say that the voice is AI. The counters hold amounts against scrambled IDs, never words, sound or IP addresses.
 - **Judges have their own budget.** `pnpm judge-link https://your-site 14` prints a private link that lasts 14 days.
 
 ## Accessibility
@@ -106,7 +124,7 @@ On the page, the lettering follows the delivery. A whisper is thin and narrow, a
 
 ## Tech
 
-Next.js, React and TypeScript, hosted on Vercel. Type is set in [Anek](https://github.com/EkType/Anek), an open-source family that covers Latin, Telugu, Tamil and Devanagari.
+Next.js, React and TypeScript, hosted on Vercel. Videos are made in the browser with [Mediabunny](https://mediabunny.dev). Type is set in [Anek](https://github.com/EkType/Anek), an open-source family that covers Latin, Telugu, Tamil and Devanagari.
 
 ## Run it locally
 
@@ -122,7 +140,7 @@ pnpm dev
 
 Then open http://localhost:3000. The landing page needs no API key; the studio does.
 
-`pnpm test` checks the core logic without calling Sarvam. `pnpm eval` writes lines for five test scenes and uses a little credit.
+`pnpm test` checks the core logic without calling Sarvam. `pnpm eval` writes lines for eight test scenes and uses a little credit.
 
 ## Progress
 
@@ -134,8 +152,11 @@ Then open http://localhost:3000. The landing page needs no API key; the studio d
 - [x] An actor's own voice, with permission
 - [x] Push a take, and carry it to another language
 - [x] Usage limits, daily budget and bot checks
+- [x] Regional speech and kinds of film
+- [x] Saved scenes
+- [x] Pitch video
+- [ ] Native speakers check the regional speech
 - [ ] Open the public studio
-- [ ] Pitch video
 - [ ] Accessibility review and demo
 
 ## Author

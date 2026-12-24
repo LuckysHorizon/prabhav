@@ -2,9 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { languages, type Take } from "../../lib/types.ts";
-import type { Actor } from "./actor.tsx";
 import { Icon } from "./icons.tsx";
 import { takeOver } from "./record.ts";
+import { getSound, type Voice } from "./sound.ts";
 import { explain } from "./stream.ts";
 
 const feelings = {
@@ -16,63 +16,23 @@ const techniqueNames = {
   counting: "Counting", image: "One image", silence: "Left unsaid", confession: "Confession",
 };
 
-export type Voice = { key: string; actor?: Actor };
-type Sound = { url: string; times: number[] };
-
-async function fetchSound(take: Take, voice: Voice): Promise<Sound> {
-  let request: Promise<Response>;
-  if (voice.actor) {
-    const body = new FormData();
-    body.set("take", JSON.stringify(take));
-    body.set("pass", voice.actor.pass);
-    body.set("clip", voice.actor.clip, "voice.wav");
-    request = fetch("/api/voice/speak", { method: "POST", body });
-  } else {
-    request = fetch("/api/speak", {
-      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ take, voice: voice.key }),
-    });
-  }
-  const response = await request;
-  if (!response.ok) throw new Error((await response.json().catch(() => null))?.error ?? "This take couldn't be made. Try again.");
-  return {
-    url: URL.createObjectURL(await response.blob()),
-    times: (response.headers.get("X-Beat-Times") ?? "0").split(",").map(Number),
-  };
-}
-
 /** `ready` makes the sound before Play is pressed. Everything else waits for a press, so no voice is paid for unheard. */
-export function TakeView({ take, voice, ready = false, onPlay }: { take: Take; voice: Voice; ready?: boolean; onPlay?: () => void }) {
+export function TakeView({ take, voice, ready = false, onPlay, children }: {
+  take: Take; voice: Voice; ready?: boolean; onPlay?: () => void; children?: React.ReactNode;
+}) {
   const [state, setState] = useState<"idle" | "loading" | "playing">("idle");
   const [beat, setBeat] = useState(-1);
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
-  const cache = useRef(new Map<string, Promise<Sound>>());
   const audio = useRef<HTMLAudioElement | null>(null);
   const turn = useRef(0);
 
-  function load() {
-    const known = cache.current.get(voice.key);
-    if (known) return known;
-    const made = fetchSound(take, voice);
-    cache.current.set(voice.key, made);
-    made.catch(() => cache.current.delete(voice.key)); // A failed take can be tried again.
-    return made;
-  }
-
   useEffect(() => {
-    if (ready) load().catch(() => {});
+    if (ready) getSound(take, voice).catch(() => {});
     // Changing the voice doesn't make a new sound until Play is pressed.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready]);
-  useEffect(() => {
-    const kept = cache.current;
-    return () => {
-      turn.current++;
-      audio.current?.pause();
-      for (const sound of kept.values()) sound.then((s) => URL.revokeObjectURL(s.url), () => {});
-      kept.clear();
-    };
-  }, []);
+  useEffect(() => () => { turn.current++; audio.current?.pause(); }, []);
 
   const stop = useRef(() => {
     turn.current++;
@@ -84,17 +44,13 @@ export function TakeView({ take, voice, ready = false, onPlay }: { take: Take; v
   useEffect(() => stop, [voice.key, stop]);
 
   async function play(fresh = false) {
-    if (fresh) {
-      stop();
-      cache.current.get(voice.key)?.then((s) => URL.revokeObjectURL(s.url), () => {});
-      cache.current.delete(voice.key);
-    }
+    if (fresh) stop();
     takeOver(stop);
     const mine = ++turn.current;
     setError("");
     setState("loading");
     try {
-      const sound = await load();
+      const sound = await getSound(take, voice, fresh);
       if (mine !== turn.current) return;
       const player = new Audio(sound.url);
       audio.current = player;
@@ -146,6 +102,7 @@ export function TakeView({ take, voice, ready = false, onPlay }: { take: Take; v
         </button>
         <button type="button" className="tool" aria-disabled={state === "loading"} onClick={() => { if (state !== "loading") play(true); }}>Another take</button>
         <button type="button" className="tool" onClick={copy}>{copied ? "Copied" : "Copy line"}</button>
+        {children}
       </div>
       {error && <p className="problem" role="alert">{error}</p>}
     </article>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { languages, type Question, type SceneInput } from "../../lib/types.ts";
+import { languages, type Question, type Reading, type SceneInput } from "../../lib/types.ts";
 import { Icon } from "./icons.tsx";
 import { takeOver } from "./record.ts";
 import { Speak } from "./speak.tsx";
@@ -9,8 +9,9 @@ import { explain } from "./stream.ts";
 
 export type Answers = SceneInput["answers"];
 
-export function Questions({ list, onDone }: { list: Question[]; onDone: (answers: Answers) => void }) {
+export function Questions({ list, reading: first, onDone }: { list: Question[]; reading?: Reading; onDone: (answers: Answers, reading?: Reading) => void }) {
   const [answers, setAnswers] = useState<string[]>(list.map(() => ""));
+  const [reading, setReading] = useState(first);
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     heading.current?.focus({ preventScroll: true });
@@ -21,7 +22,7 @@ export function Questions({ list, onDone }: { list: Question[]; onDone: (answers
   const given = list.flatMap((q, i) => (answers[i].trim() ? [{ question: q.ask, answer: answers[i].trim() }] : []));
 
   return (
-    <form className="frame asked" onSubmit={(e) => { e.preventDefault(); onDone(given); }}>
+    <form className="frame asked" onSubmit={(e) => { e.preventDefault(); onDone(given, reading); }}>
       <div className="sheet">
         <h2 ref={heading} tabIndex={-1}>{list.length === 1 ? "One quick question" : `${["Two", "Three"][list.length - 2]} quick questions`}</h2>
         {list.map((q, i) => {
@@ -48,6 +49,20 @@ export function Questions({ list, onDone }: { list: Question[]; onDone: (answers
             </fieldset>
           );
         })}
+        {reading && (
+          <fieldset className="reading">
+            <legend>How we read your scene</legend>
+            <p>Fix anything that&rsquo;s wrong. The lines are written from this.</p>
+            {([["who", "Who speaks"], ["to", "To whom"], ["turn", "What changes"]] as const).map(([key, name]) => (
+              <label key={key} className="field">
+                <span>{name}</span>
+                <textarea rows={1} maxLength={key === "turn" ? 300 : 200} value={reading[key]} lang={languages[list[0].language].html}
+                  onKeyDown={(e) => { if (e.key === "Enter") e.preventDefault(); }}
+                  onChange={(e) => setReading({ ...reading, [key]: e.target.value })} />
+              </label>
+            ))}
+          </fieldset>
+        )}
         <div className="sheet-end">
           <button className="button">{given.length ? "Write the lines" : "Write without answering"}</button>
         </div>

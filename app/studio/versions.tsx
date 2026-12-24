@@ -2,10 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 import { languageCodes, languages, type Change, type Language, type Take } from "../../lib/types.ts";
+import type { PlaceId } from "../../lib/places.ts";
 import { voices } from "../../lib/voices.ts";
+import type { Version } from "./library.ts";
+import { Pitch } from "./pitch.tsx";
 import { quiet } from "./record.ts";
 import { explain } from "./stream.ts";
-import { TakeView, type Voice } from "./take.tsx";
+import type { Voice } from "./sound.ts";
+import { TakeView } from "./take.tsx";
 
 const pushes: [Exclude<Change, "carry">, string][] = [
   ["intense", "More intense"], ["shorter", "Shorter"], ["local", "More local"], ["surprising", "More surprising"],
@@ -18,14 +22,16 @@ const fits = (voice: Voice, take: Take): Voice => {
 };
 
 /** A take and everything it was changed into. Nothing is lost: every version stays one tap away. */
-export function Versions({ first, scene, voice, ready, onPlay }: {
-  first: Take; scene: string; voice: Voice; ready?: boolean; onPlay?: () => void;
+export function Versions({ first, scene, place, voice, kept = [], onKeep, ready, onPlay }: {
+  first: Take; scene: string; place: PlaceId; voice: Voice; kept?: Version[]; onKeep: (versions: Version[]) => void; ready?: boolean; onPlay?: () => void;
 }) {
-  const [all, setAll] = useState([{ take: first, name: "First take", from: "" }]);
+  const [all, setAll] = useState<Version[]>([{ take: first, name: "First take", from: "" }, ...kept]);
   const [at, setAt] = useState(0);
   const [busy, setBusy] = useState("");
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
+  const [pitching, setPitching] = useState(false);
+  const film = useRef<HTMLDivElement>(null);
   const working = useRef(false);
   const list = useRef<HTMLDivElement>(null);
   const { take } = all[at];
@@ -46,12 +52,15 @@ export function Versions({ first, scene, voice, ready, onPlay }: {
     setError("");
     try {
       const response = await fetch("/api/rework", {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ scene, take, change: kind, language }),
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ scene, take, change: kind, language, place }),
       });
       const reply = await response.json().catch(() => null);
       if (!response.ok || !reply?.take) throw new Error(reply?.error ?? "This line couldn't be changed. Try again.");
       const count = all.filter((v) => v.name.startsWith(name)).length;
-      setAll([...all, { take: reply.take, name: count ? `${name} ${count + 1}` : name, from: take.id }]);
+      const next = [...all, { take: reply.take, name: count ? `${name} ${count + 1}` : name, from: take.id }];
+      setAll(next);
+      onKeep(next.slice(1));
+      setPitching(false);
       setAt(all.length);
       setStatus("The new line is ready. Press Play to hear it.");
     } catch (problem) {
@@ -65,19 +74,32 @@ export function Versions({ first, scene, voice, ready, onPlay }: {
 
   function show(i: number) {
     quiet();
+    setPitching(false);
     setAt(i);
     setStatus("");
     setError("");
   }
 
+  // The newest version in each other language, for a video that carries the line across.
+  const inOther = languageCodes.filter((c) => c !== take.language)
+    .flatMap((c) => all.filter((v) => v.take.language === c).slice(-1)).map((v) => ({ take: v.take, voice: fits(voice, v.take) }));
+
   return (
     <>
       {/* Hidden versions stay loaded, so a voice is never paid for twice. */}
+      <div ref={film}>
       {all.map((v, i) => (
         <div key={v.take.id} hidden={i !== at}>
-          <TakeView take={v.take} voice={fits(voice, v.take)} ready={ready && i === 0} onPlay={onPlay} />
+          <TakeView take={v.take} voice={fits(voice, v.take)} ready={ready && i === 0} onPlay={onPlay}>
+            {!pitching && <button type="button" className="tool" data-film onClick={() => { quiet(); setPitching(true); }}>Make a video</button>}
+          </TakeView>
         </div>
       ))}
+      </div>
+      {pitching && <Pitch key={take.id} main={{ take, voice: fits(voice, take) }} others={inOther} onClose={() => {
+        setPitching(false);
+        requestAnimationFrame(() => film.current?.querySelector<HTMLElement>("div:not([hidden]) [data-film]")?.focus());
+      }} />}
       <div className="change">
         <div className="change-row" role="group" aria-label="Push this line">
           <span aria-hidden="true">Push it</span>

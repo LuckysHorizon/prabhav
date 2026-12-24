@@ -178,3 +178,72 @@
   .results .sheet { padding-inline: 1.1rem; }
   .change-row > span:first-child { flex-basis: 100%; }
 }
+
+/* Speech, film and place */
+.setup .pick { font-weight: 500; }
+.setup .pick select, .field input, .field textarea { font-weight: 400; }
+.setup .pick select { max-width: 13rem; cursor: pointer; }
+.hint-place { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.5rem 0.75rem; margin-top: 1.1rem; }
+.hint-place .tool { background: var(--paper); border-color: var(--edge); }
+.setting { margin: -1.1rem 0 2rem; text-align: center; color: var(--slate); }
+
+.field { display: grid; gap: 0.4rem; }
+.field > span { font-weight: 500; }
+.field :is(input, textarea) {
+  width: 100%; min-height: 48px; padding: 0.6rem 1.1rem; border: 1px solid var(--edge); border-radius: 18px; background: var(--paper);
+  font-family: var(--font-latin), var(--font-telugu), var(--font-devanagari), var(--font-tamil), sans-serif;
+}
+.field textarea { display: block; resize: none; field-sizing: content; line-height: 1.5; }
+.asked .reading { display: grid; gap: 1rem; margin-top: 2.25rem; padding: 1.25rem; border-radius: 20px; background: var(--mist); }
+.asked .reading legend { float: left; margin: 0; font-size: 1.125rem; }
+.asked .reading p { margin-top: -0.6rem; }
+
+/* Pitch video */
+.pitch { display: grid; grid-template-columns: minmax(0, 20rem) minmax(0, 1fr); gap: clamp(1.25rem, 4vw, 2.5rem); align-items: start; }
+.studio section.pitch { max-width: none; margin-top: 1.75rem; padding: clamp(1.1rem, 3vw, 2rem); border-radius: 24px; background: var(--mist); }
+.pitch-screen { display: grid; place-items: center; }
+.pitch-screen :is(canvas, video) { display: block; width: 100%; height: auto; max-height: 70svh; aspect-ratio: 9 / 16; object-fit: contain; border-radius: 16px; background: #14162a; }
+.pitch-screen[data-shape="wide"] :is(canvas, video) { aspect-ratio: 16 / 9; }
+.pitch-screen canvas[hidden] { display: none; }
+.pitch-form { display: grid; gap: 1.25rem; }
+.pitch-form h3 { font-size: 1.4rem; font-weight: 550; }
+.pitch-form h3:focus { outline: none; }
+.pitch-form h3 + p { margin-top: -0.75rem; max-width: 34rem; }
+.pitch-form legend { margin-bottom: 0.6rem; font-weight: 500; }
+.pitch-form .controls { margin-top: 0; }
+.pitch-form .message { margin: 0; }
+.pitch .tool { background: var(--paper); border-color: var(--line); }
+.pitch .tool:hover { background: var(--tint); }
+.pitch a.button { text-decoration: none; }
+.pitch progress { flex: 1 1 10rem; height: 8px; appearance: none; border: 0; border-radius: 9px; overflow: hidden; background: var(--periwinkle); }
+.pitch progress::-webkit-progress-bar { background: var(--periwinkle); }
+.pitch progress::-webkit-progress-value { background: var(--saffron); }
+.pitch progress::-moz-progress-bar { background: var(--saffron); }
+
+/* Saved scenes */
+.studio section.shelf { max-width: 60rem; margin-inline: auto; padding: clamp(4rem, 9vw, 7rem) 0 0; }
+.shelf h2 { font-size: clamp(1.6rem, 3vw, 2.1rem); font-weight: 450; }
+.shelf h2:focus { outline: none; }
+.shelf h2 + p { margin-top: 0.5rem; color: var(--slate); }
+.shelf ul { margin-top: 1.5rem; }
+.shelf li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; padding: 0.5rem 0; border-top: 1px solid var(--line); }
+.shelf li .controls { margin: 0; }
+.studio .shelf-open {
+  flex: 1 1 20rem; min-width: 0; display: grid; gap: 0.2rem; padding: 0.9rem 1rem; margin-left: -1rem; text-align: left;
+  border: 0; border-radius: 18px; background: none; cursor: pointer; transition: background-color 160ms;
+}
+.studio .shelf-open:hover, .studio .shelf-open[aria-current] { background: var(--mist); }
+.shelf-line { font-size: 1.25rem; font-weight: 500; line-height: 1.5; }
+.shelf-scene { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.shelf-scene, .shelf-when { color: var(--slate); }
+
+@media (max-width: 48rem) {
+  .pitch { grid-template-columns: minmax(0, 1fr); }
+  .pitch-screen :is(canvas, video) { width: auto; max-width: 100%; max-height: 60svh; }
+}
+@media (max-width: 34rem) {
+  .setup { gap: 0.9rem 0.75rem; margin-top: 1.5rem; }
+  .setup fieldset { flex: 1 0 100%; }
+  .setup .pick { flex: 1 1 8rem; min-width: 0; display: grid; gap: 0.3rem; }
+  .setup .pick select { width: 100%; max-width: none; }
+}

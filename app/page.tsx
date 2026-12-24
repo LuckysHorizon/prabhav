@@ -208,7 +208,7 @@ export default function Home() {
             <h2 id="build-title">Being built this week, in the open</h2>
             <p>
               Prabhav is an entry in Sarvam&rsquo;s Year-End Hackathon, 25 to 29
-              December 2026. {open ? "You can already speak, type or scan a scene, answer a question or two, hear three takes, even in your actor’s own voice, then push them or change their language. The pitch video comes next." : "The studio isn’t open yet."}{" "}
+              December 2026. {open ? "You can already speak, type or scan a scene, answer a question or two, hear three takes, even in your actor’s own voice, push them or change their language, and turn the best one into a pitch video." : "The studio isn’t open yet."}{" "}
               The sample lines on this page were written by hand.
             </p>
             <a className="button" href={repo}>

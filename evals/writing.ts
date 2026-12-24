@@ -4,11 +4,14 @@ import { Meter } from "../lib/sarvam.ts";
 import type { SceneInput } from "../lib/types.ts";
 import { writeTakes } from "../lib/writing.ts";
 
-const scenes: Record<string, Omit<SceneInput, "answers">> = {
+const scenes: Record<string, Partial<SceneInput> & Pick<SceneInput, "scene" | "language" | "speaker">> = {
   villains: { language: "te-IN", speaker: "man", scene: "ఒక action scene. Hero ఒక్కడే, villains ఇరవై మంది. Hero ఇప్పుడే villain తమ్ముడిని కొట్టాడు. Villain gang తో వచ్చి చుట్టుముట్టాడు. Hero భయపడడు. Audience కి goosebumps రావాలి." },
   mother: { language: "te-IN", speaker: "woman", scene: "A mother sees her son off at a village bus stand at 5 am. He is leaving for a job in Dubai and will not be back for three years. She has packed him pickle. She refuses to cry in front of him." },
   insult: { language: "te-IN", speaker: "man", scene: "Comedy scene. Raju borrowed 500 rupees from his friend six months ago and now asks for 1000 more, while wearing brand new shoes. The friend replies." },
   villain: { language: "hi-IN", speaker: "man", scene: "A villain walks into a crowded wedding uninvited. The bride's father, who betrayed him ten years ago, drops the sweets he is holding. The villain picks up one laddu and speaks." },
+  telangana: { language: "te-IN", speaker: "man", place: "telangana", mood: "village", scene: "A village near Karimnagar. A moneylender comes to take an old farmer's last two bullocks in front of the whole village. The farmer's son has just come home from the city. He steps between the moneylender and the bullocks." },
+  nellai: { language: "ta-IN", speaker: "woman", place: "nellai", mood: "family", scene: "Tirunelveli. A daughter comes home after ten years. Her father sits outside and says nothing. Her mother comes out with a plate of food and speaks to her." },
+  mumbai: { language: "hi-IN", speaker: "man", place: "mumbai", mood: "mass", scene: "A tea seller in Dharavi. A local goon tells him to pay for protection by tonight. The tea seller keeps pouring the tea." },
   love: { language: "ta-IN", speaker: "woman", scene: "A shy college student has taken the same bus as a boy every day for two years without speaking. Today is his last day. The bus is about to reach his stop." },
 };
 
@@ -19,7 +22,7 @@ const results = await Promise.all(chosen.map(async ([id, input]) => {
   const meter = new Meter();
   const start = Date.now();
   try {
-    const r = await writeTakes({ ...input, answers: [] }, meter);
+    const r = await writeTakes({ place: "everyday", mood: "any", ...input, answers: [] }, meter);
     return { id, ...r, ms: Date.now() - start, rupees: meter.rupees, calls: meter.calls };
   } catch (e) {
     return { id, error: String(e), ms: Date.now() - start };

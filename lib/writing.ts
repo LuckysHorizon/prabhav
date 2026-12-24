@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { flavour, moods, reminder, speech } from "./places.ts";
 import { ask, chat, score, SarvamError, type Meter } from "./sarvam.ts";
 import {
   emotions, languages, deliveries, sounds, techniqueIds, techniques,
@@ -25,7 +26,7 @@ Rules:
 - Use only the target language's own script. English words people really say are welcome, spelled in that script. For Indian English, use Latin script.
 - 4 to 18 words. At most two sentences. Use "..." where the actor should hold.
 - Keep every fact exact: names, numbers, objects, and who is older or younger. Never swap one relation for another.
-- Get grammar, gender and respect level right for who is speaking to whom.
+- Get grammar, gender and respect level right for who is speaking to whom, and about whom. Parents and elders take respectful verb endings unless the scene gives a reason not to.
 - Everything must be original. Never reuse or echo a known film dialogue, proverb or slogan.
 - Avoid stock imagery: lions, tigers, fire, storms, blood, destiny, "I am your death", "history will remember".
 - Never use slurs or insults about caste, religion, region, gender, body or disability. Never sexualise anyone under 18.
@@ -62,13 +63,15 @@ export function read(reply: string): Line[] {
 const story = (input: SceneInput) =>
   [input.scene, ...input.answers.map((a) => `${a.question} ${a.answer}`)].join("\n");
 
-const describe = (input: SceneInput) =>
-  `Target language: ${languages[input.language].name}
-Speaker: a ${input.speaker}
-Scene:
-"""
-${story(input)}
-"""`;
+const describe = (input: SceneInput) => [
+  `Target language: ${languages[input.language].name}`,
+  speech(input.language, input.place),
+  moods[input.mood].guide && `Kind of film: ${moods[input.mood].name}. ${moods[input.mood].guide}`,
+  `Speaker: a ${input.speaker}${input.reading?.who ? `, ${input.reading.who}` : ""}`,
+  input.reading?.to && `Speaking to: ${input.reading.to}`,
+  input.reading?.turn && `The turn: ${input.reading.turn}`,
+  `Scene:\n"""\n${story(input)}\n"""`,
+].filter(Boolean).join("\n");
 
 /** Removes drafts that are broken in ways code can see. Returns why, for our own tests. */
 export function check(draft: { text: string }, language: Language): string | null {
@@ -129,6 +132,8 @@ You get a scene and numbered lines for one character. Read each line exactly as 
 - wrong grammar, a word that does not exist, or a word used with the wrong meaning
 - logic that does not hold when you think about it for a second
 
+If a "Speech" note is given, the local forms in it, and others like them, are correct. Never call a line broken for using them. Among the best, put lines that truly sound like that place above lines in everyday speech.
+
 "best": the numbers of the 8 strongest lines that are not broken, strongest first. Prefer lines an audience would repeat on the way home: a surprising idea, simply said, that could only come from this scene.`;
 
 const edit = z.object({ broken: z.array(z.number().int()), best: z.array(z.number().int()) });
@@ -154,6 +159,7 @@ async function rank(input: SceneInput, list: Line[], meter: Meter) {
   ));
   const state = {
     scene: story(input),
+    ...input.place === "everyday" ? {} : { speech: `Regional spoken ${languages[input.language].name}. Local forms are correct and wanted.` },
     lines: Object.fromEntries(list.map((d, i) => [i, d.text])),
   };
   try {
@@ -244,7 +250,7 @@ export type Progress = "writing" | "choosing" | "directing";
 
 const write = (input: SceneInput, angle: string, meter: Meter) => chat({
   name: "write", model: "deepseekv4.1-flash-1017-interactive", system: writer,
-  user: `${describe(input)}\n\n${angle}`, maxTokens: 1400, temperature: 0.9, meter,
+  user: [describe(input), angle, reminder(input.language, input.place)].filter(Boolean).join("\n\n"), maxTokens: 1400, temperature: 0.9, meter,
 });
 
 /** Puts lines in order, best first, and takes out the ones that are wrong. */
@@ -254,7 +260,9 @@ async function judge(input: SceneInput, lines: Line[], meter: Meter) {
   const ranked = scored
     .map(({ draft, total }) => {
       const place = verdict.best.indexOf(lines.indexOf(draft));
-      return { draft, total: total + (place < 0 ? 0 : 1.2 - place * 0.12) };
+      // The writer asked for the speech of one place, so a line that has none of it moves down.
+      const local = input.place === "everyday" ? 0 : flavour(draft.text, input.language, input.place) ? 0.4 : -0.6;
+      return { draft, total: total + local + (place < 0 ? 0 : 1.2 - place * 0.12) };
     })
     .sort((a, b) => b.total - a.total);
   return { ranked, sound: ranked.filter(({ draft }) => !broken.has(draft)) };

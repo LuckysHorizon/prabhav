@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "botid": "1.5.17",
+    "mediabunny": "1.66.8",
     "next": "16.5.3",
     "pdf-lib": "1.17.1",
     "react": "19.3.1",

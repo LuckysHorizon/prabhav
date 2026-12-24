@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { moodIds, placeIds } from "./places.ts";
 
 export const languages = {
   "te-IN": { name: "Telugu", own: "తెలుగు", html: "te", script: /\p{Script=Telugu}/u },
@@ -47,10 +48,16 @@ export const sceneInput = z.object({
   scene: z.string().trim().min(8, "Tell me a little more about the scene.").max(4000, "This scene is too long. Keep it under 4,000 characters."),
   language: z.enum(languageCodes),
   speaker: z.enum(["man", "woman"]),
+  /** Where the character is from, which decides how they talk. */
+  place: z.enum(placeIds).default("everyday"),
+  mood: z.enum(moodIds).default("any"),
+  /** How we understood the scene, once the writer has seen it and had a chance to correct it. */
+  reading: z.object({ who: z.string().trim().max(200), to: z.string().trim().max(200), turn: z.string().trim().max(300) }).optional(),
   /** What the writer told us when we asked. */
   answers: z.array(z.object({ question: z.string().max(300), answer: z.string().trim().min(1).max(400) })).max(3).default([]),
 });
 export type SceneInput = z.infer<typeof sceneInput>;
+export type Reading = NonNullable<SceneInput["reading"]>;
 
 export const take = z.object({
   id: z.string().max(40),

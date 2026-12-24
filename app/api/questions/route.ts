@@ -14,9 +14,9 @@ export async function POST(request: Request) {
   try {
     pass = await enter(request, "questions");
     const { meter } = pass;
-    const questions = await wonder(input.data, meter);
+    const { questions, reading } = await wonder(input.data, meter);
     note("questions", meter, { asked: questions.length });
-    return Response.json({ questions }, { headers: { "Cache-Control": "no-store" } });
+    return Response.json({ questions, reading }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     return sorry(error);
   } finally {
