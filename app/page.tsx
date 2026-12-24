@@ -1,0 +1,234 @@
+import { Push, Stage } from "./stage";
+
+const repo = "https://github.com/LuckysHorizon/asar";
+
+const talk = [
+  {
+    who: "Writer",
+    te: "ఒక action scene. Hero ఒక్కడే, villains ఇరవై మంది. Punchy dialogue కావాలి.",
+    en: "An action scene. One hero, twenty villains. I need a punchy dialogue.",
+  },
+  {
+    who: "Asar",
+    te: "ఈ line కి ముందు ఏం జరిగింది?",
+    en: "What happened just before this line?",
+  },
+  {
+    who: "Writer",
+    te: "Villain తమ్ముడిని hero ఇప్పుడే కొట్టాడు.",
+    en: "The hero has just beaten the villain’s brother.",
+  },
+  {
+    who: "Asar",
+    te: "విన్నాక audience కి ఏం అనిపించాలి?",
+    en: "What should the audience feel when they hear it?",
+  },
+  { who: "Writer", te: "Goosebumps రావాలి.", en: "Goosebumps." },
+];
+
+const takes = [
+  {
+    style: "A quiet threat",
+    tone: "quiet",
+    te: "నువ్వు మందితో వచ్చావ్... నేను నీ టైమ్‌తో వచ్చా.",
+    en: "You came with men. I came with your time.",
+  },
+  {
+    style: "A twist of words",
+    tone: "level",
+    te: "భయపడటం నాకు రాదు... భయపెట్టడం నీకు చేతకాదు!",
+    en: "I don’t know how to fear. You don’t know how to cause it.",
+  },
+  {
+    style: "One for the whistles",
+    tone: "loud",
+    te: "నీ వెనక ఎంతమంది ఉన్నారో లెక్కపెట్టుకో... పడిపోయాక లెక్క నేను చెప్తా!",
+    en: "Count the men behind you. Once they fall, I’ll give you the count.",
+  },
+];
+
+const languages = [
+  {
+    name: "Telugu",
+    lang: "te",
+    parts: [["భయపడటం", " నాకు రాదు... "], ["భయపెట్టడం", " నీకు చేతకాదు!"]],
+    echo: "bhayapadatam, bhayapettadam",
+  },
+  {
+    name: "Hindi",
+    lang: "hi",
+    parts: [["डरना", " मुझे आता नहीं... "], ["डराना", " तुझे आता नहीं!"]],
+    echo: "darna, daraana",
+  },
+  {
+    name: "Tamil",
+    lang: "ta",
+    parts: [["பயப்பட", " எனக்குத் தெரியாது... "], ["பயமுறுத்த", " உனக்குத் தெரியாது!"]],
+    echo: "bayappada, bayamurutha",
+  },
+];
+
+const access = [
+  ["Can’t or would rather not speak", "Type the scene and tap your answers. You get the same takes."],
+  ["Can’t hear the takes", "Every line comes with its text, its meaning and a note on the delivery."],
+  ["Can’t see the screen", "The whole studio is being made to work with a keyboard and a screen reader."],
+];
+
+const tools = [
+  ["Saaras", "hears your scene, even when you mix languages"],
+  ["Sarvam 105B", "asks the questions and writes the lines"],
+  ["Sarvam Prism", "ranks the drafts so you only hear the best"],
+  ["Bulbul", "speaks the questions and performs the takes"],
+];
+
+export default function Home() {
+  return (
+    <>
+      <a className="skip" href="#main">
+        Skip to content
+      </a>
+      <header className="bar">
+        <a className="name" href="#main" aria-label="Asar, top of page">
+          Asar
+        </a>
+        <nav aria-label="Page">
+          <a href="#talk">How it works</a>
+          <a href={repo}>GitHub</a>
+        </nav>
+      </header>
+
+      <main id="main" tabIndex={-1}>
+        <Stage>
+          <div className="offer">
+            <h1 id="title">Describe the moment. Hear the dialogue.</h1>
+            <p>
+              Asar is a dialogue studio for Indian film writers. Tell it your
+              scene in your own language, and it performs original lines back to
+              you. We&rsquo;re building it this week.
+            </p>
+          </div>
+        </Stage>
+
+        <section className="talk" id="talk" aria-labelledby="talk-title">
+          <div className="intro">
+            <h2 id="talk-title">It asks before it writes</h2>
+            <p>
+              Talk the way you would to a co-writer. Asar asks up to three short
+              questions, only about what you left out. In a hurry? Say
+              &ldquo;just write it&rdquo;.
+            </p>
+          </div>
+          <ol className="script">
+            {talk.map((t) => (
+              <li key={t.te} className={t.who === "Asar" ? "asar" : undefined}>
+                <span className="who">{t.who}</span>
+                <p className="said" lang="te">
+                  {t.te}
+                </p>
+                <p className="meaning">{t.en}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section className="takes" aria-labelledby="takes-title">
+          <h2 id="takes-title">Then you get three takes, each with its own attitude</h2>
+          <ul>
+            {takes.map((t) => (
+              <li key={t.te} className={t.tone}>
+                <h3>{t.style}</h3>
+                <p className="spoken" lang="te">
+                  {t.te}
+                </p>
+                <p className="meaning">{t.en}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section className="pushing" aria-labelledby="push-title">
+          <div className="intro">
+            <h2 id="push-title">Close, but not there yet? Push it.</h2>
+            <p>
+              Ask for more and the line itself changes, along with the voice.
+              Move the slider to see one threat grow.
+            </p>
+          </div>
+          <Push />
+        </section>
+
+        <section className="carry" aria-labelledby="carry-title">
+          <div className="intro">
+            <h2 id="carry-title">The punch travels, not just the meaning</h2>
+            <p>
+              This line works because two words echo each other. Asar rewrites it
+              so the echo survives in the next language.
+            </p>
+          </div>
+          <dl>
+            {languages.map((l) => (
+              <div key={l.lang}>
+                <dt>{l.name}</dt>
+                <dd>
+                  <p className="spoken" lang={l.lang}>
+                    {l.parts.map(([word, rest]) => (
+                      <span key={word}>
+                        <mark>{word}</mark>
+                        {rest}
+                      </span>
+                    ))}
+                  </p>
+                  <p className="meaning">The echo: {l.echo}</p>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+
+        <section className="access" aria-labelledby="access-title">
+          <h2 id="access-title">You don&rsquo;t need a voice to direct one</h2>
+          <dl>
+            {access.map(([who, what]) => (
+              <div key={who}>
+                <dt>{who}</dt>
+                <dd>{what}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+
+        <section className="build" aria-labelledby="build-title">
+          <div className="intro">
+            <h2 id="build-title">Being built this week, in the open</h2>
+            <p>
+              Asar is an entry in Sarvam&rsquo;s Year-End Hackathon, 25 to 29
+              December 2026. The studio isn&rsquo;t ready to use yet. This page
+              shows what it will do, with sample lines written by hand.
+            </p>
+            <a className="button" href={repo}>
+              Follow the build on GitHub
+            </a>
+          </div>
+          <div>
+            <h3>The Sarvam models planned for it</h3>
+            <ul>
+              {tools.map(([name, job]) => (
+                <li key={name}>
+                  <strong>{name}</strong> {job}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      </main>
+
+      <footer>
+        <p>
+          Asar means &ldquo;impact&rdquo; in Hindi and Urdu. Made by{" "}
+          <a href="https://github.com/LuckysHorizon">LuckysHorizon</a>. An
+          independent project, not a Sarvam product.
+        </p>
+      </footer>
+    </>
+  );
+}
