@@ -70,6 +70,10 @@ export type Take = z.infer<typeof take>;
 export const draft = take.pick({ language: true, speaker: true, technique: true, text: true, signature: true });
 export type Draft = z.infer<typeof draft>;
 
+/** Ways to change a line. "carry" takes it to another language. */
+export const changes = ["intense", "shorter", "local", "surprising", "carry"] as const;
+export type Change = (typeof changes)[number];
+
 export type Question = { ask: string; choices: string[]; language: Language; signature: string };
 
 /** What /api/takes sends, one JSON object per line. */

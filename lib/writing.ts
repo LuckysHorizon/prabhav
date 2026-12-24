@@ -71,7 +71,7 @@ ${story(input)}
 """`;
 
 /** Removes drafts that are broken in ways code can see. Returns why, for our own tests. */
-export function check(draft: Line, language: Language): string | null {
+export function check(draft: { text: string }, language: Language): string | null {
   const text = draft.text.trim();
   const words = text.split(/\s+/).filter((w) => /\p{L}/u.test(w));
   if (/[<>[\]{}*_#]/.test(text)) return "markup";
@@ -185,7 +185,7 @@ export function split(text: string): string[] {
 const director = `You direct actors for Indian cinema. You get finished lines, split into numbered beats. Decide how the actor plays each one. The audience must feel it, so never settle for someone calmly reading.
 
 For each line:
-- meaning: natural spoken English that keeps the punch, not a word-for-word gloss.
+- meaning: the WHOLE line, every beat of it, in natural spoken English that keeps the punch. Not a word-for-word gloss.
 - delivery: held (power kept under control, slow and low), open (natural), rush (the words tumble out).
 - note: one short instruction to the actor in plain English, at most 12 words, about intention rather than volume.
 
@@ -215,14 +215,14 @@ const words = (text: string) => text.normalize("NFC").replace(/[^\p{L}\p{M}\p{N}
 export const actable = (text: string, acted?: string) =>
   acted && words(acted) === words(text) && !/[<>[\]{}]/.test(acted) && acted.length <= text.length + 40 ? acted.trim() : text;
 
-export async function direct(scene: string, lines: { text: string }[], meter: Meter) {
+export async function direct(scene: string, lines: { text: string }[], meter: Meter, extra = "") {
   const beats = lines.map((l) => split(l.text));
   let result: z.infer<typeof direction> | undefined;
   try {
     result = await ask({
       name: "direct", model: "deepseekv4.1-flash-1017-interactive", system: director, shape: direction,
       user: `Scene:\n"""\n${scene}\n"""\n\n${lines.map((_, i) =>
-        `Line ${i + 1}\n${beats[i].map((b, n) => `  beat ${n + 1}: ${b}`).join("\n")}`).join("\n\n")}`,
+        `Line ${i + 1}\n${beats[i].map((b, n) => `  beat ${n + 1}: ${b}`).join("\n")}`).join("\n\n")}${extra && `\n\n${extra}`}`,
       maxTokens: 1800, temperature: 0.5, meter,
     });
   } catch { /* Fall through to a plain, controlled delivery. */ }

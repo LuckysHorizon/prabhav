@@ -145,6 +145,14 @@
 .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin-top: 1.4rem; }
 .play { min-width: 8.5rem; }
 
+.change { display: grid; gap: 0.75rem; margin-top: 1.75rem; padding: 1.1rem 1.25rem; border-radius: 20px; background: var(--mist); }
+.change-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.change-row > span:first-child { flex: 0 0 6.5rem; font-weight: 500; }
+.change .tool { background: var(--paper); border-color: var(--line); }
+.change .tool:hover { background: var(--tint); }
+.change .tool[aria-current] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.change .message { margin: 0; }
+
 /* The type performs the line */
 .beat { font-weight: 500; transition: color 260ms; }
 .beat[data-emotion="cold"] { font-weight: 420; font-stretch: 88%; }
@@ -168,4 +176,5 @@
   .setup .options { flex-wrap: wrap; justify-content: center; }
   .go { width: 100%; margin-left: 0 !important; }
   .results .sheet { padding-inline: 1.1rem; }
+  .change-row > span:first-child { flex-basis: 100%; }
 }

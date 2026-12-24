@@ -18,7 +18,7 @@ It gets harder across languages. Many great lines depend on how words echo each 
 
 ## What Prabhav does
 
-Working today: steps 1 to 4 below, in Telugu, Hindi, Tamil and Indian English. The rest is being added this week.
+Working today: steps 1 to 6 below, in Telugu, Hindi, Tamil and Indian English. The pitch video is being added this week.
 
 1. **Listen.** Describe the scene by voice or text, for example in Telugu mixed with English. Or scan a script page from a photo or PDF.
 2. **Ask.** Prabhav asks up to three questions, only about what is missing. You can skip them.
@@ -123,7 +123,7 @@ Then open http://localhost:3000. The landing page needs no API key; the studio d
 - [x] Scan a script page
 - [x] Talk, and answer questions
 - [x] An actor's own voice, with permission
-- [ ] Push a take, and carry it to another language
+- [x] Push a take, and carry it to another language
 - [ ] Usage limits, then open the public studio
 - [ ] Pitch video
 - [ ] Accessibility review and demo

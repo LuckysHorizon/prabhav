@@ -13,6 +13,7 @@ const { compose } = await import("../lib/compose.ts");
 const { agrees, invite, readTicket } = await import("../lib/consent.ts");
 const { pieces } = await import("../lib/hear.ts");
 const { isOurQuestion } = await import("../lib/talk.ts");
+const { choose } = await import("../lib/rework.ts");
 const { voices } = await import("../lib/voices.ts");
 
 const draft = (text: string) => ({ technique: "image" as const, text });
@@ -225,4 +226,12 @@ test("long speech is cut in a pause, and nothing is lost", () => {
   assert.equal(parts.length, 2);
   assert.ok(Buffer.concat(parts).equals(sound));
   assert.ok(Math.abs(parts[0].length / 48000 - 24.2) < 0.3);
+});
+
+test("a changed line must pass the checks and really be new", () => {
+  const old = "నేను ఏడవను అని చెప్పాను.";
+  assert.equal(choose(["not telugu", "బస్ కదిలాక చూడు.", "ఊరు నీకోసం ఉంటుంది."], 0, old, "te-IN"), "బస్ కదిలాక చూడు.");
+  assert.equal(choose(["బస్ కదిలాక చూడు.", "ఊరు నీకోసం ఉంటుంది."], 1, old, "te-IN"), "ఊరు నీకోసం ఉంటుంది.");
+  assert.equal(choose([old], 0, old, "te-IN"), undefined);
+  assert.equal(choose([], 7, old, "te-IN"), undefined);
 });

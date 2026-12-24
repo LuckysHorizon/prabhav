@@ -9,7 +9,8 @@ import { quiet } from "./record.ts";
 import { useScanner, type Picked } from "./scan.tsx";
 import { Speak } from "./speak.tsx";
 import { explain, follow } from "./stream.ts";
-import { TakeView, type Voice } from "./take.tsx";
+import type { Voice } from "./take.tsx";
+import { Versions } from "./versions.tsx";
 
 type Scene = Omit<SceneInput, "answers">;
 
@@ -280,7 +281,7 @@ function Results({ result, actor, onActor }: {
           <p className="message" role="status">{notice}</p>
           <ol className="take-list">
             {result.takes.map((t, i) => (
-              <li key={t.id}><TakeView take={t} voice={voice} ready={i <= made} onPlay={() => setMade((n) => Math.max(n, i + 1))} /></li>
+              <li key={t.id}><Versions first={t} scene={result.input.scene} voice={voice} ready={i <= made} onPlay={() => setMade((n) => Math.max(n, i + 1))} /></li>
             ))}
           </ol>
           {result.more.length > 0 && <More result={result} voice={voice} />}
@@ -320,7 +321,7 @@ function More({ result, voice }: { result: Result; voice: Voice }) {
       {error && <p className="problem" role="alert">{error} <button type="button" className="tool" onClick={open}>Try again</button></p>}
       <ol className="take-list small">
         {takes
-          ? takes.map((t) => <li key={t.id}><TakeView take={t} voice={voice} /></li>)
+          ? takes.map((t) => <li key={t.id}><Versions first={t} scene={result.input.scene} voice={voice} /></li>)
           : result.more.map((d) => <li key={d.signature}><p className="line" lang={languages[d.language].html}>{d.text}</p></li>)}
       </ol>
       <span className="hidden" role="status">{takes ? "The lines are ready to play" : ""}</span>
