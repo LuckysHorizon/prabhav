@@ -29,7 +29,7 @@ for (const r of results) {
   console.log(`\n=== ${r.id}  ${(r.ms / 1000).toFixed(1)}s`);
   if ("error" in r) { console.log(r.error); continue; }
   console.log(`Rs ${r.rupees.toFixed(3)}  ${r.calls.map((c) => `${c.name} ${c.ms}ms`).join(", ")}`);
-  for (const t of r.takes) console.log(`* [${t.technique}] ${t.text}\n    ${t.meaning}\n    ${t.note} | ${t.beats.map((b) => `${b.emotion}/${b.pace}/${b.sound}`).join(" > ")}`);
+  for (const t of r.takes) console.log(`* [${t.technique}] ${t.text}\n    ${t.meaning}\n    ${t.note} | ${t.beats.map((b) => `${b.emotion}/${b.sound}: ${b.acted}`).join(" > ")} | ${t.delivery}`);
   if (!brief) for (const { draft, total } of r.ranked.filter((x) => !r.takes.some((t) => t.text === x.draft.text))) console.log(`  - ${total.toFixed(2)} [${draft.technique}] ${draft.text} (${draft.meaning})`);
   for (const x of r.rejected) console.log(`  x ${x.why}: ${x.text}`);
 }

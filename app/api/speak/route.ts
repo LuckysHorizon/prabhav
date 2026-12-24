@@ -21,7 +21,7 @@ export async function POST(request: Request) {
     if (!voices[line.language][line.speaker].some((v) => v.id === voice)) return problem("That voice isn't available.", 400);
 
     const meter = new Meter();
-    const result = await perform(line.beats, voice, line.language, meter);
+    const result = await perform(line, voice, meter);
     console.log(JSON.stringify({ event: "speak", language: line.language, backup: result.usedBackup, rupees: Number(meter.rupees.toFixed(3)), ms: Math.max(...meter.calls.map((c) => c.ms)) }));
     return new Response(new Uint8Array(result.audio), {
       headers: {

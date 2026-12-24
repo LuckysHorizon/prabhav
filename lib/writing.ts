@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { ask, chat, score, SarvamError, type Meter } from "./sarvam.ts";
 import {
-  emotions, languages, paces, sounds, techniqueIds, techniques,
+  emotions, languages, deliveries, sounds, techniqueIds, techniques,
   type Beat, type Language, type SceneInput, type Technique,
 } from "./types.ts";
 
@@ -177,24 +177,36 @@ export function split(text: string): string[] {
   return joined.length > 4 ? [...joined.slice(0, 3), joined.slice(3).join(" ")] : joined;
 }
 
-const director = `You direct actors for Indian cinema. For each line you get numbered beats. Decide how each beat is performed.
+const director = `You direct actors for Indian cinema. You get finished lines, split into numbered beats. Decide how the actor plays each one. The audience must feel it, so never settle for someone calmly reading.
 
-- emotion: cold (flat, controlled), warm (gentle, close), joyful, sad, angry, afraid, unsure, whisper, shout.
-- cold and warm are very quiet choices. The others can clearly be heard. Unless restraint is the whole point, give at least one beat a feeling the audience will hear.
-- Contrast between beats is powerful: a whisper before anger, a joke before grief. Use shout for one beat at most.
-- The lines are alternative takes of one moment. Make their performances clearly different from each other.
-- sound: none almost always. laugh, cry or sigh only where the scene truly needs it. It is heard before the beat.
-- pace: slow for weight, fast for panic or joy.
+For each line:
+- delivery: held (power kept under control, slow and low), open (natural), rush (the words tumble out).
 - note: one short instruction to the actor in plain English, at most 12 words, about intention rather than volume.
 
+For each beat:
+- emotion: cold (menace under control), warm (loving, close), joyful, sad, angry, afraid, unsure, whisper, shout.
+- A line is one breath of one person. Give it one main feeling with at most ONE turn, and make the turn mean something: grief that breaks into anger, a whisper that becomes a threat, a joke that turns cold. Keep the same emotion on neighbouring beats unless that is the turn.
+- Plain sad for a whole line sounds flat. Let grief turn to anger, fear or a whisper, unless the line is very short.
+- Use shout only when the character would truly lose control.
+- sound: none almost always. laugh, cry or sigh only where this person could not help it. It is heard before the beat.
+- acted: the beat again with EXACTLY the same words in the same order, but punctuated for performance. The voice obeys punctuation: a comma is a short breath, ... is a hesitation, ! adds force, ? lifts. Put a pause just before the word that hurts. Use ... at most twice in a whole line, or it sounds broken instead of dangerous. Do not end every beat the same way. Never add, drop or change a word.
+
+The lines are alternative takes of one moment. Make their performances clearly different from each other: across them use at least three different emotions and two different deliveries.
 Return every line and every beat, in order.`;
 
 const direction = z.object({
   lines: z.array(z.object({
     note: z.string(),
-    beats: z.array(z.object({ emotion: z.enum(emotions), sound: z.enum(sounds), pace: z.enum(paces) })),
+    delivery: z.enum(deliveries),
+    beats: z.array(z.object({ emotion: z.enum(emotions), sound: z.enum(sounds), acted: z.string() })),
   })),
 });
+
+const words = (text: string) => text.normalize("NFC").replace(/[^\p{L}\p{M}\p{N}]+/gu, " ").trim();
+
+/** The director may change punctuation only. Anything else, and the written beat is spoken. */
+export const actable = (text: string, acted?: string) =>
+  acted && words(acted) === words(text) && !/[<>[\]{}]/.test(acted) && acted.length <= text.length + 40 ? acted.trim() : text;
 
 export async function direct(scene: string, lines: { text: string; meaning: string }[], meter: Meter) {
   const beats = lines.map((l) => split(l.text));
@@ -204,16 +216,20 @@ export async function direct(scene: string, lines: { text: string; meaning: stri
       name: "direct", model: "deepseekv4.1-flash-1017-interactive", system: director, shape: direction,
       user: `Scene:\n"""\n${scene}\n"""\n\n${lines.map((l, i) =>
         `Line ${i + 1} (${l.meaning})\n${beats[i].map((b, n) => `  beat ${n + 1}: ${b}`).join("\n")}`).join("\n\n")}`,
-      maxTokens: 1200, temperature: 0.4, meter,
+      maxTokens: 1800, temperature: 0.5, meter,
     });
   } catch { /* Fall through to a plain, controlled delivery. */ }
-  return beats.map((parts, i) => ({
-    note: result?.lines[i]?.note.slice(0, 200) ?? "Quiet and certain. Let the last word land.",
-    beats: parts.map((text, n): Beat => ({
-      text,
-      ...(result?.lines[i]?.beats[n] ?? { emotion: "cold" as const, sound: "none" as const, pace: "normal" as const }),
-    })),
-  }));
+  return beats.map((parts, i) => {
+    const line = result?.lines[i];
+    return {
+      note: line?.note.slice(0, 200) ?? "Say it to one person, and mean it.",
+      delivery: line?.delivery ?? ("open" as const),
+      beats: parts.map((text, n): Beat => {
+        const b = line?.beats[n];
+        return { text, acted: actable(text, b?.acted), emotion: b?.emotion ?? "warm", sound: b?.sound ?? "none" };
+      }),
+    };
+  });
 }
 
 export type Progress = "writing" | "choosing" | "directing";

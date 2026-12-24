@@ -25,7 +25,8 @@ export class Meter {
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-export async function call(path: string, body: unknown, timeout = 60_000): Promise<unknown> {
+/** Sends a POST, or a GET when there is no body. */
+export async function call(path: string, body?: unknown, timeout = 60_000): Promise<unknown> {
   const key = process.env.SARVAM_API_KEY?.trim();
   if (!key) throw new SarvamError("setup");
   const form = body instanceof FormData;
@@ -34,12 +35,12 @@ export async function call(path: string, body: unknown, timeout = 60_000): Promi
     let response: Response | undefined;
     try {
       response = await fetch(base + path, {
-        method: "POST",
+        method: body === undefined ? "GET" : "POST",
         headers: {
           "api-subscription-key": key,
-          ...(form ? {} : { "Content-Type": "application/json" }),
+          ...(form || body === undefined ? {} : { "Content-Type": "application/json" }),
         },
-        body: form ? body : JSON.stringify(body),
+        body: form ? body : body === undefined ? undefined : JSON.stringify(body),
         signal: AbortSignal.timeout(timeout),
       });
     } catch {

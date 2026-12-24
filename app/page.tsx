@@ -80,7 +80,7 @@ const access = [
 const tools = [
   ["Saaras", "will hear your scene, even when you mix languages"],
   ["Sarvam 105B", "will ask what your scene leaves out"],
-  ["Document AI", "will read a script page from a photo or PDF"],
+  ["Document AI", "reads a script page from a photo or PDF"],
   ["Token Factory", "runs the open model that writes and directs the lines"],
   ["Sarvam Prism", "ranks the drafts so you only hear the best"],
   ["Bulbul", "performs the takes"],
@@ -208,7 +208,7 @@ export default function Home() {
             <h2 id="build-title">Being built this week, in the open</h2>
             <p>
               Prabhav is an entry in Sarvam&rsquo;s Year-End Hackathon, 25 to 29
-              December 2026. {open ? "You can already type a scene and hear three takes. Talking, pushing a take and changing language come next." : "The studio isn’t open yet."}{" "}
+              December 2026. {open ? "You can already type a scene or scan a script page, and hear three takes. Talking, pushing a take and changing language come next." : "The studio isn’t open yet."}{" "}
               The sample lines on this page were written by hand.
             </p>
             <a className="button" href={repo}>

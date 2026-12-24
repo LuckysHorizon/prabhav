@@ -30,13 +30,16 @@ export const emotions = ["cold", "warm", "joyful", "sad", "angry", "afraid", "un
 export type Emotion = (typeof emotions)[number];
 
 export const sounds = ["none", "laugh", "cry", "sigh"] as const;
-export const paces = ["slow", "normal", "fast"] as const;
+/** How the whole line is played: held back, natural, or tumbling out. */
+export const deliveries = ["held", "open", "rush"] as const;
+export type Delivery = (typeof deliveries)[number];
 
 export const beat = z.object({
   text: z.string().min(1).max(300),
+  /** The same words, punctuated for the actor. */
+  acted: z.string().min(1).max(340),
   emotion: z.enum(emotions),
   sound: z.enum(sounds),
-  pace: z.enum(paces),
 });
 export type Beat = z.infer<typeof beat>;
 
@@ -55,6 +58,7 @@ export const take = z.object({
   text: z.string().min(1).max(400),
   meaning: z.string().max(600),
   note: z.string().max(300),
+  delivery: z.enum(deliveries),
   beats: z.array(beat).min(1).max(8),
   signature: z.string().max(100),
 });
@@ -65,3 +69,15 @@ export type TakesEvent =
   | { step: "writing" | "choosing" | "directing" }
   | { takes: Take[]; more: Take[] }
   | { error: string };
+
+export type ScannedScene = {
+  title: string;
+  /** Who is there and what happens, in the script's own language. */
+  story: string;
+  people: { name: string; who: "man" | "woman" | "unknown" }[];
+  lines: { by: string; text: string }[];
+};
+export type Scan = { language: Language; scenes: ScannedScene[]; text: string; pages: number; skipped: number };
+
+/** What /api/scan sends, one JSON object per line. */
+export type ScanEvent = { step: "reading" | "finding" } | { scan: Scan } | { error: string };

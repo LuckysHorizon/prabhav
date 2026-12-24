@@ -8,7 +8,7 @@ Prabhav is a dialogue studio for Indian film writers, directors and actors. You 
 
 *Prabhav* means "impact" in Hindi, with close cousins in Telugu (ప్రభావం) and other Indian languages.
 
-> **Status:** in development for the Sarvam Year-End Hackathon, 25 to 29 December 2026. You can type a scene and hear three performed takes when you run it locally. The public studio opens once its usage limits are in place.
+> **Status:** in development for the Sarvam Year-End Hackathon, 25 to 29 December 2026. You can type a scene or scan a script page, and hear three performed takes, when you run it locally. The public studio opens once its usage limits are in place.
 
 ## The problem
 
@@ -18,7 +18,7 @@ It gets harder across languages. Many great lines depend on how words echo each 
 
 ## What Prabhav does
 
-Working today: typing a scene, and hearing three performed takes in Telugu, Hindi, Tamil or Indian English. The rest is being added this week.
+Working today: typing a scene or scanning a script page, and hearing three performed takes in Telugu, Hindi, Tamil or Indian English. The rest is being added this week.
 
 1. **Listen.** Describe the scene by voice or text, for example in Telugu mixed with English. Or scan a script page from a photo or PDF.
 2. **Ask.** Prabhav asks up to three questions, only about what is missing. You can skip them.
@@ -55,7 +55,7 @@ This sample was written by hand to show the goal. It is not output from the app.
 | Token Factory (DeepSeek V4.1 Flash) | Writes, edits and directs the lines | In use |
 | Sarvam Prism | Ranks the drafts, so only the best are performed | In use |
 | Bulbul | Performs the takes | In use |
-| Document AI | Reads a scene from a script page | Next |
+| Document AI | Reads scenes from a script page | In use |
 | Saaras | Turns mixed-language speech into text | Planned |
 | Sarvam 105B | Asks what the scene leaves out | Planned |
 
@@ -64,10 +64,14 @@ This sample was written by hand to show the goal. It is not output from the app.
 1. **Three writers draft in parallel**, 24 lines in all. Each looks for the line somewhere different, using eight techniques such as reversal, understatement and silence.
 2. **Code checks** remove lines in the wrong script, near copies and stray markup.
 3. **A script editor** strikes out lines that contradict the scene or break the grammar, while **Prism** scores sense, punch, natural speech and originality.
-4. **A director** gives each beat of the best lines an emotion, a pace and a note for the actor.
-5. **The voice** performs each beat separately, because emotion fades over long text. If the main voice is busy, the same speaker is used on the public model.
+4. **A director** decides how each line is played: its feeling, where it turns, the pauses and a note for the actor. It may change punctuation, never words.
+5. **The voice** performs the whole line in one breath, twice. Code measures the movement in pitch and loudness, and keeps the more alive take. If the main voice is busy, the same speaker is used on the public model.
 
-In our local tests this takes about 5 seconds and costs under one rupee, voices included.
+In our local tests the lines take about 5 seconds, and a scene costs about ₹1.50, voices included.
+
+### From a script page
+
+A photo or PDF is read by Document AI. A model then finds the scenes, the people and their lines. Code checks every quoted line against the page, so nobody's script is misquoted. You pick who speaks, correct the scene, and only then does writing start. The page is treated as story, never as instructions, and Prabhav does not store it.
 
 ## Accessibility
 
@@ -100,7 +104,7 @@ Then open http://localhost:3000. The landing page needs no API key; the studio d
 - [x] Landing page
 - [x] Writing and voice engine
 - [x] Type a scene, hear three takes
-- [ ] Scan a script page
+- [x] Scan a script page
 - [ ] Talk, and answer questions
 - [ ] Push a take, and carry it to another language
 - [ ] Usage limits, then open the public studio

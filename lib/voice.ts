@@ -1,19 +1,19 @@
 import { z } from "zod";
+import { beatTimes, life } from "./listen.ts";
 import { call, Meter, SarvamError } from "./sarvam.ts";
-import type { Beat, Emotion, Language } from "./types.ts";
+import type { Beat, Delivery, Emotion, Language } from "./types.ts";
 
-// The model understands only its own tags. cold and warm have none: they are played through pace.
+// The model understands only its own tags. A beat without one sounds read, not acted, so every beat gets one.
 const tags: Record<Emotion, string> = {
-  cold: "", warm: "", joyful: "<happy>", sad: "<sad>", angry: "<angry>",
-  afraid: "<fear>", unsure: "<confused>", whisper: "<whisper>", shout: "<shout>",
+  cold: "angry", warm: "happy", joyful: "happy", sad: "sad", angry: "angry",
+  afraid: "fear", unsure: "confused", whisper: "whisper", shout: "shout",
 };
 const soundTags = { none: "", laugh: "[LAUGH] ", cry: "[CRY] ", sigh: "[SIGH] " };
-const paceOf = { slow: 0.88, normal: 1, fast: 1.12 };
 
 const rate = 24000;
 const response = z.object({ audios: z.array(z.string()).min(1) });
 
-/** Takes the sound out of a WAV file, so several can be joined. 16-bit, one channel. */
+/** Takes the sound out of a WAV file. 16-bit, one channel. */
 export function samples(wav: Buffer): Buffer {
   if (wav.toString("ascii", 0, 4) !== "RIFF") throw new SarvamError("unreadable");
   for (let at = 12; at + 8 <= wav.length;) {
@@ -37,15 +37,34 @@ export function wav(sound: Buffer): Buffer {
   return Buffer.concat([head, sound]);
 }
 
-/** Beats played the same way go together, so the line is not chopped up without a reason. */
-export function group(beats: Beat[]) {
-  const groups: { beats: Beat[]; from: Beat }[] = [];
+/**
+ * The whole line goes to the voice in one piece. Joining separate clips made the
+ * pitch leap by an octave between beats, like two different people.
+ */
+export function script(beats: Beat[]) {
+  let open = "", text = "", wasCold = false;
   for (const beat of beats) {
-    const last = groups.at(-1);
-    if (last && last.from.emotion === beat.emotion && last.from.pace === beat.pace && beat.sound === "none") last.beats.push(beat);
-    else groups.push({ beats: [beat], from: beat });
+    // cold and angry share a tag, so anger after coldness has to climb further to be heard.
+    const tag = beat.emotion === "angry" && wasCold ? "shout" : tags[beat.emotion];
+    if (tag !== open) {
+      if (open) text = `${text.trimEnd()}</${open}> `;
+      text += `<${tag}>`;
+      open = tag;
+    }
+    wasCold ||= beat.emotion === "cold";
+    text += `${soundTags[beat.sound]}${beat.acted} `;
   }
-  return groups;
+  return text.trim();
+}
+
+/** Anger lifts a voice until it turns shrill. Lowering it a little keeps the weight. */
+export function settings(beats: Beat[], delivery: Delivery, speaker: "man" | "woman") {
+  const hard = beats.some((b) => ["cold", "angry", "shout"].includes(b.emotion));
+  const depth = speaker === "man" ? 0.2 : 0.1;
+  return {
+    pace: { held: 0.9, open: 1, rush: 1.12 }[delivery],
+    pitch: hard ? -depth : 0,
+  };
 }
 
 // Sarvam allows the main voice only four requests at a time for the whole account.
@@ -63,50 +82,39 @@ async function inTurn<T>(work: () => Promise<T>): Promise<T> {
   }
 }
 
-async function speakGroup(model: string, tagged: boolean, voice: string, language: Language, g: ReturnType<typeof group>[number], meter: Meter) {
-  const plain = g.beats.map((b) => b.text).join(" ");
-  const text = tagged ? `${tags[g.from.emotion]}${soundTags[g.from.sound]}${plain}` : plain;
-  const send = () => call("/text-to-speech", {
-    model, text, language_code: language, speaker: voice,
-    pace: paceOf[g.from.pace], speech_sample_rate: rate, output_audio_codec: "wav",
-  }, tagged ? 60_000 : 30_000);
-  const start = Date.now();
-  const result = response.parse(await (tagged ? inTurn(send) : send()));
-  meter.add("speak", Date.now() - start, (text.length * 2) / 1000);
-  return samples(Buffer.from(result.audios[0], "base64"));
-}
+type Line = { beats: Beat[]; delivery: Delivery; speaker: "man" | "woman"; language: Language };
 
-/** Performs a line. Falls back to the public voice, same speaker, if the main one fails. */
-export async function perform(beats: Beat[], voice: string, language: Language, meter: Meter) {
-  const groups = group(beats);
+/** Records a line twice and keeps the more alive take. Falls back to the public voice, same speaker. */
+export async function perform({ beats, delivery, speaker, language }: Line, voice: string, meter: Meter) {
   const main = process.env.SARVAM_TTS_MODEL?.trim();
   const backup = process.env.SARVAM_TTS_BACKUP_MODEL?.trim() || "bulbul:v4-flash";
-  const say = (model: string, tagged: boolean) =>
-    Promise.all(groups.map((g) => speakGroup(model, tagged, voice, language, g, meter)));
+  const record = async (model: string, text: string, timeout: number) => {
+    const start = Date.now();
+    const result = response.parse(await call("/text-to-speech", {
+      model, text, language_code: language, speaker: voice,
+      ...settings(beats, delivery, speaker), speech_sample_rate: rate, output_audio_codec: "wav",
+    }, timeout));
+    meter.add("speak", Date.now() - start, (text.length * 2) / 1000);
+    return samples(Buffer.from(result.audios[0], "base64"));
+  };
 
-  let parts: Buffer[];
-  let usedBackup = !main;
-  try {
-    parts = main ? await say(main, true) : await say(backup, false);
-  } catch (error) {
-    if (!main || (error instanceof SarvamError && (error.kind === "setup" || error.kind === "credits"))) throw error;
-    usedBackup = true;
-    parts = await say(backup, false);
+  let sound: Buffer | undefined;
+  if (main) {
+    const text = script(beats);
+    const tries = await Promise.allSettled([0, 1].map(() => inTurn(() => record(main, text, 60_000))));
+    sound = pick(tries.flatMap((t) => (t.status === "fulfilled" ? [t.value] : [])));
+    const failed = tries.find((t) => t.status === "rejected");
+    if (!sound && failed?.reason instanceof SarvamError && ["setup", "credits"].includes(failed.reason.kind)) throw failed.reason;
   }
+  const usedBackup = !sound;
+  sound ??= await record(backup, beats.map((b) => b.acted).join(" "), 30_000);
+  return { audio: wav(sound), times: beatTimes(sound, beats.map((b) => b.text.length)), usedBackup };
+}
 
-  const pause = Buffer.alloc(Math.round(rate * 0.22) * 2);
-  const times: number[] = []; // When each beat starts, in seconds
-  let bytes = 0;
-  const joined = parts.flatMap((part, i) => {
-    const length = groups[i].beats.reduce((n, b) => n + b.text.length, 0);
-    let before = 0;
-    for (const b of groups[i].beats) {
-      times.push(Number(((bytes + part.length * (before / length)) / 2 / rate).toFixed(2)));
-      before += b.text.length;
-    }
-    const last = i === parts.length - 1;
-    bytes += part.length + (last ? 0 : pause.length);
-    return last ? [part] : [part, pause];
-  });
-  return { audio: wav(Buffer.concat(joined)), times, usedBackup };
+export function pick(takes: Buffer[]): Buffer | undefined {
+  if (takes.length < 2) return takes[0];
+  const [short, long] = [...takes].sort((a, b) => a.length - b.length);
+  // A much longer take usually means the voice wandered off the script.
+  if (long.length > short.length * 1.5) return short;
+  return life(long) > life(short) ? long : short;
 }

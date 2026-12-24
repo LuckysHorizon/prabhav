@@ -2,7 +2,7 @@
 .studio > .glow { height: 44rem; inset: -20rem -25% auto; }
 .studio main { padding: clamp(6.5rem, 14vh, 9rem) var(--gutter) 0; max-width: 78rem; margin-inline: auto; }
 .studio textarea, .studio select, .studio button { font: inherit; color: inherit; }
-.studio textarea, .beat, .options span { font-family: var(--font-latin), var(--font-telugu), var(--font-devanagari), var(--font-tamil), sans-serif; }
+.studio textarea, .beat, .options span, .found { font-family: var(--font-latin), var(--font-telugu), var(--font-devanagari), var(--font-tamil), sans-serif; }
 .hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .opening { max-width: 46rem; margin-inline: auto; }
@@ -17,7 +17,30 @@
 .opening textarea:focus-visible { outline-offset: 2px; border-radius: 20px; }
 .opening textarea[aria-invalid="true"] { border: 2px solid #b3261e; }
 
-.tries { margin-top: 1.25rem; }
+.message { margin-top: 0.75rem; font-weight: 600; }
+.message:empty { display: none; }
+.scan { margin-top: 1rem; }
+.scan-button {
+  display: inline-flex; align-items: center; gap: 0.6rem; min-height: 52px; padding: 0 1.4rem; cursor: pointer;
+  background: var(--paper); border: 1.5px solid var(--ink); border-radius: 99px; font-weight: 600; transition: background-color 160ms;
+}
+.scan-button:hover { background: #eef1ff; }
+.scan-button[aria-disabled="true"] { cursor: progress; }
+.scan-button svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.hint { margin-top: 0.6rem; max-width: 36rem; color: var(--slate); }
+.studio section.found { max-width: none; margin-top: 1.75rem; padding: 0 0 0 1.4rem; border-left: 3px solid var(--saffron); }
+.found h2 { font-size: 1.5rem; scroll-margin-top: 2rem; }
+.found h2:focus { outline: none; }
+.found ol { display: grid; gap: 2.25rem; margin-top: 1.25rem; }
+.found h3 { font-size: 1.2rem; }
+.found ol > li > p { margin-top: 0.4rem; }
+.who { margin-top: 0.9rem; }
+.who ul { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
+.found summary { min-height: 44px; display: inline-flex; align-items: center; margin-top: 0.4rem; cursor: pointer; text-decoration: underline; text-underline-offset: 0.2em; }
+.page-lines { display: grid; gap: 1.1rem; }
+.page-lines p { margin-bottom: 0.5rem; }
+
+.tries { margin-top: 1.75rem; }
 .tries ul { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.6rem; }
 .quiet-button {
   min-height: 44px; padding: 0 1.1rem; border-radius: 99px; cursor: pointer;

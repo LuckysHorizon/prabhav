@@ -1,0 +1,85 @@
+/** Simple measurements of a recording, so we can choose between takes. 16-bit, one channel, 24 kHz. */
+
+const rate = 8000; // Enough for pitch, and nine times less work.
+
+function thin(sound: Buffer) {
+  const out = new Float32Array(Math.floor(sound.length / 6));
+  for (let i = 0; i < out.length; i++) {
+    out[i] = (sound.readInt16LE(i * 6) + sound.readInt16LE(i * 6 + 2) + sound.readInt16LE(i * 6 + 4)) / 98304;
+  }
+  return out;
+}
+
+const spread = (values: number[]) => {
+  const mean = values.reduce((a, b) => a + b, 0) / values.length;
+  return Math.sqrt(values.reduce((a, b) => a + (b - mean) ** 2, 0) / values.length);
+};
+const at = (sorted: number[], part: number) => sorted[Math.floor((sorted.length - 1) * part)] ?? 0;
+
+/** Higher means more movement in pitch and loudness. Flat, robotic speech has little of either. */
+export function life(sound: Buffer) {
+  const x = thin(sound);
+  const size = 320, step = 160, low = 18, high = 123; // Pitch from 65 to 440 Hz
+  const levels: number[] = [], pitches: number[] = [];
+  for (let start = 0; start + size + high < x.length; start += step) {
+    let energy = 0;
+    for (let i = 0; i < size; i++) energy += x[start + i] ** 2;
+    const level = 10 * Math.log10(energy / size + 1e-9);
+    if (level < -48) continue;
+    levels.push(level);
+    let best = 0, lag = 0;
+    for (let l = low; l < high; l++) {
+      let product = 0, other = 0;
+      for (let i = 0; i < size; i += 2) {
+        product += x[start + i] * x[start + i + l];
+        other += x[start + i + l] ** 2;
+      }
+      const match = product / Math.sqrt((energy / 2) * other + 1e-12);
+      if (match > best + 0.02) { best = match; lag = l; }
+    }
+    if (best > 0.6) pitches.push(12 * Math.log2(rate / lag));
+  }
+  if (levels.length < 5) return 0;
+  levels.sort((a, b) => a - b);
+  pitches.sort((a, b) => a - b);
+  const middle = at(pitches, 0.5);
+  const near = pitches.filter((p) => Math.abs(p - middle) < 11); // Drops octave mistakes
+  const movement = near.length > 10 ? spread(near) : 0;
+  return movement + (at(levels, 0.95) - at(levels, 0.2)) / 8;
+}
+
+/** Quiet gaps of 0.12 s or more, as [start, end] in seconds. */
+export function gaps(sound: Buffer) {
+  const x = thin(sound), step = 80;
+  const found: [number, number][] = [];
+  let from = -1;
+  for (let start = 0; start + step <= x.length; start += step) {
+    let energy = 0;
+    for (let i = 0; i < step; i++) energy += x[start + i] ** 2;
+    const quiet = energy / step < 1e-5; // -50 dB
+    if (quiet && from < 0) from = start;
+    if (!quiet && from >= 0) {
+      if (start - from >= 0.12 * rate) found.push([from / rate, start / rate]);
+      from = -1;
+    }
+  }
+  return found;
+}
+
+/** When each beat starts. Guessed from its length, then moved to the nearest pause. */
+export function beatTimes(sound: Buffer, lengths: number[]) {
+  const total = sound.length / 48000;
+  const all = lengths.reduce((a, b) => a + b, 0);
+  const pauses = gaps(sound);
+  let before = 0, last = 0;
+  return lengths.map((length, i) => {
+    if (i === 0) { before += length; return 0; }
+    const guess = (before / all) * total;
+    before += length;
+    const near = pauses
+      .filter(([, end]) => end > last + 0.2 && Math.abs(end - guess) < Math.max(0.9, total * 0.18))
+      .sort((a, b) => (b[1] - b[0]) - Math.abs(b[1] - guess) * 0.4 - ((a[1] - a[0]) - Math.abs(a[1] - guess) * 0.4));
+    last = Math.max(last, near[0]?.[1] ?? guess);
+    return Number(last.toFixed(2));
+  });
+}

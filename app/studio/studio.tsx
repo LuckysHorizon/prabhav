@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { languageCodes, languages, type Language, type SceneInput, type Take, type TakesEvent } from "../../lib/types.ts";
 import { voices } from "../../lib/voices.ts";
+import { Scanner, type Picked } from "./scan.tsx";
+import { explain, follow } from "./stream.ts";
 
 const examples: (SceneInput & { name: string })[] = [
   {
@@ -50,6 +52,7 @@ export function Studio() {
   const [speaker, setSpeaker] = useState<"man" | "woman">("man");
   const [step, setStep] = useState<keyof typeof steps | null>(null);
   const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
   const [result, setResult] = useState<{ takes: Take[]; more: Take[] } | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const field = useRef<HTMLTextAreaElement>(null);
@@ -74,6 +77,16 @@ export function Studio() {
     heading.current?.scrollIntoView({ block: "start" });
   }, [result]);
 
+  function fill(picked: Picked) {
+    setScene(picked.scene);
+    setLanguage(picked.language);
+    if (picked.speaker) setSpeaker(picked.speaker);
+    setMessage(picked.message);
+    setError("");
+    field.current?.focus({ preventScroll: true });
+    field.current?.scrollIntoView({ block: "center" });
+  }
+
   async function write(event: React.FormEvent) {
     event.preventDefault();
     if (step) return;
@@ -84,6 +97,7 @@ export function Studio() {
     }
     stopOther?.();
     setError("");
+    setMessage("");
     setResult(null);
     setStep("writing");
     try {
@@ -91,26 +105,14 @@ export function Studio() {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ scene, language, speaker } satisfies SceneInput),
       });
-      if (!response.ok || !response.body) throw new Error((await response.json()).error);
-      const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
-      let text = "", finished = false;
-      for (;;) {
-        const { done, value } = await reader.read();
-        text += value ?? "";
-        const rows = text.split("\n");
-        text = rows.pop() ?? "";
-        for (const row of rows) {
-          const update = JSON.parse(row) as TakesEvent;
-          if ("step" in update) setStep(update.step);
-          else if ("error" in update) throw new Error(update.error);
-          else { setResult(update); finished = true; }
-        }
-        if (done) break;
-      }
+      let finished = false;
+      await follow<TakesEvent>(response, (update) => {
+        if ("step" in update) setStep(update.step);
+        else { setResult(update); finished = true; }
+      });
       if (!finished) throw new Error("The connection dropped. Your scene is safe. Try again.");
     } catch (problem) {
-      const known = problem instanceof Error && !(problem instanceof TypeError) && !(problem instanceof SyntaxError);
-      setError(known ? problem.message : "We couldn't reach Prabhav. Check your connection and try again.");
+      setError(explain(problem));
     } finally {
       setStep(null);
     }
@@ -126,13 +128,15 @@ export function Studio() {
           aria-describedby={error ? "hint problem" : "hint"} aria-invalid={Boolean(error) && scene.trim().length < 8}
           onChange={(e) => setScene(e.target.value)}
         />
+        <p className="message" role="status">{message}</p>
+        <Scanner onPick={fill} />
         <div className="tries">
           <span id="tries">Or start from one of these</span>
           <ul aria-labelledby="tries">
             {examples.map((e) => (
               <li key={e.name}>
                 <button type="button" className="quiet-button" onClick={() => {
-                  setScene(e.scene); setLanguage(e.language); setSpeaker(e.speaker); setError("");
+                  setScene(e.scene); setLanguage(e.language); setSpeaker(e.speaker); setError(""); setMessage("");
                 }}>{e.name}</button>
               </li>
             ))}
@@ -240,6 +244,13 @@ function TakeView({ take, ready = false }: { take: Take; ready?: boolean }) {
     setBeat(-1);
   }
 
+  function again() {
+    cache.current.get(voice)?.then((s) => URL.revokeObjectURL(s.url), () => {});
+    cache.current.delete(voice);
+    stop();
+    play();
+  }
+
   async function play(id = voice) {
     if (stopOther !== stop) stopOther?.();
     stopOther = stop;
@@ -309,6 +320,7 @@ function TakeView({ take, ready = false }: { take: Take; ready?: boolean }) {
             ))}
           </select>
         </label>
+        <button type="button" className="quiet-button" aria-disabled={state === "loading"} onClick={() => { if (state !== "loading") again(); }}>Another take</button>
         <button type="button" className="quiet-button" onClick={copy}>{copied ? "Copied" : "Copy line"}</button>
       </div>
       <p className="problem" role="alert">{error}</p>

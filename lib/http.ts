@@ -30,8 +30,8 @@ export function sameSite(request: Request) {
   return Boolean(origin && host && URL.canParse(origin) && new URL(origin).host === host);
 }
 
-/** Reads a JSON body, but gives up as soon as it is too big. */
-export async function readJson(request: Request, limit = 24_000): Promise<unknown> {
+/** Reads a request body, but gives up as soon as it is too big. */
+export async function readBody(request: Request, limit: number): Promise<Buffer | null> {
   if (!request.body) return null;
   const chunks: Uint8Array[] = [];
   let size = 0;
@@ -40,9 +40,31 @@ export async function readJson(request: Request, limit = 24_000): Promise<unknow
     if (size > limit) return null;
     chunks.push(chunk);
   }
+  return Buffer.concat(chunks);
+}
+
+export async function readJson(request: Request, limit = 24_000): Promise<unknown> {
   try {
-    return JSON.parse(Buffer.concat(chunks).toString("utf8"));
+    return JSON.parse((await readBody(request, limit))?.toString("utf8") ?? "null");
   } catch {
     return null;
   }
+}
+
+/** Sends progress to the browser, one JSON object per line. */
+export function stream<T extends object>(work: (send: (event: T) => void) => Promise<void>) {
+  const encoder = new TextEncoder();
+  return new Response(new ReadableStream({
+    async start(controller) {
+      const send = (event: object) => {
+        try { controller.enqueue(encoder.encode(JSON.stringify(event) + "\n")); } catch { /* The writer left. */ }
+      };
+      try {
+        await work(send);
+      } catch (error) {
+        send({ error: explain(error).message });
+      }
+      try { controller.close(); } catch { /* Already closed. */ }
+    },
+  }), { headers: { "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-store" } });
 }

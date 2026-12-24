@@ -12,7 +12,7 @@ const digest = (t: Omit<Take, "signature">) =>
   createHmac("sha256", secret())
     .update(JSON.stringify([
       "take", t.id, t.language, t.speaker, t.technique, t.text, t.meaning, t.note,
-      t.beats.map((b) => [b.text, b.emotion, b.sound, b.pace]),
+      t.delivery, t.beats.map((b) => [b.text, b.acted, b.emotion, b.sound]),
     ]))
     .digest("base64url");
 
