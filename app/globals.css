@@ -129,7 +129,7 @@ section:not(.stage) { padding: var(--gap) var(--gutter) 0; max-width: 90rem; mar
 .script li { display: grid; gap: 0.1rem 1.5rem; }
 .who { font-weight: 600; }
 .said { font-size: 1.35rem; line-height: 1.55; }
-.asar .who, .asar .said { color: var(--indigo); }
+.prabhav .who, .prabhav .said { color: var(--indigo); }
 
 .takes h2 { max-width: 22ch; }
 .takes ul { margin-top: clamp(2.5rem, 5vw, 4rem); display: grid; gap: clamp(2.75rem, 6vw, 5rem); }

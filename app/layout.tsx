@@ -30,7 +30,7 @@ const tamil = Anek_Tamil({
   preload: false,
 });
 
-const title = "Asar: describe the moment, hear the dialogue";
+const title = "Prabhav: describe the moment, hear the dialogue";
 const description =
   "A dialogue studio for Indian film writers. Describe a scene in your own language and hear original lines performed with emotion.";
 

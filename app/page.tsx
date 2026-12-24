@@ -1,6 +1,6 @@
 import { Push, Stage } from "./stage";
 
-const repo = "https://github.com/LuckysHorizon/asar";
+const repo = "https://github.com/LuckysHorizon/prabhav";
 
 const talk = [
   {
@@ -9,7 +9,7 @@ const talk = [
     en: "An action scene. One hero, twenty villains. I need a punchy dialogue.",
   },
   {
-    who: "Asar",
+    who: "Prabhav",
     te: "ఈ line కి ముందు ఏం జరిగింది?",
     en: "What happened just before this line?",
   },
@@ -19,7 +19,7 @@ const talk = [
     en: "The hero has just beaten the villain’s brother.",
   },
   {
-    who: "Asar",
+    who: "Prabhav",
     te: "విన్నాక audience కి ఏం అనిపించాలి?",
     en: "What should the audience feel when they hear it?",
   },
@@ -88,8 +88,8 @@ export default function Home() {
         Skip to content
       </a>
       <header className="bar">
-        <a className="name" href="#main" aria-label="Asar, top of page">
-          Asar
+        <a className="name" href="#main" aria-label="Prabhav, top of page">
+          Prabhav
         </a>
         <nav aria-label="Page">
           <a href="#talk">How it works</a>
@@ -102,7 +102,7 @@ export default function Home() {
           <div className="offer">
             <h1 id="title">Describe the moment. Hear the dialogue.</h1>
             <p>
-              Asar is a dialogue studio for Indian film writers. Tell it your
+              Prabhav is a dialogue studio for Indian film writers. Tell it your
               scene in your own language, and it performs original lines back to
               you. We&rsquo;re building it this week.
             </p>
@@ -113,14 +113,14 @@ export default function Home() {
           <div className="intro">
             <h2 id="talk-title">It asks before it writes</h2>
             <p>
-              Talk the way you would to a co-writer. Asar asks up to three short
+              Talk the way you would to a co-writer. Prabhav asks up to three short
               questions, only about what you left out. In a hurry? Say
               &ldquo;just write it&rdquo;.
             </p>
           </div>
           <ol className="script">
             {talk.map((t) => (
-              <li key={t.te} className={t.who === "Asar" ? "asar" : undefined}>
+              <li key={t.te} className={t.who === "Prabhav" ? "prabhav" : undefined}>
                 <span className="who">{t.who}</span>
                 <p className="said" lang="te">
                   {t.te}
@@ -161,7 +161,7 @@ export default function Home() {
           <div className="intro">
             <h2 id="carry-title">The punch travels, not just the meaning</h2>
             <p>
-              This line works because two words echo each other. Asar rewrites it
+              This line works because two words echo each other. Prabhav rewrites it
               so the echo survives in the next language.
             </p>
           </div>
@@ -201,7 +201,7 @@ export default function Home() {
           <div className="intro">
             <h2 id="build-title">Being built this week, in the open</h2>
             <p>
-              Asar is an entry in Sarvam&rsquo;s Year-End Hackathon, 25 to 29
+              Prabhav is an entry in Sarvam&rsquo;s Year-End Hackathon, 25 to 29
               December 2026. The studio isn&rsquo;t ready to use yet. This page
               shows what it will do, with sample lines written by hand.
             </p>
@@ -224,7 +224,8 @@ export default function Home() {
 
       <footer>
         <p>
-          Asar means &ldquo;impact&rdquo; in Hindi and Urdu. Made by{" "}
+          Prabhav means &ldquo;impact&rdquo; in Hindi. In Telugu, it&rsquo;s{" "}
+          <span lang="te">ప్రభావం</span>. Made by{" "}
           <a href="https://github.com/LuckysHorizon">LuckysHorizon</a>. An
           independent project, not a Sarvam product.
         </p>
