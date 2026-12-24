@@ -1,8 +1,9 @@
 import Link from "next/link";
+import { ready } from "../lib/store.ts";
 import { Push, Stage } from "./stage";
 
 // The studio needs its keys. Without them, the page says it is still being built.
-const open = Boolean(process.env.SARVAM_API_KEY && process.env.SESSION_SECRET);
+const open = ready();
 const repo = "https://github.com/LuckysHorizon/prabhav";
 
 const talk = [

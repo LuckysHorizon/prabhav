@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { beatTimes, life } from "./listen.ts";
 import { call, Meter, SarvamError } from "./sarvam.ts";
+import { inTurn } from "./turns.ts";
 import { voices } from "./voices.ts";
 import type { Beat, Delivery, Emotion, Language } from "./types.ts";
 
@@ -79,21 +80,6 @@ export function settings(beats: Beat[], delivery: Delivery, speaker: "man" | "wo
     pace: { held: 0.9, open: 1, rush: 1.12 }[delivery],
     pitch: hard ? -depth : 0,
   };
-}
-
-// Sarvam allows the main voice only four requests at a time for the whole account.
-let free = 4;
-const waiting: (() => void)[] = [];
-async function inTurn<T>(work: () => Promise<T>): Promise<T> {
-  if (free > 0) free--;
-  else await new Promise<void>((next) => waiting.push(next));
-  try {
-    return await work();
-  } finally {
-    const next = waiting.shift();
-    if (next) next();
-    else free++;
-  }
 }
 
 type Line = { beats: Beat[]; delivery: Delivery; speaker: "man" | "woman"; language: Language };

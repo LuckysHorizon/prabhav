@@ -77,4 +77,4 @@ export function ActorVoice({ start, onReady, onClose }: { start: Language; onRea
 }
 
 /** New words are needed only when the old ones ran out. */
-const expired = (problem: unknown) => problem instanceof Error && problem.message.includes("expired");
+const expired = (problem: unknown) => problem instanceof Error && problem.message.includes("Start again");

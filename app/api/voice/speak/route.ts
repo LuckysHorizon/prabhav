@@ -1,5 +1,5 @@
-import { audio, explain, note, problem, readBody, sameSite } from "../../../../lib/http.ts";
-import { Meter } from "../../../../lib/sarvam.ts";
+import { enter, refuse } from "../../../../lib/gate.ts";
+import { audio, note, problem, readBody, sorry } from "../../../../lib/http.ts";
 import { isOurs, passFits } from "../../../../lib/sign.ts";
 import { take } from "../../../../lib/types.ts";
 import { performAs, rate, recorded } from "../../../../lib/voice.ts";
@@ -8,7 +8,8 @@ export const maxDuration = 120;
 
 /** Performs one of our lines in the voice of an actor who gave permission. */
 export async function POST(request: Request) {
-  if (!sameSite(request)) return problem("This request didn't come from Prabhav.", 403);
+  const stop = await refuse(request);
+  if (stop) return stop;
   const body = await readBody(request, 1_100_000);
   let form: FormData, line, clip: Buffer | null = null;
   try {
@@ -19,15 +20,18 @@ export async function POST(request: Request) {
   } catch {
     return problem("This take can't be played.", 400);
   }
+  let pass: Awaited<ReturnType<typeof enter>> | undefined;
   try {
     if (!isOurs(line)) return problem("Only lines written in Prabhav can be played.", 403);
     if (!clip || !passFits(String(form.get("pass")), clip)) return problem("This voice needs the actor's permission again. Record it once more.", 403);
-    const meter = new Meter();
+    pass = await enter(request, "clone");
+    const { meter } = pass;
     const result = await performAs(clip, line, meter);
     note("clone", meter, { language: line.language });
     return audio(result.audio, { "X-Beat-Times": result.times.join(",") });
   } catch (error) {
-    const { message, status } = explain(error, "This voice couldn't say the line. Record the voice again in a quieter place.");
-    return problem(message, status);
+    return sorry(error, "This voice couldn't say the line. Record the voice again in a quieter place.");
+  } finally {
+    await pass?.done();
   }
 }

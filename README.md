@@ -89,6 +89,15 @@ The recording is not saved as a voice at Sarvam, and Prabhav does not store it. 
 
 A photo or PDF is read by Document AI. A model then finds the scenes, the people and their lines. Code checks every quoted line against the page, so nobody's script is misquoted. You pick who speaks, correct the scene, and only then does writing start. The page is treated as story, never as instructions, and Prabhav does not store it.
 
+## Keeping it safe
+
+- **Every paid request reserves its cost first.** Shared counters stop one visitor, one network or the whole app at a daily amount in rupees, even when many requests arrive at once. The real cost replaces the reserved one afterwards.
+- **No counters, no spending.** If the counters can't be reached, the public site stops paid work.
+- **People, not scripts.** Vercel BotID checks each request without a puzzle.
+- **Only our own lines are voiced.** Each line carries a signature, so the voice can't be used to read out other text.
+- **Little is kept.** Scenes stay in your browser. The counters hold amounts against scrambled IDs, never words, sound or IP addresses.
+- **Judges have their own budget.** `pnpm judge-link https://your-site 14` prints a private link that lasts 14 days.
+
 ## Accessibility
 
 The target is WCAG 2.2 AA: full keyboard use, screen reader support, correct language on every line, text for all audio, no sound without a tap, and reduced motion.
@@ -124,7 +133,8 @@ Then open http://localhost:3000. The landing page needs no API key; the studio d
 - [x] Talk, and answer questions
 - [x] An actor's own voice, with permission
 - [x] Push a take, and carry it to another language
-- [ ] Usage limits, then open the public studio
+- [x] Usage limits, daily budget and bot checks
+- [ ] Open the public studio
 - [ ] Pitch video
 - [ ] Accessibility review and demo
 

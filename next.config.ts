@@ -1,0 +1,35 @@
+import type { NextConfig } from "next";
+
+const dev = process.env.NODE_ENV === "development";
+const policy = [
+  "default-src 'self'",
+  // Next.js starts the page with inline scripts, so these must be allowed.
+  `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""}`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' blob: data:",
+  "media-src 'self' blob:",
+  "font-src 'self'",
+  "connect-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+  ...process.env.VERCEL ? ["upgrade-insecure-requests"] : [],
+].join("; ");
+
+const config: NextConfig = {
+  poweredByHeader: false,
+  env: { ON_VERCEL: process.env.VERCEL ?? "" },
+  headers: async () => [{
+    source: "/(.*)",
+    headers: [
+      { key: "Content-Security-Policy", value: policy },
+      { key: "X-Content-Type-Options", value: "nosniff" },
+      { key: "X-Frame-Options", value: "DENY" },
+      { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+      { key: "Permissions-Policy", value: "microphone=(self), camera=(), geolocation=(), payment=(), usb=()" },
+      { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+    ],
+  }],
+};
+export default config;

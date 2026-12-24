@@ -1,8 +1,17 @@
 import { SarvamError } from "./sarvam.ts";
 
+/** A limit was reached. The message is written for the visitor. */
+export class Refused extends Error {
+  readonly wait: number;
+  constructor(message: string, wait: number) {
+    super(message);
+    this.wait = wait;
+  }
+}
+
 const messages = {
   setup: "The studio isn't connected to Sarvam yet. Please try again later.",
-  credits: "Today's budget for new lines is used up. Your scene is saved on this device.",
+  credits: "New lines are paused for now. Your scene is saved on this device.",
   busy: "Sarvam is busy right now. Your scene is safe. Try again in a few seconds.",
   rejected: "This scene couldn't be used. Try describing it in different words.",
   unreadable: "The lines didn't come back properly. Your scene is safe. Try again.",
@@ -22,6 +31,15 @@ export function explain(error: unknown, rejected = messages.rejected) {
 
 export const problem = (message: string, status: number) =>
   Response.json({ error: message }, { status, headers: { "Cache-Control": "no-store" } });
+
+/** The reply for a request that failed or was refused. */
+export function sorry(error: unknown, rejected?: string) {
+  if (error instanceof Refused) {
+    return Response.json({ error: error.message }, { status: 429, headers: { "Cache-Control": "no-store", "Retry-After": String(error.wait) } });
+  }
+  const { message, status } = explain(error, rejected);
+  return problem(message, status);
+}
 
 /** Browsers always send Origin with a POST. Anything from another site is refused. */
 export function sameSite(request: Request) {
@@ -59,7 +77,7 @@ export const note = (event: string, meter: { rupees: number; calls: { name: stri
   console.log(JSON.stringify({ event, ...more, rupees: Number(meter.rupees.toFixed(3)), calls: meter.calls.map((c) => [c.name, c.ms]) }));
 
 /** Sends progress to the browser, one JSON object per line. */
-export function stream<T extends object>(work: (send: (event: T) => void) => Promise<void>) {
+export function stream<T extends object>(work: (send: (event: T) => void) => Promise<void>, done?: () => Promise<void>) {
   const encoder = new TextEncoder();
   return new Response(new ReadableStream({
     async start(controller) {
@@ -70,6 +88,8 @@ export function stream<T extends object>(work: (send: (event: T) => void) => Pro
         await work(send);
       } catch (error) {
         send({ error: explain(error).message });
+      } finally {
+        await done?.();
       }
       try { controller.close(); } catch { /* Already closed. */ }
     },

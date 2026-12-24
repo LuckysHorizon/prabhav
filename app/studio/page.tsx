@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ready } from "../../lib/store.ts";
 import { Studio } from "./studio";
 import "./studio.css";
 
@@ -9,7 +10,7 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  const open = Boolean(process.env.SARVAM_API_KEY && process.env.SESSION_SECRET);
+  const open = ready();
   return (
     <div className="studio">
       <a className="skip" href="#main">Skip to content</a>

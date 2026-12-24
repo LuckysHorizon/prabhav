@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { note, problem, readJson, sameSite, stream } from "../../../lib/http.ts";
-import { Meter } from "../../../lib/sarvam.ts";
+import { enter, refuse } from "../../../lib/gate.ts";
+import { note, problem, readJson, sorry, stream } from "../../../lib/http.ts";
 import { sign, signDraft } from "../../../lib/sign.ts";
 import { sceneInput, type TakesEvent } from "../../../lib/types.ts";
 import { writeTakes } from "../../../lib/writing.ts";
@@ -8,7 +8,8 @@ import { writeTakes } from "../../../lib/writing.ts";
 export const maxDuration = 120;
 
 export async function POST(request: Request) {
-  if (!sameSite(request)) return problem("This request didn't come from Prabhav.", 403);
+  const stop = await refuse(request);
+  if (stop) return stop;
   const input = sceneInput.safeParse(await readJson(request));
   if (!input.success) {
     const issue = input.error.issues[0];
@@ -16,13 +17,19 @@ export async function POST(request: Request) {
   }
 
   const { language, speaker } = input.data;
+  let pass: Awaited<ReturnType<typeof enter>>;
+  try {
+    pass = await enter(request, "takes");
+  } catch (error) {
+    return sorry(error);
+  }
+  const { meter, done } = pass;
   return stream<TakesEvent>(async (send) => {
-    const meter = new Meter();
     const result = await writeTakes(input.data, meter, (step) => send({ step }));
     send({
       takes: result.takes.map((t) => sign({ id: randomUUID(), language, speaker, ...t })),
       more: result.more.map((d) => signDraft({ language, speaker, ...d })),
     });
     note("takes", meter, { language });
-  });
+  }, done);
 }

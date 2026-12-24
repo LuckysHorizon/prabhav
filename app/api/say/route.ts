@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { audio, explain, note, problem, readJson, sameSite } from "../../../lib/http.ts";
-import { Meter } from "../../../lib/sarvam.ts";
+import { enter, refuse } from "../../../lib/gate.ts";
+import { audio, note, problem, readJson, sorry } from "../../../lib/http.ts";
 import { isOurQuestion } from "../../../lib/talk.ts";
 import { languageCodes } from "../../../lib/types.ts";
 import { say } from "../../../lib/voice.ts";
@@ -11,17 +11,21 @@ const body = z.object({ ask: z.string().min(1).max(200), language: z.enum(langua
 
 /** Reads one of our own questions aloud. */
 export async function POST(request: Request) {
-  if (!sameSite(request)) return problem("This request didn't come from Prabhav.", 403);
+  const stop = await refuse(request);
+  if (stop) return stop;
   const input = body.safeParse(await readJson(request));
   if (!input.success) return problem("This question can't be read aloud.", 400);
+  let pass: Awaited<ReturnType<typeof enter>> | undefined;
   try {
     if (!isOurQuestion(input.data)) return problem("Only Prabhav's own questions can be read aloud.", 403);
-    const meter = new Meter();
+    pass = await enter(request, "say");
+    const { meter } = pass;
     const sound = await say(input.data.ask, input.data.language, meter);
     note("say", meter);
     return audio(sound);
   } catch (error) {
-    const { message, status } = explain(error);
-    return problem(message, status);
+    return sorry(error);
+  } finally {
+    await pass?.done();
   }
 }
