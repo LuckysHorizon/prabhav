@@ -1,0 +1,67 @@
+import { z } from "zod";
+
+export const languages = {
+  "te-IN": { name: "Telugu", own: "తెలుగు", html: "te", script: /\p{Script=Telugu}/u },
+  "hi-IN": { name: "Hindi", own: "हिन्दी", html: "hi", script: /\p{Script=Devanagari}/u },
+  "ta-IN": { name: "Tamil", own: "தமிழ்", html: "ta", script: /\p{Script=Tamil}/u },
+  "en-IN": { name: "Indian English", own: "English", html: "en", script: /\p{Script=Latin}/u },
+} as const;
+
+export type Language = keyof typeof languages;
+export const languageCodes = Object.keys(languages) as [Language, ...Language[]];
+
+/** Each draft uses a different one, so the three takes are a real choice. */
+export const techniques = {
+  wordplay: "One word turns on its own sound or second meaning.",
+  reversal: "The speaker takes the other person's threat, word or logic and turns it back on them.",
+  understatement: "Something enormous is said as if it were small.",
+  politeness: "Perfect courtesy carries the danger or the hurt.",
+  counting: "A number, a time or a debt does the work.",
+  image: "One concrete everyday object or action stands for the whole conflict.",
+  silence: "The line stops early. What is left unsaid lands hardest.",
+  confession: "The speaker admits something true that changes the power in the room.",
+} as const;
+
+export type Technique = keyof typeof techniques;
+export const techniqueIds = Object.keys(techniques) as [Technique, ...Technique[]];
+
+/** Our words for a delivery. voice.ts turns them into what the model understands. */
+export const emotions = ["cold", "warm", "joyful", "sad", "angry", "afraid", "unsure", "whisper", "shout"] as const;
+export type Emotion = (typeof emotions)[number];
+
+export const sounds = ["none", "laugh", "cry", "sigh"] as const;
+export const paces = ["slow", "normal", "fast"] as const;
+
+export const beat = z.object({
+  text: z.string().min(1).max(300),
+  emotion: z.enum(emotions),
+  sound: z.enum(sounds),
+  pace: z.enum(paces),
+});
+export type Beat = z.infer<typeof beat>;
+
+export const sceneInput = z.object({
+  scene: z.string().trim().min(8, "Tell me a little more about the scene.").max(4000, "This scene is too long. Keep it under 4,000 characters."),
+  language: z.enum(languageCodes),
+  speaker: z.enum(["man", "woman"]),
+});
+export type SceneInput = z.infer<typeof sceneInput>;
+
+export const take = z.object({
+  id: z.string().max(40),
+  language: z.enum(languageCodes),
+  speaker: z.enum(["man", "woman"]),
+  technique: z.enum(techniqueIds),
+  text: z.string().min(1).max(400),
+  meaning: z.string().max(600),
+  note: z.string().max(300),
+  beats: z.array(beat).min(1).max(8),
+  signature: z.string().max(100),
+});
+export type Take = z.infer<typeof take>;
+
+/** What /api/takes sends, one JSON object per line. */
+export type TakesEvent =
+  | { step: "writing" | "choosing" | "directing" }
+  | { takes: Take[]; more: Take[] }
+  | { error: string };

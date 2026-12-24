@@ -1,0 +1,48 @@
+import { SarvamError } from "./sarvam.ts";
+
+const messages = {
+  setup: "The studio isn't connected to Sarvam yet. Please try again later.",
+  credits: "Today's budget for new lines is used up. Your scene is saved on this device.",
+  busy: "Sarvam is busy right now. Your scene is safe. Try again in a few seconds.",
+  rejected: "This scene couldn't be used. Try describing it in different words.",
+  unreadable: "The lines didn't come back properly. Your scene is safe. Try again.",
+};
+const statuses = { setup: 503, credits: 503, busy: 503, rejected: 422, unreadable: 502 };
+
+/** What went wrong, in words for the writer. Details stay in our own log. */
+export function explain(error: unknown) {
+  const kind = error instanceof SarvamError ? error.kind : "unreadable";
+  console.error(JSON.stringify({
+    event: "failed", kind,
+    status: error instanceof SarvamError ? error.status : undefined,
+    type: error instanceof Error ? error.name : typeof error,
+  }));
+  return { message: messages[kind], status: statuses[kind] };
+}
+
+export const problem = (message: string, status: number) =>
+  Response.json({ error: message }, { status, headers: { "Cache-Control": "no-store" } });
+
+/** Browsers always send Origin with a POST. Anything from another site is refused. */
+export function sameSite(request: Request) {
+  const origin = request.headers.get("origin");
+  const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
+  return Boolean(origin && host && URL.canParse(origin) && new URL(origin).host === host);
+}
+
+/** Reads a JSON body, but gives up as soon as it is too big. */
+export async function readJson(request: Request, limit = 24_000): Promise<unknown> {
+  if (!request.body) return null;
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for await (const chunk of request.body as unknown as AsyncIterable<Uint8Array>) {
+    size += chunk.length;
+    if (size > limit) return null;
+    chunks.push(chunk);
+  }
+  try {
+    return JSON.parse(Buffer.concat(chunks).toString("utf8"));
+  } catch {
+    return null;
+  }
+}

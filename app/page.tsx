@@ -1,5 +1,8 @@
+import Link from "next/link";
 import { Push, Stage } from "./stage";
 
+// The studio needs its keys. Without them, the page says it is still being built.
+const open = Boolean(process.env.SARVAM_API_KEY && process.env.SESSION_SECRET);
 const repo = "https://github.com/LuckysHorizon/prabhav";
 
 const talk = [
@@ -75,10 +78,12 @@ const access = [
 ];
 
 const tools = [
-  ["Saaras", "hears your scene, even when you mix languages"],
-  ["Sarvam 105B", "asks the questions and writes the lines"],
+  ["Saaras", "will hear your scene, even when you mix languages"],
+  ["Sarvam 105B", "will ask what your scene leaves out"],
+  ["Document AI", "will read a script page from a photo or PDF"],
+  ["Token Factory", "runs the open model that writes and directs the lines"],
   ["Sarvam Prism", "ranks the drafts so you only hear the best"],
-  ["Bulbul", "speaks the questions and performs the takes"],
+  ["Bulbul", "performs the takes"],
 ];
 
 export default function Home() {
@@ -104,8 +109,9 @@ export default function Home() {
             <p>
               Prabhav is a dialogue studio for Indian film writers. Tell it your
               scene in your own language, and it performs original lines back to
-              you. We&rsquo;re building it this week.
+              you.{open ? "" : " We’re building it this week."}
             </p>
+            {open && <Link className="button" href="/studio">Open the studio</Link>}
           </div>
         </Stage>
 
@@ -202,15 +208,15 @@ export default function Home() {
             <h2 id="build-title">Being built this week, in the open</h2>
             <p>
               Prabhav is an entry in Sarvam&rsquo;s Year-End Hackathon, 25 to 29
-              December 2026. The studio isn&rsquo;t ready to use yet. This page
-              shows what it will do, with sample lines written by hand.
+              December 2026. {open ? "You can already type a scene and hear three takes. Talking, pushing a take and changing language come next." : "The studio isn’t open yet."}{" "}
+              The sample lines on this page were written by hand.
             </p>
             <a className="button" href={repo}>
               Follow the build on GitHub
             </a>
           </div>
           <div>
-            <h3>The Sarvam models planned for it</h3>
+            <h3>The Sarvam products behind it</h3>
             <ul>
               {tools.map(([name, job]) => (
                 <li key={name}>

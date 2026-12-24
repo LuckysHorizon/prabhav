@@ -1,0 +1,157 @@
+import { z } from "zod";
+
+const base = "https://api.sarvam.ai";
+
+/** Safe to show to people. Sarvam's own message stays on the server. */
+export class SarvamError extends Error {
+  readonly kind: "setup" | "credits" | "busy" | "rejected" | "unreadable";
+  readonly status: number;
+  constructor(kind: SarvamError["kind"], status = 0) {
+    super(kind);
+    this.kind = kind;
+    this.status = status;
+  }
+}
+
+/** Adds up what one request cost, in rupees, from public prices. */
+export class Meter {
+  rupees = 0;
+  calls: { name: string; ms: number; rupees: number }[] = [];
+  add(name: string, ms: number, rupees: number) {
+    this.rupees += rupees;
+    this.calls.push({ name, ms, rupees });
+  }
+}
+
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+export async function call(path: string, body: unknown, timeout = 60_000): Promise<unknown> {
+  const key = process.env.SARVAM_API_KEY?.trim();
+  if (!key) throw new SarvamError("setup");
+  const form = body instanceof FormData;
+
+  for (let attempt = 0; ; attempt++) {
+    let response: Response | undefined;
+    try {
+      response = await fetch(base + path, {
+        method: "POST",
+        headers: {
+          "api-subscription-key": key,
+          ...(form ? {} : { "Content-Type": "application/json" }),
+        },
+        body: form ? body : JSON.stringify(body),
+        signal: AbortSignal.timeout(timeout),
+      });
+    } catch {
+      if (attempt >= 1) throw new SarvamError("busy");
+    }
+    if (response?.ok) return response.json();
+    if (response) {
+      const { status } = response;
+      const temporary = status === 429 || status >= 500;
+      if (!temporary || attempt >= 2) {
+        await response.body?.cancel();
+        const kind =
+          status === 402 ? "credits"
+          : status === 401 || status === 403 ? "setup"
+          : temporary ? "busy"
+          : "rejected";
+        throw new SarvamError(kind, status);
+      }
+      const asked = Number(response.headers.get("retry-after")) * 1000;
+      await response.body?.cancel();
+      await wait(Math.min(asked || 600 * 2 ** attempt, 5000) + Math.random() * 300);
+    } else {
+      await wait(600 + Math.random() * 300);
+    }
+  }
+}
+
+const reply = z.object({
+  choices: z.array(z.object({
+    finish_reason: z.string().nullish(),
+    message: z.object({ content: z.string().nullish() }),
+  })).min(1),
+  usage: z.object({
+    prompt_tokens: z.number(),
+    completion_tokens: z.number(),
+    prompt_tokens_details: z.object({ cached_tokens: z.number().nullish() }).nullish(),
+  }),
+});
+
+/** Prices in rupees per million tokens: input, cached input, output. */
+const models = {
+  "sarvam-105b-conversations": { path: "/v1/chat/completions", price: [10, 0.25, 25], extra: {} },
+  // Hosted in Sarvam's Token Factory. Thinking is off: in our tests the lines stayed as good, ten times sooner.
+  "deepseekv4.1-flash-1017-interactive": { path: "/v2/chat/completions", price: [25, 0.5, 105], extra: { reasoning_effort: "none" } },
+} as const;
+
+type Ask = {
+  name: string;
+  model: keyof typeof models;
+  system: string;
+  user: string;
+  maxTokens: number;
+  temperature?: number;
+  meter: Meter;
+};
+
+export async function chat(options: Ask, format?: object): Promise<string> {
+  const { path, price, extra } = models[options.model];
+  const start = Date.now();
+  const result = reply.parse(await call(path, {
+    model: options.model,
+    messages: [
+      { role: "system", content: options.system },
+      { role: "user", content: options.user },
+    ],
+    temperature: options.temperature ?? 0.7,
+    max_tokens: options.maxTokens,
+    ...extra,
+    ...(format ? { response_format: format } : {}),
+  }, 40_000));
+  const { prompt_tokens, completion_tokens, prompt_tokens_details } = result.usage;
+  const cached = prompt_tokens_details?.cached_tokens ?? 0;
+  options.meter.add(options.name, Date.now() - start,
+    ((prompt_tokens - cached) * price[0] + cached * price[1] + completion_tokens * price[2]) / 1e6);
+  return result.choices[0].message.content ?? "";
+}
+
+/** Asks for a reply that must match `shape`. Tries once more if it does not. */
+export async function ask<T extends z.ZodType>(options: Ask & { shape: T }): Promise<z.infer<T>> {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const text = await chat(options, {
+      type: "json_schema",
+      json_schema: { name: options.name, strict: true, schema: z.toJSONSchema(options.shape) },
+    });
+    try {
+      return options.shape.parse(JSON.parse(text));
+    } catch {
+      // Cut off or malformed. One more try, then give up.
+    }
+  }
+  throw new SarvamError("unreadable");
+}
+
+const scores = z.object({
+  answers: z.record(z.string(), z.object({ score: z.number() })),
+  usage: z.object({ input_tokens: z.number() }),
+});
+
+/** Scores many things in one request with Sarvam Prism. */
+export async function score(
+  state: unknown,
+  questions: Record<string, { instructions: string; criteria: string[] }>,
+  meter: Meter,
+) {
+  const start = Date.now();
+  const result = scores.parse(await call("/v2/systemone", {
+    model: "sarvam-prism",
+    state,
+    questions: Object.fromEntries(
+      Object.entries(questions).map(([id, q]) => [id, { type: "score", ...q }]),
+    ),
+  }, 20_000));
+  meter.add("rank", Date.now() - start, (result.usage.input_tokens * 4) / 1e6);
+  return Object.fromEntries(Object.entries(result.answers).map(([id, a]) => [id, a.score]));
+}

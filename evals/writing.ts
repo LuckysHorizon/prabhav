@@ -1,0 +1,37 @@
+// Runs the writing engine on real scenes: node --env-file=.env.local evals/writing.ts [scene ids]
+import { mkdirSync, writeFileSync } from "node:fs";
+import { Meter } from "../lib/sarvam.ts";
+import type { SceneInput } from "../lib/types.ts";
+import { writeTakes } from "../lib/writing.ts";
+
+const scenes: Record<string, SceneInput> = {
+  villains: { language: "te-IN", speaker: "man", scene: "ఒక action scene. Hero ఒక్కడే, villains ఇరవై మంది. Hero ఇప్పుడే villain తమ్ముడిని కొట్టాడు. Villain gang తో వచ్చి చుట్టుముట్టాడు. Hero భయపడడు. Audience కి goosebumps రావాలి." },
+  mother: { language: "te-IN", speaker: "woman", scene: "A mother sees her son off at a village bus stand at 5 am. He is leaving for a job in Dubai and will not be back for three years. She has packed him pickle. She refuses to cry in front of him." },
+  insult: { language: "te-IN", speaker: "man", scene: "Comedy scene. Raju borrowed 500 rupees from his friend six months ago and now asks for 1000 more, while wearing brand new shoes. The friend replies." },
+  villain: { language: "hi-IN", speaker: "man", scene: "A villain walks into a crowded wedding uninvited. The bride's father, who betrayed him ten years ago, drops the sweets he is holding. The villain picks up one laddu and speaks." },
+  love: { language: "ta-IN", speaker: "woman", scene: "A shy college student has taken the same bus as a boy every day for two years without speaking. Today is his last day. The bus is about to reach his stop." },
+};
+
+const ids = process.argv.slice(2);
+const brief = Boolean(process.env.BRIEF);
+const chosen = Object.entries(scenes).filter(([id]) => !ids.length || ids.includes(id));
+const results = await Promise.all(chosen.map(async ([id, input]) => {
+  const meter = new Meter();
+  const start = Date.now();
+  try {
+    const r = await writeTakes(input, meter);
+    return { id, ...r, ms: Date.now() - start, rupees: meter.rupees, calls: meter.calls };
+  } catch (e) {
+    return { id, error: String(e), ms: Date.now() - start };
+  }
+}));
+for (const r of results) {
+  console.log(`\n=== ${r.id}  ${(r.ms / 1000).toFixed(1)}s`);
+  if ("error" in r) { console.log(r.error); continue; }
+  console.log(`Rs ${r.rupees.toFixed(3)}  ${r.calls.map((c) => `${c.name} ${c.ms}ms`).join(", ")}`);
+  for (const t of r.takes) console.log(`* [${t.technique}] ${t.text}\n    ${t.meaning}\n    ${t.note} | ${t.beats.map((b) => `${b.emotion}/${b.pace}/${b.sound}`).join(" > ")}`);
+  if (!brief) for (const { draft, total } of r.ranked.filter((x) => !r.takes.some((t) => t.text === x.draft.text))) console.log(`  - ${total.toFixed(2)} [${draft.technique}] ${draft.text} (${draft.meaning})`);
+  for (const x of r.rejected) console.log(`  x ${x.why}: ${x.text}`);
+}
+mkdirSync("evals/results", { recursive: true });
+writeFileSync(`evals/results/${Date.now()}.json`, JSON.stringify(results, null, 2));
