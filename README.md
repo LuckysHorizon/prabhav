@@ -142,25 +142,20 @@ We are testing it as beta users, so Prabhav is built to find its range.
 ## How it works
 
 ```mermaid
-flowchart LR
-  subgraph You[Your browser]
-    E[Editor, Shorts,<br/>Re-voice, Dialogue] --> M[Cuts, captions<br/>and MP4 export]
-  end
-  subgraph Site[Prabhav on Vercel]
-    G{Gate:<br/>person? within budget?} --> R[Server routes]
-  end
-  subgraph Sarvam[Sarvam APIs]
-    H[Hear:<br/>Saaras, Dictate, Document AI]
-    T[Think:<br/>105B, Token Factory, Prism, Translate]
-    V[Speak:<br/>latest TTS model, Bulbul, voice cloning]
-  end
-  E -- "sound, words,<br/>small stills" --> G
-  R --> H & T & V
-  R -- "words, plans,<br/>recordings" --> E
-  G <--> C[(Shared<br/>counters)]
+flowchart TB
+  E["<b>Your browser</b><br/>Edits, draws and exports the video"]
+  G["<b>Prabhav's server</b><br/>Is this a person? Is there budget left?"]
+  H["<b>Hear</b><br/>Saaras<br/>Dictate<br/>Document AI"]
+  T["<b>Think</b><br/>Sarvam 105B<br/>Token Factory<br/>Prism, Translate"]
+  V["<b>Speak</b><br/>Latest TTS model<br/>Bulbul<br/>Voice cloning"]
+  E -- "sound, words, small stills" --> G
+  G -- "words, plans, recordings" --> E
+  G --> H
+  G --> T
+  G --> V
 ```
 
-- **The browser does the heavy work.** It decodes, draws, mixes and exports the video, so there is no video server to pay for and nothing to upload.
+- **The browser does the heavy work.** It decodes, draws, mixes and exports the video, so there is no video server to pay for, and your video files are never uploaded.
 - **The server is thin.** It holds the key, checks each request, calls Sarvam and checks what comes back.
 - **Models suggest and code checks.** The agent can only answer with steps from a fixed list, lines in the wrong script are removed, and lines quoted from a script page must really be on it.
 
