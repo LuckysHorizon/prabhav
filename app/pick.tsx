@@ -72,8 +72,11 @@ function Menu<T extends string>({ label, value, options, onChange, disabled, hin
     (search.current && matchMedia("(pointer: fine)").matches ? search.current : list.current!).focus({ preventScroll: true });
     const moved = (event: Event) => { if (!l.contains(event.target as Node)) place(); };
     addEventListener("resize", place); addEventListener("scroll", moved, true); window.visualViewport?.addEventListener("resize", place);
-    return () => { removeEventListener("resize", place); removeEventListener("scroll", moved, true); window.visualViewport?.removeEventListener("resize", place); };
-  }, [open, options]);
+    // A panel that pauses for other work takes its open list with it.
+    const paused = new MutationObserver(() => { if (trigger.current?.closest("[inert]")) setOpen(""); });
+    paused.observe(document.body, { subtree: true, attributeFilter: ["inert"] });
+    return () => { paused.disconnect(); removeEventListener("resize", place); removeEventListener("scroll", moved, true); window.visualViewport?.removeEventListener("resize", place); };
+  }, [open]); // Not again when the choices are rebuilt, or typing would lose its place.
   useEffect(() => { if (open) list.current?.querySelector("[data-active]")?.scrollIntoView({ block: "nearest" }); }, [here, open]);
 
   const jump = (letter: string, from: number) => {
