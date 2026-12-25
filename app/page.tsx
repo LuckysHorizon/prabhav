@@ -277,8 +277,7 @@ export default function Home() {
         <p>
           Prabhav means &ldquo;impact&rdquo; in Hindi. In Telugu, it&rsquo;s{" "}
           <span lang="te">ప్రభావం</span>. Made by{" "}
-          <a href="https://github.com/LuckysHorizon">LuckysHorizon</a>. An
-          independent project, not a Sarvam product.
+          <a href="https://github.com/LuckysHorizon">LuckysHorizon</a>. Built for the Sarvam Hackathon.
         </p>
       </footer>
     </>
