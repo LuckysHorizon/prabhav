@@ -78,6 +78,7 @@ flowchart LR
 | **Sarvam Prism** | Scores 16 drafts, so only the best are performed, and ranks the moments of a long video | `POST /v2/systemone` | [lib/writing.ts](lib/writing.ts), [lib/moments.ts](lib/moments.ts) |
 | **Document AI** | Reads a script page from a photo or PDF | `POST /doc-ai/v1/job/parse` | [lib/scan.ts](lib/scan.ts) |
 | **Dictate** | Turns natural talking into a script, a scene or an editing request | `POST /v2/dictate` | [lib/dictate.ts](lib/dictate.ts) |
+| **Voice Agents** | Plays the other character in a live spoken rehearsal | Agents call over WebSocket | [lib/rehearse.ts](lib/rehearse.ts), [app/rehearse/line.ts](app/rehearse/line.ts) |
 | **Mayura / Sarvam Translate** | Puts captions into 12 more languages, and checks captions in English letters | `POST /translate`, `/transliterate` | [lib/letters.ts](lib/letters.ts) |
 | **Content Studio** (voice cloning) | Speaks your video in your own voice, once you have given permission aloud | `POST /voices/clone` | [lib/voice.ts](lib/voice.ts) |
 
@@ -108,6 +109,7 @@ We are testing it as beta users, so Prabhav is built to find its range.
 <img src="docs/direct.jpg" alt="Directing a dub: four Telugu lines listed on the left, one of them shouted, with moods, pace and earlier takes to choose from on the right" width="820">
 
 - **Turn one long video into Shorts.** Sarvam listens, picks the parts that stand on their own, and your browser cuts, frames and captions them. [Try it with the sample talk](https://prabhav-studio.vercel.app/shorts#long).
+- **Rehearse with a partner who answers.** Set a scene, say your line aloud, and an AI scene partner replies in character. You keep the script afterwards.
 - **Direct one line at a time.** Make it whispered, cold, angry or shouted, slower or faster, and compare up to eight takes.
 - **Use your own voice.** Lend it once, and your video speaks every language you pick in it.
 - **Read captions in English letters.** Telugu, Hindi or Tamil the way people type it in a chat: "okasari randi, taagi chudandi".
@@ -220,6 +222,7 @@ Open http://localhost:3000. The home page works without a key; the studios need 
 | `SARVAM_API_KEY` | Yes | From the [Sarvam dashboard](https://dashboard.sarvam.ai) |
 | `SESSION_SECRET` | Yes | Any random text of 32 characters or more. It signs takes and voice permissions |
 | `SARVAM_TTS_MODEL` | No | The ID of Sarvam's latest TTS model. Without it, Bulbul is used |
+| `SARVAM_AGENTS_KEY`, `SARVAM_ORG_ID`, `SARVAM_WORKSPACE_ID`, `SARVAM_AGENT_ID` | No | For rehearsals, from an agent made in [Sarvam's dashboard](https://indus.sarvam.ai/samvaad). Without them, that page says it opens soon |
 | `TOTAL_BUDGET_INR` | No | The most the app may ever spend, in rupees. 300 if left out |
 | `KV_REST_API_URL`, `KV_REST_API_TOKEN` | On a public site | Shared counters for the limits (Upstash Redis). Without them a public site stays closed |
 
@@ -273,14 +276,14 @@ The server routes are listed in [the guide](docs/GUIDE.md#server-routes).
 
 ## Testing
 
-`pnpm test` runs 114 tests in a few seconds. They never call Sarvam, so they are free.
+`pnpm test` runs 119 tests in a few seconds. They never call Sarvam, so they are free.
 
 | What is covered | Tests |
 |---|---|
 | Lines, voices, permission and signatures | [core](tests/core.test.ts), [same](tests/same.test.ts) |
 | Timeline edits, versions, takes and the agent's steps | [editor](tests/editor.test.ts), [agent](tests/agent.test.ts) |
 | Fitting speech to a video, scripts and captions in English letters | [revoice](tests/revoice.test.ts), [script](tests/script.test.ts), [letters](tests/letters.test.ts) |
-| Shorts, moments in a long video, regional speech and the home page | [shorts](tests/shorts.test.ts), [moments](tests/moments.test.ts), [places](tests/places.test.ts), [hero](tests/hero.test.ts) |
+| Shorts, moments in a long video, rehearsals, regional speech and the home page | [shorts](tests/shorts.test.ts), [moments](tests/moments.test.ts), [rehearse](tests/rehearse.test.ts), [places](tests/places.test.ts), [hero](tests/hero.test.ts) |
 | Spending limits, with many requests at the same moment | [limits](tests/limits.test.ts) |
 
 We also run new editor features in a real browser, at computer and phone sizes. That run looks for errors, sideways scrolling and accessibility problems with [axe](https://github.com/dequelabs/axe-core). `pnpm eval` writes lines for 15 test scenes, so a change to the writing can be compared.
@@ -295,6 +298,7 @@ On the page, the lettering follows the delivery. A whisper is thin and narrow, a
 
 - Re-voicing doesn't change lip movements. It suits narration, demos and lessons better than close-ups.
 - Everything was tested with Sarvam's own voices. A copied voice hasn't been tried with a real person's recording yet.
+- Rehearsals were tested in Hindi, Telugu and Tamil with recorded AI voices as the actor. The other languages, and real actors, still need a check. The partner hangs up after a few quiet seconds.
 - Long video to Shorts was tested on a drawn 2-minute talk. Its framing of real speakers, and videos longer than 15 minutes, still need a full check.
 - Titles in the editor aren't translated when you make another language. If you cut the video afterwards, make the other languages again.
 - We test in Chromium on a computer, at phone sizes too. Safari, Firefox and real phones still need a full check.
@@ -309,6 +313,7 @@ On the page, the lettering follows the delivery. A whisper is thin and narrow, a
 - [x] **Captions:** English letters, and 12 languages the voices don't speak yet
 - [x] **Languages:** all 23 checked by native speakers
 - [x] **Scripts:** pasted, written for you, or spoken with Sarvam Dictate
+- [x] **Rehearsal partner:** a live scene with an AI partner, in the language you act in
 - [x] **Long video to Shorts:** up to five moments, framed, captioned, and in another language if you like
 - [x] **Shorts and Re-voice:** clips to a finished Short, and a video to another language
 - [x] **Dialogue:** typed, spoken or scanned scenes, regional speech, saved scenes and pitch videos

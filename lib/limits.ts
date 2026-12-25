@@ -26,6 +26,7 @@ export const kinds = {
   script: { most: 0.25, writes: 2 },
   edit: { most: 0.6, writes: 2 },
   moments: { most: 0.5, writes: 2 },
+  rehearse: { most: 5.7, writes: 1 },
   scan: { most: 0.7, writes: 0 },
 } as const;
 export type Kind = keyof typeof kinds;

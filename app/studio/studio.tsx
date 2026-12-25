@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { moodIds, moods, placeIds, placeIn, places, placesIn, type Mood, type PlaceId } from "../../lib/places.ts";
 import { languageCodes, languages, type Language, type Question, type Reading, type SceneInput, type Take, type TakesEvent } from "../../lib/types.ts";
@@ -261,6 +262,7 @@ export function Studio() {
                 </li>
               ))}
             </ul>
+            <p className="hint-place">Know your lines already? <Link href="/rehearse">Rehearse with an AI scene partner</Link></p>
           </div>
         )}
       </form>

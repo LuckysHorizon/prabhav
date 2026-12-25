@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { languageCodes, languages, type Change, type Language, type Take } from "../../lib/types.ts";
 import type { PlaceId } from "../../lib/places.ts";
@@ -92,6 +93,7 @@ export function Versions({ first, scene, place, voice, kept = [], onKeep, ready,
         <div key={v.take.id} hidden={i !== at}>
           <TakeView take={v.take} voice={fits(voice, v.take)} ready={ready && i === 0} onPlay={onPlay}>
             {!pitching && <button type="button" className="tool" data-film onClick={() => { quiet(); setPitching(true); }}>Make a video</button>}
+            {!pitching && <Link className="tool" href="/rehearse" onClick={() => { quiet(); try { sessionStorage.setItem("prabhav-rehearse", JSON.stringify({ scene, line: v.take.text, language: v.take.language })); } catch { /* The page still opens, without the line. */ } }}>Rehearse it</Link>}
           </TakeView>
         </div>
       ))}

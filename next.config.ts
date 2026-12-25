@@ -9,7 +9,8 @@ const policy = [
   "img-src 'self' blob: data:",
   "media-src 'self' blob:",
   "font-src 'self'",
-  "connect-src 'self'",
+  // A rehearsal's sound goes straight to Sarvam's Voice Agents.
+  "connect-src 'self' wss://apps.sarvam.ai",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",

@@ -251,6 +251,17 @@ Writing a scene cost ₹0.41 in our first version. It now costs about ₹0.21, m
 
 </details>
 
+## Rehearse: say your line, and someone answers
+
+Describe a scene, say who you both play, and speak. A take from the Dialogue studio can be brought here with **Rehearse it**.
+
+1. **Set.** Token Factory writes the partner's opening and a first line you could use, in your language.
+2. **Call.** The server asks Sarvam's Voice Agents for an address that works once and expires in five minutes. The key never reaches the browser, and your voice goes straight to Sarvam.
+3. **Play.** The partner answers what you actually said. You can interrupt, as people do. Say "cut" for a short note on your delivery.
+4. **Keep.** Both sides are written down as a script you can copy.
+
+The page ends a scene after 80 seconds, and its whole price is set aside before the call opens. Sarvam may keep a record of the call in the account that owns the agent, and the page says so before you start.
+
 ## Safety, privacy and cost
 
 ### Cost
@@ -284,6 +295,7 @@ Writing a scene cost ₹0.41 in our first version. It now costs about ₹0.21, m
 | `/api/rework` | Pushes a line, or carries it to another language |
 | `/api/say` | Reads a question aloud |
 | `/api/short` | Plans and writes a Short |
+| `/api/rehearse` | Sets a scene and opens one call to the scene partner |
 | `/api/moments` | Picks the parts of a long video that work as Shorts |
 | `/api/revoice/hear`, `/words`, `/voice` | Time the words of a video, carry them to another language, and voice them |
 | `/api/revoice/script` | Writes a script for a video with no speech |
