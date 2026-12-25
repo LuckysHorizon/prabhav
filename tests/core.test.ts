@@ -181,7 +181,8 @@ test("a second recording is only needed when the first is flat or rambling", () 
 
 test("an actor must say the permission and all three words", () => {
   for (const language of languageCodes) {
-    const { text, ticket } = invite(language);
+    for (const use of ["scene", "video"] as const) {
+    const { text, ticket } = invite(language, use);
     const asked = readTicket(ticket)!;
     assert.equal(asked.text, text);
     assert.ok(agrees(text.replace(/[.,।:]/g, ""), asked), language);
@@ -190,6 +191,7 @@ test("an actor must say the permission and all three words", () => {
     const at = text.lastIndexOf(asked.words[1]);
     assert.ok(!agrees(text.slice(0, at) + text.slice(at + asked.words[1].length), asked), "a word is missing");
     assert.ok(!agrees("", asked));
+    }
   }
 });
 
@@ -202,10 +204,12 @@ test("permission words expire and can't be made up", () => {
 
 test("permission covers one recording only", () => {
   const clip = tone([150, 0.3, 1]);
-  const pass = passFor(clip);
+  const pass = passFor(clip), own = passFor(clip, "video");
+  // Permission for a scene is not permission for a video, or the other way round.
+  assert.ok(passFits(own, clip, "video") && !passFits(own, clip) && !passFits(pass, clip, "video"));
   assert.ok(passFits(pass, clip));
   assert.ok(!passFits(pass, tone([151, 0.3, 1])));
-  assert.ok(!passFits(pass, clip, Date.now() + 13 * 60 * 60_000));
+  assert.ok(!passFits(pass, clip, "scene", Date.now() + 13 * 60 * 60_000));
   assert.ok(!passFits(pass.replace(/^\d/, "9"), clip));
   assert.ok(!passFits("null", clip));
 });

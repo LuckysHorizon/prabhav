@@ -70,7 +70,7 @@ function Letters({ project, thumb, language, onChange }: { project: e.Project; t
 }
 
 export function Captions({ project, silent, draft, voice, thumb, onDraft, onVoice, onChange, onHear, onWrite, onUse, onAdd }: {
-  project: e.Project; silent: boolean; draft: Draft; voice: Required<Voice>; thumb: string;
+  project: e.Project; silent: boolean; draft: Draft; voice: Voice & { voice: string }; thumb: string;
   onDraft: (next: Partial<Draft>) => void; onVoice: (language: Language, speaker: "man" | "woman", voice?: string) => void; onChange: (next: e.Project, key?: string) => void;
   onHear: () => void; onWrite: () => void; onUse: () => void; onAdd: (role: "title" | "caption") => void;
 }) {
@@ -101,8 +101,8 @@ export function Captions({ project, silent, draft, voice, thumb, onDraft, onVoic
           <label className="field"><span>Script</span><textarea rows={5} maxLength={4000} value={draft.script} placeholder="Paste or type it here, one sentence on a line"
             onChange={(event) => { const script = event.target.value; onDraft({ script }); const spoken = e.scriptOf(script, voice.language); if (script.trim() && !draft.script.trim() && spoken !== voice.language) onVoice(spoken, voice.speaker); }} /></label>
           {words > 0 && long > 0 && <p className="aside">Check names and facts before you use it. About {reading} {reading === 1 ? "second" : "seconds"} to read. Your video is {Math.round(long)}.{reading > long * 1.25 && " Shorten it, or the voice will run past the end."}</p>}
-          <label className="tick"><input type="checkbox" checked={draft.aloud} onChange={(event) => onDraft({ aloud: event.target.checked })} /><span>Read it aloud in an AI voice</span></label>
-          {draft.aloud && (
+          <label className="tick"><input type="checkbox" checked={draft.aloud} onChange={(event) => onDraft({ aloud: event.target.checked })} /><span>{voice.own ? "Read it aloud in your voice" : "Read it aloud in an AI voice"}</span></label>
+          {draft.aloud && !voice.own && (
             <div className="ed-pair">
               <Choose label="Voice of" value={voice.speaker} options={[["woman", "A woman"], ["man", "A man"]]} onChange={(v) => onVoice(voice.language, v)} />
               <Choose label="Performed by" value={voice.voice} options={voices[voice.language][voice.speaker].map((v): [string, string] => [v.id, v.name])} onChange={(id) => onVoice(voice.language, voice.speaker, id)} />

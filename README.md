@@ -25,7 +25,7 @@ Prabhav is built around these Sarvam products:
 |---|---|---|---|
 | **Sarvam's latest TTS model** | Performs every line with emotion, in 11 languages | `POST /text-to-speech` | [lib/voice.ts](lib/voice.ts) |
 | **Bulbul** | Reads Prabhav's questions aloud, and performs a line if the main voice is busy | `POST /text-to-speech` | [lib/voice.ts](lib/voice.ts) |
-| **Saaras** | Hears scenes in mixed languages, and checks a speaker's permission before their voice is copied. Times every word of a video in any of 23 languages | `POST /speech-to-text` | [lib/hear.ts](lib/hear.ts) |
+| **Saaras** | Hears scenes in mixed languages, and checks a speaker's permission before their voice is copied. Times every word of a video in any of 23 languages. Its speaker separation checks that the person giving permission is the person in the video | `POST /speech-to-text`, `/speech-to-text/job/v1` | [lib/hear.ts](lib/hear.ts), [lib/same.ts](lib/same.ts) |
 | **Sarvam 105B** | Reads the scene, and asks only what it leaves out | `POST /v1/chat/completions` | [lib/talk.ts](lib/talk.ts) |
 
 It also uses:
@@ -35,7 +35,7 @@ It also uses:
 | **Token Factory** (DeepSeek V4.1 Flash) | Writes, edits and directs the lines, looks at stills to choose the shots of a Short, carries a video's words to another language, and turns an editing request into steps | `POST /v2/chat/completions` | [lib/writing.ts](lib/writing.ts), [lib/rework.ts](lib/rework.ts), [lib/short.ts](lib/short.ts), [lib/recast.ts](lib/recast.ts), [lib/agent.ts](lib/agent.ts) |
 | **Sarvam Prism** | Scores the drafts, so only the best are performed | `POST /v2/systemone` | [lib/writing.ts](lib/writing.ts) |
 | **Document AI** | Reads a script page from a photo or PDF | `POST /doc-ai/v1/job/parse` | [lib/scan.ts](lib/scan.ts) |
-| **Voice cloning** | Performs lines in your own voice, with recorded permission | `POST /voices/clone` | [lib/voice.ts](lib/voice.ts) |
+| **Voice cloning** | Performs lines in your own voice, and speaks your video in up to 11 languages with it, with recorded permission | `POST /voices/clone` | [lib/voice.ts](lib/voice.ts) |
 
 Every request goes to `https://api.sarvam.ai` through one function, `call`, in [lib/sarvam.ts](lib/sarvam.ts). To see them all:
 
@@ -151,6 +151,14 @@ If a request depends on what is said, it listens first. When a clip moves or get
 
 Then pick one of six caption styles, drawn with your own words on your own video: Highlight, Label, Pop, Ribbon, Cinema and Signboard. Telugu is set in Ramabhadra, Baloo Tammudu 2 and Noto Serif Telugu, and every style works in all 11 languages.
 
+**Your own voice, in every language you pick:**
+
+1. **Lend it.** Copy it from the part of the video where you talk the most, or read a few sentences from the screen. Either way, you read your permission aloud first.
+2. **Listen.** Hear the copy say hello in any language. It's used only after you say it sounds like you.
+3. **Choose languages.** Each becomes a version of the same video, with its own voice and captions. Switch between them, edit each one, and export them all together.
+
+In our local tests, checking a voice took about 7 seconds and three languages of a 12-second video took about 7 more. Your voice stays in the page's memory and is gone when you close it. The lines it spoke stay in your project.
+
 **Three looks,** besides a simple one, are drawn by the same code in the preview and in the finished file:
 
 - **Poster** puts one giant word at a time behind the person speaking. Your browser finds the person itself.
@@ -215,7 +223,9 @@ A photo or PDF is read by Document AI. A model then finds the scenes, the people
 - **"Rate limit hit."** That is what the app shows at any of these limits, or when too many requests arrive in a minute. The ₹150 doesn't reset. We raise it with `TOTAL_BUDGET_INR`.
 - **No counters, no spending.** If the counters can't be reached, the public site stops paid work.
 - **People, not scripts.** Vercel BotID checks each request without a puzzle.
-- **A copied voice only says our own lines.** Each line carries a signature, so a person's voice can't be used to read out other text. Re-voicing reads your own words, so it only uses Sarvam's voices.
+- **In the dialogue studio and Shorts, a copied voice only says our own lines.** Each line carries a signature, so a person's voice can't be used there to read out other text. Re-voice only uses Sarvam's voices.
+- **In the editor, your copied voice says your own words,** so it needs a different permission, read aloud, that names videos and other languages. Permission for one use doesn't work for the other.
+- **A voice from a video is copied only for the person in it.** The server compares the permission with the video, and refuses if it hears two people or can't be sure. In our tests with Sarvam's stock voices it refused all 15 comparisons between different people of the same gender, and accepted all 9 of the same person. With heavy noise added it wrongly refused the right person in 3 of 6, who can then read a sample instead. It isn't proof of identity, and it can't tell a live person from a good recording of them.
 - **Little is kept.** Scenes and takes stay in your browser, and an actor's voice is gone when you close the page. Videos are made on your device and always say that the voice is AI. For a Short, small stills from your clips go to Sarvam. For a re-voiced or edited video, its sound and words do. The clips and videos themselves don't leave your device. The counters hold amounts against scrambled IDs, never words, sound or IP addresses.
 - **Judges skip the daily shares.** `pnpm judge-link https://your-site 14` prints a private link that lasts 14 days. Only the ₹150 total applies to it.
 
@@ -262,6 +272,7 @@ Then open http://localhost:3000. The landing page needs no API key; the studio d
 - [x] All 11 languages Sarvam's voices speak
 - [x] Re-voice a video in another language
 - [x] A video editor with a timeline, keyframes and an agent
+- [x] Your own voice across languages in the editor, from the video or a read sample
 - [x] Six caption styles in all 11 languages, and scripts for silent videos
 - [x] Looks for finished videos: titles, captions and transitions
 - [ ] Native speakers check the regional speech and the newer languages

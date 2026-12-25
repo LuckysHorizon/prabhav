@@ -140,3 +140,29 @@ test("captions leave out uh and um, and keep real words", () => {
   const said = ["uh", "so,", "Um,", "human", "అహ్", "hum"].map((text, i) => ({ text, start: i, end: i + 0.5 }));
   assert.deepEqual(e.readable(said).map((w) => w.text), ["so,", "human", "hum"]);
 });
+
+test("each language keeps its own voice, captions and edits, and the original comes back", () => {
+  const clip = { ...e.newClip("m", 10, false), id: "c1" }, base: e.Project = { ...e.empty(), clips: [clip] };
+  const sound = (id: string, said: string): e.Sound => ({ id, media: id, role: "voice", start: 0, from: 0, to: 2, volume: 1, speed: 1, ai: true, said, before: 0.15, after: 0.2 });
+  const caption = (id: string, text: string): e.Text => ({ id, text, language: "te-IN", role: "caption", start: 0, length: 2, words: [], place: e.still, keys: [] });
+  const spoken = { ...base, texts: [caption("t0", "hello")] };
+  const te: e.Project = { ...e.keepVersion(spoken), tongue: "te-IN", sounds: [sound("s1", "నమస్తే")], texts: [caption("t1", "నమస్తే")] };
+  const hi: e.Project = { ...e.keepVersion(te), tongue: "hi-IN", sounds: [sound("s2", "नमस्ते")], texts: [caption("t2", "नमस्ते")] };
+  const own = e.showVersion(hi, "own");
+  assert.deepEqual([own.sounds.length, own.texts.map((t) => t.text)], [0, ["hello"]]);
+  const edited = e.showVersion({ ...hi, texts: [caption("t2", "नमस्कार")] }, "te-IN");
+  assert.equal(edited.sounds[0].id, "s1");
+  assert.equal(e.showVersion(edited, "hi-IN").texts[0].text, "नमस्कार");
+  // After a new cut the other languages no longer fit, but the one being edited does.
+  const cut = e.cutOut(edited, 4, 5);
+  assert.ok(e.versionFits(cut, "te-IN") && !e.versionFits(cut, "hi-IN") && e.versionFits(edited, "hi-IN"));
+  assert.equal(e.showVersion(base, "ta-IN"), base);
+  assert.equal(e.tongueOf({ ...base, sounds: [sound("s1", "నమస్తే")] }), "te-IN");
+});
+
+test("a voice is copied from the parts with the most talking", () => {
+  const talk = (from: number, many: number, gap: number) => Array.from({ length: many }, (_, i) => ({ text: "w", start: from + i * (0.4 + gap), end: from + i * (0.4 + gap) + 0.4 }));
+  const parts = e.voiceParts([...talk(0, 8, 1.2), ...talk(30, 25, 0.05)]);
+  assert.ok(parts[0].from >= 29.8 && parts[0].to - parts[0].from <= 13.3 && parts[0].to - parts[0].from >= 6);
+  assert.deepEqual(e.voiceParts(talk(0, 5, 0.1)), []);
+});

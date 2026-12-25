@@ -9,7 +9,9 @@ import { peakStep, soundMedia, type Media } from "./media.ts";
 
 /** Work that needs Sarvam. Only sound and words are sent, never the picture. */
 export type Ears = { names?: string; parts: Record<string, Word[]>; spoken: Record<string, string> };
-export type Voice = { language: Language; speaker: "man" | "woman"; voice?: string };
+/** A voice someone lent by saying so aloud. It lives in this page's memory only. */
+export type Own = { key: string; clip: Blob; pass: string; film: boolean; speaker: "man" | "woman" };
+export type Voice = { language: Language; speaker: "man" | "woman"; voice?: string; own?: Own };
 
 export async function send<T>(path: string, init: RequestInit): Promise<T> {
   const response = await fetch(path, { method: "POST", ...init });
@@ -75,28 +77,60 @@ export async function hear(p: e.Project, library: Library, ears: Ears, signal: A
   return next;
 }
 
+/** How high a voice is around these moments, one number for each that has a clear pitch. */
+function pitches(data: Float32Array, rate: number, moments: number[]): number[] {
+  const step = Math.max(1, Math.round(rate / 8000)), hz = rate / step, size = Math.round(hz * 0.04);
+  return moments.flatMap((moment) => {
+    const at = Math.round(moment * rate), sound = Float32Array.from({ length: size * 2 }, (_, i) => data[at + i * step] ?? 0), scores: number[] = [];
+    for (let lag = Math.floor(hz / 350); lag <= hz / 70; lag++) {
+      let same = 0, a = 1e-6, b = 1e-6;
+      for (let i = 0; i < size; i++) { same += sound[i] * sound[i + lag]; a += sound[i] ** 2; b += sound[i + lag] ** 2; }
+      scores.push(same / Math.sqrt(a * b));
+    }
+    const most = Math.max(...scores);
+    // The first strong match is the true pitch. Later ones are its multiples.
+    const first = scores.findIndex((s, i) => s > most * 0.9 && s >= (scores[i + 1] ?? -1) && s >= (scores[i - 1] ?? -1));
+    return most > 0.6 && first >= 0 ? [hz / (Math.floor(hz / 350) + first)] : [];
+  });
+}
+const sexOf = (highs: number[]) => { const s = [...highs].sort((a, b) => a - b); return s.length > 2 && s[s.length >> 1] < 165 ? "man" as const : "woman" as const; };
+
+/** Parts of the video where someone is talking, best first. A voice can be copied from one of them. */
+export type Part = { media: string; from: number; to: number };
+export function partsToCopy(p: e.Project, library: Library, ears: Ears): Part[] {
+  const heard = heardOf(ears);
+  return [...new Set(p.clips.filter((c) => c.volume > 0).map((c) => c.media))].filter((id) => library.get(id)?.buffer).flatMap((media) => e.voiceParts(heard[media] ?? []).map((part) => ({ media, ...part }))).slice(0, 6);
+}
+/** One part as a plain recording, at a steady level. */
+export async function clipFrom(part: Part, library: Library): Promise<Blob> {
+  const hz = 24000, long = Math.min(14.9, part.to - part.from), mix = new OfflineAudioContext(1, Math.floor(long * hz), hz), source = mix.createBufferSource();
+  source.buffer = library.get(part.media)!.buffer;
+  source.connect(mix.destination);
+  source.start(0, part.from, long);
+  const data = (await mix.startRendering()).getChannelData(0), most = data.reduce((m, v) => Math.max(m, Math.abs(v)), 0.01);
+  return wavOf(data.map((v) => (v / most) * 0.7), hz);
+}
+/** The start of a recording, byte for byte, because the permission covers exactly these bytes. */
+export async function startOf(recording: Blob, seconds: number): Promise<Blob> {
+  const bytes = new Uint8Array(await recording.slice(0, 44 + seconds * 24000 * 2).arrayBuffer()), head = new DataView(bytes.buffer);
+  head.setUint32(4, bytes.length - 8, true);
+  head.setUint32(40, bytes.length - 44, true);
+  return new Blob([bytes], { type: "audio/wav" });
+}
+export async function speakerIn(clip: Blob): Promise<"man" | "woman"> {
+  const data = new Int16Array(await clip.slice(44).arrayBuffer()), sound = Float32Array.from(data, (v) => v / 32768);
+  return sexOf(pitches(sound, 24000, Array.from({ length: 60 }, (_, i) => 0.3 + (i / 60) * (sound.length / 24000 - 0.6))));
+}
+
 /** Which of our voices sits closer to the speaker's, going by how high theirs is. Worked out here, from the sound alone. */
 export function speakerOf(p: e.Project, library: Library, ears: Ears): "man" | "woman" {
   const heard = heardOf(ears), highs: number[] = [];
   for (const id of new Set(p.clips.map((c) => c.media))) {
     const buffer = library.get(id)?.buffer, words = heard[id] ?? [];
     if (!buffer) continue;
-    const data = buffer.getChannelData(0), step = Math.max(1, Math.round(buffer.sampleRate / 8000)), hz = buffer.sampleRate / step, size = Math.round(hz * 0.04);
-    for (const w of words.slice(0, 80)) {
-      const at = Math.round(((w.start + w.end) / 2) * buffer.sampleRate), sound = Float32Array.from({ length: size * 2 }, (_, i) => data[at + i * step] ?? 0), scores: number[] = [];
-      for (let lag = Math.floor(hz / 350); lag <= hz / 70; lag++) {
-        let same = 0, a = 1e-6, b = 1e-6;
-        for (let i = 0; i < size; i++) { same += sound[i] * sound[i + lag]; a += sound[i] ** 2; b += sound[i + lag] ** 2; }
-        scores.push(same / Math.sqrt(a * b));
-      }
-      const most = Math.max(...scores);
-      // The first strong match is the true pitch. Later ones are its multiples.
-      const first = scores.findIndex((s, i) => s > most * 0.9 && s >= (scores[i + 1] ?? -1) && s >= (scores[i - 1] ?? -1));
-      if (most > 0.6 && first >= 0) highs.push(hz / (Math.floor(hz / 350) + first));
-    }
+    highs.push(...pitches(buffer.getChannelData(0), buffer.sampleRate, words.slice(0, 80).map((w) => (w.start + w.end) / 2)));
   }
-  highs.sort((a, b) => a - b);
-  return highs.length > 2 && highs[highs.length >> 1] < 165 ? "man" : "woman";
+  return sexOf(highs);
 }
 
 export const spokenIn = (p: e.Project, ears: Ears): Heard | undefined => p.clips.map((c) => ears.spoken[c.media]).find(Boolean) as Heard | undefined;
@@ -135,11 +169,13 @@ export async function caption(p: e.Project, ears: Ears, language: Language | und
 type Voiced = Clip & { words: Word[] };
 const made = new Map<string, Promise<Voiced[]>>();
 /** Voices made on this page, so the same words are never paid for twice. */
-function voiced(lines: Spoken[], { language, speaker, voice }: Voice, signal: AbortSignal): Promise<Voiced[]> {
-  const body = JSON.stringify({ lines, language, speaker, voice: voice ?? voices[language][speaker][0].id }), known = made.get(body);
+function voiced(lines: Spoken[], { language, speaker, voice, own }: Voice, signal: AbortSignal): Promise<Voiced[]> {
+  const body = own ? JSON.stringify({ lines, language, speaker, clean: own.film }) : JSON.stringify({ lines, language, speaker, voice: voice ?? voices[language][speaker][0].id }), name = body + (own?.key ?? ""), known = made.get(name);
   if (known) return known;
   const making = (async () => {
-    const response = await fetch("/api/revoice/voice", { method: "POST", headers: { "Content-Type": "application/json" }, body, signal });
+    const form = new FormData();
+    if (own) { form.set("lines", body); form.set("pass", own.pass); form.set("clip", own.clip, "voice.wav"); }
+    const response = await (own ? fetch("/api/revoice/own", { method: "POST", body: form, signal }) : fetch("/api/revoice/voice", { method: "POST", headers: { "Content-Type": "application/json" }, body, signal }));
     if (!response.ok) throw new Error((await response.json().catch(() => null))?.error ?? "The voice couldn't be made. Try again.");
     const spans = (response.headers.get("X-Lines") ?? "").split(",").map((s) => { const [from, to] = s.split("-").map(Number); return { from, to }; });
     const times = (response.headers.get("X-Words") ?? "").split(";").map((l) => l.split(",").map((s) => s.split("-").map(Number)));
@@ -148,8 +184,8 @@ function voiced(lines: Spoken[], { language, speaker, voice }: Voice, signal: Ab
       return { ...clip, words: known ? texts.map((text, k) => ({ text, start: times[i][k][0] - spans[i].from, end: times[i][k][1] - spans[i].from })) : e.evenly(lines[i].text, clip.sound.length / clip.hz) };
     });
   })();
-  made.set(body, making);
-  making.catch(() => made.delete(body));
+  made.set(name, making);
+  making.catch(() => made.delete(name));
   return making;
 }
 
@@ -172,7 +208,7 @@ export async function revoice(p: e.Project, ears: Ears, voice: Voice, signal: Ab
     id: e.newId("s"), media: m.id, role: "voice", start: e.round(placed[i].from), from: 0, to: m.seconds, speed: e.round(placed[i].speed), volume: 1, ai: true, said: lines[i].text, words: movedBy(clips[i].words, when[i]),
     before: Math.max(0, placed[i].from - said[i].from) + 0.15, after: Math.max(0, said[i].to - placed[i].to) + 0.2,
   }));
-  let project: e.Project = { ...p, sounds: [...p.sounds.filter((s) => !(s.ai && s.before)), ...next] };
+  let project: e.Project = { ...e.keepVersion(p), tongue: voice.language, sounds: [...p.sounds.filter((s) => !e.stands(s)), ...next] };
   // Captions in the old words would no longer match what is said.
   if (p.texts.some((t) => t.role === "caption")) project = e.setCaptions(project, e.captionsFrom(saidBy(next), voice.language, roomFor(p)));
   return { project, media };
@@ -204,7 +240,7 @@ export async function write(p: e.Project, library: Library, idea: string, langua
 export async function useScript(p: e.Project, script: string, language: Language, voice: Voice | null, signal: AbortSignal): Promise<Made> {
   const long = e.mainLength(p), said = spread(script, long), now = e.scriptOf(script, language);
   if (!said.length) throw new Error("There are no words in this script yet.");
-  const clean = { ...p, sounds: p.sounds.filter((s) => !(s.ai && s.before)) };
+  const clean: e.Project = { ...e.keepVersion(p), tongue: voice ? language : "own", sounds: p.sounds.filter((s) => !e.stands(s)) };
   const lines = voice || now !== language ? await rewrite([said], now, language, voice?.speaker ?? "man", signal) : said.map((s): Spoken => ({ text: s.text, emotion: "warm" }));
   if (!voice) return { media: [], project: e.setCaptions(clean, e.captionsFrom(lines.flatMap((l, i) => timed(l.text, said[i].from, said[i].to)), language, roomFor(p))) };
   const clips = (await Promise.all(batches(lines).map((g) => voiced(g, { ...voice, language }, signal)))).flat();
@@ -217,6 +253,40 @@ export async function useScript(p: e.Project, script: string, language: Language
     before: placed[i].from - (placed[i - 1]?.to ?? 0) + 0.01, after: i === media.length - 1 ? Math.max(0, long - placed[i].to) : 0,
   }));
   return { media, project: e.setCaptions({ ...clean, sounds: [...clean.sounds, ...next] }, e.captionsFrom(saidBy(next), language, roomFor(p))) };
+}
+
+/** What the voice says when its owner tries it out. */
+const hello: Record<Language, string> = {
+  "te-IN": "నమస్తే! ఇది నా గొంతు. ఇప్పుడు తెలుగులో కూడా వినండి.", "hi-IN": "नमस्ते! यह मेरी आवाज़ है। अब हिंदी में भी सुनिए।", "ta-IN": "வணக்கம்! இது என்னோட குரல். இப்போ தமிழ்லயும் கேளுங்க.",
+  "bn-IN": "নমস্কার! এটা আমার গলা। এবার বাংলাতেও শুনুন।", "mr-IN": "नमस्कार! हा माझा आवाज आहे. आता मराठीतही ऐका.", "gu-IN": "નમસ્તે! આ મારો અવાજ છે. હવે ગુજરાતીમાં પણ સાંભળો.",
+  "kn-IN": "ನಮಸ್ಕಾರ! ಇದು ನನ್ನ ಧ್ವನಿ. ಈಗ ಕನ್ನಡದಲ್ಲೂ ಕೇಳಿ.", "ml-IN": "നമസ്കാരം! ഇത് എന്റെ ശബ്ദമാണ്. ഇനി മലയാളത്തിലും കേൾക്കൂ.", "pa-IN": "ਸਤ ਸ੍ਰੀ ਅਕਾਲ! ਇਹ ਮੇਰੀ ਆਵਾਜ਼ ਹੈ। ਹੁਣ ਪੰਜਾਬੀ ਵਿੱਚ ਵੀ ਸੁਣੋ।",
+  "od-IN": "ନମସ୍କାର! ଏହା ମୋ ସ୍ୱର। ଏବେ ଓଡ଼ିଆରେ ବି ଶୁଣନ୍ତୁ।", "en-IN": "Hello! This is my voice. Now you can hear it in English too.",
+};
+export async function tryOut(own: Own, language: Language, signal: AbortSignal): Promise<Blob> {
+  const [clip] = await voiced([{ text: hello[language], emotion: "warm" }], { language, speaker: own.speaker, own }, signal);
+  return wavOf(clip.sound, clip.hz);
+}
+
+/** The same video in several languages, two at a time. What worked is kept even when one language fails. */
+export async function versions(p: e.Project, make: (language: Language) => Promise<Made>, list: Language[], onStep: (done: number) => void): Promise<Made & { failed: { language: Language; why: unknown }[] }> {
+  const media: Media[] = [], failed: { language: Language; why: unknown }[] = [], left = [...list];
+  let project = e.keepVersion(p), done = 0;
+  const run = async () => {
+    for (let language = left.shift(); language; language = left.shift()) {
+      try {
+        const one = await make(language);
+        media.push(...one.media);
+        project = { ...project, versions: { ...project.versions, [language]: e.keepVersion(one.project).versions![language] } };
+      } catch (why) { failed.push({ language, why }); }
+      onStep(++done);
+    }
+  };
+  await Promise.all([run(), run()]);
+  const first = list.find((l) => !failed.some((f) => f.language === l));
+  if (!first) throw failed[0].why;
+  // The one on the timeline may have just been made again, so it isn't put away over the new one.
+  const v = project.versions![first]!;
+  return { media, failed, project: e.setCaptions({ ...project, tongue: first, sounds: [...p.sounds.filter((s) => !e.stands(s)), ...v.sounds] }, v.captions) };
 }
 
 /** Says something new at one moment. */

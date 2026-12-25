@@ -13,11 +13,13 @@ import { explain } from "../studio/stream.ts";
 import { Agent, type Desk } from "./agent.tsx";
 import { filmOf, loadFonts, schedule, Stage, type Boxes, type Library } from "./engine.ts";
 import { Captions, blankDraft, type Draft } from "./captions.tsx";
-import { caption, hear, narrate, nobody, revoice, tighten, useScript, write, type Ears } from "./jobs.ts";
+import { caption, clipFrom, hear, narrate, nobody, partsToCopy, revoice, tighten, tryOut, useScript, versions, write, type Ears, type Voice } from "./jobs.ts";
 import { openMedia, type Media } from "./media.ts";
-import { Adjust, Choose, Looks, Tabs, Tongues } from "./panels.tsx";
+import type { Mine } from "./own.tsx";
+import { Adjust, Looks, Tabs } from "./panels.tsx";
 import { clearWork, readFile, readWork, saveFile, saveWork } from "./store.ts";
 import { Timeline } from "./timeline.tsx";
+import { tongueName, VoicePanel } from "./voice.tsx";
 
 type Tool = "media" | "text" | "voice" | "look";
 const clockOf = (s: number) => `${Math.floor(s / 60)}:${(Math.floor((s % 60) * 10) / 10).toFixed(1).padStart(4, "0")}`;
@@ -43,8 +45,10 @@ export function Editor() {
   const [steps, setSteps] = useState({ back: 0, on: 0 });
   const [say, setSay] = useState("");
   const [voice, setVoice] = useState<{ language: Language; speaker: "man" | "woman"; voice: string }>({ language: "te-IN", speaker: "woman", voice: voices["te-IN"].woman[0].id });
+  // A lent voice stays in this page's memory. It is never saved with the project.
+  const [own, setOwn] = useState(true), [mine, setMine] = useState<Mine | null>(null);
   const [draft, setDraft] = useState<Draft>(blankDraft);
-  const [made, setMade] = useState<{ url: string; file: File } | null>(null);
+  const [made, setMade] = useState<{ url: string; file: File; name: string }[] | null>(null), [making, setMaking] = useState("");
   const [part, setPart] = useState(-1);
 
   const latest = useRef(project), past = useRef<e.Project[]>([]), future = useRef<e.Project[]>([]), mark = useRef({ key: "", at: 0 });
@@ -185,7 +189,7 @@ export function Editor() {
     if (picked && !e.find(project, picked)) setPicked("");
   }, [project, media, paint, play, show, picked]);
   useEffect(() => () => { run.current?.stop(); run.current = null; control.current?.abort(); stage.current?.close(); stage.current = null; context.current?.close(); context.current = null; }, []);
-  useEffect(() => () => { if (made) URL.revokeObjectURL(made.url); }, [made]);
+  useEffect(() => () => { for (const m of made ?? []) URL.revokeObjectURL(m.url); }, [made]);
 
   /** Runs one slow job. The timeline waits, so nothing is changed under it. */
   const work = useCallback(async (label: string, job: (signal: AbortSignal) => Promise<void>) => {
@@ -279,7 +283,7 @@ export function Editor() {
     onDone: (wav) => { openMedia(wav, "Your recording").then((m) => { addMedia([m]); commit({ ...latest.current, sounds: [...latest.current.sounds, { id: e.newId("s"), media: m.id, role: "voice", start: e.round(at.current), from: 0, to: e.round(m.seconds), volume: 1, speed: 1, ai: false, before: 0, after: 0 }] }); }, (error) => setProblem(explain(error))); },
   });
 
-  async function finish() {
+  async function finish(list: e.Tongue[] = []) {
     if (control.current || !e.duration(project)) return;
     pause();
     const mine = new AbortController();
@@ -289,10 +293,15 @@ export function Editor() {
     dialog.current?.showModal();
     try {
       while (painting.current) await new Promise((r) => setTimeout(r, 20));
-      const video = await filmOf(project, library), c = film.current!;
-      c.width = video.width; c.height = video.height;
-      const { blob, kind } = await shoot(video, c, setPart, mine.signal);
-      setMade({ url: URL.createObjectURL(blob), file: new File([blob], `${project.name.replace(/[\\/:*?"<>|]/g, "").trim() || "Video"}.${kind}`, { type: blob.type }) });
+      const files: File[] = [], title = project.name.replace(/[\\/:*?"<>|]/g, "").trim() || "Video", many = Math.max(1, list.length);
+      for (let i = 0; i < many; i++) {
+        setMaking(list[i] ? `${tongueName(list[i])}, ${i + 1} of ${many}` : "");
+        const video = await filmOf(list[i] ? e.showVersion(project, list[i]) : project, library), c = film.current!;
+        c.width = video.width; c.height = video.height;
+        const { blob, kind } = await shoot(video, c, (n) => setPart((i + n) / many), mine.signal);
+        files.push(new File([blob], `${title}${list[i] ? ` ${tongueName(list[i])}` : ""}.${kind}`, { type: blob.type }));
+      }
+      setMade(files.map((file, i) => ({ url: URL.createObjectURL(file), file, name: list[i] ? tongueName(list[i]) : "" })));
     } catch (error) {
       if (!mine.signal.aborted) { console.error(error); setProblem(explain(error)); }
       dialog.current?.close();
@@ -338,10 +347,32 @@ export function Editor() {
   }
   const drop = () => { grab.current = null; };
 
-  const desk = useMemo<Desk>(() => ({ project: () => latest.current, library, ears: () => hears.current, setEars, now: () => at.current, picked: () => chosen.current, commit, addMedia }), [addMedia, commit, library, setEars]);
+  const lent = useRef<Mine | undefined>(undefined);
+  lent.current = own && mine?.sure ? mine : undefined;
+  const desk = useMemo<Desk>(() => ({ project: () => latest.current, library, ears: () => hears.current, setEars, own: () => lent.current, now: () => at.current, picked: () => chosen.current, commit, addMedia }), [addMedia, commit, library, setEars]);
   const box = !playing && picked ? boxes[picked] : undefined, blank = ready && !project.clips.length && !project.sounds.length && !project.texts.length && !project.layers.length;
   const thumb = media.find((m) => m.id === project.clips[0]?.media)?.still ?? "", isBusy = busy !== "";
-  const canShare = Boolean(made && typeof navigator !== "undefined" && navigator.canShare?.({ files: [made.file] }));
+  const canShare = Boolean(made && typeof navigator !== "undefined" && navigator.canShare?.({ files: made.map((m) => m.file) }));
+  // Until its owner says it sounds right, a lent voice isn't used on anything.
+  const speaking: Voice & { voice: string } = own && mine?.sure ? { ...voice, speaker: mine.speaker, own: mine } : voice;
+  const silent = isSilent(project, library);
+  /** The same performer in another language, or that language's first one. */
+  const inTongue = (language: Language): Voice => ({ ...speaking, language, voice: voices[language][speaking.speaker].find((v) => v.id === speaking.voice)?.id });
+  const makeVersions = (list: Language[]) => work("Recording the new voice", async (signal) => {
+    const base = latest.current, heard = silent ? null : await listened(signal), scripted = draft.script.trim();
+    const spoken = heard && base.clips.some((c) => Object.keys(heard.parts).some((k) => k.startsWith(`${c.media}#`) && heard.parts[k].length));
+    const make = async (language: Language) => {
+      const as = inTongue(language);
+      return spoken || !scripted ? revoice(base, heard!, as, signal) : useScript(base, draft.script, language, as, signal);
+    };
+    if (!spoken && !scripted) throw new Error(nobody);
+    const step = (done: number) => { if (list.length > 1 && done < list.length) setBusy(`Recording the new voice, ${done} of ${list.length} done`); };
+    const result = await versions(base, make, list, step);
+    signal.throwIfAborted();
+    addMedia(result.media);
+    commit(result.project);
+    if (result.failed.length) throw new Error(`${result.failed.map((f) => tongueName(f.language)).join(" and ")} couldn't be made. ${explain(result.failed[0].why)}`);
+  });
   const setSpeaker = (language: Language, speaker: "man" | "woman") => setVoice({ language, speaker, voice: voices[language][speaker][0].id });
 
   return (
@@ -369,7 +400,7 @@ export function Editor() {
             </>
           )}
           {tool === "text" && (
-            <Captions project={project} silent={isSilent(project, library)} draft={draft} voice={voice} thumb={thumb} onDraft={(next) => setDraft((d) => ({ ...d, ...next }))} onChange={commit} onAdd={addText}
+            <Captions project={project} silent={silent} draft={draft} voice={speaking} thumb={thumb} onDraft={(next) => setDraft((d) => ({ ...d, ...next }))} onChange={commit} onAdd={addText}
               onVoice={(language, speaker, id) => id ? setVoice({ language, speaker, voice: id }) : setSpeaker(language, speaker)}
               onHear={() => work("Listening and writing captions", async (signal) => {
                 const heard = await listened(signal);
@@ -377,19 +408,17 @@ export function Editor() {
                 catch (error) { if (error instanceof Error && error.message === nobody) setDraft((d) => ({ ...d, way: "script" })); throw error; }
               })}
               onWrite={() => work("Writing a script", async (signal) => { const script = await write(latest.current, library, draft.idea.trim(), voice.language, draft.look, signal); signal.throwIfAborted(); setDraft((d) => ({ ...d, script })); })}
-              onUse={() => work(draft.aloud ? "Recording the voice" : "Adding captions", async (signal) => { const made = await useScript(latest.current, draft.script, voice.language, draft.aloud ? voice : null, signal); signal.throwIfAborted(); addMedia(made.media); commit(made.project); })} />
+              onUse={() => work(draft.aloud ? "Recording the voice" : "Adding captions", async (signal) => { const made = await useScript(latest.current, draft.script, voice.language, draft.aloud ? speaking : null, signal); signal.throwIfAborted(); addMedia(made.media); commit(made.project); })} />
           )}
           {tool === "voice" && (
             <>
-              <Tongues label="Speaks" value={voice.language} onChange={(v) => setSpeaker(v || "te-IN", voice.speaker)} />
-              <div className="ed-pair">
-                <Choose label="Voice of" value={voice.speaker} options={[["woman", "A woman"], ["man", "A man"]]} onChange={(v) => setSpeaker(voice.language, v)} />
-                <Choose label="Performed by" value={voice.voice} options={voices[voice.language][voice.speaker].map((v): [string, string] => [v.id, v.name])} onChange={(id) => setVoice({ ...voice, voice: id })} />
-              </div>
-              <button type="button" className="button" disabled={!project.clips.length} onClick={() => work("Recording the new voice", async (signal) => { const heard = await listened(signal); const made = await revoice(latest.current, heard, voice, signal); signal.throwIfAborted(); addMedia(made.media); commit(made.project); })}>Replace the speaker</button>
-              <p className="aside">Says every sentence again, at the moment it was first said.</p>
+              <VoicePanel project={project} silent={silent} scripted={Boolean(draft.script.trim())} voice={voice} own={own} mine={mine} onOwn={setOwn} onMine={setMine}
+                onVoice={(speaker, id) => id ? setVoice({ ...voice, speaker, voice: id }) : setSpeaker(voice.language, speaker)}
+                onFind={async () => { let parts; await work("Finding where you talk", async (signal) => { parts = partsToCopy(latest.current, library, await listened(signal)); }); return parts; }}
+                clipOf={(part) => clipFrom(part, library)} hear={(language) => tryOut(mine!, language, new AbortController().signal)}
+                onMake={makeVersions} onShow={(tongue) => commit(e.showVersion(latest.current, tongue))} onExport={finish} />
               <label className="field"><span>Say something new</span><textarea rows={2} maxLength={300} value={say} onChange={(event) => setSay(event.target.value)} placeholder="Type it in the language it&rsquo;s spoken in" /></label>
-              <button type="button" className="button light" disabled={!say.trim()} onClick={() => work("Recording the new voice", async (signal) => { const made = await narrate(latest.current, say.trim(), at.current, voice, "warm", signal); signal.throwIfAborted(); addMedia(made.media); commit(made.project); setSay(""); })}>Add it at the playhead</button>
+              <button type="button" className="button light" disabled={!say.trim()} onClick={() => work("Recording the new voice", async (signal) => { const made = await narrate(latest.current, say.trim(), at.current, inTongue(e.scriptOf(say, voice.language)), "warm", signal); signal.throwIfAborted(); addMedia(made.media); commit(made.project); setSay(""); })}>Add it at the playhead</button>
               <h2>Your own sound</h2>
               <div className="controls">
                 <button type="button" className="tool" data-live={recorder.recording || undefined} onClick={() => { if (recorder.recording) recorder.stop(); else recorder.start(); }}><Icon name={recorder.recording ? "stop" : "mic"} solid={recorder.recording} />{recorder.recording ? `Finish, ${recorder.seconds}s` : "Record yourself"}</button>
@@ -405,7 +434,7 @@ export function Editor() {
       <section className="ed-stage" aria-label="Preview">
         <div className="ed-top">
           <input className="ed-name" aria-label="Project name" value={project.name} maxLength={80} disabled={isBusy} onChange={(event) => commit({ ...project, name: event.target.value }, "name")} />
-          <button type="button" className="button" disabled={isBusy || !e.duration(project)} onClick={finish}>Export</button>
+          <button type="button" className="button" disabled={isBusy || !e.duration(project)} onClick={() => finish()}>Export</button>
         </div>
         <div className="ed-screen">
           <div className="ed-canvas" style={{ ["--ratio" as string]: ratio, aspectRatio: `${w} / ${h}` }} hidden={blank || !ready}>
@@ -456,12 +485,12 @@ export function Editor() {
       </section>
 
       <dialog ref={dialog} className="ed-export" aria-labelledby="export-title" onCancel={(event) => { if (part >= 0) { event.preventDefault(); control.current?.abort(); } }}>
-        <h2 id="export-title">{made ? "Your video is ready" : "Making your video"}</h2>
-        <p className="aside">{made ? made.file.name : "This happens on your device. Keep this page open."}</p>
+        <h2 id="export-title">{!made ? "Making your video" : made.length > 1 ? "Your videos are ready" : "Your video is ready"}</h2>
+        <p className="aside">{!made ? <>{making && `${making}. `}This happens on your device. Keep this page open.</> : made.length > 1 ? "One for each language." : made[0].file.name}</p>
         <canvas ref={film} hidden={Boolean(made)} role="img" aria-label="Your video, being made" />
-        {made ? <video src={made.url} controls playsInline aria-label="Your finished video" /> : <progress max={1} value={Math.max(0, part)} aria-label="Progress" />}
+        {made ? made.length > 1 ? <ul className="ed-files">{made.map((m) => <li key={m.url}><video src={m.url} controls playsInline aria-label={`Your video in ${m.name}`} /><a className="button light" href={m.url} download={m.file.name}>Download {m.name}</a></li>)}</ul> : <video src={made[0].url} controls playsInline aria-label="Your finished video" /> : <progress max={1} value={Math.max(0, part)} aria-label="Progress" />}
         <div className="controls">
-          {made ? <><a className="button" href={made.url} download={made.file.name}>Download</a>{canShare && <button type="button" className="button light" onClick={() => navigator.share({ files: [made.file] }).catch(() => {})}>Share</button>}<button type="button" className="button light" onClick={() => dialog.current?.close()}>Keep editing</button></> : <button type="button" className="button light" onClick={() => control.current?.abort()}>Stop</button>}
+          {made ? <>{made.length === 1 && <a className="button" href={made[0].url} download={made[0].file.name}>Download</a>}{canShare && <button type="button" className="button light" onClick={() => navigator.share({ files: made.map((m) => m.file) }).catch(() => {})}>Share</button>}<button type="button" className="button light" onClick={() => dialog.current?.close()}>Keep editing</button></> : <button type="button" className="button light" onClick={() => control.current?.abort()}>Stop</button>}
         </div>
       </dialog>
     </div>

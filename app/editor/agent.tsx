@@ -8,13 +8,13 @@ import { Icon } from "../studio/icons.tsx";
 import { Speak } from "../studio/speak.tsx";
 import { explain } from "../studio/stream.ts";
 import type { Library } from "./engine.ts";
-import { caption, hear, heardOf, json, narrate, revoice, speakerOf, send, spokenIn, tighten, type Ears } from "./jobs.ts";
+import { caption, hear, heardOf, json, narrate, revoice, speakerOf, send, spokenIn, tighten, type Ears, type Own } from "./jobs.ts";
 import type { Media } from "./media.ts";
 
 type Row = { label: string; state: "wait" | "now" | "done" | "failed" };
 type Turn = { ask: string; say: string; rows: Row[]; error?: string; before?: e.Project; after?: e.Project };
 export type Desk = {
-  project: () => e.Project; library: Library; ears: () => Ears; setEars: (e: Ears) => void; now: () => number; picked: () => string;
+  project: () => e.Project; library: Library; ears: () => Ears; setEars: (e: Ears) => void; /** The visitor's own voice, once they have lent it and said it sounds right. */ own: () => Own | undefined; now: () => number; picked: () => string;
   commit: (p: e.Project, key?: string) => void; addMedia: (m: Media[]) => void;
 };
 
@@ -75,7 +75,7 @@ export function Agent({ desk, project, busy, run }: { desk: Desk; project: e.Pro
             if (s.do === "pauses") desk.commit(tighten(p, desk.ears()), key);
             if (s.do === "captions") desk.commit(await caption(p, desk.ears(), s.language, signal), key);
             if (s.do === "voice" || s.do === "narrate") {
-              const voice = { language: s.language ?? (s.text ? e.scriptOf(s.text, script) : script), speaker: s.speaker ?? speakerOf(p, desk.library, desk.ears()) };
+              const voice = { language: s.language ?? (s.text ? e.scriptOf(s.text, script) : script), speaker: s.speaker ?? desk.own()?.speaker ?? speakerOf(p, desk.library, desk.ears()), own: s.speaker ? undefined : desk.own() };
               const made = s.do === "voice" ? await revoice(p, desk.ears(), voice, signal) : s.text ? await narrate(p, s.text, s.from ?? 0, voice, s.emotion ?? "warm", signal) : null;
               if (made) { signal.throwIfAborted(); desk.addMedia(made.media); desk.commit(made.project, key); }
             }

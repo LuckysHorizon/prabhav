@@ -30,7 +30,10 @@ export type Clip = Item & { media: string; from: number; to: number; speed: numb
 export type Layer = Clip & { start: number };
 export type Text = Item & { text: string; language: Language; role: "title" | "caption"; look?: Look | Lettering; start: number; length: number; words: Word[] };
 export type Sound = { id: string; media: string; role: "voice" | "music"; start: number; from: number; to: number; volume: number; speed: number; ai: boolean; said?: string; /** When each word is said, in seconds inside the file. */ words?: Word[]; before: number; after: number };
-export type Project = { name: string; /** How the captions are lettered. Without it, the look decides. */ letters?: Lettering; /** Names and words the captions should spell right. */ names?: string; shape: Shape; look: Look; clips: Clip[]; layers: Layer[]; texts: Text[]; sounds: Sound[] };
+export type Tongue = Language | "own";
+/** One language of the video: its voices and captions, and the cut they were made for. */
+export type Version = { sounds: Sound[]; captions: Text[]; cut: string };
+export type Project = { name: string; /** How the captions are lettered. Without it, the look decides. */ letters?: Lettering; /** Names and words the captions should spell right. */ names?: string; /** The language version on the timeline. "own" is the video's own voice. */ tongue?: Tongue; versions?: Partial<Record<Tongue, Version>>; shape: Shape; look: Look; clips: Clip[]; layers: Layer[]; texts: Text[]; sounds: Sound[] };
 
 export const empty = (): Project => ({ name: "Untitled", letters: "highlight", shape: "tall", look: "plain", clips: [], layers: [], texts: [], sounds: [] });
 let count = 0;
@@ -336,6 +339,33 @@ export function captionsFrom(words: Word[], language: Language, room = 22): Text
   });
 }
 export const setCaptions = (p: Project, texts: Text[]): Project => ({ ...p, texts: [...p.texts.filter((t) => t.role !== "caption"), ...texts] });
+
+/** A voice that stands in for the speaker, not one added on top. */
+export const stands = (s: Sound) => s.ai && s.before > 0;
+const cutOf = (p: Project) => JSON.stringify(p.clips.map((c) => [c.media, c.from, c.to, c.speed]));
+/** Projects from before versions existed don't say which language they were given, so the letters do. */
+export const tongueOf = (p: Project): Tongue => p.tongue ?? (p.sounds.some(stands) ? scriptOf(p.sounds.find(stands)!.said ?? "", "te-IN") : "own");
+/** Puts the version on the timeline away as it is now, so changes made to it aren't lost. */
+export const keepVersion = (p: Project): Project => ({ ...p, versions: { ...p.versions, [tongueOf(p)]: { sounds: p.sounds.filter(stands), captions: p.texts.filter((t) => t.role === "caption"), cut: cutOf(p) } } });
+export function showVersion(p: Project, tongue: Tongue): Project {
+  const kept = keepVersion(p), v = kept.versions![tongue] ?? (tongue === "own" ? { sounds: [], captions: [], cut: "" } : undefined);
+  return v ? setCaptions({ ...kept, tongue, sounds: [...kept.sounds.filter((s) => !stands(s)), ...v.sounds] }, v.captions) : p;
+}
+/** False when clips were cut or moved after this version was made, so its voice would no longer fit. */
+export const versionFits = (p: Project, tongue: Tongue) => tongue === tongueOf(p) || tongue === "own" || p.versions?.[tongue]?.cut === cutOf(p);
+
+/** The parts of a recording with the most speech in them, best first. Long enough to copy a voice from. */
+export function voiceParts(words: Word[], longest = 13): { from: number; to: number }[] {
+  const all = words.flatMap((w, i) => {
+    let last = i;
+    while (words[last + 1] && words[last + 1].end - w.start <= longest) last++;
+    const from = w.start, to = words[last].end, said = words.slice(i, last + 1).reduce((sum, x) => sum + Math.min(0.9, x.end - x.start), 0);
+    return to - from >= 6 && said / (to - from) > 0.5 ? [{ from, to, said }] : [];
+  }).sort((a, b) => b.said - a.said);
+  const best: typeof all = [];
+  for (const part of all) if (best.length < 4 && best.every((b) => part.from >= b.to || part.to <= b.from)) best.push(part);
+  return best.map(({ from, to }) => ({ from: round(Math.max(0, from - 0.1)), to: round(to + 0.15) }));
+}
 
 export const scriptOf = (text: string, normal: Language): Language => {
   // A name such as AI in a Telugu line doesn't make it English, so the letters most words use decide.

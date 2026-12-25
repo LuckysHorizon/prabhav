@@ -37,12 +37,15 @@ export type WordsInput = z.infer<typeof wordsInput>;
 
 /** The voice takes about 500 letters at a time, and its own marks need some of them. */
 export const mostLetters = 420;
-export const voiceInput = z.object({
+const toSay = {
   lines: z.array(z.object({ text, emotion: z.enum(emotions) })).min(1).max(12),
   language: z.enum(languageCodes),
   speaker: z.enum(["man", "woman"]),
-  voice: z.string().max(60),
-}).refine((v) => v.lines.length === 1 || v.lines.reduce((sum, l) => sum + l.text.length, 0) <= mostLetters);
+};
+const fits = (v: { lines: { text: string }[] }) => v.lines.length === 1 || v.lines.reduce((sum, l) => sum + l.text.length, 0) <= mostLetters;
+export const voiceInput = z.object({ ...toSay, voice: z.string().max(60) }).refine(fits);
+/** The same for a visitor's own voice. `clean` takes music and noise out of a clip that came from a video. */
+export const ownInput = z.object({ ...toSay, clean: z.boolean() }).refine(fits);
 
 const ends = /[.!?।॥۔؟]["'”’]?$/u;
 

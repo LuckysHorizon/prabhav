@@ -33,11 +33,11 @@ export const isOurDraft = ({ signature, ...d }: Draft) => sealed(signature, "dra
 
 /** Proof that this exact recording passed the permission check. "expiry.signature" */
 const print = (clip: Buffer) => createHash("sha256").update(clip).digest("hex");
-export function passFor(clip: Buffer, now = Date.now()) {
+export function passFor(clip: Buffer, use: "scene" | "video" = "scene", now = Date.now()) {
   const until = now + 12 * 60 * 60_000;
-  return `${until}.${seal("voice", print(clip), until)}`;
+  return `${until}.${seal("voice", use, print(clip), until)}`;
 }
-export function passFits(pass: string, clip: Buffer, now = Date.now()) {
+export function passFits(pass: string, clip: Buffer, use: "scene" | "video" = "scene", now = Date.now()) {
   const [until, signature = ""] = pass.split(".");
-  return Number(until) > now && sealed(signature, "voice", print(clip), Number(until));
+  return Number(until) > now && sealed(signature, "voice", use, print(clip), Number(until));
 }

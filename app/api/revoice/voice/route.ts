@@ -3,6 +3,7 @@ import { audio, note, problem, readJson, sorry } from "../../../../lib/http.ts";
 import { speak, speakable } from "../../../../lib/recast.ts";
 import { voiceInput } from "../../../../lib/revoice.ts";
 import { voices } from "../../../../lib/voices.ts";
+import { timing } from "./timing.ts";
 
 export const maxDuration = 120;
 
@@ -23,7 +24,7 @@ export async function POST(request: Request) {
     const { meter } = pass;
     const result = await speak(input.data, meter);
     note("revoice", meter, { language, backup: result.usedBackup, matched: result.matched, lines: lines.length });
-    return audio(result.audio, { "X-Lines": result.spans.map((s) => `${s.from}-${s.to}`).join(","), "X-Words": result.words.map((l) => l.map((w) => `${w.start.toFixed(2)}-${w.end.toFixed(2)}`).join(",")).join(";"), "X-Voice": result.usedBackup ? "backup" : "main" });
+    return audio(result.audio, { ...timing(result), "X-Voice": result.usedBackup ? "backup" : "main" });
   } catch (error) {
     return sorry(error, "These lines couldn't be voiced. Try changing the words.");
   } finally {

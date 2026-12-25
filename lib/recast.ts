@@ -4,7 +4,7 @@ import { heardIn, match, timeWords, type Spoken, type WordsInput } from "./revoi
 import { ask, SarvamError, type Meter } from "./sarvam.ts";
 import { wordsFor } from "./templates.ts";
 import { emotions, languages, type Beat, type Language } from "./types.ts";
-import { perform, rate } from "./voice.ts";
+import { perform, performAs, rate } from "./voice.ts";
 
 const translator = `You prepare the voice-over for a video that is getting a new voice. You get what is said in it, line by line.
 
@@ -82,7 +82,19 @@ type Request = { lines: Spoken[]; language: Language; speaker: "man" | "woman"; 
 /** One recording for all the lines, so it sounds like one person, and where each line is inside it. */
 export async function speak({ lines, language, speaker, voice }: Request, meter: Meter) {
   const beats: Beat[] = lines.map((l) => ({ text: l.text, acted: l.text, emotion: l.emotion, sound: "none" }));
-  const { audio, sound, times, usedBackup } = await perform({ beats, delivery: "open", speaker, language }, voice, meter, true);
+  return heardBack(lines, language, await perform({ beats, delivery: "open", speaker, language }, voice, meter, true), meter);
+}
+
+/** The same, in the voice of someone who gave permission. A copied voice can wander off the script, so a recording that doesn't match is made once more. */
+export async function speakAs(clip: Buffer, clean: boolean, { lines, language, speaker }: Omit<Request, "voice">, meter: Meter) {
+  const beats: Beat[] = lines.map((l) => ({ text: l.text, acted: l.text, emotion: l.emotion, sound: "none" }));
+  const take = async () => heardBack(lines, language, { ...await performAs(clip, { beats, delivery: "open", speaker, language }, meter, { once: true, clean }), usedBackup: false }, meter);
+  const first = await take();
+  return first.matched ? first : await take().then((second) => second.matched ? second : first, () => first);
+}
+
+type Recorded = { audio: Buffer; sound: Buffer; times: number[]; usedBackup: boolean };
+async function heardBack(lines: Spoken[], language: Language, { audio, sound, times, usedBackup }: Recorded, meter: Meter) {
   const seconds = sound.length / 2 / rate;
   const heard = await hearWords(sound, rate, meter, language).catch(() => null);
   const exact = heard && match(lines.map((l) => l.text), heard.words);

@@ -151,7 +151,7 @@ const cloned = z.object({ audio_b64: z.string().min(1) });
  * Sarvam voice cloning. Performs a line in an actor's own voice. The clip goes along with each request, so no copy
  * of the voice is saved at Sarvam or with us. The clone takes its mood from the clip, not from tags.
  */
-export async function performAs(clip: Buffer, { beats, delivery, language }: Line, meter: Meter) {
+export async function performAs(clip: Buffer, { beats, delivery, language }: Line, meter: Meter, { once = false, clean = false } = {}) {
   const text = beats.map((b) => b.acted).join(" ");
   const record = async () => {
     const form = new FormData();
@@ -161,12 +161,15 @@ export async function performAs(clip: Buffer, { beats, delivery, language }: Lin
     form.set("pace", String(settings(beats, delivery, "man").pace));
     form.set("speech_sample_rate", String(rate));
     form.set("output_audio_codec", "wav");
+    // Takes music and street noise out of the clip, so they aren't copied along with the voice.
+    if (clean) form.set("remove_background_noise", "true");
     const start = Date.now();
     const result = cloned.parse(await call("/voices/clone", form, 60_000));
     meter.add("clone", Date.now() - start, (text.length * 2) / 1000);
     return samples(Buffer.from(result.audio_b64, "base64"));
   };
-  return finish(await best(record, length(beats)), beats);
+  const sound = once ? await record() : await best(record, length(beats));
+  return { ...finish(sound, beats), sound };
 }
 
 export function pick(takes: Buffer[]): Buffer | undefined {
