@@ -1,7 +1,7 @@
 import { z } from "zod";
 import * as e from "./editor.ts";
 import { ask, type Meter } from "./sarvam.ts";
-import { emotions, languageCodes, languages, type Emotion, type Language } from "./types.ts";
+import { emotions, captionOnly, captionOnlyCodes, languageCodes, languages, type Emotion, type Language } from "./types.ts";
 
 /** What the agent can do. The editor's own buttons use the same changes, so anything it does can be undone. */
 export const deeds = ["listen", "cut", "trim", "split", "delete", "move", "set", "place", "title", "look", "shape", "pauses", "captions", "voice", "narrate"] as const;
@@ -12,7 +12,7 @@ export const step = z.object({
   text: z.string().max(300).optional(),
   language: z.enum(languageCodes).optional(), speaker: z.enum(["man", "woman"]).optional(), emotion: z.enum(emotions).optional(),
   look: z.enum(e.looks).optional(), letters: z.enum(e.letterings).optional(), shape: z.enum(e.shapes).optional(),
-  volume: z.number().optional(), speed: z.number().optional(), motion: z.enum(e.motions).optional(), join: z.enum(e.joins).optional(), grade: z.enum(e.grades).optional(), whole: z.boolean().optional(),
+  volume: z.number().optional(), speed: z.number().optional(), motion: z.enum(e.motions).optional(), join: z.enum(e.joins).optional(), grade: z.enum(e.grades).optional(), whole: z.boolean().optional(), latin: z.boolean().optional(), other: z.enum(captionOnlyCodes).optional(),
   x: z.number().optional(), y: z.number().optional(), scale: z.number().optional(), turn: z.number().optional(), fade: z.number().optional(),
 });
 export type Step = z.infer<typeof step>;
@@ -42,7 +42,7 @@ Steps:
 - title (text, from, to): big words on screen, usually 2 to 4 seconds. Short and exact, in the language asked for or the one spoken in the video. "look" or "letters" can differ from the project's.
 - look: plain, poster (one giant word behind the speaker, bold), signal (thin lines, words light up, calm and technical), kolam (dots and looping lines, festive, traditional). Or letters, which changes only how captions are written: highlight (a saffron block follows the spoken word, the best start for reels), label (dark on white, clean), pop (one or two big bouncing words, fun), ribbon (slanted colour bands, energetic), cinema (quiet serif, films and stories), board (painted Indian shop sign, food and local shops). Setting a look also gives captions that look, unless you give letters too.
 - shape: tall for Reels and Shorts, square, wide for YouTube.
-- captions (language): captions for what is said. Leave out language to keep the one spoken. The editor hears the words itself.
+- captions (language, latin, other): captions for what is said. Leave out language to keep the one spoken. "latin" true writes them in English letters, the way people chat (Hinglish, Tanglish, "Telugu in English letters"), false in the language's own letters. The language stays the one they speak, never English. "other" is for languages only captions have: ${captionOnlyCodes.map((c) => `${c} ${captionOnly[c].name}`).join(", ")}. The editor hears the words itself.
 - voice (language, speaker): replace the speaker with an AI voice in a language, line by line. Give speaker only when the request says man or woman. The editor matches the speaker itself.
 - narrate (text, from, language, speaker, emotion): an AI voice says this text at that time.
 
@@ -76,7 +76,7 @@ export function describe(p: e.Project, names: Record<string, string>, heard: Rec
   const name = (id: string) => JSON.stringify((names[id] ?? "file").slice(0, 60));
   const quietClips = p.clips.length > 0 && p.clips.some((c) => !heard[c.media]);
   return [
-    `Shape ${p.shape}, look ${p.look}, caption letters ${p.letters ?? "from the look"}, ${t(e.duration(p))} seconds long. Playhead at ${t(at)}.${picked ? ` Selected: ${picked}.` : ""}`,
+    `Shape ${p.shape}, look ${p.look}, caption letters ${p.letters ?? "from the look"}${p.latin ? ", captions in English letters" : ""}, ${t(e.duration(p))} seconds long. Playhead at ${t(at)}.${picked ? ` Selected: ${picked}.` : ""}`,
     `Clips in order:\n${p.clips.map((c, i) => `${c.id} ${t(starts[i])}-${t(starts[i] + e.lengthOf(c))} ${name(c.media)} ${more(c)}`).join("\n") || "none"}`,
     p.layers.length && `Pictures on top:\n${p.layers.map((l) => `${l.id} ${t(l.start)}-${t(l.start + e.lengthOf(l))} ${name(l.media)}`).join("\n")}`,
     p.texts.length && `Text:\n${p.texts.slice(0, 120).map((x) => `${x.id} ${t(x.start)}-${t(x.start + x.length)} ${x.role} ${JSON.stringify(x.text.slice(0, 120))}`).join("\n")}`,
@@ -144,7 +144,7 @@ export function name(s: Step): string {
     listen: "Listened to the video", cut: `Cut ${(s.from ?? 0).toFixed(1)} to ${(s.to ?? 0).toFixed(1)} seconds`, trim: "Trimmed", split: "Split", delete: "Removed an item", move: "Moved a clip",
     set: ["speed", "volume", "motion", "join", "grade", "whole", "text"].filter((k) => s[k as keyof Step] !== undefined).map((k) => ({ speed: `Speed ${s.speed}×`, volume: `Volume ${Math.round((s.volume ?? 1) * 100)}%`, motion: `Motion: ${s.motion}`, join: "Transitions", grade: `Colour: ${s.grade}`, whole: "Whole picture", text: "New words" })[k]).join(", ") || "Adjusted",
     place: s.from !== undefined ? "Added a keyframe" : "Moved on screen", title: `Title: ${s.text ?? ""}`, look: s.look ? `Look: ${s.look}` : `Captions: ${s.letters === "board" ? "signboard" : s.letters ?? "changed"}`, shape: `Shape: ${s.shape ?? ""}`, pauses: "Removed long pauses",
-    captions: `Captions${lang ? ` in ${lang}` : ""}`, voice: `New voice${lang ? ` in ${lang}` : ""}`, narrate: `Narration${lang ? ` in ${lang}` : ""}`,
+    captions: `Captions${s.other ? ` in ${captionOnly[s.other].name}` : lang ? ` in ${lang}` : ""}${s.latin ? ", English letters" : ""}`, voice: `New voice${lang ? ` in ${lang}` : ""}`, narrate: `Narration${lang ? ` in ${lang}` : ""}`,
   };
   return said[s.do];
 }

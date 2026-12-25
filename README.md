@@ -50,16 +50,19 @@ Prabhav is built around these Sarvam products:
 |---|---|---|---|
 | **Sarvam's latest TTS model** | Performs every line with emotion, in 11 languages | `POST /text-to-speech` | [lib/voice.ts](lib/voice.ts) |
 | **Bulbul** | Reads Prabhav's questions aloud, and performs a line if the main voice is busy | `POST /text-to-speech` | [lib/voice.ts](lib/voice.ts) |
-| **Saaras** | Hears scenes in mixed languages, and checks a speaker's permission before their voice is copied. Times every word of a video in any of 23 languages. Its speaker separation checks that the person giving permission is the person in the video | `POST /speech-to-text`, `/speech-to-text/job/v1` | [lib/hear.ts](lib/hear.ts), [lib/same.ts](lib/same.ts) |
+| **Saaras** | Checks a speaker's permission before their voice is copied. Hears a spoken scene if Dictate can't. Times every word of a video in any of 23 languages. Its speaker separation checks that the person giving permission is the person in the video | `POST /speech-to-text`, `/speech-to-text/job/v1` | [lib/hear.ts](lib/hear.ts), [lib/same.ts](lib/same.ts) |
 | **Sarvam 105B** | Reads the scene, and asks only what it leaves out | `POST /v1/chat/completions` | [lib/talk.ts](lib/talk.ts) |
 
 It also uses:
 
 | Product | What it does here | API call | Code |
 |---|---|---|---|
-| **Token Factory** (DeepSeek V4.1 Flash) | Writes, edits and directs the lines, looks at stills to choose the shots of a Short, carries a video's words to another language, and turns an editing request into steps | `POST /v2/chat/completions` | [lib/writing.ts](lib/writing.ts), [lib/rework.ts](lib/rework.ts), [lib/short.ts](lib/short.ts), [lib/recast.ts](lib/recast.ts), [lib/agent.ts](lib/agent.ts) |
+| **Token Factory** (DeepSeek V4.1 Flash) | Writes, edits and directs the lines, looks at stills to choose the shots of a Short, spells captions in English letters, carries a video's words to another language, and turns an editing request into steps | `POST /v2/chat/completions` | [lib/writing.ts](lib/writing.ts), [lib/rework.ts](lib/rework.ts), [lib/short.ts](lib/short.ts), [lib/recast.ts](lib/recast.ts), [lib/agent.ts](lib/agent.ts) |
 | **Sarvam Prism** | Scores the drafts, so only the best are performed | `POST /v2/systemone` | [lib/writing.ts](lib/writing.ts) |
 | **Document AI** | Reads a script page from a photo or PDF | `POST /doc-ai/v1/job/parse` | [lib/scan.ts](lib/scan.ts) |
+| **Sarvam Dictate** | Turns natural talking into finished text: a script, a scene or an editing request. "Um"s, repeats and corrected mistakes are left out, and names are spelled your way | `POST /v2/dictate` | [lib/dictate.ts](lib/dictate.ts) |
+| **Sarvam Translate** | Translates captions into seven languages our voices don't speak yet | `POST /translate` | [lib/letters.ts](lib/letters.ts) |
+| **Transliteration** | Gives a second opinion on captions in English letters, when a word doesn't sound right | `POST /transliterate` | [lib/letters.ts](lib/letters.ts) |
 | **Voice cloning** | Performs lines in your own voice, and speaks your video in up to 11 languages with it, with recorded permission | `POST /voices/clone` | [lib/voice.ts](lib/voice.ts) |
 
 Every request goes to `https://api.sarvam.ai` through one function, `call`, in [lib/sarvam.ts](lib/sarvam.ts). To see them all:
@@ -90,7 +93,11 @@ If a request depends on what is said, it listens first. When a clip moves or get
 **Captions start one of two ways:**
 
 - **From the video's voice.** Saaras v4, Sarvam's newest speech model, times every word. You can give it names to spell right, and "uh" and "um" are left out. Only the sound is sent.
-- **From a script,** for videos with no speech. Paste your own, or describe the video and have one written to its length. An AI voice can read it, and each caption follows the moment its words are really said.
+- **From a script,** for videos with no speech. Paste your own, or describe the video and have one written to its length. An AI voice can read it, and each caption follows the moment its words are really said. You can also just speak your script: Sarvam Dictate keeps what you meant ("we open at six, no sorry, five" becomes "We open at 5"), and your exact words are one tap away.
+
+**Captions in the letters your viewers read.** Many people understand a language but can't read its script. Choose **English letters**, and Telugu, Hindi or Tamil speech gets captions the way people type in a chat: "okasari randi, taagi chudandi". The consonants of every word are checked against the original script, so a different word can't slip in, and each word keeps its moment.
+
+**Seven more caption languages:** Assamese, Bodo, Dogri, Konkani, Maithili, Nepali and Sanskrit, by Sarvam Translate. Native speakers haven't checked these yet.
 
 Then pick one of six caption styles, drawn with your own words on your own video: Highlight, Label, Pop, Ribbon, Cinema and Signboard. Telugu is set in Ramabhadra, Baloo Tammudu 2 and Noto Serif Telugu, and every style works in all 11 languages.
 
@@ -199,7 +206,7 @@ Your scenes, lines and takes are saved in your browser, so you can come back to 
 
 ```mermaid
 flowchart TB
-  A[Speak a scene] --> B[Saaras<br/>speech to text]
+  A[Speak a scene] --> B[Sarvam Dictate<br/>writes what you meant]
   P[Scan a script page] --> D[Document AI<br/>reads the page]
   T[Type a scene] --> C
   B --> C[Sarvam 105B<br/>asks what is missing]
@@ -329,7 +336,8 @@ public/                 samples, the launch film, home page recordings and pictu
 
 | Route | What it does |
 |---|---|
-| `/api/listen` | Turns a spoken scene into text |
+| `/api/listen` | Turns a spoken scene, script or request into finished text |
+| `/api/captions` | Writes captions in English letters, or in a language only captions have |
 | `/api/scan` | Reads a script page |
 | `/api/questions` | Asks what the scene leaves out |
 | `/api/takes`, `/api/more` | Write the lines, and direct extra ones when opened |
@@ -397,6 +405,7 @@ Then open http://localhost:3000. The home page needs no API key; the studios do.
 - [x] Your own voice across languages in the editor, from the video or a read sample
 - [x] Six caption styles in all 11 languages, and scripts for silent videos
 - [x] Looks for finished videos: titles, captions and transitions
+- [x] Captions in English letters and in seven more languages, and scripts you can speak
 - [ ] Native speakers check the regional speech and the newer languages
 - [x] Open the live studio to the jury
 - [ ] Accessibility review and demo

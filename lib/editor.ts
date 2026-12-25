@@ -33,7 +33,7 @@ export type Sound = { id: string; media: string; role: "voice" | "music"; start:
 export type Tongue = Language | "own";
 /** One language of the video: its voices and captions, and the cut they were made for. */
 export type Version = { sounds: Sound[]; captions: Text[]; cut: string };
-export type Project = { name: string; /** How the captions are lettered. Without it, the look decides. */ letters?: Lettering; /** Names and words the captions should spell right. */ names?: string; /** The language version on the timeline. "own" is the video's own voice. */ tongue?: Tongue; versions?: Partial<Record<Tongue, Version>>; shape: Shape; look: Look; clips: Clip[]; layers: Layer[]; texts: Text[]; sounds: Sound[] };
+export type Project = { name: string; /** How the captions are lettered. Without it, the look decides. */ letters?: Lettering; /** Names and words the captions should spell right. */ names?: string; /** Captions in English letters, the way people type in a chat. */ latin?: boolean; /** The language version on the timeline. "own" is the video's own voice. */ tongue?: Tongue; versions?: Partial<Record<Tongue, Version>>; shape: Shape; look: Look; clips: Clip[]; layers: Layer[]; texts: Text[]; sounds: Sound[] };
 
 export const empty = (): Project => ({ name: "Untitled", letters: "highlight", shape: "tall", look: "plain", clips: [], layers: [], texts: [], sounds: [] });
 let count = 0;

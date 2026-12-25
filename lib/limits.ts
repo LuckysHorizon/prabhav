@@ -20,6 +20,8 @@ export const kinds = {
   same: { most: 0.6, writes: 0 },
   own: { most: 0.4, writes: 0 },
   words: { most: 0.15, writes: 2 },
+  letters: { most: 0.9, writes: 1 },
+  translate: { most: 0.02, writes: 0 },
   revoice: { most: 0.4, writes: 0 },
   script: { most: 0.25, writes: 2 },
   edit: { most: 0.6, writes: 2 },

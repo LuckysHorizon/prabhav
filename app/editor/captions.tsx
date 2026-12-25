@@ -3,19 +3,25 @@
 import { useEffect, useRef, useState } from "react";
 import * as e from "../../lib/editor.ts";
 import { wordsFor } from "../../lib/templates.ts";
-import type { Language } from "../../lib/types.ts";
+import { captionOnly, languages, type CaptionOnly, type Language } from "../../lib/types.ts";
 import { voices } from "../../lib/voices.ts";
 import { fontOf, letters } from "../looks/letters.ts";
 import type { Line } from "../looks/looks.ts";
+import { splitNames } from "../../lib/revoice.ts";
 import { Icon } from "../studio/icons.tsx";
+import { Speak } from "../studio/speak.tsx";
 import type { Voice } from "./jobs.ts";
 import { Choose, Tongues } from "./panels.tsx";
 
 /** What's typed in the captions panel. Kept by the editor, so it's still there after looking at another tab. */
-export type Draft = { way: "voice" | "script"; idea: string; script: string; aloud: boolean; look: boolean; tongue: Language | "" };
+export type Draft = { way: "voice" | "script"; idea: string; script: string; aloud: boolean; look: boolean; tongue: Language | CaptionOnly | ""; /** What was really said, when the script was spoken and tidied. */ said?: { tidy: string; heard: string } };
 export const blankDraft: Draft = { way: "voice", idea: "", script: "", aloud: true, look: false, tongue: "" };
 
 const examples: Partial<Record<Language, string>> = { "te-IN": "మీ మాట అందరికీ చేరాలి", "hi-IN": "आपकी बात सब तक पहुँचे", "en-IN": "Your words, heard by everyone" };
+const captionTongues = [["", "As spoken"], ...[...Object.entries(languages), ...Object.entries(captionOnly)].map(([code, l]) => [code, code === "en-IN" ? l.name : `${l.own}, ${l.name}`])] as [Language | CaptionOnly | "", string][];
+const chat: Record<Language, string> = {
+  "te-IN": "okkasari randi", "hi-IN": "ek baar aao", "ta-IN": "oru thadavai vaanga", "bn-IN": "ekbar eshe dekhun", "mr-IN": "ekda ya", "gu-IN": "ek vaar aavo", "kn-IN": "omme banni", "ml-IN": "oru thavana varoo", "pa-IN": "ik vaar aao", "od-IN": "thare aasantu", "en-IN": "come once",
+};
 const loop = 2.6;
 
 /** One style, drawn by the same code that draws the video. It plays once when pointed at or chosen. */
@@ -69,6 +75,20 @@ function Letters({ project, thumb, language, onChange }: { project: e.Project; t
   );
 }
 
+/** Whole audiences understand a language but can't read its script, so the letters are a separate choice. */
+function Script({ project, language, onChange }: { project: e.Project; language: Language | CaptionOnly | ""; onChange: (next: e.Project) => void }) {
+  if (language === "en-IN" || language in captionOnly) return null;
+  const tongue = language as Language | "";
+  const own = tongue ? languages[tongue].own : "Its own";
+  return (
+    <fieldset className="ed-script"><legend>Caption letters</legend>
+      <label><input type="radio" name="latin" checked={!project.latin} onChange={() => onChange({ ...project, latin: undefined })} /><span lang={tongue ? languages[tongue].html : undefined}>{own}</span></label>
+      <label><input type="radio" name="latin" checked={Boolean(project.latin)} onChange={() => onChange({ ...project, latin: true })} /><span>English letters</span></label>
+      <p className="aside">{project.latin ? <>Written the way people type in a chat, like &ldquo;{chat[tongue || "hi-IN"]}&rdquo;.</> : "English letters help people who understand the language but can’t read its script."}</p>
+    </fieldset>
+  );
+}
+
 export function Captions({ project, silent, draft, voice, thumb, onDraft, onVoice, onChange, onHear, onWrite, onUse, onAdd }: {
   project: e.Project; silent: boolean; draft: Draft; voice: Voice & { voice: string }; thumb: string;
   onDraft: (next: Partial<Draft>) => void; onVoice: (language: Language, speaker: "man" | "woman", voice?: string) => void; onChange: (next: e.Project, key?: string) => void;
@@ -85,7 +105,8 @@ export function Captions({ project, silent, draft, voice, thumb, onDraft, onVoic
       {draft.way === "voice" ? (
         <>
           {silent && !none && <p className="ed-note">This video has no sound. Choose &ldquo;A script&rdquo; to give it words and a voice.</p>}
-          <Tongues label="Caption language" any="As spoken" value={draft.tongue} onChange={(tongue) => onDraft({ tongue })} />
+          <Choose label="Caption language" value={draft.tongue} options={captionTongues} onChange={(tongue) => onDraft({ tongue })} />
+          <Script project={project} language={draft.tongue} onChange={onChange} />
           <label className="field"><span>Names to spell right</span><input value={project.names ?? ""} maxLength={600} placeholder="Prabhav, Sarvam" onChange={(event) => onChange({ ...project, names: event.target.value }, "names")} /></label>
           <button type="button" className="button" disabled={none || silent} onClick={onHear}>{done ? "Generate again" : "Generate captions"}</button>
           <p className="aside">Only the sound is sent to Sarvam. Your picture stays here.</p>
@@ -100,6 +121,16 @@ export function Captions({ project, silent, draft, voice, thumb, onDraft, onVoic
           </details>
           <label className="field"><span>Script</span><textarea rows={5} maxLength={4000} value={draft.script} placeholder="Paste or type it here, one sentence on a line"
             onChange={(event) => { const script = event.target.value; onDraft({ script }); const spoken = e.scriptOf(script, voice.language); if (script.trim() && !draft.script.trim() && spoken !== voice.language) onVoice(spoken, voice.speaker); }} /></label>
+          <div className="ed-spoken">
+            <Speak label="Speak your script" script names={splitNames(project.names ?? "")} onText={(text, heard) => {
+              const before = draft.script.trim(), script = [before, text].filter(Boolean).join("\n").slice(0, 4000), spoken = e.scriptOf(text, voice.language);
+              onDraft({ script, said: heard.replace(/\s+/g, " ") === text.replace(/\s+/g, " ") ? undefined : { tidy: script, heard: [before, heard].filter(Boolean).join("\n").slice(0, 4000) } });
+              if (!before && spoken !== voice.language) onVoice(spoken, voice.speaker);
+            }} />
+            {draft.said && draft.script === draft.said.tidy ? <p className="aside">Tidied up for you. <button type="button" className="ed-link" onClick={() => onDraft({ script: draft.said!.heard, said: undefined })}>Use my exact words</button></p>
+              : !draft.script.trim() && <p className="aside">Just talk. &ldquo;Um&rdquo;s, repeats and corrections are left out.</p>}
+          </div>
+          <Script project={project} language={voice.language} onChange={onChange} />
           {words > 0 && long > 0 && <p className="aside">Check names and facts before you use it. About {reading} {reading === 1 ? "second" : "seconds"} to read. Your video is {Math.round(long)}.{reading > long * 1.25 && " Shorten it, or the voice will run past the end."}</p>}
           <label className="tick"><input type="checkbox" checked={draft.aloud} onChange={(event) => onDraft({ aloud: event.target.checked })} /><span>{voice.own ? "Read it aloud in your voice" : "Read it aloud in an AI voice"}</span></label>
           {draft.aloud && !voice.own && (
@@ -112,7 +143,7 @@ export function Captions({ project, silent, draft, voice, thumb, onDraft, onVoic
           {draft.aloud && !silent && !none && <p className="aside">The video&rsquo;s own sound is turned down for the voice.</p>}
         </>
       )}
-      <Letters project={project} thumb={thumb} language={draft.way === "script" ? voice.language : draft.tongue || "te-IN"} onChange={onChange} />
+      <Letters project={project} thumb={thumb} language={draft.way === "script" ? voice.language : draft.tongue in captionOnly ? captionOnly[draft.tongue as CaptionOnly].drawn : (draft.tongue as Language) || "te-IN"} onChange={onChange} />
       <div className="ed-pair"><button type="button" className="button light" onClick={() => onAdd("title")}>Add a title</button><button type="button" className="button light" onClick={() => onAdd("caption")}>Add a caption</button></div>
     </>
   );

@@ -6,6 +6,9 @@ import { z } from "zod";
  *   Sarvam's latest TTS model, and Bulbul as its backup
  *                  POST /text-to-speech         lib/voice.ts
  *   Saaras         POST /speech-to-text         lib/hear.ts
+ *   Dictate        POST /v2/dictate             lib/dictate.ts
+ *   Sarvam Translate  POST /translate          lib/letters.ts
+ *   Transliteration   POST /transliterate      lib/letters.ts
  *   Sarvam 105B    POST /v1/chat/completions    lib/talk.ts
  *   Token Factory  POST /v2/chat/completions    lib/writing.ts, lib/rework.ts, lib/short.ts, lib/scan.ts
  *   Sarvam Prism   POST /v2/systemone           lib/writing.ts

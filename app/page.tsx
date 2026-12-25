@@ -7,7 +7,7 @@ import { Film } from "./film/player.tsx";
 import { OwnVoice } from "./own";
 import { Revoiced } from "./revoiced.tsx";
 import { Push, Stage } from "./stage";
-import { tools } from "./tools.ts";
+import { more, tools } from "./tools.ts";
 import "./studio/studio.css";
 
 // The studio needs its keys. Without them, the page says it is still being built.
@@ -276,7 +276,7 @@ export default function Home() {
           <div>
             <h3>The Sarvam products behind it</h3>
             <ul>
-              {tools.map(({ name, job }) => (
+              {[...tools, ...more].map(({ name, job }) => (
                 <li key={name}>
                   <strong>{name}</strong> {job}
                 </li>

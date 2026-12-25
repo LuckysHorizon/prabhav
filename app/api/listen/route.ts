@@ -1,13 +1,14 @@
-import { hear } from "../../../lib/hear.ts";
+import { dictate } from "../../../lib/dictate.ts";
 import { enter, refuse } from "../../../lib/gate.ts";
 import { note, problem, readBody, sorry } from "../../../lib/http.ts";
+import { namesIn } from "../../../lib/revoice.ts";
 import { recorded } from "../../../lib/voice.ts";
 
 export const maxDuration = 60;
 
 const hz = 16000;
 
-/** Turns up to two minutes of speech into text. The recording is not kept. */
+/** Turns up to two minutes of speech into the text the speaker meant. The recording is not kept. */
 export async function POST(request: Request) {
   const stop = await refuse(request);
   if (stop) return stop;
@@ -17,10 +18,10 @@ export async function POST(request: Request) {
   try {
     pass = await enter(request, "listen");
     const { meter } = pass;
-    const text = await hear(sound, hz, meter);
+    const { text, heard } = await dictate(sound, hz, meter, { names: namesIn(request.headers.get("x-names")), script: request.headers.get("x-script") === "1" });
     note("listen", meter);
     if (!text) return problem("We couldn't hear any words. Move closer to the microphone and try again.", 422);
-    return Response.json({ text: text.slice(0, 4000) }, { headers: { "Cache-Control": "no-store" } });
+    return Response.json({ text: text.slice(0, 4000), heard: heard.slice(0, 4000) }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     return sorry(error, "That recording couldn't be used. Try again, or type it instead.");
   } finally {

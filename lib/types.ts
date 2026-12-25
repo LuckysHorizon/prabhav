@@ -17,6 +17,19 @@ export const languages = {
   "od-IN": { name: "Odia", own: "ଓଡ଼ିଆ", html: "or", font: "odia", script: /\p{Script=Oriya}/u },
 } as const;
 
+/** Languages for captions only. No voice speaks them yet, but their letters are ones we can draw. */
+export const captionOnly = {
+  "as-IN": { name: "Assamese", own: "অসমীয়া", html: "as", drawn: "bn-IN" },
+  "brx-IN": { name: "Bodo", own: "बड़ो", html: "brx", drawn: "hi-IN" },
+  "doi-IN": { name: "Dogri", own: "डोगरी", html: "doi", drawn: "hi-IN" },
+  "kok-IN": { name: "Konkani", own: "कोंकणी", html: "kok", drawn: "hi-IN" },
+  "mai-IN": { name: "Maithili", own: "मैथिली", html: "mai", drawn: "hi-IN" },
+  "ne-IN": { name: "Nepali", own: "नेपाली", html: "ne", drawn: "hi-IN" },
+  "sa-IN": { name: "Sanskrit", own: "संस्कृतम्", html: "sa", drawn: "hi-IN" },
+} as const;
+export type CaptionOnly = keyof typeof captionOnly;
+export const captionOnlyCodes = Object.keys(captionOnly) as [CaptionOnly, ...CaptionOnly[]];
+
 export type Language = keyof typeof languages;
 export const languageCodes = Object.keys(languages) as [Language, ...Language[]];
 

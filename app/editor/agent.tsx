@@ -73,7 +73,7 @@ export function Agent({ desk, project, busy, run }: { desk: Desk; project: e.Pro
             if (s.do !== "narrate") await listen();
             const p = desk.project();
             if (s.do === "pauses") desk.commit(tighten(p, desk.ears()), key);
-            if (s.do === "captions") desk.commit(await caption(p, desk.ears(), s.language, signal), key);
+            if (s.do === "captions") desk.commit(await caption(s.latin === undefined ? p : { ...p, latin: s.latin || undefined }, desk.ears(), s.other ?? s.language, signal), key);
             if (s.do === "voice" || s.do === "narrate") {
               const voice = { language: s.language ?? (s.text ? e.scriptOf(s.text, script) : script), speaker: s.speaker ?? desk.own()?.speaker ?? speakerOf(p, desk.library, desk.ears()), own: s.speaker ? undefined : desk.own() };
               const made = s.do === "voice" ? await revoice(p, desk.ears(), voice, signal) : s.text ? await narrate(p, s.text, s.from ?? 0, voice, s.emotion ?? "warm", signal) : null;
@@ -94,7 +94,7 @@ export function Agent({ desk, project, busy, run }: { desk: Desk; project: e.Pro
 
   const captions = project.texts.find((t) => t.role === "caption");
   const ideas = !project.clips.length ? [] : [
-    ...!captions ? ["Add captions in the language I speak"] : [`Translate the captions into ${captions.language === "te-IN" ? "Hindi" : "Telugu"}`],
+    ...!captions ? ["Add captions in the language I speak"] : [`Translate the captions into ${project.latin ? "Maithili" : captions.language === "te-IN" ? "Hindi" : "Telugu"}`],
     "Take out the pauses and mistakes",
     project.look === "plain" ? "Make it a punchy reel with a title" : "Make it calmer",
     ...!project.sounds.some((s) => s.ai) ? ["Voice it in Tamil, by a woman"] : [],

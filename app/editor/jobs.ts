@@ -1,6 +1,6 @@
 import * as e from "../../lib/editor.ts";
 import { batches, fit, splitNames, spread, toLines, type Heard, type Said, type Spoken, type Word } from "../../lib/revoice.ts";
-import type { Language } from "../../lib/types.ts";
+import { captionOnly, type CaptionOnly, type Language } from "../../lib/types.ts";
 import { voices } from "../../lib/voices.ts";
 import { clipsOf, type Clip } from "../revoice/video.ts";
 import { wavOf } from "../studio/record.ts";
@@ -150,20 +150,43 @@ async function rewrite(groups: Said[][], from: Heard | undefined, to: Language, 
   for (const g of groups) lines.push(...(await send<{ lines: Spoken[] }>("/api/revoice/words", json({ lines: g.map((l) => ({ text: l.text, seconds: Math.min(90, Math.max(0.1, l.to - l.from)) })), from, to, speaker }, signal))).lines);
   return lines;
 }
+/** Sends caption lines a few at a time. */
+async function captioned(lines: string[], wish: { do: "letters"; language: Language } | { do: "translate"; from: Heard; to: CaptionOnly }, signal: AbortSignal): Promise<string[]> {
+  const groups: string[][] = [[]];
+  let long = 0;
+  for (const l of lines) { if (groups.at(-1)!.length === 40 || long + l.length > 1200) { groups.push([]); long = 0; } groups.at(-1)!.push(l); long += l.length; }
+  const out: string[] = [];
+  for (const g of groups) if (g.length) out.push(...(await send<{ lines: string[] }>("/api/captions", json({ ...wish, lines: g }, signal))).lines);
+  return out;
+}
+/** Timed words as captions, in the letters this project uses. Each word keeps its moment. */
+async function lettered(p: e.Project, words: Word[], language: Language, signal: AbortSignal): Promise<e.Text[]> {
+  if (!p.latin || language === "en-IN" || !words.length) return e.captionsFrom(words, language, roomFor(p));
+  const rows: Word[][] = [[]];
+  for (const w of words) { const row = rows.at(-1)!; if (row.length >= 12 || (row.length > 3 && /[.!?।]$/u.test(row.at(-1)!.text))) rows.push([w]); else row.push(w); }
+  const lines = await captioned(rows.map((r) => r.map((w) => w.text.trim().replace(/\s+/g, "").slice(0, 60)).join(" ").slice(0, 300)), { do: "letters", language }, signal);
+  const typed = rows.flatMap((r, i) => { const t = lines[i].split(" "); return r.map((w, k) => ({ ...w, text: t[k] ?? w.text })); });
+  return e.captionsFrom(typed, "en-IN", roomFor(p));
+}
 const roomFor = (p: e.Project) => (p.shape === "wide" ? 36 : 26);
 const timed = (text: string, from: number, to: number) => e.evenly(text, to - from).map((w) => ({ text: w.text, start: w.start + from, end: w.end + from }));
 
-export async function caption(p: e.Project, ears: Ears, language: Language | undefined, signal: AbortSignal): Promise<e.Project> {
+export async function caption(p: e.Project, ears: Ears, language: Language | CaptionOnly | undefined, signal: AbortSignal): Promise<e.Project> {
   let words = e.readable(e.speech(p, heardOf(ears)));
   if (!words.length) throw new Error(nobody);
   const all = words.map((w) => w.text).join(" "), heard = spokenIn(p, ears), voiced = p.sounds.some((s) => s.ai && s.said);
   const now = e.scriptOf(all, (heard ?? "en-IN") in voices ? (heard ?? "en-IN") as Language : "en-IN");
   // The same letters can be two languages, so what was heard decides, unless a new voice has replaced it.
   if (language && language !== now) {
-    const groups = sentences(words), lines = await rewrite(groups, voiced ? now : heard, language, "man", signal), said = groups.flat();
+    const groups = sentences(words), from = voiced ? now : heard;
+    if (language in captionOnly) {
+      const to = language as CaptionOnly, said = groups.flat(), lines = await captioned(said.map((s) => s.text.slice(0, 300)), { do: "translate", from: from ?? now, to }, signal);
+      return e.setCaptions(p, e.captionsFrom(lines.flatMap((l, i) => timed(l, said[i].from, said[i].to)), captionOnly[to].drawn, roomFor(p)));
+    }
+    const lines = await rewrite(groups, from, language as Language, "man", signal), said = groups.flat();
     words = lines.flatMap((l, i) => timed(l.text, said[i].from, said[i].to));
   }
-  return e.setCaptions(p, e.captionsFrom(words, language ?? now, roomFor(p)));
+  return e.setCaptions(p, await lettered(p, words, (language ?? now) as Language, signal));
 }
 
 type Voiced = Clip & { words: Word[] };
@@ -210,7 +233,7 @@ export async function revoice(p: e.Project, ears: Ears, voice: Voice, signal: Ab
   }));
   let project: e.Project = { ...e.keepVersion(p), tongue: voice.language, sounds: [...p.sounds.filter((s) => !e.stands(s)), ...next] };
   // Captions in the old words would no longer match what is said.
-  if (p.texts.some((t) => t.role === "caption")) project = e.setCaptions(project, e.captionsFrom(saidBy(next), voice.language, roomFor(p)));
+  if (p.texts.some((t) => t.role === "caption")) project = e.setCaptions(project, await lettered(p, saidBy(next), voice.language, signal));
   return { project, media };
 }
 
@@ -242,7 +265,7 @@ export async function useScript(p: e.Project, script: string, language: Language
   if (!said.length) throw new Error("There are no words in this script yet.");
   const clean: e.Project = { ...e.keepVersion(p), tongue: voice ? language : "own", sounds: p.sounds.filter((s) => !e.stands(s)) };
   const lines = voice || now !== language ? await rewrite([said], now, language, voice?.speaker ?? "man", signal) : said.map((s): Spoken => ({ text: s.text, emotion: "warm" }));
-  if (!voice) return { media: [], project: e.setCaptions(clean, e.captionsFrom(lines.flatMap((l, i) => timed(l.text, said[i].from, said[i].to)), language, roomFor(p))) };
+  if (!voice) return { media: [], project: e.setCaptions(clean, await lettered(p, lines.flatMap((l, i) => timed(l.text, said[i].from, said[i].to)), language, signal)) };
   const clips = (await Promise.all(batches(lines).map((g) => voiced(g, { ...voice, language }, signal)))).flat();
   // Each line starts as soon as its share of the video does, and none is stretched to fill it.
   const { sounds, placed, when } = fit(said.map((s, i) => ({ from: s.from, to: Math.max(s.to, s.from + clips[i].sound.length / clips[i].hz) })), clips, long);
@@ -252,7 +275,7 @@ export async function useScript(p: e.Project, script: string, language: Language
     // The video's own sound stays off between the lines too, so it doesn't come and go.
     before: placed[i].from - (placed[i - 1]?.to ?? 0) + 0.01, after: i === media.length - 1 ? Math.max(0, long - placed[i].to) : 0,
   }));
-  return { media, project: e.setCaptions({ ...clean, sounds: [...clean.sounds, ...next] }, e.captionsFrom(saidBy(next), language, roomFor(p))) };
+  return { media, project: e.setCaptions({ ...clean, sounds: [...clean.sounds, ...next] }, await lettered(p, saidBy(next), language, signal)) };
 }
 
 /** What the voice says when its owner tries it out. */
