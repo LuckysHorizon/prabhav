@@ -14,7 +14,7 @@ Edit videos, make Shorts, write film dialogue and give a video a new voice, in 1
 
 ![Next.js 16](https://img.shields.io/badge/Next.js-16-1E2033) ![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3333CC) [![Licence: Apache 2.0](https://img.shields.io/badge/Licence-Apache%202.0-5A5D73)](LICENSE)
 
-[Sarvam APIs we call](#sarvam-apis-we-call) | [Run it](#run-it-locally) | [Contribute](CONTRIBUTING.md)
+[Try it](#try-it-in-three-minutes) | [Sarvam APIs](#sarvam-apis-we-call) | [How it works](#how-it-works) | [Run it](#run-it-locally) | [Contribute](CONTRIBUTING.md)
 
 <a href="https://prabhav-studio.vercel.app/film"><img src="docs/film.jpg" alt="Play the 20-second Prabhav launch film: the words Every story deserves a voice over a sunset valley, with a microphone and a sound wave" width="97%"></a>
 
@@ -24,10 +24,48 @@ Edit videos, make Shorts, write film dialogue and give a video a new voice, in 1
 
 </div>
 
-> [!IMPORTANT]
-> **Under construction, and for the hackathon jury only.** Prabhav is our entry in the Sarvam Year-End Hackathon, 25 to 29 December 2026. It changes every day, and parts of it may be closed while we work. To control costs, the whole app may spend ₹300 on Sarvam's APIs. After that it shows "Rate limit hit" until we raise the limit.
+Prabhav (ప్రభావ్, प्रभाव) means *impact*. It is our entry in the **Beta Testers** track of the [Sarvam Year-End Hackathon](https://www.sarvam.ai/year-end-hackathon), 25 to 30 December 2026.
 
-**On this page:** [What you can make](#what-you-can-make) | [Sarvam APIs](#sarvam-apis-we-call) | [Editor](#the-editor-a-timeline-and-an-agent-that-edits-it) | [Direct a line](#direct-every-line) | [Your own voice](#your-own-voice-in-every-language) | [Shorts](#shorts-clips-and-a-template-in-a-finished-video-out) | [Re-voice](#re-voice-the-same-video-another-language) | [Dialogue](#dialogue-describe-a-scene-hear-it-performed) | [Safety and cost](#keeping-it-safe) | [Code](#inside-the-code) | [Run it](#run-it-locally) | [Progress](#progress)
+> [!TIP]
+> **Open to everyone, and free to try.** No account or API key is needed. The live site shares one spending limit between all visitors, ₹300 in total, and shows "Rate limit hit" when it runs out. For regular use, [run your own copy](#run-it-locally) with your own Sarvam key.
+
+## Contents
+
+- **Start here:** [The problem](#the-problem) | [Try it in three minutes](#try-it-in-three-minutes) | [What you can make](#what-you-can-make) | [Who it is for](#who-it-is-for) | [Languages](#languages)
+- **Under the hood:** [Sarvam APIs we call](#sarvam-apis-we-call) | [How it works](#how-it-works) | [What we measured](#what-we-measured)
+- **The studios:** [Editor](#the-editor-a-timeline-and-an-agent-that-edits-it) | [Direct a line](#direct-every-line) | [Your own voice](#your-own-voice-in-every-language) | [Shorts](#shorts-clips-and-a-template-in-a-finished-video-out) | [Re-voice](#re-voice-the-same-video-another-language) | [Dialogue](#dialogue-describe-a-scene-hear-it-performed)
+- **Trust:** [Safety, privacy and cost](#safety-privacy-and-cost) | [Accessibility](#accessibility) | [Testing](#testing) | [Known limits](#known-limits)
+- **For developers:** [Run it locally](#run-it-locally) | [Deploy it](#deploy-it) | [Inside the code](#inside-the-code) | [Progress](#progress)
+
+## The problem
+
+Filming is easy now. Making the video speak is not.
+
+- **One video, one language.** Reaching the next audience means recording, captioning and cutting all over again.
+- **Flat voices.** Most synthetic voices read a line. They don't whisper it, hold it back or throw it.
+- **Translated words lose their punch.** The meaning survives, but the rhythm and the echo don't.
+- **Not everyone can use their voice.** Some creators can't speak, or would rather not.
+
+Prabhav puts the whole job in one place. You edit by asking, direct every line the way you would direct an actor, and send the same video out in 11 languages. The voice can even be your own, once you have given permission aloud.
+
+**What makes it different**
+
+- **You direct the voice.** Each line can be whispered, cold, angry or shouted, performed again on its own, and compared take by take.
+- **The agent edits the same timeline you do.** You can see each step, change it by hand, or undo everything at once.
+- **A voice needs its owner.** Copying one takes spoken permission, and a voice taken from a video must match the person who gives it.
+- **Your video stays with you.** Editing and export happen in your browser. Your video files are never uploaded.
+
+## Try it in three minutes
+
+No account, no key and no files of your own needed. We walked these steps with the built-in sample. The two requests to the agent and the export took about half a minute in all.
+
+1. Open the [editor](https://prabhav-studio.vercel.app/editor) and press **Try our sample**.
+2. Ask the agent: *"Give it a new Hindi voice, a title and captions, and make it punchy"*. The sample speaks Telugu. Watch each step land on the timeline, then press play.
+3. Ask: *"Whisper the first line"*. Only that line is performed again.
+4. Press **Voice** and open any line. Try **Angry** or **Slower**, then switch between the takes.
+5. Press **Export** to get an MP4, made on your own device.
+
+**To see more:** write a scene in [Dialogue](https://prabhav-studio.vercel.app/studio), or make a Short from your own clips in [Shorts](https://prabhav-studio.vercel.app/shorts).
 
 ## What you can make
 
@@ -38,17 +76,32 @@ Edit videos, make Shorts, write film dialogue and give a video a new voice, in 1
 | **Re-voice** | A video of up to 90 seconds | The same video, speaking another language | [/revoice](https://prabhav-studio.vercel.app/revoice) |
 | **Dialogue** | A scene, spoken, typed or on a script page | Three original takes, performed, and a pitch video | [/studio](https://prabhav-studio.vercel.app/studio) |
 
-The voices speak Telugu, Hindi, Tamil, Indian English, Bengali, Marathi, Gujarati, Kannada, Malayalam, Punjabi and Odia. Videos can be spoken in any of the 23 languages Saaras understands. Native speakers haven't checked the last seven voice languages yet. [You can help](CONTRIBUTING.md).
+## Who it is for
 
-### Who it is for
+| If you are | You can |
+|---|---|
+| **A creator of Shorts or Reels** | Film once and post in several languages, with captions people can read even without knowing the script |
+| **A small business owner** | Turn a few phone clips and three sentences into a Short with a local voice |
+| **A teacher or trainer** | Give a lesson or demo of up to 90 seconds a new voice in another language |
+| **A film writer, director or actor** | Hear a scene performed before anyone is on set, and pitch it with a short video |
+| **An ad writer or audio storyteller** | Compare the same line whispered, cold or shouted, and keep the take that works |
+| **Someone who can't speak, or prefers not to** | Do every step by typing and tapping, and let a voice perform your words |
 
-- Film and short-film writers, directors and actors
-- Ad writers, audio storytellers, small businesses, and creators of Shorts and Reels
-- Creators who cannot speak, or prefer not to: every step also works by typing and tapping
+## Languages
+
+| | Languages | How far they are checked |
+|---|---|---|
+| **Voices, scripts and captions** | Telugu, Hindi, Tamil, Indian English | The ones we test with most |
+| **Voices, scripts and captions** | Bengali, Marathi, Gujarati, Kannada, Malayalam, Punjabi, Odia | Speech tools only. Native speakers still to come |
+| **Captions only** | Assamese, Bodo, Dogri, Konkani, Maithili, Nepali, Sanskrit | Not checked yet |
+| **Captions in English letters** | Any of the 10 Indian languages above that our voices speak | Every word compared with its original script |
+| **Understood in your videos** | The 23 languages Saaras hears | Sarvam's own model |
+
+If something reads wrong in your language, [you can help](CONTRIBUTING.md).
 
 ## Sarvam APIs we call
 
-Prabhav is built around these Sarvam products:
+Sarvam does the hearing, thinking and speaking in every studio. Nothing here is a mock-up: each row links to the code that makes the call. Prabhav is built around these products:
 
 | Product | What it does here | API call | Code |
 |---|---|---|---|
@@ -65,9 +118,9 @@ It also uses:
 | **Sarvam Prism** | Scores the drafts, so only the best are performed | `POST /v2/systemone` | [lib/writing.ts](lib/writing.ts) |
 | **Document AI** | Reads a script page from a photo or PDF | `POST /doc-ai/v1/job/parse` | [lib/scan.ts](lib/scan.ts) |
 | **Sarvam Dictate** | Turns natural talking into finished text: a script, a scene or an editing request. "Um"s, repeats and corrected mistakes are left out, and names are spelled your way | `POST /v2/dictate` | [lib/dictate.ts](lib/dictate.ts) |
-| **Sarvam Translate** | Translates captions into seven languages our voices don't speak yet | `POST /translate` | [lib/letters.ts](lib/letters.ts) |
-| **Transliteration** | Gives a second opinion on captions in English letters, when a word doesn't sound right | `POST /transliterate` | [lib/letters.ts](lib/letters.ts) |
-| **Voice cloning** | Performs lines in your own voice, and speaks your video in up to 11 languages with it, with recorded permission | `POST /voices/clone` | [lib/voice.ts](lib/voice.ts) |
+| **Mayura / Sarvam Translate** | Sarvam Translate translates captions into seven languages our voices don't speak yet | `POST /translate` | [lib/letters.ts](lib/letters.ts) |
+| **Transliteration** (same product) | Gives a second opinion on captions in English letters, when a word doesn't sound right | `POST /transliterate` | [lib/letters.ts](lib/letters.ts) |
+| **Voice cloning** (Content Studio) | Performs lines in your own voice, and speaks your video in up to 11 languages with it, with recorded permission | `POST /voices/clone` | [lib/voice.ts](lib/voice.ts) |
 
 Every request goes to `https://api.sarvam.ai` through one function, `call`, in [lib/sarvam.ts](lib/sarvam.ts). To see them all:
 
@@ -76,6 +129,54 @@ git grep -nE 'call\(["`]/|path: "/v' lib
 ```
 
 The performed lines on the home page and in the sample Short were made with these same calls, using Sarvam's latest TTS model. Its ID is a server setting, so it isn't in this repo.
+
+### How we push the latest TTS model
+
+We are testing it as beta users, so Prabhav is built to find its range.
+
+- **Emotion is chosen line by line,** by a writer, the agent or you. Eight moods and three paces can be directed.
+- **A whole line is one recording.** Joining separate clips made the pitch jump between feelings, as if two people were speaking.
+- **Flat takes are caught by code.** We measure how much the pitch and loudness move. In Dialogue, a flat take is recorded once more and the livelier one is kept.
+- **It doesn't stop when the model is busy.** The same speaker carries on with Bulbul, the public model.
+
+## How it works
+
+```mermaid
+flowchart LR
+  subgraph You[Your browser]
+    E[Editor, Shorts,<br/>Re-voice, Dialogue] --> M[Cuts, captions<br/>and MP4 export]
+  end
+  subgraph Site[Prabhav on Vercel]
+    G{Gate:<br/>person? within budget?} --> R[Server routes]
+  end
+  subgraph Sarvam[Sarvam APIs]
+    H[Hear:<br/>Saaras, Dictate, Document AI]
+    T[Think:<br/>105B, Token Factory, Prism, Translate]
+    V[Speak:<br/>latest TTS model, Bulbul, voice cloning]
+  end
+  E -- "sound, words,<br/>small stills" --> G
+  R --> H & T & V
+  R -- "words, plans,<br/>recordings" --> E
+  G <--> C[(Shared<br/>counters)]
+```
+
+- **The browser does the heavy work.** It decodes, draws, mixes and exports the video, so there is no video server to pay for and nothing to upload.
+- **The server is thin.** It holds the key, checks each request, calls Sarvam and checks what comes back.
+- **Models suggest and code checks.** The agent can only answer with steps from a fixed list, lines in the wrong script are removed, and lines quoted from a script page must really be on it.
+
+## What we measured
+
+From our own test runs on a laptop. Your times will vary with the connection and the length of the video.
+
+| Task | Time | Sarvam cost |
+|---|---|---|
+| Write a scene in Dialogue | About 4 seconds | About ₹0.21 |
+| Make a Short, from click to video | About 10 seconds | About ₹0.71 to ₹1.00 |
+| Re-voice a 13-second video | About 6 seconds | ₹0.45 to ₹0.55 |
+| An agent request with five changes | About 3 seconds | Not measured |
+| Check a voice before copying it | About 7 seconds | Not measured |
+| Speak a 12-second video in three languages, in one voice | About 7 seconds | Not measured |
+| Export a 27-second video | 6 seconds | Free, on your device |
 
 ## The editor: a timeline, and an agent that edits it
 
@@ -86,7 +187,7 @@ Add videos, photos and sound, and edit them on a timeline: cut, trim, split, reo
 **The agent works on the same timeline you do.** For "cut the pauses, voice it in Telugu and make it punchy":
 
 1. **Read.** It gets a short list of your clips, their times and the words said in them. It never sees the picture.
-2. **Plan.** It answers with steps from a fixed list of 15, such as cut, title, captions, voice or look. Each one is checked before it runs.
+2. **Plan.** It answers with steps from a fixed list of 16, such as cut, title, captions, voice or direct. Each one is checked before it runs.
 3. **Edit.** Your browser makes the changes and ticks off each step. One press undoes all of them.
 
 If a request depends on what is said, it listens first. When a clip moves or gets shorter, its captions and voices move with it.
@@ -121,6 +222,8 @@ Your files stay in your browser, and so does your project, so you can close the 
 </details>
 
 ## Direct every line
+
+<img src="docs/direct.jpg" alt="Directing a dub: four Telugu lines listed on the left, one of them shouted, with moods, pace and earlier takes to choose from on the right" width="820">
 
 A dub shouldn't sound like one long reading. Open any line the AI voice says and choose how it should be performed. Only that line is recorded again.
 
@@ -301,17 +404,25 @@ Writing a scene cost ₹0.41 in our first version. It now costs about ₹0.21, m
 
 </details>
 
-## Keeping it safe
+## Safety, privacy and cost
+
+### Cost
 
 - **Every paid request reserves its cost first.** Shared counters stop the whole app at ₹300 in total, one device at ₹12 a day and one network at ₹40 a day, even when many requests arrive at once. The real cost replaces the reserved one afterwards. Costs come from Sarvam's public prices.
 - **"Rate limit hit."** That is what the app shows at any of these limits, or when too many requests arrive in a minute. The ₹300 doesn't reset. We raise it with `TOTAL_BUDGET_INR`.
+- **Reviewers can skip the daily shares.** `pnpm judge-link https://your-site 14` prints a private link that lasts 14 days. The ₹300 total still applies to it.
 - **No counters, no spending.** If the counters can't be reached, the public site stops paid work.
 - **People, not scripts.** Vercel BotID checks each request without a puzzle.
+
+### Voices
+
 - **In the dialogue studio and Shorts, a copied voice only says our own lines.** Each line carries a signature, so a person's voice can't be used there to read out other text. Re-voice only uses Sarvam's voices.
 - **In the editor, your copied voice says your own words,** so it needs a different permission, read aloud, that names videos and other languages. Permission for one use doesn't work for the other.
 - **A voice from a video is copied only for the person in it.** The server compares the permission with the video, and refuses if it hears two people or can't be sure. In our tests with Sarvam's stock voices it refused all 15 comparisons between different people of the same gender, and accepted all 9 of the same person. With heavy noise added it wrongly refused the right person in 3 of 6, who can then read a sample instead. It isn't proof of identity, and it can't tell a live person from a good recording of them.
+
+### Privacy
+
 - **Little is kept.** Scenes and takes stay in your browser, and an actor's voice is gone when you close the page. Videos are made on your device and always say that the voice is AI. For a Short, small stills from your clips go to Sarvam. For a re-voiced or edited video, its sound and words do. The clips and videos themselves don't leave your device. The counters hold amounts against scrambled IDs, never words, sound or IP addresses.
-- **Judges skip the daily shares.** `pnpm judge-link https://your-site 14` prints a private link that lasts 14 days. Only the ₹300 total applies to it.
 
 ## Accessibility
 
@@ -319,12 +430,89 @@ The target is WCAG 2.2 AA: full keyboard use, screen reader support, correct lan
 
 On the page, the lettering follows the delivery. A whisper is thin and narrow, and a shout is wide and heavy. The delivery is always written in words too.
 
+## Testing
+
+`pnpm test` runs 104 tests in a few seconds. They never call Sarvam, so they are free.
+
+| What is covered | Tests |
+|---|---|
+| Lines, voices, permission and signatures | [core](tests/core.test.ts), [same](tests/same.test.ts) |
+| Timeline edits, versions, takes and the agent's steps | [editor](tests/editor.test.ts), [agent](tests/agent.test.ts) |
+| Fitting speech to a video, scripts and captions in English letters | [revoice](tests/revoice.test.ts), [script](tests/script.test.ts), [letters](tests/letters.test.ts) |
+| Shorts, regional speech and the home page | [shorts](tests/shorts.test.ts), [places](tests/places.test.ts), [hero](tests/hero.test.ts) |
+| Spending limits, with many requests at the same moment | [limits](tests/limits.test.ts) |
+
+We also run new editor features in a real browser, at computer and phone sizes. That run looks for errors, sideways scrolling and accessibility problems with [axe](https://github.com/dequelabs/axe-core). `pnpm eval` writes lines for 15 test scenes, so a change to the writing can be compared.
+
 ## Known limits
 
 - Re-voicing doesn't change lip movements. It suits narration, demos and lessons better than close-ups.
 - Everything was tested with Sarvam's own voices. A copied voice hasn't been tried with a real person's recording yet.
 - Titles in the editor aren't translated when you make another language. If you cut the video afterwards, make the other languages again.
 - We test in Chromium on a computer, at phone sizes too. Safari, Firefox and real phones still need a full check.
+
+## Run it locally
+
+**You need:** [Node.js](https://nodejs.org) 22 or later, [pnpm](https://pnpm.io/installation), and a key from the [Sarvam dashboard](https://dashboard.sarvam.ai). A recent Chrome or Edge works best, because videos are made in the browser.
+
+**1. Get the code**
+
+```bash
+git clone https://github.com/LuckysHorizon/prabhav.git
+cd prabhav
+pnpm install
+cp .env.example .env.local
+```
+
+**2. Fill in `.env.local`.** Only two settings are needed: `SARVAM_API_KEY`, and `SESSION_SECRET`, which this prints:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
+
+**3. Start it**
+
+```bash
+pnpm dev
+```
+
+Open http://localhost:3000. The home page works without a key; the studios need one. On your own computer the limits are counted in memory, so no database is needed.
+
+### Settings
+
+| Setting | Needed | What it is |
+|---|---|---|
+| `SARVAM_API_KEY` | Yes | From the [Sarvam dashboard](https://dashboard.sarvam.ai) |
+| `SESSION_SECRET` | Yes | Any random text of 32 characters or more. It signs takes and voice permissions |
+| `SARVAM_TTS_MODEL` | No | The ID of Sarvam's latest TTS model. Without it, Bulbul is used |
+| `TOTAL_BUDGET_INR` | No | The most the app may ever spend, in rupees. 300 if left out |
+| `KV_REST_API_URL`, `KV_REST_API_TOKEN` | On a public site | Shared counters for the limits (Upstash Redis). Without them a public site stays closed |
+
+### Commands
+
+| Command | What it does |
+|---|---|
+| `pnpm test` | Checks the core logic. Free, and doesn't call Sarvam |
+| `pnpm typecheck` | Checks the types |
+| `pnpm build` | Makes the production build |
+| `pnpm eval` | Writes lines for 15 test scenes, and uses a little credit |
+| `pnpm judge-link <site> <days>` | Prints a private link without the daily limits, for people reviewing the app |
+
+### If something goes wrong
+
+| What you see | What to do |
+|---|---|
+| "Rate limit hit" | One of the limits was reached. On your own computer, restart the app to clear the counts, or raise `TOTAL_BUDGET_INR` |
+| The voices sound plainer than on the live site | `SARVAM_TTS_MODEL` is empty, so Bulbul is speaking. It works, with less emotion |
+| "The studio isn't connected to Sarvam yet" | A key or `SESSION_SECRET` is missing. On a public site, the database may be missing too. Add it, then start or deploy again |
+| A video won't open or export | Try a recent Chrome or Edge, and an MP4 file |
+
+## Deploy it
+
+1. Import the repo in [Vercel](https://vercel.com/new).
+2. Add `SARVAM_API_KEY` and `SESSION_SECRET`, and any optional settings you want.
+3. Connect an Upstash Redis database from the Vercel Marketplace. It fills in the two `KV_` settings. Without it, a public site stays closed.
+4. Deploy. [vercel.json](vercel.json) runs the server in Mumbai, close to its users.
 
 ## Inside the code
 
@@ -370,61 +558,27 @@ Every paid route goes through [lib/gate.ts](lib/gate.ts), which checks for bots 
 
 </details>
 
-## Run it locally
-
-You need Node.js 22 or later and pnpm.
-
-```bash
-git clone https://github.com/LuckysHorizon/prabhav.git
-cd prabhav
-pnpm install
-cp .env.example .env.local   # then fill it in
-pnpm dev
-```
-
-Then open http://localhost:3000. The home page needs no API key; the studios do.
-
-| Setting | Needed | What it is |
-|---|---|---|
-| `SARVAM_API_KEY` | Yes | From the [Sarvam dashboard](https://dashboard.sarvam.ai) |
-| `SESSION_SECRET` | Yes | Any random text of 32 characters or more. It signs takes and voice permissions |
-| `SARVAM_TTS_MODEL` | No | The ID of Sarvam's latest TTS model. Without it, Bulbul is used |
-| `TOTAL_BUDGET_INR` | No | The most the app may ever spend, in rupees. 300 if left out |
-| `KV_REST_API_URL`, `KV_REST_API_TOKEN` | On a public site | Shared counters for the limits (Upstash Redis). Without them a public site stays closed |
-
-| Command | What it does |
-|---|---|
-| `pnpm test` | Checks the core logic. Free, and doesn't call Sarvam |
-| `pnpm typecheck` | Checks the types |
-| `pnpm build` | Makes the production build |
-| `pnpm eval` | Writes lines for 15 test scenes, and uses a little credit |
-| `pnpm judge-link <site> <days>` | Prints a private link for the jury |
-
 ## Progress
 
-- [x] Landing page
-- [x] Writing and voice engine
-- [x] Type a scene, hear three takes
-- [x] Scan a script page
-- [x] Talk, and answer questions
-- [x] Your own voice or an actor's, with permission, in takes and Shorts
-- [x] Push a take, and carry it to another language
-- [x] Usage limits, a ₹300 total budget and bot checks
-- [x] Regional speech and kinds of film
-- [x] Saved scenes
-- [x] Pitch video
-- [x] Shorts from clips and a template
-- [x] All 11 languages Sarvam's voices speak
-- [x] Re-voice a video in another language
-- [x] A video editor with a timeline, keyframes and an agent
-- [x] Your own voice across languages in the editor, from the video or a read sample
-- [x] Six caption styles in all 11 languages, and scripts for silent videos
-- [x] Looks for finished videos: titles, captions and transitions
-- [x] Captions in English letters and in seven more languages, and scripts you can speak
-- [x] Direct any line of a dub, and keep the best take
+**Done**
+
+- [x] **Editor:** timeline, keyframes, an agent, six caption styles and three looks
+- [x] **Direct a line:** eight moods, three paces, new words, and takes to compare
+- [x] **Voices:** 11 languages, and your own voice with recorded permission
+- [x] **Captions:** English letters, and seven languages the voices don't speak yet
+- [x] **Scripts:** pasted, written for you, or spoken with Sarvam Dictate
+- [x] **Shorts and Re-voice:** clips to a finished Short, and a video to another language
+- [x] **Dialogue:** typed, spoken or scanned scenes, regional speech, saved scenes and pitch videos
+- [x] **Limits:** a ₹300 total budget, daily shares and bot checks
+- [x] **Live:** the site is open to everyone
+
+**Next**
+
 - [ ] Native speakers check the regional speech and the newer languages
-- [x] Open the live studio to the jury
-- [ ] Accessibility review and demo
+- [ ] Try the copied voice with a real person's recording
+- [ ] Full checks in Safari, Firefox and on real phones
+- [ ] Accessibility review with people who use assistive technology
+- [ ] A longer demo that walks through every studio
 
 ## Licence and contributing
 
@@ -432,4 +586,4 @@ The code is under the [Apache License 2.0](LICENSE). You can use, change and bui
 
 ## Author
 
-Built by [LuckysHorizon](https://github.com/LuckysHorizon). Built for the Sarvam Hackathon.
+Built by [LuckysHorizon](https://github.com/LuckysHorizon) for the Sarvam Year-End Hackathon. Found a problem or have an idea? [Open an issue](https://github.com/LuckysHorizon/prabhav/issues).

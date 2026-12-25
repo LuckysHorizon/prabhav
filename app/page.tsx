@@ -266,10 +266,10 @@ export default function Home() {
 
         <section className="build" aria-labelledby="build-title">
           <div className="intro">
-            <h2 id="build-title">Still being built</h2>
+            <h2 id="build-title">Open to everyone</h2>
             <p>
-              Prabhav is an entry in Sarvam&rsquo;s Year-End Hackathon, 25 to 29
-              December 2026. For now it&rsquo;s only for the jury, and it changes every day. {open ? "You can already speak, type or scan a scene, answer a question or two, hear three takes, even in your own voice or your actor’s, push them or change their language, and turn the best one into a pitch video. You can edit a video by asking, and speak it in other languages in your own voice. Or give it clips and a template, and get a finished Short. Or bring a video you already have, and give it a new voice in another language." : "The studio isn’t open yet."}{" "}
+              {open ? "It’s free to try, with no account. You can speak, type or scan a scene, answer a question or two, hear three takes, even in your own voice or your actor’s, push them or change their language, and turn the best one into a pitch video. You can edit a video by asking, and speak it in other languages in your own voice. Or give it clips and a template, and get a finished Short. Or bring a video you already have, and give it a new voice in another language." : "The studio isn’t open yet."}{" "}
+              Everyone shares one spending limit, so it can pause when that runs out. We made Prabhav for Sarvam&rsquo;s Year-End Hackathon in December 2026, and it&rsquo;s still growing.{" "}
               The sample lines on this page were written by hand. The ones at the top are performed by Sarvam&rsquo;s latest TTS model.
             </p>
           </div>
