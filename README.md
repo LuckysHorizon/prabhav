@@ -29,9 +29,6 @@ It's open to everyone. No account, key or files needed.
 
 **Then try:** a film scene in [Dialogue](https://prabhav-studio.vercel.app/studio), or your own clips in [Shorts](https://prabhav-studio.vercel.app/shorts).
 
-> [!NOTE]
-> All visitors share one spending limit of ₹300. When it runs out, the site shows "Rate limit hit". [Your own copy](#run-it-locally) has its own limit.
-
 <p align="center">
 <img src="docs/home-desktop.png" alt="Prabhav's home page on a computer: the Prabhav logo and headline over a sunset valley, a film line you can hear whispered, cold or shouted, and a row of the Sarvam tools it's made with" width="72%"> <img src="docs/home-mobile.png" alt="The same page on a phone, with the Sarvam tools in an arc under the logo" width="24%">
 </p>
@@ -334,13 +331,6 @@ On the page, the lettering follows the delivery. A whisper is thin and narrow, a
 - [x] **Limits:** a ₹300 total budget, daily shares and bot checks
 - [x] **Demo:** a walkthrough of the real app
 - [x] **Live:** the site is open to everyone
-
-**Next**
-
-- [ ] Speakers of each dialect check the regional speech in Dialogue
-- [ ] Try the copied voice with a real person's recording
-- [ ] Full checks in Safari, Firefox and on real phones
-- [ ] Accessibility review with people who use assistive technology
 
 ## Licence and contributing
 

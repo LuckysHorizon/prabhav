@@ -78,7 +78,7 @@ main:focus { outline: none; }
 .bar.float { position: fixed; inset: 0.9rem max(1rem, 50% - 41rem) auto; z-index: 4; gap: 1rem; padding: 0.4rem 0.45rem 0.4rem 1.5rem; border-radius: 99px; }
 /* The opening carries the name itself, so the bar waits until it has scrolled away. */
 .bar.float { visibility: hidden; opacity: 0; transform: translateY(-130%); transition: transform 320ms var(--settle), opacity 200ms, visibility 0s 320ms; }
-.bar.float[data-past] { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; background: rgb(255 255 255 / 0.93); box-shadow: 0 0 0 1px #d3d8ea, 0 16px 36px -14px rgb(30 32 60 / 0.42); }
+.bar.float[data-shown] { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; background: rgb(255 255 255 / 0.93); box-shadow: 0 0 0 1px #d3d8ea, 0 16px 36px -14px rgb(30 32 60 / 0.42); }
 .bar .links { gap: 0.15rem; margin-inline: auto 0.5rem; }
 .bar .links a { padding: 0 0.95rem; border-radius: 99px; font-weight: 500; transition: background-color 180ms; }
 .bar .links a:hover { background: rgb(255 255 255 / 0.75); text-decoration: none; }
