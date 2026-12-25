@@ -35,7 +35,7 @@ const shape = z.object({
   questions: z.array(z.object({ ask: z.string(), choices: z.array(z.string()) })),
 });
 
-const clean = (text: string, most: number) => text.replace(/[<>[\]{}*_#]/g, "").replace(/\s+/g, " ").trim().slice(0, most);
+const clean = (text: string, most: number) => text.replace(/[<>[\]{}*_#]/g, "").replace(/\s+/g, " ").trim().slice(0, most).replace(/^[a-z]/, (first) => first.toUpperCase());
 
 /** Sarvam 105B. Up to three questions about the scene. None at all is a good answer. */
 export async function wonder(input: SceneInput, meter: Meter): Promise<{ questions: Question[]; reading: Reading }> {

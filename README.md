@@ -215,7 +215,7 @@ Then open http://localhost:3000. The landing page needs no API key; the studio d
 - [x] Pitch video
 - [x] Shorts from clips and a template
 - [ ] Native speakers check the regional speech
-- [ ] Open the live studio to the jury
+- [x] Open the live studio to the jury
 - [ ] Accessibility review and demo
 
 ## Author
