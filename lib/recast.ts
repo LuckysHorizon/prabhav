@@ -15,7 +15,9 @@ For each line, in the same order, give:
 Rules for text:
 - Say everything the line says and nothing more. Keep names, numbers, prices and places exact.
 - It is spoken over the same moment of the video, so it has to fit. Stay near the number of words given for the line. Prefer the shorter way to say a thing.
-- Use only the target language's own script. English words people really use are welcome, spelled in that script. For English, use Latin script and real English sentences.
+- Use only the target language's own script. English words people really use are welcome, spelled in that script. Only short capital names such as AI may stay in Latin letters. For English, use Latin script and real English sentences.
+- Carry the sense, not the dictionary word. "Building" an app, a product or a hackathon project means making it, never putting up a house: in Telugu "బిల్డ్ చేస్తున్నా" or "తయారు చేస్తున్నా", never "కట్టు" or "కట్టిస్తు"; in Hindi "बना रहे हैं", never "निर्माण". Say work and technology words the way young creators there do, often the English word in their script.
+- Read all the lines together first. The words were written down by a machine, so a name may be spelled oddly. Work out what "they", "it" and "this" stand for: things are never spoken of as people.
 - Never merge, split, skip or add lines. If a line breaks off mid-sentence, let yours break off too, so the next one can carry on.
 - Say "you" the way the speaker does: close, or respectful.
 
@@ -25,10 +27,18 @@ Reply with the JSON on a single line, with no line breaks or extra spaces.`;
 
 const shape = z.object({ lines: z.array(z.object({ text: z.string(), emotion: z.enum(emotions) })) });
 
-/** True when a line can be read aloud by a voice in this language. */
-export function readable(text: string, language: Language) {
+/** English words left in another language's line. Short capital names, such as AI, are written that way everywhere. */
+const strays = (text: string, language: Language) =>
+  language === "en-IN" ? [] : (text.match(/\p{Script=Latin}+/gu) ?? []).filter((w) => !/^[A-Z]{2,5}$/.test(w));
+
+/** True when a line is written the way it should be: in the language's own letters. */
+export const readable = (text: string, language: Language) => speakable(text, language) && !strays(text, language).length;
+
+/** True when a voice in this language can say the line. A few English words among its own are fine. */
+export function speakable(text: string, language: Language) {
   if (!/[\p{L}\p{N}]/u.test(text) || /[<>[\]{}*_#]/.test(text)) return false;
-  if (language !== "en-IN" && /\p{Script=Latin}/u.test(text)) return false;
+  const words = text.split(/\s+/).filter((w) => /\p{L}/u.test(w)).length;
+  if (words > 2 && strays(text, language).length > words / 2) return false;
   return !Object.values(languages).some((other) =>
     other.font !== languages[language].font && other.font !== "latin" && other.script.test(text));
 }
@@ -38,13 +48,15 @@ const clean = (text: string) => text.replace(/[<>[\]{}*_#]/g, " ").replace(/\s+/
 /** What the new voice will say, and how. A line already in the right language and script is kept word for word. */
 export async function rewrite({ lines, from, to, speaker }: WordsInput, meter: Meter): Promise<Spoken[]> {
   const same = !from || from === to;
-  for (let attempt = 0; attempt < 2; attempt++) {
+  let best: Spoken[] | undefined, wrong: string[] = [];
+  for (let attempt = 0; attempt < 3; attempt++) {
     const reply = await ask({
       name: "words", model: "deepseekv4.1-flash-1017-interactive", system: translator, shape,
       user: [
         from && `Spoken in: ${heardIn[from]}`,
         `Target language: ${languages[to].name}`,
         `The new voice is a ${speaker}. Use the right verb endings when the voice speaks about itself.`,
+        wrong.length > 0 && `Last time these words were left in the wrong letters. Spell each one in ${languages[to].name} script, by its sound: ${wrong.join(", ")}`,
         same && "A line already in the target language stays word for word. Only choose its emotion.",
         `${lines.length} lines:\n${lines.map((l, i) => `${i + 1}. (about ${wordsFor(l.seconds, to)} words) ${l.text.replace(/\s+/g, " ")}`).join("\n")}`,
       ].filter(Boolean).join("\n"),
@@ -57,7 +69,11 @@ export async function rewrite({ lines, from, to, speaker }: WordsInput, meter: M
       return { text: keep ? old : clean(l.text.replace(/^\d+[.)]\s*/, "")), emotion: l.emotion };
     });
     if (done.every((l) => readable(l.text, to))) return done;
+    // One stray word must not cost the whole video, so a reply that can still be spoken is kept.
+    if (done.every((l) => speakable(l.text, to))) { if (best) return done; best = done; }
+    wrong = [...new Set(done.flatMap((l) => strays(l.text, to)))].slice(0, 20);
   }
+  if (best) return best;
   throw new SarvamError("unreadable");
 }
 

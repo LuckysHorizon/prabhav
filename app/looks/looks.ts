@@ -7,7 +7,7 @@ import { ease, family } from "../studio/film.ts";
  * The looks a video can have. Each one is a small set of drawing functions, so the preview and the finished file always match,
  * and a new look is one more entry here.
  */
-export type Line = { text: string; language: Language; role: "title" | "caption"; words: Word[]; now: number; length: number };
+export type Line = { text: string; language: Language; role: "title" | "caption"; words: Word[]; now: number; length: number; /** Where the speaker's hair starts, from the top, when words stand behind them. */ head?: number };
 export type Box = { x: number; y: number; width: number; height: number };
 type Pen = CanvasRenderingContext2D;
 type Style = {
@@ -30,6 +30,13 @@ function fit(p: Pen, text: string, weight: number, face: string, size: number, r
     p.font = `${weight} ${Math.round(size)}px ${face}`;
     if (size <= least || p.measureText(text).width <= room) return size;
   }
+}
+/** The shape of a centred word as it is drawn, which can be wider and lower than its box. `shift` puts it in the middle. */
+function inkOf(p: Pen, word: string) {
+  const align = p.textAlign; p.textAlign = "center";
+  const m = p.measureText(word); p.textAlign = align;
+  const [left, right, up, down] = [m.actualBoundingBoxLeft, m.actualBoundingBoxRight, m.actualBoundingBoxAscent, m.actualBoundingBoxDescent];
+  return { wide: Math.max(1, left + right), high: Math.max(1, up + down), up, down, shift: (left - right) / 2 };
 }
 /** Rows of words that fit, keeping each word's place in the line. */
 function rowsOf(p: Pen, words: string[], room: number) {
@@ -90,12 +97,17 @@ const poster: Style = {
     const face = family(line.language), words = wordsOf(line), n = Math.max(0, line.words.length ? saying(line) : Math.floor((line.now / line.length) * words.length));
     const word = (line.words[n]?.text ?? words[Math.min(n, words.length - 1)] ?? "").replace(/^["“'(]+|[.,!?;:।…"”')]+$/gu, "") || line.text;
     const since = line.now - (line.words[n]?.start ?? (n / words.length) * line.length);
-    const size = fit(p, word, 800, face, h * (h > w ? 0.24 : 0.5), w * 0.94), y = h * (h > w ? 0.3 : 0.4);
+    let size = fit(p, word, 800, face, h * (h > w ? 0.24 : 0.5), w * 0.94), y = h * (h > w ? 0.3 : 0.4), ink = inkOf(p, word);
+    // Letters can reach past their own width, so the drawn shape is what has to fit.
+    const top = h * 0.055, tuck = 0.14, low = line.head === undefined ? Infinity : line.head * h;
+    const shrink = Math.min(1, (w * 0.93) / ink.wide, (low - top) / (1 - tuck) / ink.high);
+    if (shrink < 1) { size *= shrink; p.font = `800 ${Math.round(size)}px ${face}`; ink = inkOf(p, word); }
+    // The word rests on the speaker's hair. Only its feet go behind.
+    if (low < Infinity) y = Math.max(top + ink.up, Math.min(y, low + ink.high * tuck - ink.down));
     const land = 1.22 - 0.22 * out(since / 0.13);
     p.save(); p.translate(w / 2, y); p.scale(land, land); p.textAlign = "center"; p.globalAlpha *= out(since / 0.07);
-    p.fillStyle = n % 3 === 2 ? saffron : paper; p.fillText(word, 0, 0);
-    const wide = p.measureText(word).width; p.restore();
-    return { x: (w - wide) / 2, y: y - size * 0.55, width: wide, height: size * 1.1 };
+    p.fillStyle = n % 3 === 2 ? saffron : paper; p.fillText(word, ink.shift, 0); p.restore();
+    return { x: (w - ink.wide) / 2, y: y - ink.up, width: ink.wide, height: ink.high };
   },
   title(p, w, h, line) {
     const face = family(line.language), words = wordsOf(line), a = ease((line.length - line.now) / 0.12);
@@ -103,8 +115,9 @@ const poster: Style = {
     const rows: string[] = [];
     const letters = Math.max(6, line.text.length / Math.min(4, Math.max(1, words.length)));
     for (const word of words) { const last = rows.at(-1); if (last && last.length + word.length <= letters) rows[rows.length - 1] = `${last} ${word}`; else rows.push(word); }
-    const most = h * 0.62 / rows.length / 1.12, sizes = rows.map((r) => fit(p, r, 800, face, Math.min(most, h * 0.3), w * 0.92));
-    const tall = sizes.reduce((s, z) => s + z * 1.12, 0), top = Math.max(h * 0.06, h * 0.36 - tall / 2);
+    // With a speaker in the picture, the last row is the one that goes behind them.
+    const low = line.head === undefined ? h : Math.max(h * 0.3, line.head * h), most = Math.min(h * 0.62, line.head === undefined ? h : low * 1.12 - h * 0.05) / rows.length / 1.12, sizes = rows.map((r) => fit(p, r, 800, face, Math.min(most, h * 0.3), w * 0.92));
+    const tall = sizes.reduce((s, z) => s + z * 1.12, 0), top = Math.max(h * 0.05, Math.min(h * 0.36 - tall / 2, line.head === undefined ? h : low * 1.12 - tall));
     let y = top; p.textAlign = "center";
     rows.forEach((r, i) => {
       const since = line.now - i * 0.11, land = 1.25 - 0.25 * out(since / 0.16);

@@ -32,7 +32,7 @@ All times are seconds on the timeline as it is now. Never correct them for your 
 
 Steps:
 - listen: hear the words in the video. Use it alone, and only when the request depends on what is said and the words are "not heard yet". You are then asked again with the words.
-- cut (from, to): take a stretch of time out and close the gap. Use it for removing words, mistakes, repeats, "um" and "uh", or making the video shorter. Take the times from the words, and never cut inside a word you keep.
+- cut (from, to): take a stretch of time out and close the gap. Use it for removing words, mistakes, repeats, "um" and "uh", or making the video shorter. Take the times from the words, and never cut inside a word you keep. When asked to take out mistakes, go through every word: cut each "um" and "uh", all but the last of a word said several times in a row ("great, great, great models" keeps one "great"), false starts, and loose "yeah", "and yeah" or "so" that lead nowhere. What is left must read as clean sentences.
 - pauses: take out every long silence. The editor finds them, so don't list cuts for silences.
 - trim (id, from and/or to): change where an item starts or ends.
 - split (from, id): cut an item in two without removing anything.
@@ -43,7 +43,7 @@ Steps:
 - look: plain, poster (one giant word behind the speaker, bold), signal (thin lines, words light up, calm and technical), kolam (dots and looping lines, festive, traditional).
 - shape: tall for Reels and Shorts, square, wide for YouTube.
 - captions (language): captions for what is said. Leave out language to keep the one spoken. The editor hears the words itself.
-- voice (language, speaker): replace the speaker with an AI voice in a language, line by line.
+- voice (language, speaker): replace the speaker with an AI voice in a language, line by line. Give speaker only when the request says man or woman. The editor matches the speaker itself.
 - narrate (text, from, language, speaker, emotion): an AI voice says this text at that time.
 
 Rules:

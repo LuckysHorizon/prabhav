@@ -1,6 +1,6 @@
 import { enter, refuse } from "../../../../lib/gate.ts";
 import { audio, note, problem, readJson, sorry } from "../../../../lib/http.ts";
-import { readable, speak } from "../../../../lib/recast.ts";
+import { speak, speakable } from "../../../../lib/recast.ts";
 import { voiceInput } from "../../../../lib/revoice.ts";
 import { voices } from "../../../../lib/voices.ts";
 
@@ -14,7 +14,7 @@ export async function POST(request: Request) {
   if (!input.success) return problem("These lines can't be voiced. Keep each one under 300 letters.", 400);
   const { lines, language, speaker, voice } = input.data;
   if (!voices[language][speaker].some((v) => v.id === voice)) return problem("That voice isn't available.", 400);
-  const wrong = lines.find((l) => !readable(l.text, language));
+  const wrong = lines.find((l) => !speakable(l.text, language));
   if (wrong) return problem(`Write every line in the letters of the language it's spoken in. This one isn't: “${wrong.text.slice(0, 60)}”`, 422);
   let pass: Awaited<ReturnType<typeof enter>> | undefined;
   try {

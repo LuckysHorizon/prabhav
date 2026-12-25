@@ -21,7 +21,15 @@ class Reader {
     const even = (n: number) => Math.max(2, Math.round((n * scale) / 2) * 2);
     this.sink = new sinks.CanvasSink(media.track!, { width: even(media.width), height: even(media.height), fit: "fill", poolSize: 5 });
   }
-  async at(seconds: number) {
+  /** One read at a time, since a clip can be made ready while another is on screen. */
+  private turn: Promise<unknown> = Promise.resolve();
+  at(seconds: number) {
+    const mine = this.turn.then(() => this.read(seconds));
+    this.turn = mine.catch(() => {});
+    return mine;
+  }
+  warm(seconds: number) { if (!this.frames) this.at(seconds).catch(() => {}); }
+  private async read(seconds: number) {
     const { first, seconds: long } = this.media, t = first + Math.min(Math.max(0, seconds), Math.max(0, long - 0.04));
     if (!this.frames || !this.now || t < this.now.timestamp - 0.001 || t > this.now.timestamp + 1.2) {
       await this.frames?.return();
@@ -32,7 +40,7 @@ class Reader {
     while (this.next && this.next.timestamp <= t + 0.001) { this.now = this.next; this.next = (await this.frames.next()).value ?? null; }
     return this.now?.canvas ?? null;
   }
-  close() { this.frames?.return(); this.frames = null; this.now = this.next = null; }
+  close() { this.turn = this.turn.then(() => { this.frames?.return(); this.frames = null; this.now = this.next = null; }); }
 }
 
 const canvas = () => document.createElement("canvas");
@@ -41,16 +49,32 @@ const canvas = () => document.createElement("canvas");
 export class Stage {
   private readers = new Map<string, Reader>();
   private a = canvas(); private b = canvas(); private whole = canvas(); private tiny = canvas();
+  /** Where the speaker's head was when each line began, so its words don't move about with them. */
+  private heads = new Map<string, number>();
   constructor(private library: Library) {}
+
+  private async reader(id: string, media: Media) {
+    const sinks = await import("mediabunny");
+    let reader = this.readers.get(id);
+    if (!reader) this.readers.set(id, reader = new Reader(media, sinks));
+    return reader;
+  }
+
+  /** Starting a clip takes time, so the next ones are made ready before they show, and finished ones are let go. */
+  private async prepare(clips: Clip[], begins: number[], now: number) {
+    for (const [n, c] of clips.entries()) {
+      const media = this.library.get(c.media), soon = begins[n] - now, over = now - begins[n] - lengthOf(c);
+      if (over > 1.5 || soon > 3) { this.readers.get(c.id)?.close(); this.readers.delete(c.id); }
+      else if (media?.track && soon > 0 && soon < 1.6) (await this.reader(c.id, media)).warm(c.from);
+    }
+  }
 
   private async picture(item: Clip | Layer, inside: number) {
     const media = this.library.get(item.media);
     if (!media) return null;
     if (media.image) return { source: media.image as CanvasImageSource, width: media.width, height: media.height };
     if (!media.track) return null;
-    let reader = this.readers.get(item.id);
-    if (!reader) this.readers.set(item.id, reader = new Reader(media, await import("mediabunny")));
-    const source = await reader.at(item.from + inside * item.speed);
+    const source = await (await this.reader(item.id, media)).at(item.from + inside * item.speed);
     return source && { source: source as CanvasImageSource, width: media.width, height: media.height };
   }
 
@@ -92,6 +116,7 @@ export class Stage {
       const kind = joinOf(project, clip), long = Math.min(joinTime[kind], lengthOf(clip) / 2);
       await this.shot(this.b, clip, inside, w, h, scale);
       base = this.b;
+      this.prepare(clips, begins, now).catch(() => {});
       if (n > 0 && long && inside < long) {
         await this.shot(this.a, clips[n - 1], lengthOf(clips[n - 1]) + inside, w, h, scale);
         fit(this.whole, screen.width, screen.height);
@@ -110,6 +135,9 @@ export class Stage {
     under.setTransform(scale, 0, 0, scale, 0, 0);
     if (clips.length) styles[project.look].dress?.(under, w, h, end ? now / end : 0, texts.length > 0);
     const people = texts.some((t) => styleOf(t).behind) && clips.length ? await person(base) : null;
+    if (people) for (const t of texts) if (!this.heads.has(t.id)) this.heads.set(t.id, people.head);
+    // A head that touches the top leaves no room above it, so the words come to the front.
+    const above = people && texts.every((t) => (this.heads.get(t.id) ?? 1) > 0.13);
 
     const p = screen.getContext("2d", { alpha: false })!;
     p.setTransform(1, 0, 0, 1, 0, 0); p.globalAlpha = 1; p.globalCompositeOperation = "source-over";
@@ -117,7 +145,7 @@ export class Stage {
     p.setTransform(scale, 0, 0, scale, 0, 0);
     p.textBaseline = "middle";
     const write = (t: Text) => {
-      const at = placeAt(t, now - t.start), style = styleOf(t), line = { ...t, now: now - t.start };
+      const at = placeAt(t, now - t.start), style = styleOf(t), line = { ...t, now: now - t.start, head: style.behind && above ? this.heads.get(t.id) : undefined };
       const paint = () => t.role === "title" ? style.title(p, w, h, line) : style.caption(p, w, h, line);
       let box: Box = { x: 0, y: 0, width: w, height: h };
       p.save();
@@ -130,7 +158,7 @@ export class Stage {
       boxes[t.id] = { width: box.width * at.scale, height: box.height * at.scale, x: box.x + at.x * w + (box.width * (1 - at.scale)) / 2, y: box.y + at.y * h + (box.height * (1 - at.scale)) / 2, turn: at.turn };
     };
     for (const t of texts) if (styleOf(t).behind) write(t);
-    if (people) p.drawImage(people, 0, 0, w, h);
+    if (people && above) p.drawImage(people.picture, 0, 0, w, h);
     for (const layer of project.layers) {
       const inside = now - layer.start;
       if (inside < 0 || inside >= lengthOf(layer)) continue;
@@ -159,6 +187,7 @@ export class Stage {
 
   /** Lets go of clips that are no longer in the project. */
   keep(project: Project) {
+    this.heads.clear();
     const used = new Set([...project.clips, ...project.layers].map((c) => c.id));
     for (const [id, reader] of this.readers) if (!used.has(id)) { reader.close(); this.readers.delete(id); }
   }

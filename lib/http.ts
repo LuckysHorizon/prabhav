@@ -14,7 +14,7 @@ const messages = {
   credits: "New lines are paused for now. Your scene is saved on this device.",
   busy: "Sarvam is busy right now. Your scene is safe. Try again in a few seconds.",
   rejected: "This scene couldn't be used. Try describing it in different words.",
-  unreadable: "The lines didn't come back properly. Your scene is safe. Try again.",
+  unreadable: "The words didn't come back properly. Your work is safe. Try again.",
 };
 const statuses = { setup: 503, credits: 503, busy: 503, rejected: 422, unreadable: 502 };
 

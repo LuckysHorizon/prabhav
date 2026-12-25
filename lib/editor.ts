@@ -274,7 +274,13 @@ export function pauses(words: Word[], seconds: number, longest = 0.5, breath = 0
 export function tighten(p: Project, heard: Record<string, Word[]>): Project {
   const spans = [...p.sounds.filter((s) => s.role === "voice" && !s.said).map((s) => ({ start: s.start, length: lengthOf(s) })), ...starts(p.clips).flatMap((start, n) => heard[p.clips[n].media]?.length ? [] : [{ start, length: lengthOf(p.clips[n]) }])];
   const words = [...speech(p, heard), ...spans.map((s) => ({ text: "…", start: s.start, end: s.start + s.length }))].sort((a, b) => a.start - b.start);
-  return cutMany(p, pauses(words, mainLength(p)));
+  const next = cutMany(p, pauses(words, mainLength(p))), said = speech(next, heard), begins = starts(next.clips);
+  // Cuts that meet a pause can leave a flash of picture with nothing said in it.
+  const flashes = next.clips.flatMap((c, n) => {
+    const from = begins[n], to = from + lengthOf(c);
+    return to - from < 0.3 && heard[c.media]?.length && !said.some((w) => w.start < to - 0.02 && w.end > from + 0.02) ? [{ from, to }] : [];
+  });
+  return flashes.length && flashes.length < next.clips.length ? cutMany(next, flashes) : next;
 }
 
 const sentenceEnd = /[.!?।॥۔؟]["'”’]?$/u;
@@ -298,8 +304,9 @@ export function captionsFrom(words: Word[], language: Language, room = 22): Text
 export const setCaptions = (p: Project, texts: Text[]): Project => ({ ...p, texts: [...p.texts.filter((t) => t.role !== "caption"), ...texts] });
 
 export const scriptOf = (text: string, normal: Language): Language => {
-  if (languages[normal].script.test(text)) return normal;
-  return (Object.keys(languages) as Language[]).find((l) => languages[l].script.test(text)) ?? normal;
+  // A name such as AI in a Telugu line doesn't make it English, so the letters most words use decide.
+  const words = text.split(/\s+/), count = (l: Language) => words.filter((w) => languages[l].script.test(w)).length;
+  return (Object.keys(languages) as Language[]).reduce((best, l) => count(l) > count(best) ? l : best, normal);
 };
 export const newClip = (media: string, seconds: number, image: boolean): Clip =>
   ({ id: newId("c"), media, from: 0, to: round(image ? 3 : seconds), speed: 1, volume: 1, motion: image ? "push" : "none", join: "cut", grade: "none", whole: false, place: still, keys: [] });

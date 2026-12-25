@@ -73,6 +73,30 @@ export async function hear(p: e.Project, library: Library, ears: Ears, signal: A
   return next;
 }
 
+/** Which of our voices sits closer to the speaker's, going by how high theirs is. Worked out here, from the sound alone. */
+export function speakerOf(p: e.Project, library: Library, ears: Ears): "man" | "woman" {
+  const heard = heardOf(ears), highs: number[] = [];
+  for (const id of new Set(p.clips.map((c) => c.media))) {
+    const buffer = library.get(id)?.buffer, words = heard[id] ?? [];
+    if (!buffer) continue;
+    const data = buffer.getChannelData(0), step = Math.max(1, Math.round(buffer.sampleRate / 8000)), hz = buffer.sampleRate / step, size = Math.round(hz * 0.04);
+    for (const w of words.slice(0, 80)) {
+      const at = Math.round(((w.start + w.end) / 2) * buffer.sampleRate), sound = Float32Array.from({ length: size * 2 }, (_, i) => data[at + i * step] ?? 0), scores: number[] = [];
+      for (let lag = Math.floor(hz / 350); lag <= hz / 70; lag++) {
+        let same = 0, a = 1e-6, b = 1e-6;
+        for (let i = 0; i < size; i++) { same += sound[i] * sound[i + lag]; a += sound[i] ** 2; b += sound[i + lag] ** 2; }
+        scores.push(same / Math.sqrt(a * b));
+      }
+      const most = Math.max(...scores);
+      // The first strong match is the true pitch. Later ones are its multiples.
+      const first = scores.findIndex((s, i) => s > most * 0.9 && s >= (scores[i + 1] ?? -1) && s >= (scores[i - 1] ?? -1));
+      if (most > 0.6 && first >= 0) highs.push(hz / (Math.floor(hz / 350) + first));
+    }
+  }
+  highs.sort((a, b) => a - b);
+  return highs.length > 2 && highs[highs.length >> 1] < 165 ? "man" : "woman";
+}
+
 export const spokenIn = (p: e.Project, ears: Ears): Heard | undefined => p.clips.map((c) => ears.spoken[c.media]).find(Boolean) as Heard | undefined;
 const nobody = "Nobody speaks in this video, so there are no words to use.";
 

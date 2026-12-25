@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { batches, fit, heardCodes, match, mostLetters, place, spread, stretch, toLines, trim, voiceInput, type Word } from "../lib/revoice.ts";
 import { languageCodes } from "../lib/types.ts";
-import { readable } from "../lib/recast.ts";
+import { readable, speakable } from "../lib/recast.ts";
 import { voices } from "../lib/voices.ts";
 
 const timed = (text: string, pause = 0): Word[] => text.split(" ").map((t, i) => ({ text: t, start: i * 0.4 + (i > 2 ? pause : 0), end: i * 0.4 + 0.35 + (i > 2 ? pause : 0) }));
@@ -83,5 +83,6 @@ test("faster speech is shorter but keeps its pitch", () => {
 
 test("a line must be in the letters of its own language", () => {
   assert.ok(readable("आज 5 रुपये", "mr-IN") && readable("Only 5 rupees", "en-IN"));
+  assert.ok(readable("సర్వమ్ AI హ్యాకథాన్", "te-IN") && speakable("ఈ frontier మోడల్స్", "te-IN") && !speakable("this is all English", "te-IN"));
   assert.ok(!readable("आज only", "hi-IN") && !readable("আজ", "hi-IN") && !readable("<shout>hi", "en-IN") && !readable("...", "en-IN"));
 });

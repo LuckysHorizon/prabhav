@@ -26,6 +26,9 @@ export function pieces(sound: Buffer, hz: number): Buffer[] {
   return parts;
 }
 
+/** The name our own users say most is often written down wrong. */
+export const named = (text: string) => text.replace(/\bS[eau]rv[aeu]m(?=\b|'|’)/gi, "Sarvam");
+
 const timed = z.object({
   language_code: z.string().nullish(),
   words: z.array(z.object({ text: z.string(), start: z.number().nullable(), end: z.number().nullable() })).nullish(),
@@ -51,7 +54,7 @@ export async function hearWords(sound: Buffer, hz: number, meter: Meter, languag
       // A word that couldn't be timed sits right after the one before it.
       const begin = Math.max(last, w.start ?? last);
       last = Math.min(long, Math.max(begin + 0.05, w.end ?? begin + 0.25));
-      return { text: w.text.trim(), start: from + begin, end: from + last };
+      return { text: named(w.text.trim()), start: from + begin, end: from + last };
     });
     return { language: reply.language_code ?? "", words };
   }));

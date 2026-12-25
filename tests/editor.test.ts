@@ -106,3 +106,17 @@ test("pauses leave a breath, and captions end where the voice does", () => {
   near(rows[0].length, 0.95);
   assert.equal(e.setCaptions(base(), rows).texts.length, 3);
 });
+
+test("the letters most words use decide the language of a line", () => {
+  assert.equal(e.scriptOf("సర్వం AI హ్యాకథాన్ బిల్డ్ చేస్తున్నా", "en-IN"), "te-IN");
+  assert.equal(e.scriptOf("Building with AI", "en-IN"), "en-IN");
+  assert.equal(e.scriptOf("आज 5 रुपये", "mr-IN"), "mr-IN");
+});
+
+test("no flash of picture is left where a cut meets a pause", () => {
+  const clip = (from: number, to: number) => ({ ...e.newClip("m", 60, false), from, to });
+  const base: e.Project = { name: "x", shape: "tall", look: "plain", clips: [clip(0, 2.1), clip(2.6, 3), clip(3.4, 6)], layers: [], texts: [], sounds: [] };
+  const next = e.tighten(base, { m: [{ text: "one", start: 0.1, end: 2 }, { text: "um", start: 3, end: 3.4 }, { text: "two", start: 3.9, end: 5.9 }] });
+  const lengths = next.clips.map(e.lengthOf);
+  assert.ok(lengths.every((l) => l > 0.3), String(lengths));
+});

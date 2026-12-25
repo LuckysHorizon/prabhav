@@ -8,7 +8,7 @@ import { Icon } from "../studio/icons.tsx";
 import { Speak } from "../studio/speak.tsx";
 import { explain } from "../studio/stream.ts";
 import type { Library } from "./engine.ts";
-import { caption, hear, heardOf, json, narrate, revoice, send, spokenIn, tighten, type Ears } from "./jobs.ts";
+import { caption, hear, heardOf, json, narrate, revoice, speakerOf, send, spokenIn, tighten, type Ears } from "./jobs.ts";
 import type { Media } from "./media.ts";
 
 type Row = { label: string; state: "wait" | "now" | "done" | "failed" };
@@ -75,7 +75,7 @@ export function Agent({ desk, project, busy, run }: { desk: Desk; project: e.Pro
             if (s.do === "pauses") desk.commit(tighten(p, desk.ears()), key);
             if (s.do === "captions") desk.commit(await caption(p, desk.ears(), s.language, signal), key);
             if (s.do === "voice" || s.do === "narrate") {
-              const voice = { language: s.language ?? (s.text ? e.scriptOf(s.text, script) : script), speaker: s.speaker ?? "woman" };
+              const voice = { language: s.language ?? (s.text ? e.scriptOf(s.text, script) : script), speaker: s.speaker ?? speakerOf(p, desk.library, desk.ears()) };
               const made = s.do === "voice" ? await revoice(p, desk.ears(), voice, signal) : s.text ? await narrate(p, s.text, s.from ?? 0, voice, s.emotion ?? "warm", signal) : null;
               if (made) { signal.throwIfAborted(); desk.addMedia(made.media); desk.commit(made.project, key); }
             }

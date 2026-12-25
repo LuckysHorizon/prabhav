@@ -33,8 +33,9 @@ let small: HTMLCanvasElement | undefined, count: HTMLCanvasElement | undefined, 
 // It works on one frame at a time, and the preview and a finished video can both ask.
 let turn: Promise<unknown> = Promise.resolve();
 
-/** Only the people in this picture, or null when there are none. The canvas is reused for the next frame. */
-export function person(frame: HTMLCanvasElement): Promise<HTMLCanvasElement | null> {
+/** Only the people in this picture and how far down their hair starts, from 0 to 1. Null when there is nobody. The canvas is reused for the next frame. */
+export type Person = { picture: HTMLCanvasElement; head: number };
+export function person(frame: HTMLCanvasElement): Promise<Person | null> {
   const mine = turn.then(() => find(frame));
   turn = mine.catch(() => {});
   return mine;
@@ -57,6 +58,9 @@ async function find(frame: HTMLCanvasElement) {
   // Too little is a mistake, and too much would hide the words completely.
   const share = sum / 1024;
   if (share < 0.02 || share > 0.8) return null;
+  let head = 0;
+  while (head < 32 && Array.from({ length: 32 }, (_, x) => alpha[(head * 32 + x) * 4 + 3]).filter((a) => a > 128).length < 3) head++;
+  if (head === 32) return null;
   if (cut.width !== frame.width || cut.height !== frame.height) { cut.width = frame.width; cut.height = frame.height; }
   const p = cut.getContext("2d")!;
   p.globalCompositeOperation = "copy";
@@ -65,5 +69,5 @@ async function find(frame: HTMLCanvasElement) {
   p.globalCompositeOperation = "source-in";
   p.drawImage(frame, 0, 0);
   p.globalCompositeOperation = "source-over";
-  return cut;
+  return { picture: cut, head: head / 32 };
 }
