@@ -127,7 +127,7 @@ export default function Home() {
         <section className="film" id="film" aria-labelledby="film-title">
           <h2 id="film-title">Prabhav in 20 seconds</h2>
           <Film />
-          <p><Link href="/film">Open the film on its own page</Link> to share it.</p>
+          <p><Link href="/demo">Watch the 90-second demo</Link> to see the real app at work, or <Link href="/film">open the film on its own page</Link> to share it.</p>
         </section>
 
         <section className="edits" id="editor" aria-labelledby="edits-title">
