@@ -1,0 +1,78 @@
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { Icon } from "./studio/icons.tsx";
+import "./features.css";
+
+type Feature = { name: string; what: string; href: string; size?: "wide" | "broad" | "half"; show: ReactNode };
+
+const wave = [5, 9, 16, 24, 14, 30, 20, 36, 26, 14, 32, 22, 38, 18, 28, 12, 22, 32, 16, 26, 10, 18, 8];
+const Wave = ({ tone }: { tone: string }) => <span className="f-wave" data-tone={tone}>{wave.map((h, i) => <i key={i} style={{ height: `${tone === "new" ? wave[(i + 6) % wave.length] : h}px` }} />)}</span>;
+
+/** Everything Prabhav can do. Each picture shows the thing itself, made from real letters and frames. */
+export const features: Feature[] = [
+  {
+    name: "Edit by asking", href: "/editor", size: "wide", what: "Say what you want changed. An agent makes the cuts, captions and voices on a real timeline.",
+    show: <div className="f-edit"><p>Cut the pauses, and make it punchy</p><div className="f-tracks"><span><b /><b /><b /></span><span><i style={{ flex: 3 }} /><i style={{ flex: 5 }} /><i style={{ flex: 2 }} /><i style={{ flex: 4 }} /></span><span><u /><u /><u /></span></div></div>,
+  },
+  {
+    name: "One long video, several Shorts", href: "/shorts#long", size: "broad", what: "Sarvam listens to a talk and picks up to five moments that stand on their own.",
+    show: <div className="f-long"><span className="f-reel"><i /><b /><i /><b /><i /><b /><i /></span><span className="f-cuts"><img src="/samples/look-poster.jpg" alt="" width={720} height={1280} loading="lazy" /><img src="/samples/short.jpg" alt="" width={720} height={1280} loading="lazy" /><img src="/samples/look-signal.jpg" alt="" width={720} height={1280} loading="lazy" /></span></div>,
+  },
+  {
+    name: "A partner to rehearse with", href: "/rehearse", size: "broad", what: "Say your line aloud, and an AI scene partner answers in character.",
+    show: <div className="f-talk"><p lang="hi">मैंने आपका पुराना स्कूटर बेच दिया।</p><p lang="hi">क्या? मुझसे पूछा तक नहीं!</p></div>,
+  },
+  {
+    name: "Film dialogue, performed", href: "/studio", size: "wide", what: "Describe a scene and hear three original takes. Push them until one lands.",
+    show: <p className="f-line" lang="te"><span>భయపడటం నాకు రాదు...</span> <strong>భయపెట్టడం నీకు చేతకాదు!</strong></p>,
+  },
+  {
+    name: "The same video, another language", href: "/revoice", what: "Re-voice a video of up to 90 seconds in 11 languages.",
+    show: <div className="f-tongues"><img src="/samples/talk.jpg" alt="" loading="lazy" /><p><span lang="hi">हिन्दी</span><span lang="te">తెలుగు</span><span lang="bn">বাংলা</span><span lang="ml">മലയാളം</span></p></div>,
+  },
+  {
+    name: "Your own voice", href: "/#voice", what: "Lend it for ten seconds, and it performs every line you write.",
+    show: <div className="f-voice"><Wave tone="you" /><Wave tone="new" /></div>,
+  },
+  {
+    name: "Captions in 23 languages", href: "/editor", what: "Timed to every word, in six styles, or in English letters.",
+    show: <p className="f-words"><span lang="te">చాయ్</span><span lang="hi">चाय</span><span lang="ta">டீ</span><strong>chai</strong><span lang="bn">চা</span><span lang="pa">ਚਾਹ</span><span lang="gu">ચા</span><span lang="kn">ಚಹಾ</span><span lang="ml">ചായ</span></p>,
+  },
+  {
+    name: "Clips into a Short", href: "/shorts", what: "Drop in your clips. Prabhav writes the words, voices them and cuts to the voice.",
+    show: <div className="f-clips"><img src="/samples/look-kolam.jpg" alt="" width={720} height={1280} loading="lazy" /><img src="/samples/look-poster.jpg" alt="" width={720} height={1280} loading="lazy" /><img src="/samples/short.jpg" alt="" width={720} height={1280} loading="lazy" /><img src="/samples/look-signal.jpg" alt="" width={720} height={1280} loading="lazy" /></div>,
+  },
+  {
+    name: "Direct every line", href: "/editor", what: "Eight moods and three paces, one line at a time.",
+    show: <p className="f-moods"><span>Whisper</span><span>Cold</span><span>Shout</span></p>,
+  },
+  {
+    name: "Scan a script page", href: "/studio", what: "A photo or PDF of a script becomes a scene you can hear.",
+    show: <div className="f-page"><i /><i /><p>You came back.</p><i /><i /></div>,
+  },
+  {
+    name: "Speak instead of typing", href: "/studio", size: "half", what: "Talk the way you do. The “um”s are left out, and what you meant stays.",
+    show: <div className="f-speak"><span><Icon name="mic" /></span><p><s>Um, so,</s> a father waits <s>like,</s> at the last bus stop</p></div>,
+  },
+  {
+    name: "A pitch video", href: "/studio", size: "half", what: "Turn your best take into a short film card, ready to send.",
+    show: <div className="f-pitch"><span><Icon name="play" solid /></span><p lang="te">నేను నీ టైమ్‌తో వచ్చా.</p></div>,
+  },
+];
+
+export function Features({ open }: { open: boolean }) {
+  return (
+    <section className="features" id="features" aria-labelledby="features-title">
+      <h2 id="features-title">Everything you can make</h2>
+      <ul>
+        {features.map((f) => (
+          <li key={f.name} data-size={f.size}>
+            <div className="f-show" aria-hidden="true">{f.show}</div>
+            <h3>{open ? <Link href={f.href}>{f.name}</Link> : f.name}</h3>
+            <p>{f.what}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}

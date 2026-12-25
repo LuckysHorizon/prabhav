@@ -3,6 +3,7 @@ import { heroBeats, heroLanguages, heroLines, heroPace } from "../lib/hero.ts";
 import { sign } from "../lib/sign.ts";
 import { ready } from "../lib/store.ts";
 import { Bar } from "./bar.tsx";
+import { Features } from "./features.tsx";
 import { Film } from "./film/player.tsx";
 import { OwnVoice } from "./own";
 import { Revoiced } from "./revoiced.tsx";
@@ -129,6 +130,8 @@ export default function Home() {
           <Film />
           <p><Link href="/demo">Watch the 90-second demo</Link> to see the real app at work, or <Link href="/film">open the film on its own page</Link> to share it.</p>
         </section>
+
+        <Features open={open} />
 
         <section className="edits" id="editor" aria-labelledby="edits-title">
           <div className="intro">

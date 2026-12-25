@@ -99,19 +99,33 @@ We are testing it as beta users, so Prabhav is built to find its range.
 
 ## What you can make
 
-| Studio | You bring | You get |
-|---|---|---|
-| **[Editor](https://prabhav-studio.vercel.app/editor)** | Videos, photos, sound, or a script | A finished video, edited by hand or by asking, with captions and versions in several languages |
-| **[Shorts](https://prabhav-studio.vercel.app/shorts)** | Up to 12 clips and a few sentences, or one long video | A Short that is written, voiced and cut to the voice, or up to five Shorts from the best moments of the long one |
-| **[Re-voice](https://prabhav-studio.vercel.app/revoice)** | A video of up to 90 seconds | The same video, speaking another language |
-| **[Dialogue](https://prabhav-studio.vercel.app/studio)** | A scene, spoken, typed or on a script page | Three original takes, performed, and a pitch video |
+Pick a card to open that part of the app.
+
+<table>
+<tr>
+<td width="33%" valign="top"><a href="https://prabhav-studio.vercel.app/editor"><img src="docs/cards/01.jpg" alt="" width="100%"></a><br><a href="https://prabhav-studio.vercel.app/editor"><b>Edit by asking</b></a><br>Say what you want changed. An agent makes the cuts, captions and voices on a real timeline.</td>
+<td width="33%" valign="top"><a href="https://prabhav-studio.vercel.app/shorts#long"><img src="docs/cards/02.jpg" alt="" width="100%"></a><br><a href="https://prabhav-studio.vercel.app/shorts#long"><b>One long video, several Shorts</b></a><br>Sarvam listens to a talk and picks up to five moments that stand on their own.</td>
+<td width="33%" valign="top"><a href="https://prabhav-studio.vercel.app/rehearse"><img src="docs/cards/03.jpg" alt="" width="100%"></a><br><a href="https://prabhav-studio.vercel.app/rehearse"><b>A partner to rehearse with</b></a><br>Say your line aloud, and an AI scene partner answers in character.</td>
+</tr>
+<tr>
+<td width="33%" valign="top"><a href="https://prabhav-studio.vercel.app/studio"><img src="docs/cards/04.jpg" alt="" width="100%"></a><br><a href="https://prabhav-studio.vercel.app/studio"><b>Film dialogue, performed</b></a><br>Describe a scene and hear three original takes. Push them until one lands.</td>
+<td width="33%" valign="top"><a href="https://prabhav-studio.vercel.app/revoice"><img src="docs/cards/05.jpg" alt="" width="100%"></a><br><a href="https://prabhav-studio.vercel.app/revoice"><b>The same video, another language</b></a><br>Re-voice a video of up to 90 seconds in 11 languages.</td>
+<td width="33%" valign="top"><a href="https://prabhav-studio.vercel.app/#voice"><img src="docs/cards/06.jpg" alt="" width="100%"></a><br><a href="https://prabhav-studio.vercel.app/#voice"><b>Your own voice</b></a><br>Lend it for ten seconds, and it performs every line you write.</td>
+</tr>
+<tr>
+<td width="33%" valign="top"><a href="https://prabhav-studio.vercel.app/editor"><img src="docs/cards/07.jpg" alt="" width="100%"></a><br><a href="https://prabhav-studio.vercel.app/editor"><b>Captions in 23 languages</b></a><br>Timed to every word, in six styles, or in English letters.</td>
+<td width="33%" valign="top"><a href="https://prabhav-studio.vercel.app/shorts"><img src="docs/cards/08.jpg" alt="" width="100%"></a><br><a href="https://prabhav-studio.vercel.app/shorts"><b>Clips into a Short</b></a><br>Drop in your clips. Prabhav writes the words, voices them and cuts to the voice.</td>
+<td width="33%" valign="top"><a href="https://prabhav-studio.vercel.app/editor"><img src="docs/cards/09.jpg" alt="" width="100%"></a><br><a href="https://prabhav-studio.vercel.app/editor"><b>Direct every line</b></a><br>Eight moods and three paces, one line at a time.</td>
+</tr>
+<tr>
+<td width="33%" valign="top"><a href="https://prabhav-studio.vercel.app/studio"><img src="docs/cards/10.jpg" alt="" width="100%"></a><br><a href="https://prabhav-studio.vercel.app/studio"><b>Scan a script page</b></a><br>A photo or PDF of a script becomes a scene you can hear.</td>
+<td width="33%" valign="top"><a href="https://prabhav-studio.vercel.app/studio"><img src="docs/cards/11.jpg" alt="" width="100%"></a><br><a href="https://prabhav-studio.vercel.app/studio"><b>Speak instead of typing</b></a><br>Talk the way you do. The “um”s are left out, and what you meant stays.</td>
+<td width="33%" valign="top"><a href="https://prabhav-studio.vercel.app/studio"><img src="docs/cards/12.jpg" alt="" width="100%"></a><br><a href="https://prabhav-studio.vercel.app/studio"><b>A pitch video</b></a><br>Turn your best take into a short film card, ready to send.</td>
+</tr>
+</table>
 
 <img src="docs/direct.jpg" alt="Directing a dub: four Telugu lines listed on the left, one of them shouted, with moods, pace and earlier takes to choose from on the right" width="820">
 
-- **Turn one long video into Shorts.** Sarvam listens, picks the parts that stand on their own, and your browser cuts, frames and captions them. [Try it with the sample talk](https://prabhav-studio.vercel.app/shorts#long).
-- **Rehearse with a partner who answers.** Set a scene, say your line aloud, and an AI scene partner replies in character. You keep the script afterwards.
-- **Direct one line at a time.** Make it whispered, cold, angry or shouted, slower or faster, and compare up to eight takes.
-- **Use your own voice.** Lend it once, and your video speaks every language you pick in it.
 - **Read captions in English letters.** Telugu, Hindi or Tamil the way people type it in a chat: "okasari randi, taagi chudandi".
 - **Pick a style.** Six caption styles, three looks, keyframes and transitions, all on a timeline you can edit by hand.
 

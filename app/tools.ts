@@ -13,4 +13,5 @@ export const tools = [
 export const more = [
   { name: "Sarvam Dictate", job: "turns the way you talk into a finished scene, script or request, without the “um”s" },
   { name: "Sarvam Translate", job: "writes captions in 12 more languages, from Assamese to Urdu" },
+  { name: "Voice Agents", job: "plays the other character when you rehearse aloud" },
 ];
