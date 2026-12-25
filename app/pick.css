@@ -3,6 +3,8 @@
 .pick > span { font-weight: 500; }
 /* One set of measurements for every script, so names line up with the English beside them. */
 .pick [lang] { font-family: var(--any); }
+/* A list shows every script at once. The device's own fonts write them, so opening one doesn't download megabytes. */
+:is(.pick-list, .ed-tongues) [lang] { font-family: system-ui, "Nirmala UI", var(--font-meetei), var(--font-olchiki), sans-serif; }
 .pick-open {
   display: flex; align-items: center; gap: 0.5rem; min-height: 44px; min-width: 7.5rem; padding: 0 0.75rem 0 1.05rem;
   border: 1px solid #7c80a0; border-radius: var(--round); background: var(--paper); color: inherit; font: inherit; font-weight: 400; text-align: left; cursor: pointer;
