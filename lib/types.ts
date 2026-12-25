@@ -64,7 +64,8 @@ export const take = z.object({
   language: z.enum(languageCodes),
   speaker: z.enum(["man", "woman"]),
   technique: z.enum(techniqueIds),
-  text: z.string().min(1).max(400),
+  /** Up to 900 characters, for the voice of a whole Short. */
+  text: z.string().min(1).max(900),
   meaning: z.string().max(600),
   note: z.string().max(300),
   delivery: z.enum(deliveries),

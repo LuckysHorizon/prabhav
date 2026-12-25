@@ -11,6 +11,7 @@ export const kinds = {
   takes: { most: 0.45, writes: 4 },
   more: { most: 0.12, writes: 1 },
   rework: { most: 0.12, writes: 2 },
+  short: { most: 0.6, writes: 2 },
   speak: { most: 0.3, writes: 0 },
   clone: { most: 0.3, writes: 0 },
   say: { most: 0.4, writes: 0 },

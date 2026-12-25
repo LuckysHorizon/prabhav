@@ -92,6 +92,8 @@ type Ask = {
   model: keyof typeof models;
   system: string;
   user: string;
+  /** Pictures to look at, as data: addresses. */
+  images?: string[];
   maxTokens: number;
   temperature?: number;
   meter: Meter;
@@ -104,7 +106,10 @@ export async function chat(options: Ask, format?: object): Promise<string> {
     model: options.model,
     messages: [
       { role: "system", content: options.system },
-      { role: "user", content: options.user },
+      {
+        role: "user",
+        content: options.images ? [{ type: "text", text: options.user }, ...options.images.map((url) => ({ type: "image_url", image_url: { url } }))] : options.user,
+      },
     ],
     temperature: options.temperature ?? 0.7,
     max_tokens: options.maxTokens,

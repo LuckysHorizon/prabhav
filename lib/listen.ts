@@ -66,20 +66,32 @@ export function gaps(sound: Buffer) {
   return found;
 }
 
-/** When each beat starts. Guessed from its length, then moved to the nearest pause. */
+/**
+ * When each beat starts. Guessed from its length, then moved to the nearest pause. The guess counts only
+ * time spent speaking, and starts again from each pause it finds, so a long line doesn't drift.
+ */
 export function beatTimes(sound: Buffer, lengths: number[]) {
   const total = sound.length / 48000;
-  const all = lengths.reduce((a, b) => a + b, 0);
-  const pauses = gaps(sound);
-  let before = 0, last = 0;
-  return lengths.map((length, i) => {
-    if (i === 0) { before += length; return 0; }
-    const guess = (before / all) * total;
-    before += length;
+  let quiet = 0;
+  const pauses = gaps(sound).map(([start, end]) => {
+    const spoken = start - quiet;
+    quiet += end - start;
+    return { spoken, end, long: end - start };
+  });
+  const speaking = total - quiet;
+  const clock = (spoken: number) => spoken + pauses.reduce((sum, p) => sum + (p.spoken < spoken ? p.long : 0), 0);
+  let left = lengths.reduce((a, b) => a + b, 0), at = 0, last = 0;
+  return lengths.map((_, i) => {
+    if (i === 0) return 0;
+    const guess = at + (lengths[i - 1] / left) * (speaking - at);
+    left -= lengths[i - 1];
+    const reach = Math.max(0.7, (guess - at) * 0.35);
+    const worth = (p: (typeof pauses)[number]) => Math.min(p.long, 0.8) - Math.abs(p.spoken - guess) * 0.5;
     const near = pauses
-      .filter(([, end]) => end > last + 0.2 && Math.abs(end - guess) < Math.max(0.9, total * 0.18))
-      .sort((a, b) => (b[1] - b[0]) - Math.abs(b[1] - guess) * 0.4 - ((a[1] - a[0]) - Math.abs(a[1] - guess) * 0.4));
-    last = Math.max(last, near[0]?.[1] ?? guess);
+      .filter((p) => p.end > last + 0.2 && p.spoken > at && Math.abs(p.spoken - guess) < reach)
+      .sort((a, b) => worth(b) - worth(a))[0];
+    at = near?.spoken ?? guess;
+    last = Math.max(last, near?.end ?? clock(guess));
     return Number(last.toFixed(2));
   });
 }

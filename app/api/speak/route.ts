@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { enter, refuse } from "../../../lib/gate.ts";
 import { audio, note, problem, readJson, sorry } from "../../../lib/http.ts";
+import { kinds } from "../../../lib/limits.ts";
 import { isOurs } from "../../../lib/sign.ts";
 import { take } from "../../../lib/types.ts";
 import { perform } from "../../../lib/voice.ts";
@@ -22,7 +23,8 @@ export async function POST(request: Request) {
     if (!isOurs(line)) return problem("Only lines written in Prabhav can be played.", 403);
     if (!voices[line.language][line.speaker].some((v) => v.id === voice)) return problem("That voice isn't available.", 400);
 
-    pass = await enter(request, "speak");
+    // Room for a second recording of a long line.
+    pass = await enter(request, "speak", Math.max(0, (line.text.length * 4) / 1000 - kinds.speak.most));
     const { meter } = pass;
     const result = await perform(line, voice, meter);
     note("speak", meter, { language: line.language, backup: result.usedBackup });

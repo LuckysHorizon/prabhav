@@ -45,17 +45,33 @@ Your scenes, lines and takes are saved in your browser, so you can come back to 
 
 This sample was written by hand to show the goal. It is not output from the app.
 
+## Shorts: clips and a template in, a finished video out
+
+Creators of Shorts and Reels need a voice that sounds real, and hours of cutting. In the Shorts studio you add up to 12 clips, pick a template and say what the video is about.
+
+1. **Look.** Your browser goes through each clip, finds its cuts and its clearest moments, and makes small numbered stills.
+2. **Write.** A model that can see the stills picks a shot for each part of the template and writes what the voice says, in Telugu, Hindi, Tamil or Indian English.
+3. **Check.** A second pass compares every name, number, time and price with what you said, and corrects the line if it doesn't match. Clock times such as 4:30 are given to the model in words, because models often get them wrong.
+4. **Perform.** The whole Short is one recording, so it sounds like one person telling it.
+5. **Cut.** The cuts follow the voice: each part starts when its line does. Captions wait in the pauses.
+
+You can change a shot, the words on screen or the voice, or ask for different words.
+
+**Templates.** Five are built in: hook and twist, film pitch, three things, local business, and before and after. You can write your own, one part on each line. Or bring a video whose pace you like: Prabhav copies only when it cuts, never its pictures, words or sound.
+
+In our tests a Short took about 10 seconds from click to video. Writing cost ₹0.11 to ₹0.15 and the voice about ₹0.60 to ₹0.85. The four sample clips in [public/samples](public/samples) were drawn for this project, and the tea stall in them is made up.
+
 ## Who it is for
 
 - Film and short-film writers, directors and actors
-- Ad writers, audio storytellers and video creators
+- Ad writers, audio storytellers, small businesses, and creators of Shorts and Reels
 - Creators who cannot speak, or prefer not to: every step will also work by typing and tapping
 
 ## Built with Sarvam
 
 | Product | Job | Status |
 |---|---|---|
-| Token Factory (DeepSeek V4.1 Flash) | Writes, edits and directs the lines | In use |
+| Token Factory (DeepSeek V4.1 Flash) | Writes, edits and directs the lines, and looks at stills to choose the shots of a Short | In use |
 | Sarvam Prism | Ranks the drafts, so only the best are performed | In use |
 | Bulbul | Performs the takes | In use |
 | Document AI | Reads scenes from a script page | In use |
@@ -113,7 +129,7 @@ A photo or PDF is read by Document AI. A model then finds the scenes, the people
 - **No counters, no spending.** If the counters can't be reached, the public site stops paid work.
 - **People, not scripts.** Vercel BotID checks each request without a puzzle.
 - **Only our own lines are voiced.** Each line carries a signature, so the voice can't be used to read out other text.
-- **Little is kept.** Scenes and takes stay in your browser, and an actor's voice is gone when you close the page. Videos are made on your device and always say that the voice is AI. The counters hold amounts against scrambled IDs, never words, sound or IP addresses.
+- **Little is kept.** Scenes and takes stay in your browser, and an actor's voice is gone when you close the page. Videos are made on your device and always say that the voice is AI. For a Short, small stills from your clips go to Sarvam. The clips themselves don't leave your device. The counters hold amounts against scrambled IDs, never words, sound or IP addresses.
 - **Judges have their own budget.** `pnpm judge-link https://your-site 14` prints a private link that lasts 14 days.
 
 ## Accessibility
@@ -155,6 +171,7 @@ Then open http://localhost:3000. The landing page needs no API key; the studio d
 - [x] Regional speech and kinds of film
 - [x] Saved scenes
 - [x] Pitch video
+- [x] Shorts from clips and a template
 - [ ] Native speakers check the regional speech
 - [ ] Open the public studio
 - [ ] Accessibility review and demo

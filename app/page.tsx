@@ -75,14 +75,14 @@ const languages = [
 const access = [
   ["Can’t or would rather not speak", "Type the scene and tap your answers. You get the same takes."],
   ["Can’t hear the takes", "Every line comes with its text, its meaning and a note on the delivery."],
-  ["Can’t see the screen", "The whole studio is being made to work with a keyboard and a screen reader."],
+  ["Can’t see the screen", "The studio is built for a keyboard and a screen reader, and every line can be heard."],
 ];
 
 const tools = [
-  ["Saaras", "will hear your scene, even when you mix languages"],
-  ["Sarvam 105B", "will ask what your scene leaves out"],
+  ["Saaras", "hears your scene, even when you mix languages"],
+  ["Sarvam 105B", "asks what your scene leaves out"],
   ["Document AI", "reads a script page from a photo or PDF"],
-  ["Token Factory", "runs the open model that writes and directs the lines"],
+  ["Token Factory", "runs the open model that looks at your clips, and writes and directs the lines"],
   ["Sarvam Prism", "ranks the drafts so you only hear the best"],
   ["Bulbul", "performs the takes"],
 ];
@@ -99,6 +99,7 @@ export default function Home() {
         </a>
         <nav aria-label="Page">
           <a href="#talk">How it works</a>
+          <a href="#shorts">Shorts</a>
           <a href={repo}>GitHub</a>
         </nav>
       </header>
@@ -191,6 +192,21 @@ export default function Home() {
           </dl>
         </section>
 
+        <section className="short" id="shorts" aria-labelledby="short-title">
+          <video controls playsInline preload="none" poster="/samples/short.jpg" src="/samples/short.mp4" aria-label="A Short about a tea stall, made by Prabhav. Captions are part of the picture." />
+          <div className="intro">
+            <h2 id="short-title">Already filmed it? Drop in the clips.</h2>
+            <p>
+              Pick a template, or copy the timing of a Short you like. Prabhav looks at your clips, chooses the shots,
+              writes the words, performs them and cuts the picture to the voice.
+            </p>
+            <p>
+              Prabhav wrote, voiced and cut this one from four animated clips and three sentences about a made-up tea stall.
+            </p>
+            {open && <Link className="button" href="/shorts">Make a Short</Link>}
+          </div>
+        </section>
+
         <section className="access" aria-labelledby="access-title">
           <h2 id="access-title">You don&rsquo;t need a voice to direct one</h2>
           <dl>
@@ -208,7 +224,7 @@ export default function Home() {
             <h2 id="build-title">Being built this week, in the open</h2>
             <p>
               Prabhav is an entry in Sarvam&rsquo;s Year-End Hackathon, 25 to 29
-              December 2026. {open ? "You can already speak, type or scan a scene, answer a question or two, hear three takes, even in your actor’s own voice, push them or change their language, and turn the best one into a pitch video." : "The studio isn’t open yet."}{" "}
+              December 2026. {open ? "You can already speak, type or scan a scene, answer a question or two, hear three takes, even in your actor’s own voice, push them or change their language, and turn the best one into a pitch video. Or give it clips and a template, and get a finished Short." : "The studio isn’t open yet."}{" "}
               The sample lines on this page were written by hand.
             </p>
             <a className="button" href={repo}>

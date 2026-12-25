@@ -3,20 +3,20 @@ import type { Sound } from "./sound.ts";
 
 export type Shape = "tall" | "wide";
 export type Shot = { take: Take; sound: Sound };
-export type Film = { width: number; height: number; seconds: number; poster: number; audio: AudioBuffer; draw: (canvas: HTMLCanvasElement, at: number) => void };
+export type Film = { width: number; height: number; seconds: number; poster: number; audio: AudioBuffer; draw: (canvas: HTMLCanvasElement, at: number) => void | Promise<void>; done?: () => void };
 
 const sizes = { tall: [1080, 1920], wide: [1920, 1080] } as const;
 export const fps = 30;
 const opening = 1.8, lead = 0.45, hold = 1.1, closing = 1.8;
 
 /** The same idea as on the page: how the letters look shows how the line is said. */
-const look: Record<Emotion, { weight: number; size: number }> = {
+export const look: Record<Emotion, { weight: number; size: number }> = {
   cold: { weight: 420, size: 1 }, warm: { weight: 480, size: 1 }, joyful: { weight: 640, size: 1.06 },
   sad: { weight: 300, size: 0.96 }, angry: { weight: 760, size: 1.1 }, afraid: { weight: 330, size: 0.94 },
   unsure: { weight: 360, size: 0.96 }, whisper: { weight: 230, size: 0.88 }, shout: { weight: 800, size: 1.2 },
 };
 
-function family(language: Take["language"]) {
+export function family(language: Take["language"]) {
   const style = getComputedStyle(document.documentElement);
   const name = { "te-IN": "telugu", "hi-IN": "devanagari", "ta-IN": "tamil", "en-IN": "latin" }[language];
   return `${style.getPropertyValue(`--font-${name}`)}, ${style.getPropertyValue("--font-latin")}, sans-serif`;
@@ -63,7 +63,7 @@ function layout(pen: CanvasRenderingContext2D, take: Take, width: number, height
   }
 }
 
-function wrap(pen: CanvasRenderingContext2D, text: string, width: number, most: number) {
+export function wrap(pen: CanvasRenderingContext2D, text: string, width: number, most: number) {
   const rows: string[] = [];
   for (const word of text.split(/\s+/)) {
     const last = rows.at(-1);
@@ -73,7 +73,7 @@ function wrap(pen: CanvasRenderingContext2D, text: string, width: number, most: 
   return rows.length > most ? [...rows.slice(0, most - 1), `${rows[most - 1]}…`] : rows;
 }
 
-const ease = (x: number) => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t); };
+export const ease = (x: number) => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t); };
 
 /** Puts the lines, their sound and the pictures on one timeline. Nothing leaves the browser. */
 export async function plan({ title, shape, picture, shots, actor }: {
@@ -215,7 +215,7 @@ export async function shoot(film: Film, canvas: HTMLCanvasElement, onProgress: (
     const total = Math.floor(film.seconds * fps);
     for (let i = 0; i < total; i++) {
       if (signal.aborted) throw new DOMException("Stopped", "AbortError");
-      film.draw(canvas, i / fps);
+      await film.draw(canvas, i / fps);
       await frames.add(i / fps, 1 / fps);
       if (i % 10 === 0) { onProgress(i / total); await new Promise((r) => setTimeout(r)); }
     }
@@ -224,6 +224,8 @@ export async function shoot(film: Film, canvas: HTMLCanvasElement, onProgress: (
   } catch (error) {
     await output.cancel().catch(() => {});
     throw error;
+  } finally {
+    film.done?.();
   }
   return { blob: new Blob([target.buffer!], { type: `video/${kind}` }), kind };
 }

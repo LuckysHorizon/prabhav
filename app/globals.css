@@ -171,6 +171,9 @@ mark {
   text-decoration: underline 0.11em var(--saffron); text-underline-offset: 0.3em;
 }
 
+.short { display: grid; gap: 2.5rem clamp(3rem, 8vw, 8rem); align-items: center; }
+.short video { display: block; width: min(100%, 22rem); margin-inline: auto; aspect-ratio: 9 / 16; border-radius: 28px; background: var(--ink); }
+
 .access { display: grid; gap: 2.5rem clamp(3rem, 8vw, 8rem); }
 .access dl { display: grid; gap: 1.75rem; }
 .access dt { font-weight: 600; font-size: 1.3rem; }
@@ -191,7 +194,7 @@ footer { padding: 2rem var(--gutter) 3rem; border-top: 1px solid var(--line); co
 footer p { max-width: 82rem; margin-inline: auto; }
 
 @media (min-width: 56rem) {
-  .talk, .access, .build { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+  .talk, .short, .access, .build { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
   .talk .intro { position: sticky; top: 4rem; align-self: start; }
   .script li { grid-template-columns: 5rem 1fr; }
   .script .meaning { grid-column: 2; }
