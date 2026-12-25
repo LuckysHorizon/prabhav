@@ -60,7 +60,7 @@ const scripts: Record<Language, { /** The same permission, for the speaker's own
   "en-IN": {
     video: (w) => `This is my own voice. I agree to an AI copy of my voice being made for my videos, speaking any language. My words are ${w.join(", ")}.`,
     say: (w) => `This is my own voice. I agree to an AI copy of my voice being made for this scene. My words are ${w.join(", ")}. Come, let's bring this scene to life.`,
-    words: ["umbrella", "river", "lamp", "window", "mango", "train", "rain", "elephant", "door", "moon", "boat", "bell"],
+    words: ["umbrella", "river", "lamp", "window", "mango", "train", "garden", "elephant", "door", "moon", "boat", "bell"],
   },
 };
 

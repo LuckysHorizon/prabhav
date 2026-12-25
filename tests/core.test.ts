@@ -195,6 +195,16 @@ test("an actor must say the permission and all three words", () => {
   }
 });
 
+test("no permission word can pass for another", () => {
+  for (const language of languageCodes) {
+    const words = [...new Set(Array.from({ length: 150 }, () => readTicket(invite(language).ticket)!.words).flat())];
+    assert.equal(words.length, 12, language);
+    for (const said of words) for (const asked of words) {
+      if (said !== asked) assert.ok(!agrees(said, { words: [asked], text: `${asked} ${said}` }), `${language}: ${said} passes for ${asked}`);
+    }
+  }
+});
+
 test("permission words expire and can't be made up", () => {
   const { ticket } = invite("te-IN");
   assert.equal(readTicket(ticket, Date.now() + 11 * 60_000), null);
