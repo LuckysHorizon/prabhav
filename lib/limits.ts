@@ -25,10 +25,9 @@ const setting = (name: string, normal: number) => {
   const value = Number(process.env[name]);
   return process.env[name]?.trim() && value >= 0 ? value : normal;
 };
-/** Rupees a day, except the last two. */
+/** `total` is for good: it never starts again by itself. Raise TOTAL_BUDGET_INR to allow more. `device` and `network` are rupees a day. */
 export const caps = () => ({
-  everyone: setting("DAILY_BUDGET_INR", 100),
-  judges: setting("JUDGE_BUDGET_INR", 100),
+  total: setting("TOTAL_BUDGET_INR", 150),
   device: 12,
   network: 40,
   requestsPerMinute: 60,
@@ -37,11 +36,11 @@ export const caps = () => ({
 
 const again = "Your scene is saved on this device.";
 const refusals = {
-  budget: `Today's budget for new lines is used up. It opens again at midnight, India time. ${again}`,
-  device: `You've used today's share of new lines. More open at midnight, India time. ${again}`,
-  network: `People on your internet connection have used today's share of new lines. More open at midnight, India time. ${again}`,
-  hurry: "That's a lot of requests at once. Wait a minute, then try again.",
-  crowd: `Many writers are here right now. Your scene is safe. Try again in a minute.`,
+  budget: "Rate limit hit. Prabhav has used its whole budget for now, so it can't write or voice anything new. Takes you already have still play.",
+  device: `Rate limit hit. You've used today's share of new lines. More open at midnight, India time. ${again}`,
+  network: `Rate limit hit. People on your internet connection have used today's share of new lines. More open at midnight, India time. ${again}`,
+  hurry: "Rate limit hit. That's a lot of requests at once. Wait a minute, then try again.",
+  crowd: `Rate limit hit. Many writers are here right now. Your scene is safe. Try again in a minute.`,
 };
 
 export type Visitor = { device: string; network: string; judge: boolean };
@@ -63,14 +62,15 @@ export async function admit(store: Store, kind: Kind, visitor: Visitor, extra = 
   const { most, writes } = kinds[kind];
   const set = units(most + extra);
   const long = 26 * 60 * 60;
+  const forGood = 400 * 24 * 60 * 60;
 
   const money = [
-    { key: `rupees:${visitor.judge ? "judges" : "everyone"}:${day}`, cap: units(visitor.judge ? cap.judges : cap.everyone), why: refusals.budget, wait: nextDay },
+    { key: "rupees:total", cap: units(cap.total), why: refusals.budget, wait: 24 * 60 * 60, seconds: forGood },
     ...visitor.judge ? [] : [
-      { key: `rupees:network:${visitor.network}:${day}`, cap: units(cap.network), why: refusals.network, wait: nextDay },
-      { key: `rupees:device:${visitor.device}:${day}`, cap: units(cap.device), why: refusals.device, wait: nextDay },
+      { key: `rupees:network:${visitor.network}:${day}`, cap: units(cap.network), why: refusals.network, wait: nextDay, seconds: long },
+      { key: `rupees:device:${visitor.device}:${day}`, cap: units(cap.device), why: refusals.device, wait: nextDay, seconds: long },
     ],
-  ].map((rule) => ({ ...rule, by: set, seconds: long }));
+  ].map((rule) => ({ ...rule, by: set }));
   const pace = [
     { key: `requests:${visitor.network}:${minute}`, by: 1, cap: cap.requestsPerMinute, why: refusals.hurry, wait: 60, seconds: 120 },
     ...writes ? [{ key: `writes:${minute}`, by: writes, cap: cap.writesPerMinute, why: refusals.crowd, wait: 60, seconds: 120 }] : [],

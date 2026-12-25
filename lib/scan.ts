@@ -55,6 +55,7 @@ const started = z.object({ job_id: z.string().regex(/^[\w-]+$/) });
 const state = z.object({ status: z.string() });
 const link = z.object({ url: z.url({ protocol: /^https$/ }) });
 
+/** Sarvam Document AI. Turns a photo or PDF of a script into text. */
 async function read(page: Awaited<ReturnType<typeof prepare>>, meter: Meter) {
   const start = Date.now();
   const form = new FormData();

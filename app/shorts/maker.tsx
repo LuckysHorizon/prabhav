@@ -205,7 +205,8 @@ export function Maker() {
   }
   const canShare = Boolean(video && typeof navigator !== "undefined" && navigator.canShare?.({ files: [video.file] }));
   const stillAt = (pick: Pick) => clips[pick.clip]?.stills.find((s) => s.at === pick.at) ?? clips[pick.clip]?.stills[0];
-  const says = (at: string) => problem?.at === at && <p className="problem" role="alert">{problem.text}</p>;
+  const limited = problem?.at === "make" && problem.text.startsWith("Rate limit hit. ");
+  const says = (at: string) => problem?.at === at && <p className="problem" role="alert">{limited ? problem.text.slice(16) : problem.text}</p>;
 
   return (
     <>
@@ -337,12 +338,12 @@ export function Maker() {
       </div>
 
       <section className="finished" aria-labelledby="finished-title" hidden={!busy && !work && problem?.at !== "make"}>
-        <h2 id="finished-title" ref={heading} tabIndex={-1}>{busy ? stages[stage] : video && !changed ? "Your Short is ready" : work ? "Your Short" : "We couldn’t finish your Short"}</h2>
+        <h2 id="finished-title" ref={heading} tabIndex={-1}>{busy ? stages[stage] : limited ? "Rate limit hit" : video && !changed ? "Your Short is ready" : work ? "Your Short" : "We couldn’t finish your Short"}</h2>
         <p className="message" role="status">
           {busy ? stage === "cutting" ? "This happens on your device. Keep this page open." : stage === "voicing" ? "One performance for the whole Short, so it sounds like one person telling it." : "This takes a few seconds." : video ? `${Math.round(video.seconds)} seconds, 1080 by 1920.${changed ? " Your changes aren’t in it yet." : ""}` : ""}
         </p>
         {says("make")}
-        <div className="result" data-empty={!work || undefined}>
+        <div className="result" hidden={!busy && !work && !video} data-empty={!work || undefined}>
           <div className="phone">
             <canvas ref={canvas} hidden={stage !== "cutting"} role="img" aria-label="Your Short, being cut" />
             {stage !== "cutting" && video && <video key={video.url} src={video.url} controls playsInline aria-label="Your finished Short" />}

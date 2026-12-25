@@ -102,7 +102,7 @@ async function best(record: () => Promise<Buffer>, letters: number): Promise<Buf
 const length = (beats: Beat[]) => beats.reduce((sum, b) => sum + b.text.length, 0);
 const finish = (sound: Buffer, beats: Beat[]) => ({ audio: wav(sound), times: beatTimes(sound, beats.map((b) => b.text.length)) });
 
-/** Performs a line in one of our voices. Falls back to the public voice model, same speaker. */
+/** Sarvam Bulbul, text to speech. Performs a line in one of our voices. Falls back to the public voice model, same speaker. */
 export async function perform({ beats, delivery, speaker, language }: Line, voice: string, meter: Meter) {
   const main = process.env.SARVAM_TTS_MODEL?.trim();
   const backup = process.env.SARVAM_TTS_BACKUP_MODEL?.trim() || "bulbul:v4-flash";
@@ -130,7 +130,7 @@ export async function perform({ beats, delivery, speaker, language }: Line, voic
   return { ...finish(sound, beats), usedBackup };
 }
 
-/** Reads one of our questions aloud. A plain, friendly voice is right here, so the cheaper model does it. */
+/** Sarvam Bulbul, text to speech. Reads one of our questions aloud. A plain, friendly voice is right here, so the cheaper model does it. */
 export async function say(text: string, language: Language, meter: Meter) {
   const start = Date.now();
   const result = response.parse(await call("/text-to-speech", {
@@ -144,7 +144,7 @@ export async function say(text: string, language: Language, meter: Meter) {
 const cloned = z.object({ audio_b64: z.string().min(1) });
 
 /**
- * Performs a line in an actor's own voice. The clip goes along with each request, so no copy
+ * Sarvam voice cloning. Performs a line in an actor's own voice. The clip goes along with each request, so no copy
  * of the voice is saved at Sarvam or with us. The clone takes its mood from the clip, not from tags.
  */
 export async function performAs(clip: Buffer, { beats, delivery, language }: Line, meter: Meter) {

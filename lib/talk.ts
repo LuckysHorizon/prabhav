@@ -35,7 +35,7 @@ const shape = z.object({
 
 const clean = (text: string, most: number) => text.replace(/[<>[\]{}*_#]/g, "").replace(/\s+/g, " ").trim().slice(0, most);
 
-/** Up to three questions about the scene. None at all is a good answer. */
+/** Sarvam 105B. Up to three questions about the scene. None at all is a good answer. */
 export async function wonder(input: SceneInput, meter: Meter): Promise<{ questions: Question[]; reading: Reading }> {
   const language = detect(input.scene);
   const { questions, who, to, turn } = await ask({

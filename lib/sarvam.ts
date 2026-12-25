@@ -1,5 +1,16 @@
 import { z } from "zod";
 
+/**
+ * Every call Prabhav makes to Sarvam goes through `call` in this file.
+ *
+ *   Bulbul         POST /text-to-speech         lib/voice.ts
+ *   Saaras         POST /speech-to-text         lib/hear.ts
+ *   Sarvam 105B    POST /v1/chat/completions    lib/talk.ts
+ *   Token Factory  POST /v2/chat/completions    lib/writing.ts, lib/rework.ts, lib/short.ts, lib/scan.ts
+ *   Sarvam Prism   POST /v2/systemone           lib/writing.ts
+ *   Document AI    POST /doc-ai/v1/job/parse    lib/scan.ts
+ *   Voice cloning  POST /voices/clone           lib/voice.ts
+ */
 const base = "https://api.sarvam.ai";
 
 /** Safe to show to people. Sarvam's own message stays on the server. */

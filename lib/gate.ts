@@ -47,7 +47,7 @@ export async function enter(request: Request, kind: Kind, extra = 0) {
   return { meter, done: () => settle(meter.rupees) };
 }
 
-/** A judge's link is "expiry.signature". It draws on a budget of its own, so other visitors can't lock judges out. */
+/** A judge's link is "expiry.signature". It skips the daily share for each device and network. The total budget still holds. */
 export const inviteJudge = (until: number) => `${until}.${seal("judge", until)}`;
 export function invited(code: string, now = Date.now()) {
   const [until = "", signature = ""] = code.split(".");

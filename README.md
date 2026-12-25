@@ -1,14 +1,64 @@
+<div align="center">
+
 # Prabhav
 
 **Describe the moment. Hear the dialogue.**
 
-[Visit the site](https://prabhav-studio.vercel.app)
+A dialogue and Shorts studio for Indian film-makers, built on Sarvam's APIs.
 
-Prabhav is a dialogue studio for Indian film writers, directors and actors. You describe a scene out loud, in your own language or a mix of languages. Prabhav asks a few short questions, then performs original lines back to you with real emotion.
+![Bulbul](https://img.shields.io/badge/Sarvam-Bulbul-FF7A1A) ![Saaras](https://img.shields.io/badge/Sarvam-Saaras-FF7A1A) ![Sarvam 105B](https://img.shields.io/badge/Sarvam-105B-FF7A1A)
 
-*Prabhav* means "impact" in Hindi, with close cousins in Telugu (ప్రభావం) and other Indian languages.
+[Live site](https://prabhav-studio.vercel.app) | [Sarvam APIs we call](#sarvam-apis-we-call) | [Run it](#run-it-locally)
 
-> **Status:** in development for the Sarvam Year-End Hackathon, 25 to 29 December 2026. You can speak, type or scan a scene and hear three performed takes, even in your own voice, when you run it locally. The public studio opens soon.
+<img src="docs/home.png" alt="Prabhav's home page: a Telugu film line set large, with buttons to hear it whispered, cold or shouted" width="820">
+
+</div>
+
+> [!IMPORTANT]
+> **Under construction, and for the hackathon jury only.** Prabhav is our entry in the Sarvam Year-End Hackathon, 25 to 29 December 2026. It changes every day, and parts of it may be closed while we work. To control costs, the whole app may spend ₹150 on Sarvam's APIs. After that it shows "Rate limit hit" until we raise the limit.
+
+## Sarvam APIs we call
+
+Prabhav is built around three Sarvam products:
+
+| Product | What it does here | API call | Code |
+|---|---|---|---|
+| **Bulbul** | Performs every line with emotion | `POST /text-to-speech` | [lib/voice.ts](lib/voice.ts) |
+| **Saaras** | Hears scenes in mixed languages, and checks a speaker's permission before their voice is copied | `POST /speech-to-text` | [lib/hear.ts](lib/hear.ts) |
+| **Sarvam 105B** | Reads the scene, and asks only what it leaves out | `POST /v1/chat/completions` | [lib/talk.ts](lib/talk.ts) |
+
+It also uses:
+
+| Product | What it does here | API call | Code |
+|---|---|---|---|
+| **Token Factory** (DeepSeek V4.1 Flash) | Writes, edits and directs the lines, and looks at stills to choose the shots of a Short | `POST /v2/chat/completions` | [lib/writing.ts](lib/writing.ts), [lib/rework.ts](lib/rework.ts), [lib/short.ts](lib/short.ts) |
+| **Sarvam Prism** | Scores the drafts, so only the best are performed | `POST /v2/systemone` | [lib/writing.ts](lib/writing.ts) |
+| **Document AI** | Reads a script page from a photo or PDF | `POST /doc-ai/v1/job/parse` | [lib/scan.ts](lib/scan.ts) |
+| **Voice cloning** | Performs lines in your own voice, with recorded permission | `POST /voices/clone` | [lib/voice.ts](lib/voice.ts) |
+
+Every request goes to `https://api.sarvam.ai` through one function, `call`, in [lib/sarvam.ts](lib/sarvam.ts). To see them all:
+
+```bash
+git grep -nE 'call\(["`]/|path: "/v' lib
+```
+
+The performed lines on the home page and in the sample Short were made with these same calls, using Sarvam's latest TTS model. Its ID is a server setting. The public Bulbul model is in the code as the backup.
+
+### How a scene moves through them
+
+```mermaid
+flowchart LR
+  A[Speak a scene] --> B[Saaras<br/>speech to text]
+  P[Scan a script page] --> D[Document AI<br/>reads the page]
+  T[Type a scene] --> C
+  B --> C[Sarvam 105B<br/>asks what is missing]
+  D --> C
+  C --> W[Token Factory<br/>writes 16 lines]
+  W --> R[Sarvam Prism<br/>scores them]
+  R --> X[Token Factory<br/>directs the best 3]
+  X --> V[Bulbul<br/>performs them]
+  X --> Y[Voice cloning<br/>your own voice]
+```
 
 ## The problem
 
@@ -47,6 +97,8 @@ This sample was written by hand to show the goal. It is not output from the app.
 
 ## Shorts: clips and a template in, a finished video out
 
+<img src="docs/short.png" alt="The Shorts studio's storyboard: a finished tea stall Short beside its shots, lines and captions" width="820">
+
 Creators of Shorts and Reels need a voice that sounds real, and hours of cutting. In the Shorts studio you add up to 12 clips, pick a template and say what the video is about.
 
 1. **Look.** Your browser goes through each clip, finds its cuts and its clearest moments, and makes small numbered stills.
@@ -65,19 +117,7 @@ In our tests a Short took about 10 seconds from click to video. Writing cost ₹
 
 - Film and short-film writers, directors and actors
 - Ad writers, audio storytellers, small businesses, and creators of Shorts and Reels
-- Creators who cannot speak, or prefer not to: every step will also work by typing and tapping
-
-## Built with Sarvam
-
-| Product | Job | Status |
-|---|---|---|
-| Token Factory (DeepSeek V4.1 Flash) | Writes, edits and directs the lines, and looks at stills to choose the shots of a Short | In use |
-| Sarvam Prism | Ranks the drafts, so only the best are performed | In use |
-| Bulbul | Performs the takes | In use |
-| Document AI | Reads scenes from a script page | In use |
-| Instant Voice Cloning | Performs takes and whole Shorts in your own voice or an actor's, with permission | In use |
-| Saaras | Turns mixed-language speech into text, and checks an actor's permission | In use |
-| Sarvam 105B | Asks what the scene leaves out | In use |
+- Creators who cannot speak, or prefer not to: every step also works by typing and tapping
 
 ## Speech from a real place
 
@@ -125,12 +165,13 @@ A photo or PDF is read by Document AI. A model then finds the scenes, the people
 
 ## Keeping it safe
 
-- **Every paid request reserves its cost first.** Shared counters stop one visitor, one network or the whole app at a daily amount in rupees, even when many requests arrive at once. The real cost replaces the reserved one afterwards.
+- **Every paid request reserves its cost first.** Shared counters stop the whole app at ₹150 in total, one device at ₹12 a day and one network at ₹40 a day, even when many requests arrive at once. The real cost replaces the reserved one afterwards. Costs come from Sarvam's public prices.
+- **"Rate limit hit."** That is what the app shows at any of these limits, or when too many requests arrive in a minute. The ₹150 doesn't reset. We raise it with `TOTAL_BUDGET_INR`.
 - **No counters, no spending.** If the counters can't be reached, the public site stops paid work.
 - **People, not scripts.** Vercel BotID checks each request without a puzzle.
 - **Only our own lines are voiced.** Each line carries a signature, so the voice can't be used to read out other text.
 - **Little is kept.** Scenes and takes stay in your browser, and an actor's voice is gone when you close the page. Videos are made on your device and always say that the voice is AI. For a Short, small stills from your clips go to Sarvam. The clips themselves don't leave your device. The counters hold amounts against scrambled IDs, never words, sound or IP addresses.
-- **Judges have their own budget.** `pnpm judge-link https://your-site 14` prints a private link that lasts 14 days.
+- **Judges skip the daily shares.** `pnpm judge-link https://your-site 14` prints a private link that lasts 14 days. Only the ₹150 total applies to it.
 
 ## Accessibility
 
@@ -167,15 +208,15 @@ Then open http://localhost:3000. The landing page needs no API key; the studio d
 - [x] Talk, and answer questions
 - [x] Your own voice or an actor's, with permission, in takes and Shorts
 - [x] Push a take, and carry it to another language
-- [x] Usage limits, daily budget and bot checks
+- [x] Usage limits, a ₹150 total budget and bot checks
 - [x] Regional speech and kinds of film
 - [x] Saved scenes
 - [x] Pitch video
 - [x] Shorts from clips and a template
 - [ ] Native speakers check the regional speech
-- [ ] Open the public studio
+- [ ] Open the live studio to the jury
 - [ ] Accessibility review and demo
 
 ## Author
 
-Built by [LuckysHorizon](https://github.com/LuckysHorizon). Prabhav is an independent project, not a Sarvam product.
+Built by [LuckysHorizon](https://github.com/LuckysHorizon). Built for the Sarvam Hackathon.

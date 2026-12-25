@@ -25,7 +25,7 @@ export function pieces(sound: Buffer, hz: number): Buffer[] {
   return parts;
 }
 
-/** Speech to text. `language` is left out when the speaker may mix languages. */
+/** Sarvam Saaras, speech to text. `language` is left out when the speaker may mix languages. */
 export async function hear(sound: Buffer, hz: number, meter: Meter, language?: Language) {
   const texts = await Promise.all(pieces(sound, hz).map(async (part) => {
     const form = new FormData();

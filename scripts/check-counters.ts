@@ -16,12 +16,12 @@ const settle = await admit(s, "scan", who(0), 2.5);
 await settle(0.6);
 console.log("one reservation and its settlement:", Date.now() - start, "ms");
 
-const tries = await Promise.allSettled(Array.from({ length: 400 }, (_, i) => admit(s, "speak", who(i + 1))));
+const tries = await Promise.allSettled(Array.from({ length: 600 }, (_, i) => admit(s, "speak", who(i + 1))));
 const allowed = tries.filter((t) => t.status === "fulfilled").length;
 const reasons = new Set(tries.flatMap((t) => t.status === "rejected" ? [t.reason.message] : []));
-console.log("400 at once:", allowed, "allowed;", [...reasons]);
-assert.ok(allowed > 0 && allowed * 0.3 + 0.6 <= caps().everyone);
-assert.ok([...reasons].every((r) => /midnight/.test(r)));
+console.log("600 at once:", allowed, "allowed;", [...reasons]);
+assert.ok(allowed > 0 && allowed * 0.3 + 0.6 <= caps().total);
+assert.ok([...reasons].every((r) => /Rate limit hit/.test(r)));
 
 let now = 0, most = 0;
 await Promise.all(Array.from({ length: 9 }, () => inTurn(async () => {

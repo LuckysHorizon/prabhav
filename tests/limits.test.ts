@@ -26,14 +26,14 @@ test("one device is stopped at its daily share, and others are not", async () =>
   await admit(s, "takes", person(2), 0, at);
 });
 
-test("many requests at the same moment can't pass the daily budget", async () => {
+test("many requests at the same moment can't pass the total budget", async () => {
   const s = memory(() => at);
   const tries = await Promise.allSettled(Array.from({ length: 1000 }, (_, i) => admit(s, "speak", person(i), 0, at)));
   const allowed = tries.filter((t) => t.status === "fulfilled").length;
-  assert.ok(allowed * 0.3 <= caps().everyone && allowed > 0);
+  assert.ok(allowed * 0.3 <= caps().total && allowed * 0.3 > caps().total - 0.31);
   const last = tries.find((t) => t.status === "rejected") as PromiseRejectedResult;
-  assert.match(last.reason.message, /midnight/);
-  assert.equal(last.reason.wait, 12 * 60 * 60);
+  assert.match(last.reason.message, /^Rate limit hit\./);
+  assert.equal(sorry(last.reason).status, 429);
 });
 
 test("the real cost replaces the reserved one, once", async () => {
@@ -42,7 +42,7 @@ test("the real cost replaces the reserved one, once", async () => {
   await done(0.6);
   await done(0);
   const day = Math.floor((at + 5.5 * 3600_000) / 86400_000);
-  assert.deepEqual(await s.add([{ key: `rupees:everyone:${day}`, by: 0, seconds: 9 }, { key: `rupees:device:d1:${day}`, by: 0, seconds: 9 }]), [600, 600]);
+  assert.deepEqual(await s.add([{ key: `rupees:total`, by: 0, seconds: 9 }, { key: `rupees:device:d1:${day}`, by: 0, seconds: 9 }]), [600, 600]);
 });
 
 test("limits open again at midnight in India", async () => {
@@ -52,18 +52,19 @@ test("limits open again at midnight in India", async () => {
   await admit(s, "scan", person(1), 0, late + 60_000);
 });
 
-test("judges keep working when the public budget is gone, and have a limit too", async () => {
-  process.env.DAILY_BUDGET_INR = "0";
-  process.env.JUDGE_BUDGET_INR = "1";
+test("the budget is 150 rupees in all: it holds for judges, never resets, and opens when raised", async () => {
+  assert.equal(caps().total, 150);
+  const s = memory(() => at);
+  // Judges skip the daily share for each device, so one can reach the total.
+  const done = await admit(s, "takes", person(1, true), 149, at);
+  await done(149.8);
+  const later = at + 3 * 24 * 60 * 60_000;
+  for (const who of [person(1, true), person(2)]) await assert.rejects(admit(s, "takes", who, 0, later), refused(/^Rate limit hit\. .*whole budget/));
+  process.env.TOTAL_BUDGET_INR = "300";
   try {
-    const s = memory(() => at);
-    await assert.rejects(admit(s, "takes", person(1), 0, at), refused(/budget/));
-    await admit(s, "takes", person(1, true), 0, at);
-    await admit(s, "takes", person(1, true), 0, at);
-    await assert.rejects(admit(s, "takes", person(1, true), 0, at), refused(/budget/));
+    await admit(s, "takes", person(2), 0, later);
   } finally {
-    delete process.env.DAILY_BUDGET_INR;
-    delete process.env.JUDGE_BUDGET_INR;
+    delete process.env.TOTAL_BUDGET_INR;
   }
 });
 
