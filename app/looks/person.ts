@@ -40,6 +40,27 @@ export function person(frame: HTMLCanvasElement): Promise<Person | null> {
   turn = mine.catch(() => {});
   return mine;
 }
+/** The middle of the people in a wide picture, from 0 to 1, for a window `room` of its width. `share` is how much of them fits in it. */
+export function whereIs(frame: HTMLCanvasElement, room: number): Promise<{ centre: number; share: number } | null> {
+  const mine = turn.then(async () => {
+    const finder = await loadPerson();
+    if (!finder) return null;
+    small ??= canvas(256);
+    small.getContext("2d")!.drawImage(frame, 0, 0, 256, 256);
+    const side = 64, c = canvas(side).getContext("2d")!;
+    try { c.drawImage(await finder(small), 0, 0, side, side); } catch { return null; }
+    const data = c.getImageData(0, 0, side, side).data, columns = Array.from({ length: side }, (_, x) => { let sum = 0; for (let y = 0; y < side; y++) sum += data[(y * side + x) * 4 + 3] / 255; return sum; });
+    const all = columns.reduce((a, b) => a + b, 0);
+    if (all / (side * side) < 0.02) return null;
+    const wide = Math.max(1, Math.round(room * side));
+    let best = 0, most = -1;
+    for (let x = 0; x + wide <= side; x++) { const inside = columns.slice(x, x + wide).reduce((a, b) => a + b, 0); if (inside > most) { most = inside; best = x; } }
+    const inside = columns.slice(best, best + wide), weight = inside.reduce((a, b) => a + b, 0);
+    return { centre: inside.reduce((sum, v, i) => sum + v * (best + i + 0.5), 0) / Math.max(0.001, weight) / side, share: most / all };
+  });
+  turn = mine.catch(() => {});
+  return mine;
+}
 async function find(frame: HTMLCanvasElement) {
   const finder = await loadPerson();
   if (!finder) return null;

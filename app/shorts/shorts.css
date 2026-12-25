@@ -93,3 +93,55 @@
   .shots { height: 7.5rem; }
 }
 .result[hidden] { display: none; }
+
+/* Clips, or one long video */
+.ways { display: flex; width: fit-content; margin: 0 auto 2.25rem; padding: 4px; border: 1px solid var(--line); border-radius: 99px; background: var(--paper); }
+.ways label { position: relative; cursor: pointer; }
+.ways input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.ways span { display: grid; place-items: center; min-height: 44px; padding: 0 1.35rem; border-radius: 99px; font-weight: 500; transition: background-color 160ms, color 160ms; }
+.ways label:hover span { background: var(--mist); }
+.ways input:checked + span { background: var(--ink); color: var(--paper); }
+.ways input:focus-visible + span { outline: 3px solid var(--indigo); outline-offset: 3px; }
+
+.ways ~ div .opening h1 + p { margin-top: 1rem; }
+.long-file { display: grid; grid-template-columns: minmax(0, 17rem) minmax(0, 1fr); gap: 1.25rem; align-items: center; margin-top: 1.4rem; }
+.long-file video { display: block; width: 100%; max-height: 16rem; border-radius: 16px; background: #14162a; }
+.long-from { display: grid; gap: 0.35rem; margin-top: 0.9rem; max-width: 26rem; font-weight: 500; }
+.long-from small { font-size: 0.9375rem; font-weight: 400; color: var(--slate); }
+:is(.long-from, .moment-frame) input[type="range"] { width: 100%; min-height: 32px; margin: 0; accent-color: var(--ink); cursor: pointer; }
+.long-wait { display: flex; align-items: center; gap: 1rem; margin-top: 0.6rem; max-width: 34rem; }
+:is(.long-wait, .moment) progress { flex: 1; width: 100%; height: 8px; appearance: none; border: 0; border-radius: 9px; overflow: hidden; background: var(--periwinkle); }
+:is(.long-wait, .moment) progress::-webkit-progress-bar { background: var(--periwinkle); }
+:is(.long-wait, .moment) progress::-webkit-progress-value { background: var(--saffron); }
+:is(.long-wait, .moment) progress::-moz-progress-bar { background: var(--saffron); }
+:is(.long-wait, .moment) progress:indeterminate { animation: waiting 1.4s ease-in-out infinite alternate; }
+@keyframes waiting { from { opacity: 0.45; } }
+
+.moments > .setup { justify-content: center; align-items: center; gap: 0.9rem 1.25rem; margin: 1.75rem 0 0; }
+.moments > ol { margin-top: 2.25rem; }
+.moments > ol > li { display: grid; grid-template-columns: minmax(0, 16.5rem) minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 3rem); align-items: center; padding: clamp(1.75rem, 4vw, 2.75rem) 0; border-top: 1px solid var(--line); }
+.moment-screen { position: relative; display: grid; place-items: center; aspect-ratio: 9 / 16; border-radius: 24px; overflow: hidden; background: #14162a; }
+.moment-screen > :is(img, video, canvas) { grid-area: 1 / 1; position: relative; z-index: 1; display: block; width: 100%; height: 100%; object-fit: cover; }
+.moment-screen[data-whole] > img, .moment-screen[data-whole] > video { object-fit: contain; }
+.moment-screen[data-whole] > .moment-fill { z-index: 0; object-fit: cover; filter: blur(22px); opacity: 0.55; scale: 1.2; }
+.moment-screen > video[controls] { object-fit: contain; }
+.moment-screen > .working { grid-area: 1 / 1; z-index: 2; }
+.moment-play { position: absolute; z-index: 2; left: 0.8rem; bottom: 0.8rem; display: grid; place-items: center; width: 52px; height: 52px; padding: 0; border: 0; border-radius: 50%; background: var(--paper); color: var(--ink); cursor: pointer; box-shadow: 0 10px 24px -8px rgb(20 22 60 / 0.7); transition: transform 160ms var(--settle); }
+.moment-play:active { transform: scale(0.95); }
+.moment { display: grid; gap: 1rem; min-width: 0; }
+.moment-why { font-size: 1.25rem; font-weight: 500; line-height: 1.4; text-wrap: pretty; }
+.moment .field { width: 100%; }
+.moment blockquote { max-height: 12rem; margin: 0; padding: 0.9rem 1.1rem; border-radius: 16px; background: var(--mist); overflow-y: auto; line-height: 1.6; }
+.moment-cut { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 1.4rem; }
+.moment-cut p { flex-basis: 100%; }
+.moment-cut span { display: inline-flex; align-items: center; gap: 0.35rem; }
+.moment-frame { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.2rem; }
+.moment-frame input[type="range"] { flex: 1 1 9rem; max-width: 16rem; }
+.moment .message:empty { display: none; }
+.moment .controls { align-items: center; margin: 0; }
+.moment .controls .aside { flex-basis: 100%; }
+.moment a.button { text-decoration: none; }
+@media (max-width: 48rem) {
+  .long-file, .moments > ol > li { grid-template-columns: minmax(0, 1fr); }
+  .moment-screen { width: min(100%, 16.5rem); margin-inline: auto; }
+}

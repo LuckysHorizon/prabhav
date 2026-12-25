@@ -159,6 +159,7 @@ export default function Home() {
             <p>
               Prabhav wrote, voiced and cut this one from four animated clips and three sentences about a made-up tea stall.
             </p>
+            <p>Have one long video? Sarvam finds its best moments, and each becomes its own Short. {open && <Link href="/shorts#long">Start with a long video</Link>}</p>
             {open && <Link className="button" href="/shorts">Make a Short</Link>}
           </div>
         </section>

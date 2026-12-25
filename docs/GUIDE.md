@@ -123,6 +123,18 @@ In our tests a Short took about 10 seconds from click to video. Writing cost ₹
 
 </details>
 
+### One long video, several Shorts
+
+Bring a talk, a podcast or a lesson. The video stays on your device, and only the sound of the part you choose goes to Sarvam, up to 15 minutes at a time.
+
+1. **Listen.** Saaras writes down every sentence with its times. The price is shown before it starts, and what was heard is kept for your visit, so trying again doesn't pay twice.
+2. **Find.** Token Factory suggests up to eight parts by sentence number. Code makes sure each one is whole sentences, runs 15 to 60 seconds and shares nothing with the others. A title can't use a number nobody said.
+3. **Rank.** Prism scores whether each part makes sense alone, opens well, ends well and is worth sharing. The best five are kept, each with the reason it was chosen.
+4. **Frame.** Your browser finds the person and centres a tall frame on them. If there is nobody, or people sit too far apart, it shows the whole picture.
+5. **Finish.** Start or end a sentence sooner or later, change the title, choose captions in 23 languages or a new voice in 11, then download the Short or open it in the editor.
+
+There is no "viral score", because nobody can honestly promise one.
+
 ## Re-voice: the same video, another language
 
 Bring a video of up to 90 seconds, spoken in any of the 23 languages Saaras understands. Prabhav gives it a new voice in any of 11.
@@ -272,6 +284,7 @@ Writing a scene cost ₹0.41 in our first version. It now costs about ₹0.21, m
 | `/api/rework` | Pushes a line, or carries it to another language |
 | `/api/say` | Reads a question aloud |
 | `/api/short` | Plans and writes a Short |
+| `/api/moments` | Picks the parts of a long video that work as Shorts |
 | `/api/revoice/hear`, `/words`, `/voice` | Time the words of a video, carry them to another language, and voice them |
 | `/api/revoice/script` | Writes a script for a video with no speech |
 | `/api/voice` | Gives the permission passage, and checks the recording |
