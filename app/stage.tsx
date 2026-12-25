@@ -5,6 +5,7 @@ import { heroLanguages, heroLines, type HeroDelivery, type HeroLanguage } from "
 import { languages } from "../lib/types.ts";
 import { Icon } from "./studio/icons.tsx";
 import { quiet, takeOver } from "./studio/record.ts";
+import { tools } from "./tools.ts";
 
 const deliveries: { id: HeroDelivery; label: string; note: string }[] = [
   { id: "whisper", label: "Whisper", note: "Close to the villain’s ear" },
@@ -101,22 +102,33 @@ export function Stage({ children }: { children: React.ReactNode }) {
 
   return (
     <section className="stage" data-delivery={shown.delivery} aria-labelledby="title">
-      <div className="glow" aria-hidden="true" />
+      <picture className="valley">
+        <source media="(max-width: 40rem)" type="image/avif" srcSet="/hero/valley-tall.avif" />
+        <source media="(max-width: 40rem)" srcSet="/hero/valley-tall.webp" />
+        <source type="image/avif" srcSet="/hero/valley.avif" />
+        <img src="/hero/valley.webp" alt="" width={1672} height={941} fetchPriority="high" />
+      </picture>
+      <svg className="orbits" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <ellipse cx="50" cy="50" rx="42" ry="44" /><ellipse cx="50" cy="50" rx="34.5" ry="37" />
+      </svg>
       {children}
       <div className="performance">
+        <div className="performing">
         <div className="lines">
           {leaving && <Line key={`${leaving.language}-${leaving.delivery}-out`} shown={leaving} state="out" />}
           <Line key={key} shown={shown} state={leaving ? "in" : "first"} saying={playing} />
         </div>
+          <button type="button" className="button hear" onClick={() => play(now.current)}><Icon name={playing ? "stop" : "play"} solid />{playing ? "Stop" : "Hear it"}</button>
+        </div>
         <p className="meaning" key={`${key}-en`}>{en}</p>
-        <div className="deliveries" role="group" aria-labelledby="deliveries-title">
-          <p id="deliveries-title">How should it land? Press one to hear it.</p>
+        <div className="controls-row">
+        <div className="deliveries" role="group" aria-label="How the line is said">
           <div className="options">
             {deliveries.map((d) => {
               const on = shown.delivery === d.id;
               return (
                 <button key={d.id} type="button" className={`option ${d.id}`} aria-pressed={on} onClick={() => play({ ...now.current, delivery: d.id })}>
-                  <Icon name={on && playing ? "stop" : "play"} solid />{d.label}
+                  {d.label}
                 </button>
               );
             })}
@@ -130,11 +142,23 @@ export function Stage({ children }: { children: React.ReactNode }) {
             <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d={moving ? "M8 6v12M16 6v12" : "M8 5.5v13l10.5-6.5L8 5.5Z"} /></svg>
           </button>
         </div>
+        </div>
         <p className="note">
           <span role="status">{playing ? deliveries.find((d) => d.id === shown.delivery)?.note : ""}</span>
           {!playing && <span>These are AI voices. <a href="#voice">Hear it in yours</a></span>}
         </p>
         {error && <p className="note" role="alert">{error}</p>}
+      </div>
+      <div className="made">
+        <h2 id="made-title">Made with Sarvam</h2>
+        <ul aria-labelledby="made-title">
+          {tools.map((tool, i) => (
+            <li key={tool.icon} data-live={(playing && tool.icon === "voice") || undefined} style={{ "--x": `${tool.x}%`, "--y": `${tool.y}%`, "--tilt": `${tool.tilt}deg`, "--i": i } as React.CSSProperties}>
+              <span className="tile"><img src={`/tools/${tool.icon}.svg`} alt="" width={40} height={40} /></span>
+              <span className="tag">{tool.short ?? tool.name}</span>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );

@@ -2,15 +2,15 @@
 
 # Prabhav
 
-**Describe the moment. Hear the dialogue.**
+**The creator studio that speaks your language.**
 
-A dialogue, Shorts and re-voicing studio for Indian creators, in 11 languages, built on Sarvam's APIs.
+Edit videos, make Shorts, write film dialogue and give a video a new voice, in 11 languages and even in your own voice. Built on Sarvam's APIs.
 
 ![Sarvam's latest TTS model](https://img.shields.io/badge/Sarvam-latest%20TTS%20model-FF7A1A) ![Bulbul](https://img.shields.io/badge/Sarvam-Bulbul-FF7A1A) ![Saaras](https://img.shields.io/badge/Sarvam-Saaras-FF7A1A) ![Sarvam 105B](https://img.shields.io/badge/Sarvam-105B-FF7A1A)
 
 [Live site](https://prabhav-studio.vercel.app) | [Sarvam APIs we call](#sarvam-apis-we-call) | [Run it](#run-it-locally)
 
-<img src="docs/home.png" alt="Prabhav's home page: a Telugu film line set large, with buttons to hear it whispered, cold or shouted" width="820">
+<img src="docs/home.png" alt="Prabhav's home page: a sunset valley with a microphone and a film strip, Sarvam's tools on two orbits, and a Telugu film line you can hear whispered, cold or shouted" width="820">
 
 </div>
 

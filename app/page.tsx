@@ -5,6 +5,7 @@ import { ready } from "../lib/store.ts";
 import { OwnVoice } from "./own";
 import { Revoiced } from "./revoiced.tsx";
 import { Push, Stage } from "./stage";
+import { tools } from "./tools.ts";
 import "./studio/studio.css";
 
 // The studio needs its keys. Without them, the page says it is still being built.
@@ -91,51 +92,93 @@ const access = [
   ["Can’t see the screen", "The studio is built for a keyboard and a screen reader, and every line can be heard."],
 ];
 
-const tools = [
-  ["Saaras", "hears your scene, even when you mix languages, and times every word in your videos"],
-  ["Sarvam 105B", "asks what your scene leaves out"],
-  ["Document AI", "reads a script page from a photo or PDF"],
-  ["Token Factory", "runs the open model that looks at your clips, and writes and directs the lines"],
-  ["Sarvam Prism", "ranks the drafts so you only hear the best"],
-  ["Sarvam’s latest TTS model", "performs the takes, in 11 languages"],
-  ["Bulbul", "reads the questions aloud, and steps in if the main voice is busy"],
-];
-
 export default function Home() {
   return (
     <>
       <a className="skip" href="#main">
         Skip to content
       </a>
-      <header className="bar">
+      <header className="bar float">
         <a className="name" href="#main" aria-label="Prabhav, top of page">
           Prabhav
         </a>
         <nav aria-label="Page">
-          <a className="extra" href="#talk">How it works</a>
-          <a className="extra" href="#voice">Your voice</a>
+          <a href="#editor">Editor</a>
           <a href="#shorts">Shorts</a>
           <a href="#revoice">Re-voice</a>
-          <a href="#editor">Editor</a>
+          <a className="extra" href="#voice">Your voice</a>
+          <a className="extra" href="#talk">Dialogue</a>
         </nav>
       </header>
 
       <main id="main" tabIndex={-1}>
         <Stage>
           <div className="offer">
-            <h1 id="title">Describe the moment. Hear the dialogue.</h1>
+            <h1 id="title">The creator studio that speaks your language</h1>
             <p>
-              Prabhav is a dialogue studio for Indian film writers. Tell it your
-              scene in your own language, and it performs original lines back to
-              you.{open ? "" : " We’re building it this week."}
+              Edit videos, make Shorts and write film dialogue, then hear it all in 11 languages, even in your own
+              voice.{open ? "" : " We’re building it this week."}
             </p>
-            {open && <Link className="button" href="/studio">Open the studio</Link>}
+            {open && (
+              <div className="start">
+                <Link className="button" href="/editor">Edit a video</Link>
+                <Link className="button light" href="/studio">Write a dialogue</Link>
+              </div>
+            )}
           </div>
         </Stage>
 
+        <section className="edits" id="editor" aria-labelledby="edits-title">
+          <div className="intro">
+            <h2 id="edits-title">Edit by asking</h2>
+            <p>
+              &ldquo;Cut the pauses, voice it in Telugu, and make it punchy.&rdquo; Say it in any language, and the agent makes the
+              cuts, captions and voices on a real timeline. Change anything by hand, or undo all of it at once. Lend your voice, and it speaks every language you pick.
+            </p>
+            {open && <Link className="button" href="/editor">Open the editor</Link>}
+          </div>
+          <ul tabIndex={0} aria-label="Three looks for your video">
+            <li><img src="/samples/look-poster.jpg" width={720} height={1280} loading="lazy" alt="Poster look: one giant Hindi word across a picture of a kettle" /><p><strong>Poster</strong> One giant word at a time, standing behind whoever is speaking.</p></li>
+            <li><img src="/samples/look-signal.jpg" width={720} height={1280} loading="lazy" alt="Signal look: thin lines, and a Hindi caption with the word being said lit up" /><p><strong>Signal</strong> Thin lines, and words that light up as they&rsquo;re said.</p></li>
+            <li><img src="/samples/look-kolam.jpg" width={720} height={1280} loading="lazy" alt="Kolam look: a Telugu title inside a single line that loops around a grid of dots" /><p><strong>Kolam</strong> Dots and a single looping line, like the ones drawn at the door.</p></li>
+          </ul>
+        </section>
+
+        <section className="short" id="shorts" aria-labelledby="short-title">
+          <video controls playsInline preload="none" poster="/samples/short.jpg" src="/samples/short.mp4" aria-label="A Short about a tea stall, made by Prabhav. Captions are part of the picture." />
+          <div className="intro">
+            <h2 id="short-title">Already filmed it? Drop in the clips.</h2>
+            <p>
+              Pick a template, or copy the timing of a Short you like. Prabhav looks at your clips, chooses the shots,
+              writes the words, performs them and cuts the picture to the voice.
+            </p>
+            <p>
+              Prabhav wrote, voiced and cut this one from four animated clips and three sentences about a made-up tea stall.
+            </p>
+            {open && <Link className="button" href="/shorts">Make a Short</Link>}
+          </div>
+        </section>
+
+        <Revoiced open={open} />
+
+        <section className="voice" id="voice" aria-labelledby="voice-title">
+          <div className="intro">
+            <h2 id="voice-title">Ten seconds of you. Every line in your voice.</h2>
+            <p>
+              Read a short passage aloud and Prabhav copies your voice. It then performs your dialogues and every
+              shot of your Shorts, in 11 languages, even the ones you don&rsquo;t speak.
+            </p>
+            <p>
+              The passage says you agree, and has three words picked just then, so nobody can copy a voice from
+              a film or an old recording. We don&rsquo;t keep it. Close the page and it&rsquo;s gone.
+            </p>
+          </div>
+          {open ? <OwnVoice takes={yours} /> : <p className="meaning">You can try it here when the studio opens.</p>}
+        </section>
+
         <section className="talk" id="talk" aria-labelledby="talk-title">
           <div className="intro">
-            <h2 id="talk-title">It asks before it writes</h2>
+            <h2 id="talk-title">Need a dialogue? It asks before it writes</h2>
             <p>
               Talk the way you would to a co-writer. Prabhav asks up to three short
               questions, only about what you left out. In a hurry? Skip them.
@@ -208,54 +251,6 @@ export default function Home() {
           </dl>
         </section>
 
-        <section className="voice" id="voice" aria-labelledby="voice-title">
-          <div className="intro">
-            <h2 id="voice-title">Ten seconds of you. Every line in your voice.</h2>
-            <p>
-              Read a short passage aloud and Prabhav copies your voice. It then performs your dialogues and every
-              shot of your Shorts, in 11 languages, even the ones you don&rsquo;t speak.
-            </p>
-            <p>
-              The passage says you agree, and has three words picked just then, so nobody can copy a voice from
-              a film or an old recording. We don&rsquo;t keep it. Close the page and it&rsquo;s gone.
-            </p>
-          </div>
-          {open ? <OwnVoice takes={yours} /> : <p className="meaning">You can try it here when the studio opens.</p>}
-        </section>
-
-        <section className="short" id="shorts" aria-labelledby="short-title">
-          <video controls playsInline preload="none" poster="/samples/short.jpg" src="/samples/short.mp4" aria-label="A Short about a tea stall, made by Prabhav. Captions are part of the picture." />
-          <div className="intro">
-            <h2 id="short-title">Already filmed it? Drop in the clips.</h2>
-            <p>
-              Pick a template, or copy the timing of a Short you like. Prabhav looks at your clips, chooses the shots,
-              writes the words, performs them and cuts the picture to the voice.
-            </p>
-            <p>
-              Prabhav wrote, voiced and cut this one from four animated clips and three sentences about a made-up tea stall.
-            </p>
-            {open && <Link className="button" href="/shorts">Make a Short</Link>}
-          </div>
-        </section>
-
-        <Revoiced open={open} />
-
-        <section className="edits" id="editor" aria-labelledby="edits-title">
-          <div className="intro">
-            <h2 id="edits-title">Edit by asking</h2>
-            <p>
-              &ldquo;Cut the pauses, voice it in Telugu, and make it punchy.&rdquo; Say it in any language, and the agent makes the
-              cuts, captions and voices on a real timeline. Change anything by hand, or undo all of it at once. Lend your voice, and it speaks every language you pick.
-            </p>
-            {open && <Link className="button" href="/editor">Open the editor</Link>}
-          </div>
-          <ul>
-            <li><img src="/samples/look-poster.jpg" width={720} height={1280} loading="lazy" alt="Poster look: one giant Hindi word across a picture of a kettle" /><p><strong>Poster</strong> One giant word at a time, standing behind whoever is speaking.</p></li>
-            <li><img src="/samples/look-signal.jpg" width={720} height={1280} loading="lazy" alt="Signal look: thin lines, and a Hindi caption with the word being said lit up" /><p><strong>Signal</strong> Thin lines, and words that light up as they&rsquo;re said.</p></li>
-            <li><img src="/samples/look-kolam.jpg" width={720} height={1280} loading="lazy" alt="Kolam look: a Telugu title inside a single line that loops around a grid of dots" /><p><strong>Kolam</strong> Dots and a single looping line, like the ones drawn at the door.</p></li>
-          </ul>
-        </section>
-
         <section className="access" aria-labelledby="access-title">
           <h2 id="access-title">You don&rsquo;t need a voice to direct one</h2>
           <dl>
@@ -273,14 +268,14 @@ export default function Home() {
             <h2 id="build-title">Still being built</h2>
             <p>
               Prabhav is an entry in Sarvam&rsquo;s Year-End Hackathon, 25 to 29
-              December 2026. For now it&rsquo;s only for the jury, and it changes every day. {open ? "You can already speak, type or scan a scene, answer a question or two, hear three takes, even in your own voice or your actor’s, push them or change their language, and turn the best one into a pitch video. Or give it clips and a template, and get a finished Short. Or bring a video you already have, and give it a new voice in another language." : "The studio isn’t open yet."}{" "}
+              December 2026. For now it&rsquo;s only for the jury, and it changes every day. {open ? "You can already speak, type or scan a scene, answer a question or two, hear three takes, even in your own voice or your actor’s, push them or change their language, and turn the best one into a pitch video. You can edit a video by asking, and speak it in other languages in your own voice. Or give it clips and a template, and get a finished Short. Or bring a video you already have, and give it a new voice in another language." : "The studio isn’t open yet."}{" "}
               The sample lines on this page were written by hand. The ones at the top are performed by Sarvam&rsquo;s latest TTS model.
             </p>
           </div>
           <div>
             <h3>The Sarvam products behind it</h3>
             <ul>
-              {tools.map(([name, job]) => (
+              {tools.map(({ name, job }) => (
                 <li key={name}>
                   <strong>{name}</strong> {job}
                 </li>

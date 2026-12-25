@@ -3,6 +3,8 @@ Copyright 2026 LuckysHorizon
 
 An independent project built for the Sarvam Hackathon. Not a Sarvam product.
 
+The icons in public/tools and the Sarvam name belong to Sarvam AI. They are used only to name the Sarvam products this project calls, and the Apache licence doesn't cover them.
+
 Libraries installed by pnpm keep their own licences, among them:
 - Mediabunny, Mozilla Public License 2.0, https://mediabunny.dev
 - MediaPipe Selfie Segmentation by Google, Apache License 2.0, https://github.com/google-ai-edge/mediapipe

@@ -73,9 +73,9 @@ const odia = Anek_Odia({
 });
 const fonts = [latin, telugu, devanagari, tamil, bangla, gujarati, gurmukhi, kannada, malayalam, odia];
 
-const title = "Prabhav: describe the moment, hear the dialogue";
+const title = "Prabhav: the creator studio that speaks your language";
 const description =
-  "A dialogue studio for Indian film writers. Describe a scene in your own language and hear original lines performed with emotion.";
+  "Edit videos, make Shorts, write film dialogue and give a video a new voice, in 11 languages and even in your own voice. Built on Sarvam AI.";
 
 export const metadata: Metadata = {
   title,
@@ -84,7 +84,7 @@ export const metadata: Metadata = {
   twitter: { card: "summary", title, description },
 };
 
-export const viewport: Viewport = { themeColor: "#FF7A1A" };
+export const viewport: Viewport = { themeColor: "#8FA6D6" };
 
 export default function RootLayout({
   children,
