@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import * as e from "../../lib/editor.ts";
 import { wordsFor } from "../../lib/templates.ts";
-import { captionOnly, languages, type CaptionOnly, type Language } from "../../lib/types.ts";
+import { captionOnly, languages, leftward, type CaptionOnly, type Drawn, type Language } from "../../lib/types.ts";
 import { voices } from "../../lib/voices.ts";
 import { fontOf, letters } from "../looks/letters.ts";
 import type { Line } from "../looks/looks.ts";
@@ -17,7 +17,7 @@ import { Choose, Tongues } from "./panels.tsx";
 export type Draft = { way: "voice" | "script"; idea: string; script: string; aloud: boolean; look: boolean; tongue: Language | CaptionOnly | ""; /** What was really said, when the script was spoken and tidied. */ said?: { tidy: string; heard: string } };
 export const blankDraft: Draft = { way: "voice", idea: "", script: "", aloud: true, look: false, tongue: "" };
 
-const examples: Partial<Record<Language, string>> = { "te-IN": "మీ మాట అందరికీ చేరాలి", "hi-IN": "आपकी बात सब तक पहुँचे", "en-IN": "Your words, heard by everyone" };
+const examples: Partial<Record<Drawn, string>> = { "ur-IN": "آپ کی بات سب تک پہنچے", "mni-IN": "ꯅꯍꯥꯛꯀꯤ ꯋꯥꯍꯩꯁꯤꯡ", "sat-IN": "ᱟᱢᱟᱜ ᱠᱟᱛᱷᱟ", "te-IN": "మీ మాట అందరికీ చేరాలి", "hi-IN": "आपकी बात सब तक पहुँचे", "en-IN": "Your words, heard by everyone" };
 const captionTongues = [["", "As spoken"], ...[...Object.entries(languages), ...Object.entries(captionOnly)].map(([code, l]) => [code, code === "en-IN" ? l.name : `${l.own}, ${l.name}`])] as [Language | CaptionOnly | "", string][];
 const chat: Record<Language, string> = {
   "te-IN": "okkasari randi", "hi-IN": "ek baar aao", "ta-IN": "oru thadavai vaanga", "bn-IN": "ekbar eshe dekhun", "mr-IN": "ekda ya", "gu-IN": "ek vaar aavo", "kn-IN": "omme banni", "ml-IN": "oru thavana varoo", "pa-IN": "ik vaar aao", "od-IN": "thare aasantu", "en-IN": "come once",
@@ -25,7 +25,7 @@ const chat: Record<Language, string> = {
 const loop = 2.6;
 
 /** One style, drawn by the same code that draws the video. It plays once when pointed at or chosen. */
-function LetterPicture({ lettering, thumb, text, language, play }: { lettering: e.Lettering; thumb: string; text: string; language: Language; play: number }) {
+function LetterPicture({ lettering, thumb, text, language, play }: { lettering: e.Lettering; thumb: string; text: string; language: Drawn; play: number }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     let frame = 0, gone = false;
@@ -44,7 +44,7 @@ function LetterPicture({ lettering, thumb, text, language, play }: { lettering: 
         g.addColorStop(0, "#5c66ad"); g.addColorStop(0.6, "#b57f7c"); g.addColorStop(1, "#4a3658");
         p.fillStyle = g; p.fillRect(0, 0, w, high);
         if (picture.naturalWidth) { const s = Math.max(w / picture.naturalWidth, high / picture.naturalHeight), y = (high - picture.naturalHeight * s) * 0.35; p.drawImage(picture, (w - picture.naturalWidth * s) / 2, y, picture.naturalWidth * s, picture.naturalHeight * s); }
-        p.save(); p.translate(0, -top); letters[lettering].draw(p, w, h, { ...line, now }); p.restore();
+        p.save(); p.direction = leftward(language) ? "rtl" : "ltr"; p.translate(0, -top); letters[lettering].draw(p, w, h, { ...line, now }); p.restore();
       };
       draw(words[Math.floor(words.length / 2)].start + 0.4);
       if (!play || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -57,10 +57,10 @@ function LetterPicture({ lettering, thumb, text, language, play }: { lettering: 
   return <canvas ref={canvas} width={432} height={224} aria-hidden="true" />;
 }
 
-function Letters({ project, thumb, language, onChange }: { project: e.Project; thumb: string; language: Language; onChange: (next: e.Project) => void }) {
+function Letters({ project, thumb, language, onChange }: { project: e.Project; thumb: string; language: Drawn; onChange: (next: e.Project) => void }) {
   const [playing, setPlaying] = useState({ id: "", n: 0 }), start = (id: string) => setPlaying((p) => ({ id, n: p.n + 1 }));
   const first = project.texts.find((t) => t.role === "caption"), known = first?.language ?? language;
-  const text = first?.text ?? examples[known] ?? examples["en-IN"]!, script = first ? known : e.scriptOf(text, known);
+  const text = first?.text ?? examples[known] ?? examples["en-IN"]!, script = first ? known : e.drawnOf(text, known);
   return (
     <fieldset className="ed-letters"><legend>Caption style</legend>
       {e.letterings.map((id) => (

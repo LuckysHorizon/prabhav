@@ -17,16 +17,36 @@ export const languages = {
   "od-IN": { name: "Odia", own: "ଓଡ଼ିଆ", html: "or", font: "odia", script: /\p{Script=Oriya}/u },
 } as const;
 
-/** Languages for captions only. No voice speaks them yet, but their letters are ones we can draw. */
+/** Letters that captions can be drawn in, though no voice reads them yet. */
+const lettersOnly = {
+  "ur-IN": { font: "arabic", script: /\p{Script=Arabic}/u },
+  // Kashmiri has vowel marks that only the Nastaliq typeface draws.
+  "ks-IN": { font: "nastaliq", script: /\p{Script=Arabic}/u },
+  "mni-IN": { font: "meetei", script: /\p{Script=Meetei_Mayek}/u },
+  "sat-IN": { font: "olchiki", script: /\p{Script=Ol_Chiki}/u },
+} as const;
+export const drawings = { ...languages, ...lettersOnly } as const;
+/** What a caption is lettered in. */
+export type Drawn = keyof typeof drawings;
+/** Read from right to left. */
+export const leftward = (language: Drawn) => language === "ur-IN" || language === "ks-IN";
+
+/** Languages for captions only. No voice speaks them yet. `drawn` says whose letters they use. */
 export const captionOnly = {
   "as-IN": { name: "Assamese", own: "অসমীয়া", html: "as", drawn: "bn-IN" },
   "brx-IN": { name: "Bodo", own: "बड़ो", html: "brx", drawn: "hi-IN" },
   "doi-IN": { name: "Dogri", own: "डोगरी", html: "doi", drawn: "hi-IN" },
   "kok-IN": { name: "Konkani", own: "कोंकणी", html: "kok", drawn: "hi-IN" },
+  "ks-IN": { name: "Kashmiri", own: "کٲشُر", html: "ks", drawn: "ks-IN" },
   "mai-IN": { name: "Maithili", own: "मैथिली", html: "mai", drawn: "hi-IN" },
+  "mni-IN": { name: "Manipuri", own: "ꯃꯩꯇꯩꯂꯣꯟ", html: "mni", drawn: "mni-IN" },
   "ne-IN": { name: "Nepali", own: "नेपाली", html: "ne", drawn: "hi-IN" },
   "sa-IN": { name: "Sanskrit", own: "संस्कृतम्", html: "sa", drawn: "hi-IN" },
-} as const;
+  "sat-IN": { name: "Santali", own: "ᱥᱟᱱᱛᱟᱲᱤ", html: "sat", drawn: "sat-IN" },
+  // Sarvam Translate writes Sindhi in Devanagari.
+  "sd-IN": { name: "Sindhi", own: "सिन्धी", html: "sd", drawn: "hi-IN" },
+  "ur-IN": { name: "Urdu", own: "اردو", html: "ur", drawn: "ur-IN" },
+} as const satisfies Record<string, { name: string; own: string; html: string; drawn: Drawn }>;
 export type CaptionOnly = keyof typeof captionOnly;
 export const captionOnlyCodes = Object.keys(captionOnly) as [CaptionOnly, ...CaptionOnly[]];
 

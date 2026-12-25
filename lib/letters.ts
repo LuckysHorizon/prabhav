@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { heardCodes, type Heard } from "./revoice.ts";
 import { ask, call, SarvamError, type Meter } from "./sarvam.ts";
-import { captionOnly, captionOnlyCodes, languageCodes, languages, type CaptionOnly, type Language } from "./types.ts";
+import { captionOnly, captionOnlyCodes, drawings, languageCodes, languages, type CaptionOnly, type Language } from "./types.ts";
 
 /** Caption lines. `letters` spells them in English letters, the way people type in a chat. `translate` puts them in a language only captions have. */
 const lines = z.array(z.string().trim().min(1).max(300)).min(1).max(60).refine((all) => all.join("").length <= 1500);
@@ -105,14 +105,14 @@ const translated = z.object({ translated_text: z.string() });
 
 /** Captions in a language our voices don't speak. Sarvam Translate keeps closest to what was said. */
 export async function translate(lines: string[], from: Heard, to: CaptionOnly, meter: Meter): Promise<string[]> {
-  const script = languages[captionOnly[to].drawn].script;
+  const script = drawings[captionOnly[to].drawn].script;
   const one = async (input: string) => {
     const start = Date.now();
     const { translated_text } = translated.parse(await call("/translate", { input, source_language_code: from, target_language_code: to, model: "sarvam-translate:v1", numerals_format: "international" }, 20_000));
     meter.add("translate", Date.now() - start, input.length * 0.002);
     return translated_text;
   };
-  const tidy = (text: string) => text.replace(/[<>[\]{}*_#]/g, " ").replace(/\s+/g, " ").trim();
+  const tidy = (text: string) => text.replace(/[<>[\]{}*_#]/g, " ").replace(/\s+/g, " ").replace(/ (?=[।॥᱾᱿꯫۔؟،.,!?](?: |$))/gu, "").trim();
   // Together, each line helps with the next. If a line goes missing, they are done one by one.
   const all = (await one(lines.map((l) => l.replace(/\s+/g, " ")).join("\n"))).split("\n").map(tidy).filter(Boolean);
   const out = all.length === lines.length ? all : await Promise.all(lines.map(async (l) => tidy(await one(l))));

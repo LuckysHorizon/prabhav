@@ -12,5 +12,5 @@ export const tools = [
 /** Used too, but not in the opening's row, which is drawn for seven. */
 export const more = [
   { name: "Sarvam Dictate", job: "turns the way you talk into a finished scene, script or request, without the “um”s" },
-  { name: "Sarvam Translate", job: "writes captions in seven more languages, from Assamese to Sanskrit" },
+  { name: "Sarvam Translate", job: "writes captions in 12 more languages, from Assamese to Urdu" },
 ];

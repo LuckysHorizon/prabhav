@@ -43,7 +43,7 @@ export function Adjust({ project, picked, at, room, onChange, onSeek, onRemove, 
       {children}
       {hit.kind === "text" && (
         <>
-          <label className="field"><span>Words</span><textarea rows={2} maxLength={300} value={hit.item.text} onChange={(event) => set({ text: event.target.value, language: e.scriptOf(event.target.value, hit.item.language) })} /></label>
+          <label className="field"><span>Words</span><textarea rows={2} maxLength={300} dir="auto" value={hit.item.text} onChange={(event) => set({ text: event.target.value, language: e.drawnOf(event.target.value, hit.item.language) })} /></label>
           <Choose label="Style" value={hit.item.look ?? "same"} options={[["same", "Same as the video"], ...e.letterings.map((l): [e.Lettering, string] => [l, letters[l].name]), ...e.looks.map((l): [e.Look, string] => [l, `${styles[l].name} look`])]} onChange={(look) => set({ look: look === "same" ? undefined : look })} />
           <Choose label="Shown as" value={hit.item.role} options={[["title", "Title"], ["caption", "Caption"]]} onChange={(role) => set({ role })} />
         </>

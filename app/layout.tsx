@@ -10,6 +10,10 @@ import {
   Anek_Odia,
   Anek_Tamil,
   Anek_Telugu,
+  Noto_Nastaliq_Urdu,
+  Noto_Sans_Arabic,
+  Noto_Sans_Meetei_Mayek,
+  Noto_Sans_Ol_Chiki,
 } from "next/font/google";
 import "./globals.css";
 
@@ -71,7 +75,12 @@ const odia = Anek_Odia({
   variable: "--font-odia",
   preload: false,
 });
-const fonts = [latin, telugu, devanagari, tamil, bangla, gujarati, gurmukhi, kannada, malayalam, odia];
+// For captions in Urdu, Kashmiri, Manipuri and Santali. Only fetched when one is on screen.
+const arabic = Noto_Sans_Arabic({ subsets: ["arabic"], variable: "--font-arabic", preload: false, adjustFontFallback: false });
+const nastaliq = Noto_Nastaliq_Urdu({ subsets: ["arabic"], variable: "--font-nastaliq", preload: false, adjustFontFallback: false });
+const meetei = Noto_Sans_Meetei_Mayek({ subsets: ["meetei-mayek"], variable: "--font-meetei", preload: false, adjustFontFallback: false });
+const olchiki = Noto_Sans_Ol_Chiki({ subsets: ["ol-chiki"], variable: "--font-olchiki", preload: false, adjustFontFallback: false });
+const fonts = [latin, telugu, devanagari, tamil, bangla, gujarati, gurmukhi, kannada, malayalam, odia, arabic, nastaliq, meetei, olchiki];
 
 const title = "Prabhav: the creator studio that speaks your language";
 const description =

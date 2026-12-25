@@ -1,13 +1,14 @@
 import type { Grade, Join, Look } from "../../lib/editor.ts";
 import type { Word } from "../../lib/revoice.ts";
-import type { Language } from "../../lib/types.ts";
+import type { Drawn } from "../../lib/types.ts";
 import { ease, family } from "../studio/film.ts";
+import { fromRight } from "./order.ts";
 
 /**
  * The looks a video can have. Each one is a small set of drawing functions, so the preview and the finished file always match,
  * and a new look is one more entry here.
  */
-export type Line = { text: string; language: Language; role: "title" | "caption"; words: Word[]; now: number; length: number; /** Where the speaker's hair starts, from the top, when words stand behind them. */ head?: number };
+export type Line = { text: string; language: Drawn; role: "title" | "caption"; words: Word[]; now: number; length: number; /** Where the speaker's hair starts, from the top, when words stand behind them. */ head?: number };
 export type Box = { x: number; y: number; width: number; height: number };
 type Pen = CanvasRenderingContext2D;
 type Style = {
@@ -48,6 +49,7 @@ function rowsOf(p: Pen, words: string[], room: number) {
     rows.at(-1)!.push({ word, n, x });
     wide[wide.length - 1] = x + w;
   });
+  if (p.direction === "rtl") for (const row of rows) { const at = fromRight(row.map((r) => ({ text: r.word, wide: p.measureText(r.word).width })), gap); row.forEach((r, i) => { r.x = at[i]; }); }
   return { rows, wide };
 }
 /** The word being said now, or -1 before the first one. */
@@ -95,7 +97,7 @@ const poster: Style = {
   },
   caption(p, w, h, line) {
     const face = family(line.language), words = wordsOf(line), n = Math.max(0, line.words.length ? saying(line) : Math.floor((line.now / line.length) * words.length));
-    const word = (line.words[n]?.text ?? words[Math.min(n, words.length - 1)] ?? "").replace(/^["“'(]+|[.,!?;:।…"”')]+$/gu, "") || line.text;
+    const word = (line.words[n]?.text ?? words[Math.min(n, words.length - 1)] ?? "").replace(/^["“'(]+|[.,!?;:।…"”')؟،۔᱾᱿꯫]+$/gu, "") || line.text;
     const since = line.now - (line.words[n]?.start ?? (n / words.length) * line.length);
     let size = fit(p, word, 800, face, h * (h > w ? 0.24 : 0.5), w * 0.94), y = h * (h > w ? 0.3 : 0.4), ink = inkOf(p, word);
     // Letters can reach past their own width, so the drawn shape is what has to fit.
@@ -103,7 +105,7 @@ const poster: Style = {
     const shrink = Math.min(1, (w * 0.93) / ink.wide, (low - top) / (1 - tuck) / ink.high);
     if (shrink < 1) { size *= shrink; p.font = `800 ${Math.round(size)}px ${face}`; ink = inkOf(p, word); }
     // The word rests on the speaker's hair. Only its feet go behind.
-    if (low < Infinity) y = Math.max(top + ink.up, Math.min(y, low + ink.high * tuck - ink.down));
+    y = Math.max(top + ink.up, low < Infinity ? Math.min(y, low + ink.high * tuck - ink.down) : y);
     const land = 1.22 - 0.22 * out(since / 0.13);
     p.save(); p.translate(w / 2, y); p.scale(land, land); p.textAlign = "center"; p.globalAlpha *= out(since / 0.07);
     p.fillStyle = n % 3 === 2 ? saffron : paper; p.fillText(word, ink.shift, 0); p.restore();
@@ -144,26 +146,26 @@ const signal: Style = {
   caption(p, w, h, line) {
     const u = Math.min(w, h) / 1080, size = (h > w ? 74 : 56) * u, x = w * 0.085, words = wordsOf(line), now = line.words.length ? saying(line) : words.length;
     fit(p, words.reduce((a, b) => a.length > b.length ? a : b, ""), 540, family(line.language), size, w * 0.8);
-    const { rows, wide } = rowsOf(p, words, w * 0.83), high = size * 1.42, bottom = h * (h > w ? 0.86 : 0.88), top = bottom - rows.length * high;
+    const { rows, wide } = rowsOf(p, words, w * 0.83), rtl = p.direction === "rtl", most = Math.max(...wide), left = (i: number) => rtl ? w - x - wide[i] : x, bar = Math.min(w * 0.83, 120 * u) * out(line.now / 0.3), high = size * 1.42, bottom = h * (h > w ? 0.86 : 0.88), top = bottom - rows.length * high;
     p.globalAlpha *= ease(line.now / 0.1); p.textAlign = "left";
-    p.fillStyle = saffron; p.fillRect(x, top - 20 * u, Math.min(w * 0.83, 120 * u) * out(line.now / 0.3), 4 * u);
-    rows.forEach((r, i) => { for (const s of r) { p.fillStyle = s.n === now && line.words.length ? "#ffb27a" : s.n < now ? paper : "rgb(255 255 255 / 0.5)"; p.fillText(s.word, x + s.x, top + high * (i + 0.5)); } });
-    return { x, y: top - 24 * u, width: Math.max(...wide), height: bottom - top + 24 * u };
+    p.fillStyle = saffron; p.fillRect(rtl ? w - x - bar : x, top - 20 * u, bar, 4 * u);
+    rows.forEach((r, i) => { for (const s of r) { p.fillStyle = s.n === now && line.words.length ? "#ffb27a" : s.n < now ? paper : "rgb(255 255 255 / 0.5)"; p.fillText(s.word, left(i) + s.x, top + high * (i + 0.5)); } });
+    return { x: rtl ? w - x - most : x, y: top - 24 * u, width: most, height: bottom - top + 24 * u };
   },
   title(p, w, h, line) {
     const u = Math.min(w, h) / 1080, size = (h > w ? 118 : 110) * u, x = w * 0.085, a = ease((line.length - line.now) / 0.2);
     fit(p, wordsOf(line).reduce((m, b) => m.length > b.length ? m : b, ""), 330, family(line.language), size, w * 0.8);
-    const { rows, wide } = rowsOf(p, wordsOf(line), w * 0.8), high = size * 1.24, top = h * 0.4 - (rows.length * high) / 2;
+    const { rows, wide } = rowsOf(p, wordsOf(line), w * 0.8), rtl = p.direction === "rtl", most = Math.max(...wide), left = (i: number) => rtl ? w - x - 34 * u - wide[i] : x + 34 * u, high = size * 1.24, top = h * 0.4 - (rows.length * high) / 2;
     p.fillStyle = `rgb(12 13 28 / ${0.42 * a * ease(line.now / 0.3)})`; p.fillRect(-w, -h, w * 3, h * 3);
     p.globalAlpha *= a; p.textAlign = "left";
     const tall = rows.length * high + 40 * u;
-    p.fillStyle = saffron; p.fillRect(x, top - 20 * u, 4 * u, tall * out(line.now / 0.45));
+    p.fillStyle = saffron; p.fillRect(rtl ? w - x - 4 * u : x, top - 20 * u, 4 * u, tall * out(line.now / 0.45));
     rows.forEach((r, i) => {
       const since = out((line.now - 0.12 - i * 0.09) / 0.45);
-      p.save(); p.beginPath(); p.rect(x + 34 * u, top + high * i - high * 0.12, w, high * 1.24); p.clip();
-      p.fillStyle = paper; p.globalAlpha *= since; for (const s of r) p.fillText(s.word, x + 34 * u + s.x, top + high * (i + 0.5) + (1 - since) * high * 0.7); p.restore();
+      p.save(); p.beginPath(); p.rect(0, top + high * i - high * 0.12, w, high * 1.24); p.clip();
+      p.fillStyle = paper; p.globalAlpha *= since; for (const s of r) p.fillText(s.word, left(i) + s.x, top + high * (i + 0.5) + (1 - since) * high * 0.7); p.restore();
     });
-    return { x, y: top - 20 * u, width: Math.max(...wide) + 34 * u, height: tall };
+    return { x: rtl ? w - x - 34 * u - most : x, y: top - 20 * u, width: most + 34 * u, height: tall };
   },
 };
 
@@ -195,7 +197,7 @@ const kolams: Style = {
     p.globalAlpha *= ease(line.now / 0.14); p.textAlign = "center"; p.fillStyle = paper; p.fillText(line.text, w / 2, y);
     const dots = Math.max(5, Math.round(wide / (34 * u))), last = line.words.at(-1)?.end ?? line.length * 0.9, part = Math.min(1, line.now / Math.max(0.1, last)) * dots, under = y + size * 0.98;
     for (let i = 0; i < dots; i++) {
-      const x = w / 2 + (i - (dots - 1) / 2) * 34 * u, on = Math.min(1, Math.max(0, part - i));
+      const x = w / 2 + (i - (dots - 1) / 2) * 34 * u, on = Math.min(1, Math.max(0, part - (p.direction === "rtl" ? dots - 1 - i : i)));
       p.fillStyle = on ? saffron : "rgb(255 255 255 / 0.55)"; dot(p, x, under - Math.sin(on * Math.PI) * 12 * u, (4 + on * 3) * u);
     }
     return { x: (w - wide) / 2, y: y - size * 0.7, width: wide, height: size * 1.9 };

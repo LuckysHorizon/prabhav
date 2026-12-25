@@ -93,11 +93,11 @@ No account, no key and no files of your own needed. We walked these steps with t
 |---|---|---|
 | **Voices, scripts and captions** | Telugu, Hindi, Tamil, Indian English | The ones we test with most |
 | **Voices, scripts and captions** | Bengali, Marathi, Gujarati, Kannada, Malayalam, Punjabi, Odia | Speech tools only. Native speakers still to come |
-| **Captions only** | Assamese, Bodo, Dogri, Konkani, Maithili, Nepali, Sanskrit | Not checked yet |
+| **Captions only** | Assamese, Bodo, Dogri, Kashmiri, Konkani, Maithili, Manipuri, Nepali, Sanskrit, Santali, Sindhi, Urdu | Not checked by native speakers yet |
 | **Captions in English letters** | Any of the 10 Indian languages above that our voices speak | Every word compared with its original script |
 | **Understood in your videos** | The 23 languages Saaras hears | Sarvam's own model |
 
-If something reads wrong in your language, [you can help](CONTRIBUTING.md).
+That is all 23 languages Sarvam covers: 22 Indian languages and English. If something reads wrong in your language, [you can help](CONTRIBUTING.md).
 
 ## Sarvam APIs we call
 
@@ -118,7 +118,7 @@ It also uses:
 | **Sarvam Prism** | Scores the drafts, so only the best are performed | `POST /v2/systemone` | [lib/writing.ts](lib/writing.ts) |
 | **Document AI** | Reads a script page from a photo or PDF | `POST /doc-ai/v1/job/parse` | [lib/scan.ts](lib/scan.ts) |
 | **Sarvam Dictate** | Turns natural talking into finished text: a script, a scene or an editing request. "Um"s, repeats and corrected mistakes are left out, and names are spelled your way | `POST /v2/dictate` | [lib/dictate.ts](lib/dictate.ts) |
-| **Mayura / Sarvam Translate** | Sarvam Translate translates captions into seven languages our voices don't speak yet | `POST /translate` | [lib/letters.ts](lib/letters.ts) |
+| **Mayura / Sarvam Translate** | Sarvam Translate translates captions into 12 languages our voices don't speak yet | `POST /translate` | [lib/letters.ts](lib/letters.ts) |
 | **Transliteration** (same product) | Gives a second opinion on captions in English letters, when a word doesn't sound right | `POST /transliterate` | [lib/letters.ts](lib/letters.ts) |
 | **Voice cloning** (Content Studio) | Performs lines in your own voice, and speaks your video in up to 11 languages with it, with recorded permission | `POST /voices/clone` | [lib/voice.ts](lib/voice.ts) |
 
@@ -197,9 +197,11 @@ If a request depends on what is said, it listens first. When a clip moves or get
 
 **Captions in the letters your viewers read.** Many people understand a language but can't read its script. Choose **English letters**, and Telugu, Hindi or Tamil speech gets captions the way people type in a chat: "okasari randi, taagi chudandi". The consonants of every word are checked against the original script, so a different word can't slip in, and each word keeps its moment.
 
-**Seven more caption languages:** Assamese, Bodo, Dogri, Konkani, Maithili, Nepali and Sanskrit, by Sarvam Translate. Native speakers haven't checked these yet.
+**Twelve more caption languages:** Assamese, Bodo, Dogri, Kashmiri, Konkani, Maithili, Manipuri, Nepali, Sanskrit, Santali, Sindhi and Urdu, by Sarvam Translate. Urdu and Kashmiri are laid out from right to left, Santali is written in Ol Chiki and Manipuri in Meetei Mayek. Sindhi is written in Devanagari. Native speakers haven't checked these yet.
 
-Then pick one of six caption styles, drawn with your own words on your own video: Highlight, Label, Pop, Ribbon, Cinema and Signboard. Telugu is set in Ramabhadra, Baloo Tammudu 2 and Noto Serif Telugu, and every style works in all 11 languages.
+Together that is every language Sarvam covers: Prabhav understands speech in 23, speaks 11 and writes captions in all 23.
+
+Then pick one of six caption styles, drawn with your own words on your own video: Highlight, Label, Pop, Ribbon, Cinema and Signboard. Telugu is set in Ramabhadra, Baloo Tammudu 2 and Noto Serif Telugu, and every style works in all 23 languages.
 
 </details>
 
@@ -427,7 +429,7 @@ On the page, the lettering follows the delivery. A whisper is thin and narrow, a
 
 ## Testing
 
-`pnpm test` runs 104 tests in a few seconds. They never call Sarvam, so they are free.
+`pnpm test` runs 109 tests in a few seconds. They never call Sarvam, so they are free.
 
 | What is covered | Tests |
 |---|---|
@@ -560,7 +562,7 @@ Every paid route goes through [lib/gate.ts](lib/gate.ts), which checks for bots 
 - [x] **Editor:** timeline, keyframes, an agent, six caption styles and three looks
 - [x] **Direct a line:** eight moods, three paces, new words, and takes to compare
 - [x] **Voices:** 11 languages, and your own voice with recorded permission
-- [x] **Captions:** English letters, and seven languages the voices don't speak yet
+- [x] **Captions:** English letters, and 12 languages the voices don't speak yet
 - [x] **Scripts:** pasted, written for you, or spoken with Sarvam Dictate
 - [x] **Shorts and Re-voice:** clips to a finished Short, and a video to another language
 - [x] **Dialogue:** typed, spoken or scanned scenes, regional speech, saved scenes and pitch videos

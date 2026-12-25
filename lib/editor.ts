@@ -1,4 +1,4 @@
-import { languages, type Delivery, type Emotion, type Language } from "./types.ts";
+import { drawings, languages, type Delivery, type Drawn, type Emotion, type Language } from "./types.ts";
 import type { Word } from "./revoice.ts";
 
 /** The editor's project and every change that can be made to it. Nothing here touches the screen, so it can all be tested. */
@@ -28,7 +28,7 @@ type Item = { id: string; place: Place; keys: Key[] };
 /** `from` and `to` are seconds inside the file. A picture has no time of its own, so there they are just a length. */
 export type Clip = Item & { media: string; from: number; to: number; speed: number; volume: number; motion: Motion; join: Join; grade: Grade; whole: boolean };
 export type Layer = Clip & { start: number };
-export type Text = Item & { text: string; language: Language; role: "title" | "caption"; look?: Look | Lettering; start: number; length: number; words: Word[] };
+export type Text = Item & { text: string; language: Drawn; role: "title" | "caption"; look?: Look | Lettering; start: number; length: number; words: Word[] };
 export type Sound = { id: string; media: string; role: "voice" | "music"; start: number; from: number; to: number; volume: number; speed: number; ai: boolean; said?: string; /** When each word is said, in seconds inside the file. */ words?: Word[]; before: number; after: number; /** Who says it. A lent voice itself is never kept. */ by?: Performer; /** Every recording of this line, the one in use included. */ takes?: Take[] } & Way;
 /** How a line is said. */
 export type Way = { emotion?: Emotion; delivery?: Delivery };
@@ -305,13 +305,13 @@ export function tighten(p: Project, heard: Record<string, Word[]>): Project {
   return flashes.length && flashes.length < next.clips.length ? cutMany(next, flashes) : next;
 }
 
-const sentenceEnd = /[.!?।॥۔؟]["'”’]?$/u;
+const sentenceEnd = /[.!?।॥۔؟᱾᱿꯫]["'”’]?$/u;
 /** Sounds people make while thinking. They are heard, but nobody wants to read them. */
 const filler = /^(?:u+h+|u+m+|e+r+m*|h+m+|అహ్|ఆఁ|ఉమ్|अह+|अं|उम+|हम्म|ம்ம்|ஆஹ்)$/iu;
 export const readable = (words: Word[]): Word[] => words.filter((w) => !filler.test(w.text.replace(/[.,…!?-]+/gu, "")));
 
 /** Turns timed words into short captions that end where the voice pauses. */
-export function captionsFrom(words: Word[], language: Language, room = 22): Text[] {
+export function captionsFrom(words: Word[], language: Drawn, room = 22): Text[] {
   const size = (row: Word[]) => row.reduce((s, x) => s + [...x.text].length + 1, -1), parts: Word[][] = [];
   words.forEach((w, i) => {
     const before = words[i - 1];
@@ -409,10 +409,14 @@ export function voiceParts(words: Word[], longest = 13): { from: number; to: num
   return best.map(({ from, to }) => ({ from: round(Math.max(0, from - 0.1)), to: round(to + 0.15) }));
 }
 
-export const scriptOf = (text: string, normal: Language): Language => {
+/** The language whose letters most words use, among those given. */
+function lettersOf<L extends Drawn>(text: string, normal: L, among: L[]): L {
   // A name such as AI in a Telugu line doesn't make it English, so the letters most words use decide.
-  const words = text.split(/\s+/), count = (l: Language) => words.filter((w) => languages[l].script.test(w)).length;
-  return (Object.keys(languages) as Language[]).reduce((best, l) => count(l) > count(best) ? l : best, normal);
-};
+  const words = text.split(/\s+/), count = (l: L) => words.filter((w) => drawings[l].script.test(w)).length;
+  return among.reduce((best, l) => count(l) > count(best) ? l : best, normal);
+}
+export const scriptOf = (text: string, normal: Language): Language => lettersOf(text, normal, Object.keys(languages) as Language[]);
+/** The same for words on the picture, which can use letters no voice reads. */
+export const drawnOf = (text: string, normal: Drawn): Drawn => lettersOf(text, normal, Object.keys(drawings) as Drawn[]);
 export const newClip = (media: string, seconds: number, image: boolean): Clip =>
   ({ id: newId("c"), media, from: 0, to: round(image ? 3 : seconds), speed: 1, volume: 1, motion: image ? "push" : "none", join: "cut", grade: "none", whole: false, place: still, keys: [] });

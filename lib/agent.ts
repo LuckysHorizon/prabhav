@@ -129,7 +129,7 @@ export function applySteps(start: e.Project, steps: Step[], script: Language, ro
     if (s.id === "all") { for (const c of p.clips) p = e.change(p, c.id, next); return; }
     const hit = e.find(p, s.id ?? "");
     if (!hit) return;
-    if (hit.kind === "text") p = e.change(p, hit.item.id, { ...s.text?.trim() ? { text: s.text.trim(), language: e.scriptOf(s.text, hit.item.language) } : {}, ...s.letters ?? s.look ? { look: s.letters ?? s.look } : {} });
+    if (hit.kind === "text") p = e.change(p, hit.item.id, { ...s.text?.trim() ? { text: s.text.trim(), language: e.drawnOf(s.text, hit.item.language) } : {}, ...s.letters ?? s.look ? { look: s.letters ?? s.look } : {} });
     else if (hit.kind === "sound") p = e.change(p, hit.item.id, "volume" in next ? { volume: next.volume } : {});
     else p = e.change(p, hit.item.id, next);
   });

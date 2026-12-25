@@ -1,6 +1,7 @@
 import type { WrappedCanvas } from "mediabunny";
 import { clipAt, duration, lengthOf, placeAt, sizes, starts, styleFor, type Clip, type Join, type Layer, type Place, type Project, type Text } from "../../lib/editor.ts";
 import { stretch } from "../../lib/revoice.ts";
+import { leftward } from "../../lib/types.ts";
 import { fontOf, letters } from "../looks/letters.ts";
 import { person } from "../looks/person.ts";
 import { drawGrade, drawJoin, joinTime, styles, type Box } from "../looks/looks.ts";
@@ -150,7 +151,7 @@ export class Stage {
       const at = placeAt(t, now - t.start), style = styleOf(t), line = { ...t, now: now - t.start, head: style.behind && above ? this.heads.get(t.id) : undefined };
       const paint = () => t.role === "title" ? style.title(p, w, h, line) : style.caption(p, w, h, line);
       let box: Box = { x: 0, y: 0, width: w, height: h };
-      p.save();
+      p.save(); p.direction = leftward(t.language) ? "rtl" : "ltr";
       if (at.scale !== 1 || at.turn) { p.save(); p.globalAlpha = 0; box = paint(); p.restore(); }
       const cx = box.x + box.width / 2, cy = box.y + box.height / 2;
       p.translate(cx + at.x * w, cy + at.y * h); p.rotate((at.turn * Math.PI) / 180); p.scale(at.scale, at.scale); p.translate(-cx, -cy);

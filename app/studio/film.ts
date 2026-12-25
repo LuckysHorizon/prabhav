@@ -1,4 +1,4 @@
-import { languageCodes, languages, type Emotion, type Take } from "../../lib/types.ts";
+import { drawings, languageCodes, languages, type Drawn, type Emotion, type Take } from "../../lib/types.ts";
 import type { Sound } from "./sound.ts";
 
 export type Shape = "tall" | "wide";
@@ -16,9 +16,9 @@ export const look: Record<Emotion, { weight: number; size: number }> = {
   unsure: { weight: 360, size: 0.96 }, whisper: { weight: 230, size: 0.88 }, shout: { weight: 800, size: 1.2 },
 };
 
-export function family(language: Take["language"]) {
+export function family(language: Drawn) {
   const style = getComputedStyle(document.documentElement);
-  const name = languages[language].font;
+  const name = drawings[language].font;
   return `${style.getPropertyValue(`--font-${name}`)}, ${style.getPropertyValue("--font-latin")}, sans-serif`;
 }
 

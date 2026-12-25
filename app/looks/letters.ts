@@ -1,8 +1,9 @@
 import type { Lettering } from "../../lib/editor.ts";
-import type { Language } from "../../lib/types.ts";
+import type { Drawn } from "../../lib/types.ts";
 import { ease } from "../studio/film.ts";
 import { faceOf, type Face } from "./faces.ts";
 import type { Box, Line } from "./looks.ts";
+import { fromRight } from "./order.ts";
 
 /**
  * Ways to letter the captions, each with its own typeface and background. They work over any look, for captions and for titles.
@@ -52,6 +53,7 @@ function block(p: Pen, w: number, h: number, line: Line, face: Face, { size, pad
   const high = up + down, step = high + big * (gap + pad), all = step * rows.length - big * gap, middle = h * (title ? (tall ? 0.25 : 0.3) : tall ? 0.72 : 0.82), top = middle - all / 2;
   const placed = rows.map((words, i): Row => {
     const long = words.at(-1)!.x + words.at(-1)!.wide, left = (w - long) / 2, y = top + i * step + (big * pad) / 2;
+    if (p.direction === "rtl") { const at = fromRight(words, space); words.forEach((word, k) => { word.x = at[k]; }); }
     return { left, wide: long, base: y + up, top: y, words };
   });
   const widest = Math.max(...placed.map((r) => r.wide)) + pad * big * 2;
@@ -130,12 +132,12 @@ const ribbon: Style = {
     const b = block(p, w, h, line, "poster", { size: 124, pad: 0.44, gap: 0.02 }), side = b.size * 0.44, rise = b.size * 0.2, lean = b.size * 0.24;
     p.globalAlpha *= leave(line);
     b.rows.forEach((row, i) => {
-      const t = out((line.now - i * 0.07) / 0.2), high = b.up + b.down + rise * 2, x = row.left - side, y = row.top - rise, wide = (row.wide + side * 2) * t, flip = i % 2 === 1;
+      const t = out((line.now - i * 0.07) / 0.2), high = b.up + b.down + rise * 2, x = row.left - side, y = row.top - rise, wide = (row.wide + side * 2) * t, flip = i % 2 === 1, rtl = p.direction === "rtl";
       if (t <= 0) return;
-      p.save(); p.beginPath();
+      p.save(); if (rtl) p.translate(row.wide + side * 2 - wide, 0); p.beginPath();
       p.moveTo(x + lean, y); p.lineTo(x + lean + wide, y); p.lineTo(x + wide - lean, y + high); p.lineTo(x - lean, y + high); p.closePath();
-      p.fillStyle = flip ? saffron : indigo; p.fill(); p.clip();
-      p.fillStyle = flip ? ink : paper; for (const s of row.words) p.fillText(s.text, row.left + s.x + (1 - t) * -b.size * 0.4, row.base);
+      p.fillStyle = flip ? saffron : indigo; p.fill(); p.clip(); if (rtl) p.translate(wide - row.wide - side * 2, 0);
+      p.fillStyle = flip ? ink : paper; for (const s of row.words) p.fillText(s.text, row.left + s.x + (1 - t) * b.size * (rtl ? 0.4 : -0.4), row.base);
       p.restore();
     });
     return { x: b.box.x - lean, y: b.box.y - rise, width: b.box.width + lean * 2, height: b.box.height + rise };
@@ -183,4 +185,4 @@ const board: Style = {
 };
 
 export const letters: Record<Lettering, Style> = { highlight, label, pop, ribbon, cinema, board };
-export const fontOf = (lettering: Lettering, language: Language) => { const { weight, family } = faceOf(letters[lettering].face, language); return `${weight} 90px ${family}`; };
+export const fontOf = (lettering: Lettering, language: Drawn) => { const { weight, family } = faceOf(letters[lettering].face, language); return `${weight} 90px ${family}`; };

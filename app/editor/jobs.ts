@@ -1,6 +1,6 @@
 import * as e from "../../lib/editor.ts";
 import { batches, fit, splitNames, spread, toLines, type Heard, type Said, type Spoken, type Word } from "../../lib/revoice.ts";
-import { captionOnly, languages, type CaptionOnly, type Delivery, type Emotion, type Language } from "../../lib/types.ts";
+import { captionOnly, drawings, languages, type CaptionOnly, type Delivery, type Drawn, type Emotion, type Language } from "../../lib/types.ts";
 import { voices } from "../../lib/voices.ts";
 import { clipsOf, type Clip } from "../revoice/video.ts";
 import { wavOf } from "../studio/record.ts";
@@ -160,11 +160,11 @@ async function captioned(lines: string[], wish: { do: "letters"; language: Langu
   return out;
 }
 /** Timed words as captions, in the letters this project uses. Each word keeps its moment. */
-async function lettered(p: e.Project, words: Word[], language: Language, signal: AbortSignal): Promise<e.Text[]> {
-  if (!p.latin || language === "en-IN" || !words.length) return e.captionsFrom(words, language, roomFor(p));
+async function lettered(p: e.Project, words: Word[], language: Drawn, signal: AbortSignal): Promise<e.Text[]> {
+  if (!p.latin || language === "en-IN" || !(language in languages) || !words.length) return e.captionsFrom(words, language, roomFor(p));
   const rows: Word[][] = [[]];
   for (const w of words) { const row = rows.at(-1)!; if (row.length >= 12 || (row.length > 3 && /[.!?।]$/u.test(row.at(-1)!.text))) rows.push([w]); else row.push(w); }
-  const lines = await captioned(rows.map((r) => r.map((w) => w.text.trim().replace(/\s+/g, "").slice(0, 60)).join(" ").slice(0, 300)), { do: "letters", language }, signal);
+  const lines = await captioned(rows.map((r) => r.map((w) => w.text.trim().replace(/\s+/g, "").slice(0, 60)).join(" ").slice(0, 300)), { do: "letters", language: language as Language }, signal);
   const typed = rows.flatMap((r, i) => { const t = lines[i].split(" "); return r.map((w, k) => ({ ...w, text: t[k] ?? w.text })); });
   return e.captionsFrom(typed, "en-IN", roomFor(p));
 }
@@ -175,9 +175,9 @@ export async function caption(p: e.Project, ears: Ears, language: Language | Cap
   let words = e.readable(e.speech(p, heardOf(ears)));
   if (!words.length) throw new Error(nobody);
   const all = words.map((w) => w.text).join(" "), heard = spokenIn(p, ears), voiced = p.sounds.some((s) => s.ai && s.said);
-  const now = e.scriptOf(all, (heard ?? "en-IN") in voices ? (heard ?? "en-IN") as Language : "en-IN");
+  const now = e.drawnOf(all, (heard ?? "en-IN") in drawings ? (heard ?? "en-IN") as Drawn : "en-IN");
   // The same letters can be two languages, so what was heard decides, unless a new voice has replaced it.
-  if (language && language !== now) {
+  if (language && language !== now && (voiced || language !== heard)) {
     const groups = sentences(words), from = voiced ? now : heard;
     if (language in captionOnly) {
       const to = language as CaptionOnly, said = groups.flat(), lines = await captioned(said.map((s) => s.text.slice(0, 300)), { do: "translate", from: from ?? now, to }, signal);
@@ -186,7 +186,7 @@ export async function caption(p: e.Project, ears: Ears, language: Language | Cap
     const lines = await rewrite(groups, from, language as Language, "man", signal), said = groups.flat();
     words = lines.flatMap((l, i) => timed(l.text, said[i].from, said[i].to));
   }
-  return e.setCaptions(p, await lettered(p, words, (language ?? now) as Language, signal));
+  return e.setCaptions(p, await lettered(p, words, (language && language in drawings ? language : now) as Drawn, signal));
 }
 
 type Voiced = Clip & { words: Word[] };
@@ -252,7 +252,7 @@ export async function direct(p: e.Project, id: string, how: { text?: string; emo
   const take: e.Take = { media: media.id, from: 0, to: media.seconds, speed: e.round(placed[0].speed), said: text, words: movedBy(clips[0].words, when[0]), emotion, delivery };
   if (text !== line.said) {
     // New words need new captions, but only where the captions say what the voice says.
-    const near = p.texts.filter((t) => t.role === "caption" && t.start >= line.start - 0.15 && t.start < end), script = languages[voice.language].font, reads = near[0] && (languages[near[0].language].font === script || p.latin);
+    const near = p.texts.filter((t) => t.role === "caption" && t.start >= line.start - 0.15 && t.start < end), script = languages[voice.language].font, reads = near[0] && (drawings[near[0].language].font === script || p.latin);
     if (reads) take.shown = (await lettered(p, e.wordsIn({ ...line, ...take }).map((w) => ({ ...w, start: w.start + line.start, end: w.end + line.start })), voice.language, signal)).map((t) => ({ ...t, look: near[0].look, place: near[0].place }));
   }
   const project = e.putTake({ ...p, sounds: p.sounds.map((s) => s.id === id ? { ...s, by: byOf(voice) } : s) }, id, take);
