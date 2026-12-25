@@ -1,0 +1,10 @@
+Prabhav
+Copyright 2026 LuckysHorizon
+
+An independent project built for the Sarvam Hackathon. Not a Sarvam product.
+
+Libraries installed by pnpm keep their own licences, among them:
+- Mediabunny, Mozilla Public License 2.0, https://mediabunny.dev
+- Next.js and React, MIT License
+- Zod and pdf-lib, MIT License
+- Anek typefaces by Ek Type, SIL Open Font License 1.1, https://github.com/EkType/Anek
