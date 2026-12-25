@@ -3,6 +3,7 @@ import { heroBeats, heroLanguages, heroLines, heroPace } from "../lib/hero.ts";
 import { sign } from "../lib/sign.ts";
 import { ready } from "../lib/store.ts";
 import { Bar } from "./bar.tsx";
+import { Film } from "./film/player.tsx";
 import { OwnVoice } from "./own";
 import { Revoiced } from "./revoiced.tsx";
 import { Push, Stage } from "./stage";
@@ -121,6 +122,12 @@ export default function Home() {
             )}
           </div>
         </Stage>
+
+        <section className="film" id="film" aria-labelledby="film-title">
+          <h2 id="film-title">Prabhav in 20 seconds</h2>
+          <Film />
+          <p><Link href="/film">Open the film on its own page</Link> to share it.</p>
+        </section>
 
         <section className="edits" id="editor" aria-labelledby="edits-title">
           <div className="intro">

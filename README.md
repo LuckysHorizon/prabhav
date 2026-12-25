@@ -10,7 +10,11 @@ Edit videos, make Shorts, write film dialogue and give a video a new voice, in 1
 
 ![Next.js 16](https://img.shields.io/badge/Next.js-16-1E2033) ![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3333CC) [![Licence: Apache 2.0](https://img.shields.io/badge/Licence-Apache%202.0-5A5D73)](LICENSE)
 
-[Live site](https://prabhav-studio.vercel.app) | [Sarvam APIs we call](#sarvam-apis-we-call) | [Run it](#run-it-locally) | [Contribute](CONTRIBUTING.md)
+[Live site](https://prabhav-studio.vercel.app) | [Watch the film](https://prabhav-studio.vercel.app/film) | [Sarvam APIs we call](#sarvam-apis-we-call) | [Run it](#run-it-locally) | [Contribute](CONTRIBUTING.md)
+
+<a href="https://prabhav-studio.vercel.app/film"><img src="docs/film.jpg" alt="Play the 20-second Prabhav launch film: the words Every story deserves a voice over a sunset valley, with a microphone and a sound wave" width="97%"></a>
+
+**[Watch Prabhav in 20 seconds](https://prabhav-studio.vercel.app/film)**, voiced by Sarvam's latest TTS model. The editor scene is a real run, sped up.
 
 <img src="docs/home-desktop.png" alt="Prabhav's home page on a computer: the Prabhav logo and headline over a sunset valley, a film line you can hear whispered, cold or shouted, and a row of the Sarvam tools it's made with" width="72%"> <img src="docs/home-mobile.png" alt="The same page on a phone, with the Sarvam tools in an arc under the logo" width="24%">
 
@@ -309,6 +313,7 @@ app/
   page.tsx, stage.tsx   the home page and its opening
   editor/               timeline, captions, voices, agent and export
   shorts/               clips, templates and storyboard
+  film/                 the launch film and its player
   revoice/              a new voice for a finished video
   studio/               dialogue: scene, questions, takes, pitch video
   looks/                titles, captions and transitions, drawn in the browser
@@ -316,7 +321,7 @@ app/
 lib/                    writing, voices, permission checks, limits
 tests/                  run without calling Sarvam
 evals/                  15 test scenes for the writing
-public/                 samples, home page recordings and pictures
+public/                 samples, the launch film, home page recordings and pictures
 ```
 
 <details>
