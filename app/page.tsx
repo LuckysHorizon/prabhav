@@ -6,6 +6,7 @@ import { Bar } from "./bar.tsx";
 import { Film } from "./film/player.tsx";
 import { OwnVoice } from "./own";
 import { Revoiced } from "./revoiced.tsx";
+import { Pipeline } from "./pipeline.tsx";
 import { Push, Stage } from "./stage";
 import { more, tools } from "./tools.ts";
 import "./studio/studio.css";
@@ -144,6 +145,8 @@ export default function Home() {
             <li><img src="/samples/look-kolam.jpg" width={720} height={1280} loading="lazy" alt="Kolam look: a Telugu title inside a single line that loops around a grid of dots" /><p><strong>Kolam</strong> Dots and a single looping line, like the ones drawn at the door.</p></li>
           </ul>
         </section>
+
+        <Pipeline open={open} />
 
         <section className="short" id="shorts" aria-labelledby="short-title">
           <video controls playsInline preload="none" poster="/samples/short.jpg" src="/samples/short.mp4" aria-label="A Short about a tea stall, made by Prabhav. Captions are part of the picture." />

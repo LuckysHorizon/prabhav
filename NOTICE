@@ -10,6 +10,7 @@ Libraries installed by pnpm keep their own licences, among them:
 - MediaPipe Selfie Segmentation by Google, Apache License 2.0, https://github.com/google-ai-edge/mediapipe
 - Next.js and React, MIT License
 - Zod and pdf-lib, MIT License
+- Animated Beam by Magic UI, MIT License, Copyright (c) Magic UI, https://magicui.design. The light between the tools on the home page is adapted from it
 - Baloo 2 family by Ek Type, SIL Open Font License 1.1, https://github.com/EkType/Baloo2
 - Ramabhadra by Purushoth Kumar Guttula, SIL Open Font License 1.1, https://fonts.google.com/specimen/Ramabhadra
 - Noto Serif by Google, SIL Open Font License 1.1, https://github.com/notofonts

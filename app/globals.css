@@ -379,5 +379,8 @@ footer p { max-width: 82rem; margin-inline: auto; }
 }
 
 @media (max-width: 21.5rem) {
+  .stage { grid-template-columns: minmax(0, 1fr); }
+  .tile { width: 37px; height: 37px; }
+  .tile img { width: 23px; height: 23px; }
   .bar { flex-wrap: wrap; row-gap: 0; padding-top: 0.5rem; }
 }
