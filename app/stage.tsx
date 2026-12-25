@@ -108,11 +108,8 @@ export function Stage({ children }: { children: React.ReactNode }) {
         <source type="image/avif" srcSet="/hero/valley.avif" />
         <img src="/hero/valley.webp" alt="" width={1672} height={941} fetchPriority="high" />
       </picture>
-      <svg className="orbits" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-        <ellipse cx="50" cy="50" rx="42" ry="44" /><ellipse cx="50" cy="50" rx="34.5" ry="37" />
-      </svg>
       {children}
-      <div className="performance glass">
+      <div className="performance">
         <div className="performing">
         <div className="lines">
           {leaving && <Line key={`${leaving.language}-${leaving.delivery}-out`} shown={leaving} state="out" />}
@@ -153,7 +150,7 @@ export function Stage({ children }: { children: React.ReactNode }) {
         <h2 id="made-title">Made with Sarvam</h2>
         <ul aria-labelledby="made-title">
           {tools.map((tool, i) => (
-            <li key={tool.icon} data-live={(playing && tool.icon === "voice") || undefined} style={{ "--x": `${tool.x}%`, "--y": `${tool.y}%`, "--tilt": `${tool.tilt}deg`, "--i": i, "--arc": tool.arc, "--far": Math.abs(tool.arc - 3) } as React.CSSProperties}>
+            <li key={tool.icon} data-live={(playing && tool.icon === "voice") || undefined} style={{ "--i": i, "--arc": tool.arc, "--far": Math.abs(tool.arc - 3) } as React.CSSProperties}>
               <span className="tile"><img src={`/tools/${tool.icon}.svg`} alt="" width={40} height={40} /></span>
               <span className="tag">{tool.short ?? tool.name}</span>
             </li>

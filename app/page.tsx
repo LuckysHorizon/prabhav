@@ -103,6 +103,10 @@ export default function Home() {
 
       <main id="main" tabIndex={-1}>
         <Stage>
+          <p className="brand">
+            <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#FFFFFF" /><g fill="#FF7A1A"><rect x="7" y="13" width="2" height="6" rx="1" /><rect x="12" y="10" width="4" height="12" rx="2" /><rect x="19" y="6" width="6" height="20" rx="3" /></g></svg>
+            Prabhav
+          </p>
           <div className="offer">
             <h1 id="title">The creator studio that speaks your language</h1>
             <p>

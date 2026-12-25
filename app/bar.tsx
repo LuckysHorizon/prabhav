@@ -1,16 +1,24 @@
 "use client";
 
 import Link from "next/link";
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const links = [["#editor", "Editor"], ["#shorts", "Shorts"], ["#revoice", "Re-voice"], ["#voice", "Your voice"], ["#talk", "Dialogue"]];
 
-/** The home page's glass header. On small screens the links move into a menu. */
+/** The home page's header: hidden over the opening, then on screen for the rest of the page. On small screens the links move into a menu. */
 export function Bar({ open }: { open: boolean }) {
   const menu = useRef<HTMLDivElement>(null);
+  const [past, setPast] = useState(false);
+  useEffect(() => {
+    const stage = document.querySelector(".stage");
+    if (!stage) return;
+    const watch = new IntersectionObserver(([entry]) => setPast(!entry.isIntersecting), { rootMargin: "-90px 0px 0px" });
+    watch.observe(stage);
+    return () => watch.disconnect();
+  }, []);
   const close = () => menu.current?.hidePopover();
   return (
-    <header className="bar float glass">
+    <header className="bar float glass" data-past={past || undefined}>
       <a className="name" href="#main" aria-label="Prabhav, top of page">Prabhav</a>
       <nav className="links" aria-label="Page">{links.map(([to, name]) => <a key={to} href={to}>{name}</a>)}</nav>
       {open && <Link className="button enter" href="/editor">Open the editor</Link>}

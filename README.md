@@ -12,7 +12,7 @@ Edit videos, make Shorts, write film dialogue and give a video a new voice, in 1
 
 [Live site](https://prabhav-studio.vercel.app) | [Sarvam APIs we call](#sarvam-apis-we-call) | [Run it](#run-it-locally) | [Contribute](CONTRIBUTING.md)
 
-<img src="docs/home.png" alt="Prabhav's home page on a computer: a sunset valley with a microphone and a film strip, Sarvam's tools floating on two orbits, and a Telugu film line you can hear whispered, cold or shouted" width="74%"> <img src="docs/home-phone.png" alt="The same page on a phone, with the tools in an arc and the microphone in a meadow below" width="19%">
+<img src="docs/home.png" alt="Prabhav's home page on a computer: the Prabhav logo and headline over a sunset valley, a film line you can hear whispered, cold or shouted, and a row of the Sarvam tools it's made with" width="72%"> <img src="docs/home-phone.png" alt="The same page on a phone, with the Sarvam tools in an arc under the logo" width="24%">
 
 </div>
 
