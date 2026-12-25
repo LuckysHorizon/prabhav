@@ -11,6 +11,7 @@ import { splitNames } from "../../lib/revoice.ts";
 import { Icon } from "../studio/icons.tsx";
 import { Speak } from "../studio/speak.tsx";
 import type { Voice } from "./jobs.ts";
+import { captionTongues, Pick } from "../pick.tsx";
 import { Choose, Tongues } from "./panels.tsx";
 
 /** What's typed in the captions panel. Kept by the editor, so it's still there after looking at another tab. */
@@ -18,7 +19,6 @@ export type Draft = { way: "voice" | "script"; idea: string; script: string; alo
 export const blankDraft: Draft = { way: "voice", idea: "", script: "", aloud: true, look: false, tongue: "" };
 
 const examples: Partial<Record<Drawn, string>> = { "ur-IN": "آپ کی بات سب تک پہنچے", "mni-IN": "ꯅꯍꯥꯛꯀꯤ ꯋꯥꯍꯩꯁꯤꯡ", "sat-IN": "ᱟᱢᱟᱜ ᱠᱟᱛᱷᱟ", "te-IN": "మీ మాట అందరికీ చేరాలి", "hi-IN": "आपकी बात सब तक पहुँचे", "en-IN": "Your words, heard by everyone" };
-const captionTongues = [["", "As spoken"], ...[...Object.entries(languages), ...Object.entries(captionOnly)].map(([code, l]) => [code, code === "en-IN" ? l.name : `${l.own}, ${l.name}`])] as [Language | CaptionOnly | "", string][];
 const chat: Record<Language, string> = {
   "te-IN": "okkasari randi", "hi-IN": "ek baar aao", "ta-IN": "oru thadavai vaanga", "bn-IN": "ekbar eshe dekhun", "mr-IN": "ekda ya", "gu-IN": "ek vaar aavo", "kn-IN": "omme banni", "ml-IN": "oru thavana varoo", "pa-IN": "ik vaar aao", "od-IN": "thare aasantu", "en-IN": "come once",
 };
@@ -81,11 +81,10 @@ function Script({ project, language, onChange }: { project: e.Project; language:
   const tongue = language as Language | "";
   const own = tongue ? languages[tongue].own : "Its own";
   return (
-    <fieldset className="ed-script"><legend>Caption letters</legend>
-      <label><input type="radio" name="latin" checked={!project.latin} onChange={() => onChange({ ...project, latin: undefined })} /><span lang={tongue ? languages[tongue].html : undefined}>{own}</span></label>
-      <label><input type="radio" name="latin" checked={Boolean(project.latin)} onChange={() => onChange({ ...project, latin: true })} /><span>English letters</span></label>
+    <div className="ed-script">
+      <Pick label="Caption letters" value={project.latin ? "latin" : "own"} options={[{ value: "own", name: own, lang: tongue ? languages[tongue].html : undefined }, { value: "latin", name: "English letters" }]} onChange={(way) => onChange({ ...project, latin: way === "latin" || undefined })} />
       <p className="aside">{project.latin ? <>Written the way people type in a chat, like &ldquo;{chat[tongue || "hi-IN"]}&rdquo;.</> : "English letters help people who understand the language but can’t read its script."}</p>
-    </fieldset>
+    </div>
   );
 }
 
@@ -105,7 +104,7 @@ export function Captions({ project, silent, draft, voice, thumb, onDraft, onVoic
       {draft.way === "voice" ? (
         <>
           {silent && !none && <p className="ed-note">This video has no sound. Choose &ldquo;A script&rdquo; to give it words and a voice.</p>}
-          <Choose label="Caption language" value={draft.tongue} options={captionTongues} onChange={(tongue) => onDraft({ tongue })} />
+          <Pick label="Caption language" value={draft.tongue} options={captionTongues} onChange={(tongue) => onDraft({ tongue })} />
           <Script project={project} language={draft.tongue} onChange={onChange} />
           <label className="field"><span>Names to spell right</span><input value={project.names ?? ""} maxLength={600} placeholder="Prabhav, Sarvam" onChange={(event) => onChange({ ...project, names: event.target.value }, "names")} /></label>
           <button type="button" className="button" disabled={none || silent} onClick={onHear}>{done ? "Generate again" : "Generate captions"}</button>
@@ -135,7 +134,7 @@ export function Captions({ project, silent, draft, voice, thumb, onDraft, onVoic
           <label className="tick"><input type="checkbox" checked={draft.aloud} onChange={(event) => onDraft({ aloud: event.target.checked })} /><span>{voice.own ? "Read it aloud in your voice" : "Read it aloud in an AI voice"}</span></label>
           {draft.aloud && !voice.own && (
             <div className="ed-pair">
-              <Choose label="Voice of" value={voice.speaker} options={[["woman", "A woman"], ["man", "A man"]]} onChange={(v) => onVoice(voice.language, v)} />
+              <Choose label="Voice of" value={voice.speaker} options={[["woman", "Woman"], ["man", "Man"]]} onChange={(v) => onVoice(voice.language, v)} />
               <Choose label="Performed by" value={voice.voice} options={voices[voice.language][voice.speaker].map((v): [string, string] => [v.id, v.name])} onChange={(id) => onVoice(voice.language, voice.speaker, id)} />
             </div>
           )}

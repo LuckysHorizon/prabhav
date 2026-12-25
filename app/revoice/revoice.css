@@ -25,6 +25,3 @@
   .result[data-wide] { grid-template-columns: minmax(0, 1fr); }
   .result[data-wide] .phone { width: 100%; }
 }
-@media (max-width: 40rem) {
-  .maker .setup .pick:has(option[value="between"]), .maker .setup .pick:has(option[value="te-IN"]) { flex-basis: 100%; }
-}

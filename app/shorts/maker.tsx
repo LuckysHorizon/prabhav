@@ -3,12 +3,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { places, placesIn, type PlaceId } from "../../lib/places.ts";
 import type { Script } from "../../lib/short.ts";
-import { fromCuts, fromLines, templateIds, templates, type Pick, type Slot, type TemplateId } from "../../lib/templates.ts";
+import { fromCuts, fromLines, templateIds, templates, type Pick as Shot, type Slot, type TemplateId } from "../../lib/templates.ts";
 import { languageCodes, languages, type Language } from "../../lib/types.ts";
 import { voices } from "../../lib/voices.ts";
 import { shoot } from "../studio/film.ts";
 import { ActorVoice } from "../studio/actor.tsx";
-import { LanguageOptions } from "../studio/languages.tsx";
+import { Pick, tongues } from "../pick.tsx";
 import { Icon } from "../studio/icons.tsx";
 import { setMine, useMine } from "../studio/mine.ts";
 import { quiet } from "../studio/record.ts";
@@ -21,7 +21,7 @@ import { lengthOf, Rhythm } from "./track.tsx";
 const stages = { looking: "Looking through your clips", writing: "Choosing shots and writing the words", voicing: "Recording the voice", cutting: "Cutting your Short" };
 type Stage = keyof typeof stages;
 type Choice = TemplateId | "video" | "own";
-type Work = { slots: Slot[]; script: Script; picks: Pick[][]; screens: string[]; voice: string };
+type Work = { slots: Slot[]; script: Script; picks: Shot[][]; screens: string[]; voice: string };
 type Video = { url: string; file: File; seconds: number };
 
 const ownExample = "Hook: ask a question, 3 sec\nThe problem: show what goes wrong, 5 sec\nThe fix: how you solved it, 6 sec\nLast line: leave them smiling, 3 sec";
@@ -205,7 +205,7 @@ export function Maker() {
     catch (error) { if (!(error instanceof Error && error.name === "AbortError")) setProblem({ at: "make", text: "Sharing didn't open. Download the Short and share it from there." }); }
   }
   const canShare = Boolean(video && typeof navigator !== "undefined" && navigator.canShare?.({ files: [video.file] }));
-  const stillAt = (pick: Pick) => clips[pick.clip]?.stills.find((s) => s.at === pick.at) ?? clips[pick.clip]?.stills[0];
+  const stillAt = (pick: Shot) => clips[pick.clip]?.stills.find((s) => s.at === pick.at) ?? clips[pick.clip]?.stills[0];
   const limited = problem?.at === "make" && problem.text.startsWith("Rate limit hit. ");
   const says = (at: string) => problem?.at === at && <p className="problem" role="alert">{limited ? problem.text.slice(16) : problem.text}</p>;
 
@@ -255,8 +255,8 @@ export function Maker() {
                 <label key={id}>
                   <input type="radio" name="template" checked={choice === id} onChange={() => setChoice(id)} />
                   <span className="template">
-                    <strong>{templates[id].name}</strong>
-                    <span>{templates[id].use}. {lengthOf(templates[id].slots)} seconds</span>
+                    <strong>{templates[id].name}<small>{lengthOf(templates[id].slots)} sec</small></strong>
+                    <span>{templates[id].use}</span>
                     <Rhythm slots={templates[id].slots} />
                   </span>
                 </label>
@@ -302,22 +302,11 @@ export function Maker() {
             <p id="idea-help" className="aside">Use any language. Names, prices and places are used only if you give them here or they show in your clips.</p>
             {says("idea")}
             <div className="setup">
-              <label className="pick"><span>Language</span>
-                <LanguageOptions value={language} disabled={busy} onChange={(code) => { setLanguage(code); setPlace("everyday"); }} />
-              </label>
+              <Pick label="Language" wide value={language} options={tongues} disabled={busy} onChange={(code) => { setLanguage(code); setPlace("everyday"); }} />
               {placesIn[language].length > 0 && (
-                <label className="pick"><span>Speech</span>
-                  <select value={place} disabled={busy} onChange={(e) => setPlace(e.target.value as PlaceId)}>
-                    <option value="everyday">Everyday {languages[language].name}</option>
-                    {placesIn[language].map((id) => <option key={id} value={id}>{places[id].name}</option>)}
-                  </select>
-                </label>
+                <Pick<PlaceId> label="Speech" wide value={place} disabled={busy} onChange={setPlace} options={[{ value: "everyday", name: `Everyday ${languages[language].name}` }, ...placesIn[language].map((value) => ({ value, name: places[value].name }))]} />
               )}
-              <label className="pick"><span>Voice</span>
-                <select value={speaker} disabled={busy} onChange={(e) => setSpeaker(e.target.value as "man" | "woman")}>
-                  <option value="man">Man</option><option value="woman">Woman</option>
-                </select>
-              </label>
+              <Pick label="Voice" value={speaker} disabled={busy} onChange={setSpeaker} options={[{ value: "man", name: "Man" }, { value: "woman", name: "Woman" }]} />
               <div className="lend">
                 {mine
                   ? <>
@@ -398,12 +387,8 @@ export function Maker() {
               </ol>
               <div className="finish">
                 <div className="setup">
-                  <label className="pick"><span>Performed by</span>
-                    <select value={work.voice} disabled={busy} onChange={(e) => pickVoice(e.target.value)}>
-                      {mine && <option value={mine.key}>Your voice, AI copy</option>}
-                      {voices[work.script.take.language][work.script.take.speaker].map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}
-                    </select>
-                  </label>
+                  <Pick label="Performed by" value={work.voice} disabled={busy} onChange={pickVoice}
+                    options={[...mine ? [{ value: mine.key, name: "Your voice, AI copy" }] : [], ...voices[work.script.take.language][work.script.take.speaker].map((v) => ({ value: v.id, name: v.name }))]} />
                   <label className="tick"><input type="checkbox" checked={captioned} disabled={busy} onChange={(e) => { setCaptioned(e.target.checked); setChanged(true); }} /><span>Captions</span></label>
                   <label className="tick"><input type="checkbox" checked={natural} disabled={busy} onChange={(e) => { setNatural(e.target.checked); setChanged(true); }} /><span>Clips&rsquo; own sound, low</span></label>
                 </div>

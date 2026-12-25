@@ -1,0 +1,76 @@
+/* One choice from a few. Round in the studios, squarer inside the editor's panels. */
+.pick { --round: 22px; display: inline-flex; align-items: center; gap: 0.6rem; min-width: 0; }
+.pick > span { font-weight: 500; }
+/* One set of measurements for every script, so names line up with the English beside them. */
+.pick [lang] { font-family: var(--any); }
+.pick-open {
+  display: flex; align-items: center; gap: 0.5rem; min-height: 44px; min-width: 7.5rem; padding: 0 0.75rem 0 1.05rem;
+  border: 1px solid #7c80a0; border-radius: var(--round); background: var(--paper); color: inherit; font: inherit; font-weight: 400; text-align: left; cursor: pointer;
+  transition: background-color 140ms, border-color 140ms, transform 140ms var(--settle);
+}
+.pick-open > span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; line-height: 1.5; }
+.pick-open small, .pick-list small { flex: none; margin-left: auto; font-size: 0.9375rem; color: var(--slate); }
+.pick-open > span + svg { margin-left: auto; }
+.pick-open svg { flex: none; fill: none; stroke: #5a5d73; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: rotate 160ms var(--settle); }
+.pick-open[aria-expanded="true"] { border-color: var(--indigo); box-shadow: 0 0 0 1px var(--indigo); }
+.pick-open[aria-expanded="true"] svg { rotate: 180deg; }
+.pick-open:active:not(:disabled) { transform: scale(0.98); }
+.pick-open:disabled { opacity: 0.6; cursor: default; }
+@media (hover: hover) { .pick-open:hover:not(:disabled) { background: #f4f6ff; border-color: var(--ink); } }
+
+.pick-layer { position: fixed; inset: 0; z-index: 50; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: none; color: var(--ink); overflow: hidden; font-size: 1.0625rem; font-weight: 400; line-height: 1.4; }
+.pick-sheet {
+  position: absolute; display: flex; flex-direction: column; overflow: hidden; transform-origin: 50% 0;
+  border: 1px solid var(--line); border-radius: 18px; background: var(--paper); box-shadow: 0 18px 44px -14px rgb(30 32 81 / 0.34), 0 3px 10px rgb(30 32 81 / 0.08);
+}
+.pick-sheet[data-up="true"] { transform-origin: 50% 100%; }
+.pick-sheet > p:first-child { display: none; }
+.pick-layer[data-soft] .pick-sheet { transition: opacity 130ms ease-out, transform 170ms var(--settle); }
+@starting-style { .pick-layer[data-soft] .pick-sheet { opacity: 0; transform: scale(0.96); } }
+.pick-sheet .pick-search { flex: none; width: auto; min-height: 44px; margin: 0; padding: 0 1rem; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; font: inherit; outline: none; }
+.pick-sheet .pick-search::placeholder { color: #666a83; opacity: 1; }
+.pick-list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0.35rem; outline: none; scrollbar-width: thin; scrollbar-color: #b6bbd6 transparent; }
+.pick-list b { display: block; padding: 0.75rem 0.75rem 0.25rem; font-size: 0.9375rem; font-weight: 500; color: var(--slate); }
+.pick-list [role="option"] { display: flex; align-items: center; gap: 0.75rem; min-height: 42px; padding: 0.25rem 0.75rem; border-radius: 12px; cursor: pointer; scroll-margin: 0.4rem; }
+.pick-list [role="option"] > span { min-width: 0; line-height: 1.55; }
+.pick-list [data-active] { background: #e9edff; outline: 2px solid transparent; outline-offset: -2px; }
+.pick-list [aria-selected="true"] > span { font-weight: 600; }
+.pick-list .icon { flex: none; margin-left: auto; stroke: var(--indigo); }
+.pick-list small + .icon { margin-left: 0; }
+.pick-sheet .pick-none { padding: 1.1rem 1rem 1.3rem; color: var(--slate); }
+
+/* Two choices, both in view. The dark half slides to the one you pick. */
+.either { position: relative; display: grid; grid-template-columns: 1fr 1fr; min-height: 44px; border: 1px solid #7c80a0; border-radius: var(--round); background: var(--paper); font-weight: 400; }
+.either::before { content: ""; position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px); border-radius: calc(var(--round) - 4px); background: var(--ink); transition: transform 190ms var(--settle); }
+.either:has(label:last-child :checked)::before { transform: translateX(100%); }
+.either:not(:has(:checked))::before { opacity: 0; }
+.either label { position: relative; display: grid; place-items: center; padding: 0 0.95rem; text-align: center; line-height: 1.25; cursor: pointer; transition: color 160ms; }
+.either label:has(:checked) { color: var(--paper); }
+.either label:has(:disabled) { opacity: 0.6; cursor: default; }
+.either input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; opacity: 0; cursor: inherit; }
+.either:has(:focus-visible) { outline: 3px solid var(--indigo); outline-offset: 3px; }
+
+.ed .pick { --round: 14px; display: grid; gap: 0.3rem; }
+.ed .pick-open { width: 100%; min-width: 0; padding: 0 0.6rem 0 0.85rem; }
+.ed .either label { padding: 0 0.4rem; }
+.ed .ed-pair .pick-open small { display: none; }
+
+@media (max-width: 34rem) {
+  .setup .pick { flex: 1 1 8rem; display: grid; gap: 0.3rem; }
+  .setup .pick[data-wide] { flex-basis: 100%; }
+  .pick-open { width: 100%; min-width: 0; }
+  .either label { padding: 0 0.4rem; }
+  /* A sheet from the bottom, where a thumb can reach it. */
+  .pick-layer { background: rgb(20 22 42 / 0.42); transition: background-color 180ms; }
+  .pick-sheet { left: 0; right: 0; bottom: 0; border: 0; border-radius: 24px 24px 0 0; padding-bottom: env(safe-area-inset-bottom); }
+  .pick-sheet > p:first-child { display: block; padding: 1.1rem 1.15rem 0.6rem; font-size: 1.125rem; font-weight: 600; }
+  .pick-layer[data-soft] .pick-sheet { transition: transform 260ms var(--settle); }
+  .pick-sheet .pick-search { margin: 0 1rem 0.5rem; border: 1px solid #7c80a0; border-radius: 14px; }
+  .pick-list { padding: 0.25rem 0.6rem 0.8rem; }
+  .pick-list [role="option"] { min-height: 48px; }
+  @starting-style { .pick-layer { background: rgb(20 22 42 / 0); } .pick-layer[data-soft] .pick-sheet { opacity: 1; transform: translateY(40%); } }
+}
+@media (forced-colors: active) {
+  .pick-list [data-active] { outline-color: Highlight; }
+  .either::before { background: Highlight; forced-color-adjust: none; }
+}

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { languages, type Language } from "../../lib/types.ts";
 import { Icon } from "./icons.tsx";
-import { LanguageOptions } from "./languages.tsx";
+import { Pick, tongues } from "../pick.tsx";
 import { clock, useRecorder } from "./record.ts";
 import { explain } from "./stream.ts";
 
@@ -63,9 +63,7 @@ export function ActorVoice({ start, onReady, onClose }: { start: Language; onRea
         </button>
         {live
           ? <span className="time"><progress max={limit} value={recorder.seconds} aria-label="Recording time" />{clock(recorder.seconds)} of {clock(limit)}</span>
-          : <label className="pick">Read in
-              <LanguageOptions value={language} disabled={checking} onChange={(code) => { setError(""); setLanguage(code); }} />
-            </label>}
+          : <Pick label="Read in" value={language} options={tongues} disabled={checking} onChange={(code) => { setError(""); setLanguage(code); }} />}
         {!live && !checking && <button type="button" className="tool" onClick={onClose}>Not now</button>}
       </div>
       <span className="hidden" role="status">{live ? "Recording" : checking ? "Checking the recording" : ""}</span>

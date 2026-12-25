@@ -114,7 +114,7 @@ export function Confirm({ mine, hear, onSure, onAgain, onSpeaker }: { mine: Mine
       <p>Hear your copied voice say hello. Try it in more than one language.</p>
       <div className="ed-pair">
         <Tongues label="Say hello in" value={language} onChange={(l) => setLanguage(l || "te-IN")} />
-        <Choose label="You talk as" value={mine.speaker} options={[["woman", "A woman"], ["man", "A man"]]} onChange={onSpeaker} />
+        <Choose label="You talk as" value={mine.speaker} options={[["woman", "Woman"], ["man", "Man"]]} onChange={onSpeaker} />
       </div>
       <p className="aside">Some languages change their words for a man or a woman.</p>
       <div className="controls"><button type="button" className={heard ? "button light" : "button"} disabled={making} onClick={async () => {

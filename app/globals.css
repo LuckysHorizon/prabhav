@@ -18,7 +18,7 @@ body, h1, h2, h3, p, ul, ol, dl, dd, fieldset { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
 
 /* For boxes where any language may be typed. */
-html { --any: var(--font-latin), var(--font-telugu), var(--font-devanagari), var(--font-tamil), var(--font-bangla), var(--font-gujarati), var(--font-kannada), var(--font-malayalam), var(--font-gurmukhi), var(--font-odia), sans-serif; }
+html { --any: var(--font-latin), var(--font-telugu), var(--font-devanagari), var(--font-tamil), var(--font-bangla), var(--font-gujarati), var(--font-kannada), var(--font-malayalam), var(--font-gurmukhi), var(--font-odia), var(--font-arabic), var(--font-meetei), var(--font-olchiki), var(--font-nastaliq), sans-serif; }
 
 body {
   background: var(--paper);

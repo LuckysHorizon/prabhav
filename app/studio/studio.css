@@ -138,8 +138,6 @@
 .actor blockquote[aria-busy="true"] { color: var(--slate); }
 .actor-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; }
 .actor .tool { background: transparent; text-decoration: underline; text-underline-offset: 0.2em; }
-.pick { display: inline-flex; align-items: center; gap: 0.6rem; }
-.pick select { min-height: 44px; padding: 0 0.9rem; background: var(--paper); border: 1px solid var(--edge); border-radius: 99px; }
 .time { display: inline-flex; align-items: center; gap: 0.8rem; }
 .time progress { width: 8rem; height: 6px; appearance: none; border: 0; border-radius: 9px; overflow: hidden; background: var(--periwinkle); }
 .time progress::-webkit-progress-bar { background: var(--periwinkle); }
@@ -198,9 +196,7 @@
 @media (max-width: 27rem) { .studio > .bar { flex-wrap: wrap; row-gap: 0; } .studio main { padding-top: 8.5rem; } }
 
 /* Speech, film and place */
-.setup .pick { font-weight: 500; }
-.setup .pick select, .field input, .field textarea { font-weight: 400; }
-.setup .pick select { max-width: 13rem; cursor: pointer; }
+.field input, .field textarea { font-weight: 400; }
 .hint-place { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.5rem 0.75rem; margin-top: 1.1rem; }
 .hint-place .tool { background: var(--paper); border-color: var(--edge); }
 .setting { margin: -1.1rem 0 2rem; text-align: center; color: var(--slate); }
@@ -262,6 +258,8 @@
 @media (max-width: 34rem) {
   .setup { gap: 0.9rem 0.75rem; margin-top: 1.5rem; }
   .setup fieldset { flex: 1 0 100%; }
-  .setup .pick { flex: 1 1 8rem; min-width: 0; display: grid; gap: 0.3rem; }
-  .setup .pick select { width: 100%; max-width: none; }
 }
+
+/* Shared by every studio. */
+.studio :is(.button, .tool):disabled, .studio :is(input, textarea):disabled { opacity: 0.6; cursor: default; }
+.bar a[aria-current] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.4em; }

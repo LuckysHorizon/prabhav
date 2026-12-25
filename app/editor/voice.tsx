@@ -58,7 +58,7 @@ export function VoicePanel({ project, silent, scripted, voice, own, mine, onOwn,
 
       {!own && (
         <div className="ed-pair">
-          <Choose label="Voice of" value={voice.speaker} options={[["woman", "A woman"], ["man", "A man"]]} onChange={(v) => onVoice(v)} />
+          <Choose label="Voice of" value={voice.speaker} options={[["woman", "Woman"], ["man", "Man"]]} onChange={(v) => onVoice(v)} />
           <Choose label="Performed by" value={voice.voice} options={voices[voice.language][voice.speaker].map((v): [string, string] => [v.id, v.name])} onChange={(id) => onVoice(voice.speaker, id)} />
         </div>
       )}

@@ -2,10 +2,11 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 import * as e from "../../lib/editor.ts";
-import { languageCodes, languages, type Language } from "../../lib/types.ts";
+import { type Language } from "../../lib/types.ts";
 import { drawJoin, gradeNames, joinNames, styles, type Line } from "../looks/looks.ts";
 import { fontOf, letters } from "../looks/letters.ts";
 import { family } from "../studio/film.ts";
+import { Pick, tongues } from "../pick.tsx";
 import { Icon } from "../studio/icons.tsx";
 
 type Commit = (next: e.Project, key?: string) => void;
@@ -17,8 +18,8 @@ export function Slide({ label, value, min, max, step, show, onChange }: { label:
     </label>
   );
 }
-export function Choose<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: [T, string][]; onChange: (v: T) => void }) {
-  return <label className="ed-choose"><span>{label}</span><select value={value} onChange={(event) => onChange(event.target.value as T)}>{options.map(([id, name]) => <option key={id} value={id}>{name}</option>)}</select></label>;
+export function Choose<T extends string>({ options, ...rest }: { label: string; value: T; options: [T, string][]; onChange: (v: T) => void }) {
+  return <Pick {...rest} options={options.map(([value, name]) => ({ value, name }))} />;
 }
 const percent = (n: number) => `${Math.round(n * 100)}%`;
 const names = <T extends string>(of: Record<T, string>) => Object.entries(of) as [T, string][];
@@ -141,7 +142,7 @@ export function Looks({ project, thumb, onChange }: { project: e.Project; thumb:
 }
 
 export function Tongues({ label, value, any, onChange }: { label: string; value: Language | ""; any?: string; onChange: (v: Language | "") => void }) {
-  return <Choose label={label} value={value} options={[...any ? [["", any] as ["", string]] : [], ...languageCodes.map((c): [Language, string] => [c, c === "en-IN" ? languages[c].name : `${languages[c].own}, ${languages[c].name}`])]} onChange={onChange} />;
+  return <Pick<Language | ""> label={label} value={value} options={any ? [{ value: "", name: any }, ...tongues] : tongues} onChange={onChange} />;
 }
 
 export function Tabs<T extends string>({ label, tabs, value, onChange, children }: { label: string; tabs: [T, string][]; value: T; onChange: (v: T) => void; children: ReactNode }) {

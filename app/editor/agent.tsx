@@ -101,7 +101,7 @@ export function Agent({ desk, project, busy, run }: { desk: Desk; project: e.Pro
   }
 
   const captions = project.texts.find((t) => t.role === "caption");
-  const ideas = !project.clips.length ? [] : [
+  const empty = !project.clips.length, ideas = empty ? ["Give it a Hindi voice, a title and captions", "Take out the pauses and mistakes", "Add captions in Urdu"] : [
     ...!captions ? ["Add captions in the language I speak"] : [`Translate the captions into ${project.latin ? "Maithili" : captions.language === "te-IN" ? "Hindi" : "Telugu"}`],
     "Take out the pauses and mistakes",
     project.look === "plain" ? "Make it a punchy reel with a title" : "Make it calmer",
@@ -123,11 +123,11 @@ export function Agent({ desk, project, busy, run }: { desk: Desk; project: e.Pro
           ))}
         </ol>
       </div>
-      {!busy && ideas.length > 0 && !turns.length && <ul className="ed-ideas" aria-label="Ideas">{ideas.map((idea) => <li key={idea}><button type="button" className="tool" onClick={() => ask(idea)}>{idea}</button></li>)}</ul>}
+      {!busy && ideas.length > 0 && !turns.length && <ul className="ed-ideas" aria-label="Ideas">{ideas.map((idea) => <li key={idea}><button type="button" className="tool" onClick={() => { if (empty) setText(idea); else ask(idea); }}>{idea}</button></li>)}</ul>}
       <form onSubmit={(event) => { event.preventDefault(); ask(text); }}>
         <textarea rows={2} maxLength={1000} value={text} aria-label="What should change?" placeholder={project.clips.length ? "Cut the part where I repeat myself" : "Add a video first, then ask here"} onChange={(event) => setText(event.target.value)}
           onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); ask(text); } }} />
-        <div className="ed-send"><Speak label="Speak" limit={60} onText={(said) => setText((now) => (now ? `${now} ${said}` : said).slice(0, 1000))} /><button type="submit" className="button" disabled={busy || !text.trim()}>Edit</button></div>
+        <div className="ed-send"><Speak label="Speak" limit={60} onText={(said) => setText((now) => (now ? `${now} ${said}` : said).slice(0, 1000))} /><button type="submit" className="button" disabled={busy || empty || !text.trim()}>Edit</button></div>
       </form>
     </div>
   );

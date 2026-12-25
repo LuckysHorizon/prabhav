@@ -117,6 +117,7 @@ export function Timeline({ project, library, zoom, picked, scroller, now, onSeek
           }}>
           {Array.from({ length: Math.floor((long + 60 / zoom) / step) + 1 }, (_, i) => <span key={i} style={{ left: i * step * zoom }}>{stamp(i * step)}</span>)}
         </div>
+        {!long && <p className="ed-lineup"><span>Clips, captions and voices line up here</span></p>}
         {rows.map((row, r) => (
           <ul key={`${row.kind}${r}`} className="ed-row" data-kind={row.kind} aria-label={row.name}>
             {row.items.map((item) => {

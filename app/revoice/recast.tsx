@@ -6,7 +6,7 @@ import { emotions, languages, type Emotion, type Language } from "../../lib/type
 import { voices } from "../../lib/voices.ts";
 import { shoot } from "../studio/film.ts";
 import { Icon } from "../studio/icons.tsx";
-import { LanguageOptions } from "../studio/languages.tsx";
+import { Pick, tongues } from "../pick.tsx";
 import { clock, quiet } from "../studio/record.ts";
 import { explain } from "../studio/stream.ts";
 import { clipsOf, openVideo, recast, soundOf, type Clip, type Source, type Under } from "./video.ts";
@@ -255,12 +255,8 @@ export function Recast() {
                 <textarea value={typed} maxLength={4000} disabled={busy} aria-labelledby="words-title" aria-describedby="words-help" placeholder="One sentence after another, in the order they&rsquo;re said" onChange={(e) => setTyped(e.target.value)} />
                 {!typed.trim() && (
                   <div className="setup">
-                    <label className="pick"><span>Spoken in</span>
-                      <select value={spokenIn} disabled={busy} onChange={(e) => setSpokenIn(e.target.value as Heard | "")}>
-                        <option value="">Find out for me</option>
-                        {heardCodes.map((code) => <option key={code} value={code}>{heardIn[code]}</option>)}
-                      </select>
-                    </label>
+                    <Pick<Heard | ""> label="Spoken in" value={spokenIn} disabled={busy} onChange={setSpokenIn}
+                      options={[{ value: "", name: "Find out for me" }, ...heardCodes.map((value) => ({ value, name: heardIn[value] }))]} />
                     <button type="button" className="button light" disabled={busy || !source} onClick={() => source && run("words", async (signal) => { await listen(source, signal); })}><Icon name="mic" />{stage === "listening" ? "Listening…" : "Listen now and show me"}</button>
                   </div>
                 )}
@@ -272,22 +268,11 @@ export function Recast() {
           <section aria-labelledby="voice-title" className="step">
             <h2 id="voice-title">The new voice</h2>
             <div className="setup">
-              <label className="pick"><span>Speaks</span><LanguageOptions value={language} disabled={busy} onChange={(code) => cast(code, speaker)} /></label>
-              <label className="pick"><span>Voice of</span>
-                <select value={speaker} disabled={busy} onChange={(e) => cast(language, e.target.value as "man" | "woman")}>
-                  <option value="man">A man</option><option value="woman">A woman</option>
-                </select>
-              </label>
-              <label className="pick"><span>Performed by</span>
-                <select value={voice} disabled={busy} onChange={(e) => { setVoice(e.target.value); setChanged(true); }}>
-                  {voices[language][speaker].map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}
-                </select>
-              </label>
-              <label className="pick"><span>Original sound</span>
-                <select value={under} disabled={busy} onChange={(e) => { setUnder(e.target.value as Under); setChanged(true); }}>
-                  <option value="between">Between the lines</option><option value="under">Quietly underneath</option><option value="off">Off</option>
-                </select>
-              </label>
+              <Pick label="Speaks" wide value={language} options={tongues} disabled={busy} onChange={(code) => cast(code, speaker)} />
+              <Pick label="Voice of" value={speaker} disabled={busy} onChange={(who) => cast(language, who)} options={[{ value: "man", name: "A man" }, { value: "woman", name: "A woman" }]} />
+              <Pick label="Performed by" value={voice} disabled={busy} onChange={(id) => { setVoice(id); setChanged(true); }} options={voices[language][speaker].map((v) => ({ value: v.id, name: v.name }))} />
+              <Pick<Under> label="Original sound" wide value={under} disabled={busy} onChange={(way) => { setUnder(way); setChanged(true); }}
+                options={[{ value: "between", name: "Between the lines" }, { value: "under", name: "Quietly underneath" }, { value: "off", name: "Off" }]} />
               <label className="tick"><input type="checkbox" checked={captioned} disabled={busy} onChange={(e) => { setCaptioned(e.target.checked); setChanged(true); }} /><span>Captions</span></label>
               <button type="button" className="button go" aria-disabled={busy || opening} onClick={() => work && video ? update() : make()}>{busy ? "Working…" : work && video ? "Update my video" : "Make my video"}</button>
             </div>
@@ -330,11 +315,7 @@ export function Recast() {
                       <div className="part">
                         <textarea rows={1} lang={languages[work.language].html} value={line.text} maxLength={300} disabled={busy} aria-label={`New line ${i + 1}`} onChange={(e) => edit(i, { text: e.target.value })} />
                         {work.said[i].text !== line.text && <p className="meaning">{work.said[i].text}</p>}
-                        <label className="pick"><span>Feeling</span>
-                          <select value={line.emotion} disabled={busy} aria-label={`Feeling of line ${i + 1}`} onChange={(e) => edit(i, { emotion: e.target.value as Emotion })}>
-                            {emotions.map((e) => <option key={e} value={e}>{feelings[e]}</option>)}
-                          </select>
-                        </label>
+                        <Pick label="Feeling" hint={`Feeling of line ${i + 1}`} value={line.emotion} disabled={busy} onChange={(emotion) => edit(i, { emotion })} options={emotions.map((value) => ({ value, name: feelings[value] }))} />
                         {placed && placed.speed >= fastest - 0.01 && <p className="tight">{placed.late > 0.3 ? i === work.lines.length - 1 ? "Too long for the end of the video, so the last picture stays a little longer. Make it shorter." : "Too long for its moment, so the next line starts late. Make it shorter." : "Said fast to fit. Make it shorter for a calmer pace."}</p>}
                       </div>
                     </li>

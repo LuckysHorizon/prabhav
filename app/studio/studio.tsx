@@ -5,7 +5,7 @@ import { moodIds, moods, placeIds, placeIn, places, placesIn, type Mood, type Pl
 import { languageCodes, languages, type Language, type Question, type Reading, type SceneInput, type Take, type TakesEvent } from "../../lib/types.ts";
 import { voices } from "../../lib/voices.ts";
 import { ActorVoice } from "./actor.tsx";
-import { LanguageOptions } from "./languages.tsx";
+import { Pick, tongues } from "../pick.tsx";
 import { setMine, useMine, type Mine } from "./mine.ts";
 import { forget, keep, list as listScenes, type Saved, type Version } from "./library.ts";
 import { Questions, type Answers } from "./questions.tsx";
@@ -221,36 +221,12 @@ export function Studio() {
         <p id="hint">Who is there, what just happened, and what should the audience feel? Mix languages freely.</p>
 
         <div className="setup">
-          <label className="pick">
-            <span>Lines in</span>
-            <LanguageOptions value={language} onChange={speakIn} />
-          </label>
-          <fieldset>
-            <legend>Spoken by</legend>
-            <div className="options">
-              {(["man", "woman"] as const).map((who) => (
-                <label key={who} className="option">
-                  <input type="radio" name="speaker" checked={speaker === who} onChange={() => setSpeaker(who)} />
-                  <span>{who === "man" ? "A man" : "A woman"}</span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
+          <Pick label="Lines in" wide value={language} options={tongues} onChange={speakIn} />
+          <Pick label="Spoken by" wide value={speaker} onChange={setSpeaker} options={[{ value: "man", name: "A man" }, { value: "woman", name: "A woman" }]} />
           {placesIn[language].length > 0 && (
-            <label className="pick">
-              <span>Speech</span>
-              <select value={place} onChange={(e) => setPlace(e.target.value as PlaceId)}>
-                <option value="everyday">Everyday {languages[language].name}</option>
-                {placesIn[language].map((id) => <option key={id} value={id}>{places[id].name}</option>)}
-              </select>
-            </label>
+            <Pick<PlaceId> label="Speech" wide value={place} onChange={setPlace} options={[{ value: "everyday", name: `Everyday ${languages[language].name}` }, ...placesIn[language].map((value) => ({ value, name: places[value].name }))]} />
           )}
-          <label className="pick">
-            <span>Kind of film</span>
-            <select value={mood} onChange={(e) => setMood(e.target.value as Mood)}>
-              {moodIds.map((id) => <option key={id} value={id}>{moods[id].name}</option>)}
-            </select>
-          </label>
+          <Pick label="Kind of film" value={mood} onChange={setMood} options={moodIds.map((value) => ({ value, name: moods[value].name }))} />
         </div>
 
         <div className="frame">

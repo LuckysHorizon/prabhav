@@ -8,8 +8,6 @@
 .step h2 + .aside { margin-top: 0.4rem; }
 .step .controls { margin-top: 1.1rem; }
 .step .message { margin-top: 0.9rem; }
-.studio :is(.button, .tool):disabled, .studio :is(select, input, textarea):disabled { opacity: 0.6; cursor: default; }
-.bar a[aria-current] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.4em; }
 
 .clips { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 1.25rem 1.5rem; margin-top: 1.4rem; }
 .clips li { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: 0.9rem; align-items: start; }
@@ -20,11 +18,17 @@
 .clips input::placeholder, .own input::placeholder { color: #666a83; opacity: 1; }
 
 /* Templates are drawn as their real rhythm */
-.templates { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 0.6rem; margin-top: 1.2rem; }
+.templates { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0.6rem; margin-top: 1.2rem; }
+.templates label { grid-column: span 4; }
+.templates label:nth-of-type(-n + 4) { grid-column: span 3; }
+@media (max-width: 62rem) { .templates label:nth-of-type(n) { grid-column: span 6; } .templates label:last-of-type { grid-column: 1 / -1; } }
+@media (max-width: 34rem) { .templates label:nth-of-type(n) { grid-column: 1 / -1; } }
 .templates label { position: relative; display: grid; cursor: pointer; }
 .templates input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .template { display: grid; align-content: start; gap: 0.15rem; padding: 1rem 1.1rem 1.15rem; border: 1px solid var(--line); border-radius: 18px; transition: background-color 160ms, border-color 160ms; }
-.template strong { font-weight: 600; }
+.template { grid-template-rows: auto 1fr auto; }
+.template strong { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 0.75rem; font-weight: 600; }
+.template small { font-size: 0.9375rem; font-weight: 400; color: var(--slate); }
 .template > span:not(.rhythm) { font-size: 1rem; line-height: 1.4; color: var(--slate); overflow-wrap: anywhere; }
 .templates label:hover .template { background: var(--mist); }
 .templates input:checked + .template { background: var(--tint); border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
