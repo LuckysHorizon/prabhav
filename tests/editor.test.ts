@@ -1,0 +1,108 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import * as e from "../lib/editor.ts";
+
+const clip = (id: string, from: number, to: number, more: Partial<e.Clip> = {}): e.Clip => ({ ...e.newClip("m", 10, false), id, from, to, ...more });
+const text = (id: string, start: number, length: number, words: e.Text["words"] = []): e.Text => ({ id, text: words.map((w) => w.text).join(" ") || id, role: "title", language: "en-IN", start, length, words, place: e.still, keys: [] });
+const sound = (id: string, role: "voice" | "music", start: number, to: number): e.Sound => ({ id, media: "v", role, start, from: 0, to, volume: 1, speed: 1, ai: false, before: 0, after: 0 });
+const base = (): e.Project => ({ ...e.empty(), clips: [clip("a", 0, 4), clip("b", 0, 4), clip("c", 2, 4)], texts: [text("t", 5, 1)], sounds: [sound("v", "voice", 6, 1), sound("m", "music", 0, 10)] });
+const near = (a: number, b: number) => assert.ok(Math.abs(a - b) < 0.01, `${a} is not ${b}`);
+
+test("clips touch, and everything on top follows the clip it belongs to", () => {
+  const p = base();
+  near(e.mainLength(p), 10);
+  const moved = e.reorder(p, "b", 0);
+  assert.deepEqual(moved.clips.map((c) => c.id), ["b", "a", "c"]);
+  near(moved.texts[0].start, 1); near(moved.sounds[0].start, 2); near(moved.sounds[1].start, 0);
+  const fast = e.change(p, "a", { speed: 2 });
+  near(fast.texts[0].start, 3); near(e.duration(fast), 8);
+  const added = e.insert(p, clip("n", 0, 3), 1);
+  near(added.texts[0].start, 8);
+});
+
+test("cutting time out closes the gap for all but music", () => {
+  const p = e.cutOut(base(), 1, 3);
+  near(e.mainLength(p), 8);
+  assert.equal(p.clips.length, 4);
+  near(p.clips[0].to, 1); near(p.clips[1].from, 3);
+  near(p.texts[0].start, 3); near(p.sounds.find((s) => s.id === "m")!.start, 0);
+  assert.equal(new Set(p.clips.map((c) => c.id)).size, 4);
+  const across = e.cutOut(base(), 3, 5.5);
+  near(e.mainLength(across), 7.5); near(across.texts[0].start, 3); near(across.texts[0].length, 0.5);
+  const many = e.cutMany(base(), [{ from: 0, to: 1 }, { from: 8, to: 9 }]);
+  near(e.mainLength(many), 8);
+});
+
+test("captions keep their words in time through a cut", () => {
+  const p = { ...base(), texts: [text("t", 1, 3, [{ text: "one", start: 0, end: 0.9 }, { text: "um", start: 1, end: 1.4 }, { text: "two", start: 2, end: 3 }])] };
+  const [t] = e.cutOut(p, 1.95, 2.95).texts;
+  assert.equal(t.text, "one two");
+  near(t.length, 2); near(t.words[1].start, 1); near(t.words[1].end, 2);
+});
+
+test("splitting changes nothing you can see, and never makes a sliver", () => {
+  const p = e.split(base(), 1.5);
+  assert.equal(p.clips.length, 4);
+  near(e.duration(p), 10); near(p.clips[1].from, 1.5);
+  assert.equal(e.split(base(), 4.02).clips.length, 3);
+  assert.equal(e.split(base(), 5.5, "t").texts.length, 2);
+  assert.equal(e.split(base(), 6.5, "v").sounds.length, 3);
+});
+
+test("trimming stays inside the file and pulls the rest along", () => {
+  const p = e.trim(base(), "a", "end", 3);
+  near(e.mainLength(p), 9); near(p.texts[0].start, 4);
+  near(e.trim(base(), "a", "end", 99, 5).clips[0].to, 5);
+  near(e.trim(base(), "a", "start", 1).clips[0].from, 1);
+  near(e.trim(base(), "a", "start", 9).clips[0].from, 3.9);
+  const t = e.trim(base(), "t", "start", 5.5).texts[0];
+  near(t.start, 5.5); near(t.length, 0.5);
+});
+
+test("removing a clip takes its text with it, and removing text leaves the rest", () => {
+  const p = e.remove(base(), "b");
+  assert.equal(p.texts.length, 0); near(e.mainLength(p), 6);
+  assert.equal(e.remove(base(), "t").clips.length, 3);
+  assert.equal(e.remove(base(), "nothing").clips.length, 3);
+});
+
+test("keyframes move smoothly, and a change later on becomes a keyframe", () => {
+  let c = clip("a", 0, 4);
+  c = e.put(c, { x: 0 }, 0, true);
+  c = e.put(c, { x: 1, scale: 2 }, 2);
+  assert.equal(c.keys.length, 2);
+  near(e.placeAt(c, 1).x, 0.5); near(e.placeAt(c, 1).scale, 1.5); near(e.placeAt(c, 9).x, 1);
+  assert.equal(e.put(c, { fade: 5 }, 2).keys[1].fade, 1);
+  const p = e.split({ ...e.empty(), clips: [c] }, 1);
+  near(e.placeAt(p.clips[0], 0.99).x, 0.5); near(e.placeAt(p.clips[1], 0).x, 0.5); near(e.placeAt(p.clips[1], 1).x, 1);
+});
+
+test("heard words follow cuts, order and speed", () => {
+  const heard = { m: [{ text: "hello", start: 1, end: 1.5 }, { text: "there", start: 3, end: 3.5 }] };
+  const p = { ...e.empty(), clips: [clip("b", 2, 4), clip("a", 0, 2, { speed: 2 })] };
+  const words = e.heardOn(p, heard);
+  assert.deepEqual(words.map((w) => w.text), ["there", "hello"]);
+  near(words[0].start, 1); near(words[1].start, 2.5); near(words[1].end, 2.75);
+});
+
+test("footage where nobody speaks isn't a pause", () => {
+  const p = { ...e.empty(), clips: [clip("a", 0, 6), clip("b", 0, 5, { media: "quiet" })] };
+  const next = e.tighten(p, { m: [{ text: "Hi.", start: 0.1, end: 0.6 }, { text: "Bye.", start: 4, end: 4.5 }], quiet: [] });
+  near(e.lengthOf(next.clips.at(-1)!), 5);
+  assert.equal(next.clips.at(-1)!.id, "b");
+  assert.ok(e.mainLength(next) < 7);
+  // No sliver of the old clip is left before the footage.
+  assert.ok(next.clips.every((c) => e.lengthOf(c) > 0.4));
+});
+
+test("pauses leave a breath, and captions end where the voice does", () => {
+  const words = [{ text: "One", start: 1, end: 1.3 }, { text: "two.", start: 1.35, end: 1.6 }, { text: "Three", start: 3, end: 3.4 }];
+  const gaps = e.pauses(words, 6);
+  assert.equal(gaps.length, 3);
+  near(gaps[0].to, 0.88); near(gaps[1].from, 1.72); near(gaps[1].to, 2.88); near(gaps[2].to, 6);
+  assert.equal(e.pauses(words.slice(0, 2).map((w) => ({ ...w, start: w.start - 1, end: w.end - 1 })), 0.7).length, 0);
+  const rows = e.captionsFrom(words, "en-IN");
+  assert.deepEqual(rows.map((r) => r.text), ["One two.", "Three"]);
+  near(rows[0].length, 0.95);
+  assert.equal(e.setCaptions(base(), rows).texts.length, 3);
+});

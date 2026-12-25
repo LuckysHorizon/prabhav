@@ -201,6 +201,12 @@ mark {
 .mine-next { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; }
 .mine-next a.button { text-decoration: none; }
 
+.edits .button { margin-top: 1.25rem; }
+.edits ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(0.75rem, 3vw, 2.5rem); margin-top: clamp(2rem, 5vw, 3.5rem); }
+.edits img { display: block; width: 100%; height: auto; border-radius: clamp(14px, 2.4vw, 28px); }
+.edits li:nth-child(2) { margin-top: clamp(1.5rem, 6vw, 5rem); }
+.edits li p { margin-top: 0.9rem; text-wrap: pretty; }
+.edits li strong { display: block; font-size: 1.3rem; font-weight: 600; }
 .recast { display: grid; gap: 2.5rem clamp(3rem, 8vw, 8rem); align-items: center; }
 .recast video { display: block; width: min(100%, 22rem); margin-inline: auto; aspect-ratio: 9 / 16; border-radius: 28px; background: var(--ink); }
 .hear-in { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 1.75rem 0 1.5rem; }
@@ -234,6 +240,9 @@ footer p { max-width: 82rem; margin-inline: auto; }
   .bar .extra { display: none; }
   .bar { gap: 0.75rem; }
   .bar nav { gap: clamp(0.75rem, 4vw, 1.25rem); }
+  .edits ul { display: flex; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); }
+  .edits li { flex: 0 0 68%; scroll-snap-align: start; }
+  .edits li:nth-child(2) { margin-top: 0; }
   .lines { font-size: clamp(1.25rem, 7.3vw, 2.9rem); }
   .performance .meaning { min-height: 3.1em; font-size: 1.125rem; }
   .tongues button { padding: 0 0.6rem; }

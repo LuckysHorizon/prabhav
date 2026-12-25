@@ -1,0 +1,305 @@
+import { languages, type Language } from "./types.ts";
+import type { Word } from "./revoice.ts";
+
+/** The editor's project and every change that can be made to it. Nothing here touches the screen, so it can all be tested. */
+export const looks = ["plain", "poster", "signal", "kolam"] as const;
+export const shapes = ["tall", "square", "wide"] as const;
+export const motions = ["none", "push", "pull", "drift", "punch", "shake"] as const;
+export const joins = ["cut", "look", "fade", "dip", "slide", "zoom", "line", "dots", "slam"] as const;
+export const grades = ["none", "warm", "cool", "mono", "dusk", "bold"] as const;
+export type Look = (typeof looks)[number];
+export type Shape = (typeof shapes)[number];
+export type Motion = (typeof motions)[number];
+export type Join = (typeof joins)[number];
+export type Grade = (typeof grades)[number];
+
+export const sizes: Record<Shape, [number, number]> = { tall: [1080, 1920], square: [1080, 1080], wide: [1920, 1080] };
+
+/** Where something is: x and y as a share of the frame from its usual place, then size, turn in degrees, and how solid it is. */
+export type Place = { x: number; y: number; scale: number; turn: number; fade: number };
+/** A keyframe. `at` is seconds from the start of the item. */
+export type Key = Place & { at: number };
+export const still: Place = { x: 0, y: 0, scale: 1, turn: 0, fade: 1 };
+
+type Item = { id: string; place: Place; keys: Key[] };
+/** `from` and `to` are seconds inside the file. A picture has no time of its own, so there they are just a length. */
+export type Clip = Item & { media: string; from: number; to: number; speed: number; volume: number; motion: Motion; join: Join; grade: Grade; whole: boolean };
+export type Layer = Clip & { start: number };
+export type Text = Item & { text: string; language: Language; role: "title" | "caption"; look?: Look; start: number; length: number; words: Word[] };
+export type Sound = { id: string; media: string; role: "voice" | "music"; start: number; from: number; to: number; volume: number; speed: number; ai: boolean; said?: string; before: number; after: number };
+export type Project = { name: string; shape: Shape; look: Look; clips: Clip[]; layers: Layer[]; texts: Text[]; sounds: Sound[] };
+
+export const empty = (): Project => ({ name: "Untitled", shape: "tall", look: "plain", clips: [], layers: [], texts: [], sounds: [] });
+let count = 0;
+export const newId = (kind: string) => `${kind}${Date.now().toString(36).slice(-4)}${(count++).toString(36)}`;
+
+export const lengthOf = (c: { from: number; to: number; speed: number }) => (c.to - c.from) / c.speed;
+export const shortest = 0.1;
+export const round = (n: number) => Math.round(n * 1000) / 1000;
+
+/** Clips on the main track always touch, so each one starts where the last one ends. */
+export function starts(clips: Clip[]): number[] {
+  let at = 0;
+  return clips.map((c) => { const from = at; at += lengthOf(c); return from; });
+}
+export const mainLength = (p: Project) => p.clips.reduce((sum, c) => sum + lengthOf(c), 0);
+export function duration(p: Project): number {
+  const rest = [...p.texts.map((t) => t.start + t.length), ...p.layers.map((l) => l.start + lengthOf(l)), ...p.sounds.filter((s) => s.role === "voice" || !p.clips.length).map((s) => s.start + lengthOf(s))];
+  return Math.max(mainLength(p), 0, ...rest);
+}
+export function clipAt(p: Project, at: number): number {
+  const all = starts(p.clips);
+  return Math.max(0, all.findLastIndex((s) => s <= at + 0.0005));
+}
+
+export function find(p: Project, id: string) {
+  const n = p.clips.findIndex((c) => c.id === id);
+  if (n >= 0) return { kind: "clip" as const, item: p.clips[n], start: starts(p.clips)[n], length: lengthOf(p.clips[n]) };
+  const layer = p.layers.find((l) => l.id === id);
+  if (layer) return { kind: "layer" as const, item: layer, start: layer.start, length: lengthOf(layer) };
+  const text = p.texts.find((t) => t.id === id);
+  if (text) return { kind: "text" as const, item: text, start: text.start, length: text.length };
+  const sound = p.sounds.find((s) => s.id === id);
+  if (sound) return { kind: "sound" as const, item: sound, start: sound.start, length: lengthOf(sound) };
+  return null;
+}
+
+const smooth = (x: number) => x * x * (3 - 2 * x);
+/** Where an item is at a moment, moving smoothly from one keyframe to the next. */
+export function placeAt({ place, keys }: Pick<Item, "place" | "keys">, at: number): Place {
+  if (!keys.length) return place;
+  const next = keys.findIndex((k) => k.at > at);
+  if (next === 0) return keys[0];
+  if (next < 0) return keys[keys.length - 1];
+  const a = keys[next - 1], b = keys[next], t = smooth((at - a.at) / Math.max(0.001, b.at - a.at));
+  const mix = (name: keyof Place) => a[name] + (b[name] - a[name]) * t;
+  return { x: mix("x"), y: mix("y"), scale: mix("scale"), turn: mix("turn"), fade: mix("fade") };
+}
+
+const limits: Record<keyof Place, [number, number]> = { x: [-1.5, 1.5], y: [-1.5, 1.5], scale: [0.05, 6], turn: [-360, 360], fade: [0, 1] };
+const clampPlace = (p: Place): Place => Object.fromEntries((Object.keys(limits) as (keyof Place)[]).map((k) => [k, Math.min(limits[k][1], Math.max(limits[k][0], Number.isFinite(p[k]) ? p[k] : still[k]))])) as Place;
+
+/** Moves an item. Once it has keyframes, a change belongs to this moment, like in any animation tool. */
+export function put<T extends Item>(item: T, change: Partial<Place>, at: number, key = false): T {
+  if (!item.keys.length && !key) return { ...item, place: clampPlace({ ...item.place, ...change }) };
+  const now = clampPlace({ ...placeAt(item, at), ...change }), moment = round(Math.max(0, at));
+  return { ...item, keys: [...item.keys.filter((k) => Math.abs(k.at - moment) > 0.04), { ...now, at: moment }].sort((a, b) => a.at - b.at) };
+}
+
+/** Text, layers and voices belong to the picture under them, so they follow it when clips move, shrink or speed up. Music stays put. */
+function carry(before: Project, clips: Clip[]): Project {
+  const was = starts(before.clips), is = starts(clips), end = mainLength(before), added = clips.reduce((s, c) => s + lengthOf(c), 0) - end;
+  const follow = (at: number) => {
+    if (!before.clips.length) return at;
+    if (at >= end) return Math.max(0, at + added);
+    const n = clipAt(before, at), old = before.clips[n], m = clips.findIndex((c) => c.id === old.id);
+    if (m < 0) return at;
+    const inside = old.from + (at - was[n]) * old.speed;
+    return is[m] + (Math.min(clips[m].to, Math.max(clips[m].from, inside)) - clips[m].from) / clips[m].speed;
+  };
+  const shift = <T extends { start: number }>(x: T): T => ({ ...x, start: round(follow(x.start)) });
+  return { ...before, clips, layers: before.layers.map(shift), texts: before.texts.map(shift), sounds: before.sounds.map((s) => s.role === "music" ? s : shift(s)) };
+}
+
+/** A part of a clip, with its keyframes moved along. `a` and `b` are seconds from its start on the timeline. */
+function slice<T extends Clip | Layer>(c: T, a: number, b: number): T {
+  const keys = c.keys.length ? [{ ...placeAt(c, a), at: 0 }, ...c.keys.filter((k) => k.at > a + 0.04 && k.at < b).map((k) => ({ ...k, at: round(k.at - a) })), ...c.keys.some((k) => k.at >= b) ? [{ ...placeAt(c, b), at: round(b - a) }] : []] : [];
+  return { ...c, from: round(c.from + a * c.speed), to: round(c.from + b * c.speed), keys };
+}
+
+/** The words said in one part of a voice, so captions still fit after it is cut. */
+const saidIn = (s: Sound, a: number, b: number) => s.said === undefined ? {} : { said: evenly(s.said, lengthOf(s)).filter((w) => (w.start + w.end) / 2 >= a && (w.start + w.end) / 2 < b).map((w) => w.text).join(" ") };
+
+/** Takes a stretch of time out of everything except music, and closes the gap. */
+export function cutOut(p: Project, a: number, b: number): Project {
+  a = Math.max(0, a); b = Math.min(b, duration(p));
+  if (b - a < 0.02) return p;
+  const map = (t: number) => t <= a ? t : t >= b ? t - (b - a) : a;
+  const clips: Clip[] = [];
+  starts(p.clips).forEach((from, n) => {
+    const c = p.clips[n], long = lengthOf(c), left = a - from, right = b - from;
+    if (right <= 0 || left >= long) { clips.push(c); return; }
+    if (left >= shortest) clips.push(slice(c, 0, left));
+    if (long - right >= shortest) clips.push({ ...slice(c, right, long), ...left >= shortest ? { id: newId("c"), join: "cut" as const } : {} });
+  });
+  const pieces = <T extends { id: string; start: number }>(x: T, long: number, part: (from: number, to: number) => T): T[] => {
+    const left = a - x.start, right = b - x.start;
+    if (right <= 0 || left >= long) return [{ ...x, start: round(map(x.start)) }];
+    const out: T[] = [];
+    if (left >= shortest) out.push(part(0, left));
+    if (long - right >= shortest) out.push({ ...part(right, long), start: round(a), ...left >= shortest ? { id: newId("x") } : {} });
+    return out;
+  };
+  return {
+    ...p, clips,
+    layers: p.layers.flatMap((l) => pieces(l, lengthOf(l), (from, to) => slice(l, from, to))),
+    sounds: p.sounds.flatMap((s) => s.role === "music" ? [s] : pieces(s, lengthOf(s), (from, to) => ({ ...s, ...saidIn(s, from, to), from: round(s.from + from * s.speed), to: round(s.from + to * s.speed) }))),
+    texts: p.texts.flatMap((t) => {
+      const start = map(t.start), end = map(t.start + t.length);
+      if (end - start < shortest) return [];
+      const shift = (w: number) => round(map(t.start + w) - start);
+      const words = t.words.map((w) => ({ ...w, start: shift(w.start), end: shift(w.end) })).filter((w) => w.end - w.start > 0.02);
+      return [{ ...t, start: round(start), length: round(end - start), words, ...t.words.length && words.length < t.words.length && words.length ? { text: words.map((w) => w.text).join(" ") } : {} }];
+    }),
+  };
+}
+
+/** Cuts many stretches, given in the time before any of them was cut. */
+export const cutMany = (p: Project, ranges: { from: number; to: number }[]) =>
+  [...ranges].sort((a, b) => b.from - a.from).reduce((now, r) => cutOut(now, r.from, r.to), p);
+
+/** Cuts one item in two. Without an id, the clip on the main track. */
+export function split(p: Project, at: number, id?: string): Project {
+  const hit = id ? find(p, id) : p.clips.length ? find(p, p.clips[clipAt(p, at)].id) : null;
+  if (!hit) return p;
+  const inside = at - hit.start;
+  if (inside < shortest || hit.length - inside < shortest) return p;
+  if (hit.kind === "clip") return { ...p, clips: p.clips.flatMap((c) => c.id !== hit.item.id ? [c] : [slice(c, 0, inside), { ...slice(c, inside, hit.length), id: newId("c"), join: "cut" as const }]) };
+  if (hit.kind === "layer") return { ...p, layers: p.layers.flatMap((c) => c.id !== hit.item.id ? [c] : [slice(c, 0, inside), { ...slice(c, inside, hit.length), id: newId("l"), start: round(at) }]) };
+  if (hit.kind === "sound") return { ...p, sounds: p.sounds.flatMap((s) => { if (s.id !== hit.item.id) return [s]; const mid = round(s.from + inside * s.speed); return [{ ...s, ...saidIn(s, 0, inside), to: mid }, { ...s, ...saidIn(s, inside, hit.length), id: newId("s"), from: mid, start: round(at) }]; }) };
+  return {
+    ...p, texts: p.texts.flatMap((t) => {
+      if (t.id !== hit.item.id) return [t];
+      if (!t.words.length) return [{ ...t, length: round(inside) }, { ...t, id: newId("t"), start: round(at), length: round(t.length - inside), keys: [] }];
+      const first = t.words.filter((w) => w.start < inside), second = t.words.filter((w) => w.start >= inside);
+      if (!first.length || !second.length) return [t];
+      const say = (w: Word[]) => w.map((x) => x.text).join(" ");
+      return [{ ...t, text: say(first), words: first, length: round(inside) }, { ...t, id: newId("t"), text: say(second), start: round(at), length: round(t.length - inside), keys: [], words: second.map((w) => ({ ...w, start: round(w.start - inside), end: round(w.end - inside) })) }];
+    }),
+  };
+}
+
+export function remove(p: Project, id: string): Project {
+  const hit = find(p, id);
+  if (!hit) return p;
+  if (hit.kind === "clip") {
+    if (p.clips.length > 1) return cutOut(p, hit.start, hit.start + hit.length);
+    return { ...p, clips: [] };
+  }
+  return { ...p, layers: p.layers.filter((x) => x.id !== id), texts: p.texts.filter((x) => x.id !== id), sounds: p.sounds.filter((x) => x.id !== id) };
+}
+
+/** Puts a clip somewhere else in the order. */
+export function reorder(p: Project, id: string, to: number): Project {
+  const clip = p.clips.find((c) => c.id === id);
+  if (!clip) return p;
+  const rest = p.clips.filter((c) => c.id !== id);
+  return carry(p, [...rest.slice(0, to), clip, ...rest.slice(Math.max(0, to))]);
+}
+
+export function insert(p: Project, clip: Clip, at = p.clips.length): Project {
+  if (!p.clips.length) return { ...p, clips: [clip] };
+  return carry(p, [...p.clips.slice(0, at), clip, ...p.clips.slice(at)]);
+}
+
+/** Moves the start or end of an item to a moment on the timeline. `room` is how long its file is. */
+export function trim(p: Project, id: string, side: "start" | "end", at: number, room = Infinity): Project {
+  const hit = find(p, id);
+  if (!hit) return p;
+  const end = hit.start + hit.length;
+  if (hit.kind === "text") {
+    const start = side === "start" ? Math.min(Math.max(0, at), end - shortest) : hit.start, stop = side === "end" ? Math.max(at, hit.start + shortest) : end;
+    return { ...p, texts: p.texts.map((t) => t.id === id ? { ...t, start: round(start), length: round(stop - start), words: t.words.map((w) => ({ ...w, start: round(w.start + hit.start - start), end: round(w.end + hit.start - start) })) } : t) };
+  }
+  const c = hit.item;
+  const from = side === "start" ? Math.min(c.to - shortest * c.speed, Math.max(0, c.from + (at - hit.start) * c.speed)) : c.from;
+  const to = side === "end" ? Math.max(c.from + shortest * c.speed, Math.min(room, c.from + (at - hit.start) * c.speed)) : c.to;
+  const next = { from: round(from), to: round(to) };
+  if (hit.kind === "clip") return carry(p, p.clips.map((x) => x.id === id ? { ...x, ...next } : x));
+  const start = round(Math.max(0, hit.start + (from - c.from) / c.speed));
+  if (hit.kind === "layer") return { ...p, layers: p.layers.map((x) => x.id === id ? { ...x, ...next, start } : x) };
+  return { ...p, sounds: p.sounds.map((x) => x.id === id ? { ...x, ...next, start } : x) };
+}
+
+/** Changes anything about an item. A new speed keeps the same pictures, so what follows moves up or back. */
+export function change(p: Project, id: string, next: Record<string, unknown>): Project {
+  const apply = <T extends { id: string }>(x: T): T => x.id === id ? { ...x, ...next } : x;
+  if (p.clips.some((c) => c.id === id)) return "speed" in next ? carry(p, p.clips.map(apply)) : { ...p, clips: p.clips.map(apply) };
+  if ("text" in next) {
+    // New words have no times yet, so they share the old line's time.
+    return { ...p, texts: p.texts.map((t) => t.id === id ? { ...t, ...next, words: t.words.length ? evenly(String(next.text), t.length) : [] } : t) };
+  }
+  return { ...p, layers: p.layers.map(apply), texts: p.texts.map(apply), sounds: p.sounds.map(apply) };
+}
+
+export function place(p: Project, id: string, next: Partial<Place>, at: number, key = false): Project {
+  const hit = find(p, id);
+  if (!hit || hit.kind === "sound") return p;
+  const apply = <T extends Item>(x: T): T => x.id === id ? put(x, next, at - hit.start, key) : x;
+  return { ...p, clips: p.clips.map(apply), layers: p.layers.map(apply), texts: p.texts.map(apply) };
+}
+
+/** Shares a stretch of time between words by their length. */
+export function evenly(text: string, seconds: number): Word[] {
+  const words = text.split(/\s+/).filter(Boolean), all = words.reduce((s, w) => s + w.length + 1, 0);
+  let at = 0;
+  return words.map((w) => { const start = at; at += ((w.length + 1) / all) * seconds; return { text: w, start: round(start), end: round(at) }; });
+}
+
+/** Words heard in the files, placed on the timeline. Cuts, order and speed are already taken into account. */
+export function heardOn(p: Project, heard: Record<string, Word[]>): (Word & { clip: string })[] {
+  return starts(p.clips).flatMap((start, n) => {
+    const c = p.clips[n];
+    return (heard[c.media] ?? []).filter((w) => (w.start + w.end) / 2 >= c.from && (w.start + w.end) / 2 < c.to)
+      .map((w) => ({ clip: c.id, text: w.text, start: round(start + (Math.max(c.from, w.start) - c.from) / c.speed), end: round(start + (Math.min(c.to, w.end) - c.from) / c.speed) }));
+  });
+}
+
+/** Every word that can be heard: the video's own, except where a new voice replaces it, and the voices added on top. */
+export function speech(p: Project, heard: Record<string, Word[]>): Word[] {
+  const voices = p.sounds.filter((s) => s.role === "voice" && s.volume > 0), hush = voices.filter((s) => s.before || s.after);
+  const off = new Set(p.clips.filter((c) => c.volume === 0).map((c) => c.id));
+  const own = heardOn(p, heard).filter((w) => !off.has(w.clip) && !hush.some((s) => (w.start + w.end) / 2 > s.start - s.before && (w.start + w.end) / 2 < s.start + lengthOf(s) + s.after));
+  const added = voices.flatMap((s) => evenly(s.said ?? "", lengthOf(s)).map((w) => ({ text: w.text, start: round(w.start + s.start), end: round(w.end + s.start) })));
+  return [...own.map(({ text, start, end }) => ({ text, start, end })), ...added].sort((a, b) => a.start - b.start);
+}
+
+/** The silences between words, with a breath left on each side. */
+export function pauses(words: Word[], seconds: number, longest = 0.5, breath = 0.12): { from: number; to: number }[] {
+  if (!words.length) return [];
+  const out: { from: number; to: number }[] = [];
+  let last = 0, sound = false;
+  for (const w of [...words, { text: "", start: seconds, end: seconds }]) {
+    // Footage and recordings, written as "…", begin and end exactly where they do.
+    if (w.start - last > longest) out.push({ from: last ? last + (sound ? 0 : breath) : 0, to: w.text ? w.start - (w.text === "…" ? 0 : breath) : seconds });
+    if (w.end > last) { last = w.end; sound = w.text === "…"; }
+  }
+  // The last word keeps a little more air, so the video doesn't stop on it.
+  const end = out.at(-1);
+  if (end && end.to === seconds) { end.from = Math.min(seconds, end.from + 0.3); if (seconds - end.from < 0.2) out.pop(); }
+  return out.filter((r) => r.to - r.from > 0.05);
+}
+
+/** Takes out the long silences around speech. A clip where nobody ever speaks is footage, not a pause, so it stays. */
+export function tighten(p: Project, heard: Record<string, Word[]>): Project {
+  const spans = [...p.sounds.filter((s) => s.role === "voice" && !s.said).map((s) => ({ start: s.start, length: lengthOf(s) })), ...starts(p.clips).flatMap((start, n) => heard[p.clips[n].media]?.length ? [] : [{ start, length: lengthOf(p.clips[n]) }])];
+  const words = [...speech(p, heard), ...spans.map((s) => ({ text: "…", start: s.start, end: s.start + s.length }))].sort((a, b) => a.start - b.start);
+  return cutMany(p, pauses(words, mainLength(p)));
+}
+
+const sentenceEnd = /[.!?।॥۔؟]["'”’]?$/u;
+/** Turns timed words into short captions that end where the voice pauses. */
+export function captionsFrom(words: Word[], language: Language, room = 22): Text[] {
+  const rows: Word[][] = [];
+  words.forEach((w, i) => {
+    const row = rows.at(-1), before = words[i - 1];
+    const long = row ? row.reduce((s, x) => s + [...x.text].length + 1, 0) : Infinity;
+    if (!row || long + [...w.text].length > room || w.start - before.end > 0.45 || sentenceEnd.test(before.text) || (long > room * 0.6 && /[,;:،]$/u.test(before.text))) rows.push([w]);
+    else row.push(w);
+  });
+  return rows.map((row, i) => {
+    const start = row[0].start, next = rows[i + 1]?.[0].start ?? Infinity, end = Math.min(next, row.at(-1)!.end + 0.35);
+    return {
+      id: newId("t"), role: "caption", language, text: row.map((w) => w.text).join(" "), start: round(start), length: round(Math.max(shortest, end - start)),
+      words: row.map((w) => ({ text: w.text, start: round(w.start - start), end: round(w.end - start) })), place: still, keys: [],
+    };
+  });
+}
+export const setCaptions = (p: Project, texts: Text[]): Project => ({ ...p, texts: [...p.texts.filter((t) => t.role !== "caption"), ...texts] });
+
+export const scriptOf = (text: string, normal: Language): Language => {
+  if (languages[normal].script.test(text)) return normal;
+  return (Object.keys(languages) as Language[]).find((l) => languages[l].script.test(text)) ?? normal;
+};
+export const newClip = (media: string, seconds: number, image: boolean): Clip =>
+  ({ id: newId("c"), media, from: 0, to: round(image ? 3 : seconds), speed: 1, volume: 1, motion: image ? "push" : "none", join: "cut", grade: "none", whole: false, place: still, keys: [] });

@@ -116,6 +116,7 @@ export default function Home() {
           <a className="extra" href="#voice">Your voice</a>
           <a href="#shorts">Shorts</a>
           <a href="#revoice">Re-voice</a>
+          <a href="#editor">Editor</a>
         </nav>
       </header>
 
@@ -238,6 +239,22 @@ export default function Home() {
         </section>
 
         <Revoiced open={open} />
+
+        <section className="edits" id="editor" aria-labelledby="edits-title">
+          <div className="intro">
+            <h2 id="edits-title">Edit by asking</h2>
+            <p>
+              &ldquo;Cut the pauses, voice it in Telugu, and make it punchy.&rdquo; Say it in any language, and the agent makes the
+              cuts, captions and voices on a real timeline. Change anything by hand, or undo all of it at once.
+            </p>
+            {open && <Link className="button" href="/editor">Open the editor</Link>}
+          </div>
+          <ul>
+            <li><img src="/samples/look-poster.jpg" width={720} height={1280} loading="lazy" alt="Poster look: one giant Hindi word across a picture of a kettle" /><p><strong>Poster</strong> One giant word at a time, standing behind whoever is speaking.</p></li>
+            <li><img src="/samples/look-signal.jpg" width={720} height={1280} loading="lazy" alt="Signal look: thin lines, and a Hindi caption with the word being said lit up" /><p><strong>Signal</strong> Thin lines, and words that light up as they&rsquo;re said.</p></li>
+            <li><img src="/samples/look-kolam.jpg" width={720} height={1280} loading="lazy" alt="Kolam look: a Telugu title inside a single line that loops around a grid of dots" /><p><strong>Kolam</strong> Dots and a single looping line, like the ones drawn at the door.</p></li>
+          </ul>
+        </section>
 
         <section className="access" aria-labelledby="access-title">
           <h2 id="access-title">You don&rsquo;t need a voice to direct one</h2>

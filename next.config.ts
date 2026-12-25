@@ -3,8 +3,8 @@ import type { NextConfig } from "next";
 const dev = process.env.NODE_ENV === "development";
 const policy = [
   "default-src 'self'",
-  // Next.js starts the page with inline scripts, so these must be allowed.
-  `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""}`,
+  // Next.js starts the page with inline scripts, so these must be allowed. The person cut-out in app/looks/person.ts is WebAssembly.
+  `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${dev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' blob: data:",
   "media-src 'self' blob:",
@@ -30,6 +30,6 @@ const config: NextConfig = {
       { key: "Permissions-Policy", value: "microphone=(self), camera=(), geolocation=(), payment=(), usb=()" },
       { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
     ],
-  }],
+  }, { source: "/vision/(.*)", headers: [{ key: "Cache-Control", value: "public, max-age=604800" }] }],
 };
 export default config;

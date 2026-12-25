@@ -194,6 +194,9 @@
   .change-row > span:first-child { flex-basis: 100%; }
 }
 
+/* Four studios don't fit beside the name on a phone. */
+@media (max-width: 27rem) { .studio > .bar { flex-wrap: wrap; row-gap: 0; } .studio main { padding-top: 8.5rem; } }
+
 /* Speech, film and place */
 .setup .pick { font-weight: 500; }
 .setup .pick select, .field input, .field textarea { font-weight: 400; }

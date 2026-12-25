@@ -34,7 +34,7 @@ export function Revoiced({ open }: { open: boolean }) {
         </p>
         <div className="hear-in" role="group" aria-label="Hear this video in">
           {versions.map((v) => (
-            <button key={v.file} type="button" lang={v.html} aria-pressed={on.file === v.file} aria-label={v.name} onClick={() => hear(v)}>{v.own}</button>
+            <button key={v.file} type="button" lang={v.html} aria-pressed={on.file === v.file} aria-label={`${v.own}, ${v.name}`} onClick={() => hear(v)}>{v.own}</button>
           ))}
         </div>
         <p>Your video never leaves your device. Only its sound and words go to Sarvam. All four voices here are AI.</p>

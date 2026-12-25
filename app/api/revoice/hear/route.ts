@@ -23,7 +23,7 @@ export async function POST(request: Request) {
     const lines = toLines(heard.words);
     note("hear", meter, { language: heard.language, lines: lines.length });
     if (!lines.length) return problem("We couldn't hear any words in this video. Type what it should say instead.", 422);
-    return Response.json({ language: heardCodes.find((code) => code === heard.language) ?? null, lines }, { headers: { "Cache-Control": "no-store" } });
+    return Response.json({ language: heardCodes.find((code) => code === heard.language) ?? null, lines, words: heard.words }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     return sorry(error, "That sound couldn't be used. Try again, or type the words instead.");
   } finally {

@@ -1,0 +1,69 @@
+import type { SelfieSegmentation } from "@mediapipe/selfie_segmentation";
+
+/** Finds people in a frame, on this device, so words can stand behind them. */
+type Finder = (frame: HTMLCanvasElement) => Promise<CanvasImageSource>;
+let loading: Promise<Finder | null> | undefined;
+export const loadPerson = () => loading ??= (async () => {
+  try {
+    const page = window as unknown as { SelfieSegmentation?: typeof SelfieSegmentation };
+    if (!page.SelfieSegmentation) await new Promise<void>((done, fail) => {
+      const script = Object.assign(document.createElement("script"), { src: "/vision/selfie_segmentation.js", onload: () => done(), onerror: () => fail(new Error("The script didn't load")) });
+      document.head.append(script);
+    });
+    const finder = new page.SelfieSegmentation!({ locateFile: (file) => `/vision/${file}` });
+    finder.setOptions({ modelSelection: 0, selfieMode: false });
+    let found: CanvasImageSource | null = null;
+    finder.onResults((r) => { found = r.segmentationMask; });
+    await finder.initialize();
+    return async (frame) => {
+      found = null;
+      await finder.send({ image: frame });
+      if (!found) throw new Error("No mask came back");
+      return found;
+    };
+  } catch (error) {
+    // Without it, the words stand in front instead.
+    console.warn("The person cut-out couldn't start", error);
+    return null;
+  }
+})();
+
+const canvas = (side: number) => Object.assign(document.createElement("canvas"), { width: side, height: side });
+let small: HTMLCanvasElement | undefined, count: HTMLCanvasElement | undefined, cut: HTMLCanvasElement | undefined;
+// It works on one frame at a time, and the preview and a finished video can both ask.
+let turn: Promise<unknown> = Promise.resolve();
+
+/** Only the people in this picture, or null when there are none. The canvas is reused for the next frame. */
+export function person(frame: HTMLCanvasElement): Promise<HTMLCanvasElement | null> {
+  const mine = turn.then(() => find(frame));
+  turn = mine.catch(() => {});
+  return mine;
+}
+async function find(frame: HTMLCanvasElement) {
+  const finder = await loadPerson();
+  if (!finder) return null;
+  small ??= canvas(256);
+  count ??= canvas(32);
+  cut ??= canvas(1);
+  small.getContext("2d")!.drawImage(frame, 0, 0, 256, 256);
+  let mask: CanvasImageSource;
+  try { mask = await finder(small); } catch (error) { console.warn("The person cut-out missed a frame", error); return null; }
+  const c = count.getContext("2d", { willReadFrequently: true })!;
+  c.globalCompositeOperation = "copy";
+  c.drawImage(mask, 0, 0, 32, 32);
+  const alpha = c.getImageData(0, 0, 32, 32).data;
+  let sum = 0;
+  for (let i = 3; i < alpha.length; i += 4) sum += alpha[i] / 255;
+  // Too little is a mistake, and too much would hide the words completely.
+  const share = sum / 1024;
+  if (share < 0.02 || share > 0.8) return null;
+  if (cut.width !== frame.width || cut.height !== frame.height) { cut.width = frame.width; cut.height = frame.height; }
+  const p = cut.getContext("2d")!;
+  p.globalCompositeOperation = "copy";
+  p.imageSmoothingQuality = "high";
+  p.drawImage(mask, 0, 0, frame.width, frame.height);
+  p.globalCompositeOperation = "source-in";
+  p.drawImage(frame, 0, 0);
+  p.globalCompositeOperation = "source-over";
+  return cut;
+}

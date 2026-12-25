@@ -32,7 +32,7 @@ It also uses:
 
 | Product | What it does here | API call | Code |
 |---|---|---|---|
-| **Token Factory** (DeepSeek V4.1 Flash) | Writes, edits and directs the lines, looks at stills to choose the shots of a Short, and carries a video's words to another language | `POST /v2/chat/completions` | [lib/writing.ts](lib/writing.ts), [lib/rework.ts](lib/rework.ts), [lib/short.ts](lib/short.ts), [lib/recast.ts](lib/recast.ts) |
+| **Token Factory** (DeepSeek V4.1 Flash) | Writes, edits and directs the lines, looks at stills to choose the shots of a Short, carries a video's words to another language, and turns an editing request into steps | `POST /v2/chat/completions` | [lib/writing.ts](lib/writing.ts), [lib/rework.ts](lib/rework.ts), [lib/short.ts](lib/short.ts), [lib/recast.ts](lib/recast.ts), [lib/agent.ts](lib/agent.ts) |
 | **Sarvam Prism** | Scores the drafts, so only the best are performed | `POST /v2/systemone` | [lib/writing.ts](lib/writing.ts) |
 | **Document AI** | Reads a script page from a photo or PDF | `POST /doc-ai/v1/job/parse` | [lib/scan.ts](lib/scan.ts) |
 | **Voice cloning** | Performs lines in your own voice, with recorded permission | `POST /voices/clone` | [lib/voice.ts](lib/voice.ts) |
@@ -130,6 +130,28 @@ You can change any line, its feeling or the voice, and update the video. Only wh
 
 It doesn't change lip movements yet, so it suits narration, demos and lessons better than close-ups of someone talking.
 
+## The editor: a timeline, and an agent that edits it
+
+<img src="docs/editor.jpg" alt="The video editor: a tea stall video with Telugu captions and voices on a timeline, and the agent's finished steps beside it" width="820">
+
+Add videos, photos and sound, and edit them on a timeline: cut, trim, split, reorder, change speed, layer pictures, and animate anything with keyframes. Or tell the agent what you want, by voice or text, in any language.
+
+**The agent works on the same timeline you do.** For "cut the pauses, voice it in Telugu and make it punchy":
+
+1. **Read.** It gets a short list of your clips, their times and the words said in them. It never sees the picture.
+2. **Plan.** It answers with steps from a fixed list of 15, such as cut, title, captions, voice or look. Each one is checked before it runs.
+3. **Edit.** Your browser makes the changes and ticks off each step. One press undoes all of them.
+
+If a request depends on what is said, it listens first. When a clip moves or gets shorter, its captions and voices move with it.
+
+**Three looks,** besides a simple one, are drawn by the same code in the preview and in the finished file:
+
+- **Poster** puts one giant word at a time behind the person speaking. Your browser finds the person itself.
+- **Signal** uses thin lines and one accent, and lights up each word as it is said.
+- **Kolam** draws one line that loops around a grid of dots, the way a sikku kolam is made, and opens each new shot through the dots.
+
+Your files stay in your browser, and so does your project, so you can close the page and carry on later. In our tests on a laptop, a request with five changes took about 3 seconds, a new Telugu voice with captions about 5, and a 27-second video exported in 6.
+
 ## Who it is for
 
 - Film and short-film writers, directors and actors
@@ -187,7 +209,7 @@ A photo or PDF is read by Document AI. A model then finds the scenes, the people
 - **No counters, no spending.** If the counters can't be reached, the public site stops paid work.
 - **People, not scripts.** Vercel BotID checks each request without a puzzle.
 - **A copied voice only says our own lines.** Each line carries a signature, so a person's voice can't be used to read out other text. Re-voicing reads your own words, so it only uses Sarvam's voices.
-- **Little is kept.** Scenes and takes stay in your browser, and an actor's voice is gone when you close the page. Videos are made on your device and always say that the voice is AI. For a Short, small stills from your clips go to Sarvam. For a re-voiced video, its sound does. The clips and videos themselves don't leave your device. The counters hold amounts against scrambled IDs, never words, sound or IP addresses.
+- **Little is kept.** Scenes and takes stay in your browser, and an actor's voice is gone when you close the page. Videos are made on your device and always say that the voice is AI. For a Short, small stills from your clips go to Sarvam. For a re-voiced or edited video, its sound and words do. The clips and videos themselves don't leave your device. The counters hold amounts against scrambled IDs, never words, sound or IP addresses.
 - **Judges skip the daily shares.** `pnpm judge-link https://your-site 14` prints a private link that lasts 14 days. Only the ₹150 total applies to it.
 
 ## Accessibility
@@ -198,7 +220,7 @@ On the page, the lettering follows the delivery. A whisper is thin and narrow, a
 
 ## Tech
 
-Next.js, React and TypeScript, hosted on Vercel. Videos are made in the browser with [Mediabunny](https://mediabunny.dev). Type is set in [Anek](https://github.com/EkType/Anek), an open-source family that covers all ten scripts used here.
+Next.js, React and TypeScript, hosted on Vercel. Videos are made in the browser with [Mediabunny](https://mediabunny.dev), and [MediaPipe](https://github.com/google-ai-edge/mediapipe) finds the person for the Poster look, served from our own site. Type is set in [Anek](https://github.com/EkType/Anek), an open-source family that covers all ten scripts used here.
 
 ## Run it locally
 
@@ -232,7 +254,8 @@ Then open http://localhost:3000. The landing page needs no API key; the studio d
 - [x] Shorts from clips and a template
 - [x] All 11 languages Sarvam's voices speak
 - [x] Re-voice a video in another language
-- [ ] Looks for finished videos: titles, captions and transitions
+- [x] A video editor with a timeline, keyframes and an agent
+- [x] Looks for finished videos: titles, captions and transitions
 - [ ] Native speakers check the regional speech and the newer languages
 - [x] Open the live studio to the jury
 - [ ] Accessibility review and demo

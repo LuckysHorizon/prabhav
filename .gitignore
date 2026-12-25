@@ -7,3 +7,6 @@ node_modules
 next-env.d.ts
 .DS_Store
 evals/results/
+
+# Copied from packages by scripts/vision.ts
+public/vision/
