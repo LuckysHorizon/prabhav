@@ -47,7 +47,7 @@ The performed lines on the home page and in the sample Short were made with thes
 ### How a scene moves through them
 
 ```mermaid
-flowchart LR
+flowchart TB
   A[Speak a scene] --> B[Saaras<br/>speech to text]
   P[Scan a script page] --> D[Document AI<br/>reads the page]
   T[Type a scene] --> C
