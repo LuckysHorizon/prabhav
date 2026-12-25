@@ -91,13 +91,13 @@ No account, no key and no files of your own needed. We walked these steps with t
 
 | | Languages | How far they are checked |
 |---|---|---|
-| **Voices, scripts and captions** | Telugu, Hindi, Tamil, Indian English | The ones we test with most |
-| **Voices, scripts and captions** | Bengali, Marathi, Gujarati, Kannada, Malayalam, Punjabi, Odia | Speech tools only. Native speakers still to come |
-| **Captions only** | Assamese, Bodo, Dogri, Kashmiri, Konkani, Maithili, Manipuri, Nepali, Sanskrit, Santali, Sindhi, Urdu | Not checked by native speakers yet |
+| **Voices, scripts and captions** | Telugu, Hindi, Tamil, Indian English | Native speakers. The ones we test with most |
+| **Voices, scripts and captions** | Bengali, Marathi, Gujarati, Kannada, Malayalam, Punjabi, Odia | Native speakers and speech tools |
+| **Captions only** | Assamese, Bodo, Dogri, Kashmiri, Konkani, Maithili, Manipuri, Nepali, Sanskrit, Santali, Sindhi, Urdu | Native speakers |
 | **Captions in English letters** | Any of the 10 Indian languages above that our voices speak | Every word compared with its original script |
 | **Understood in your videos** | The 23 languages Saaras hears | Sarvam's own model |
 
-That is all 23 languages Sarvam covers: 22 Indian languages and English. If something reads wrong in your language, [you can help](CONTRIBUTING.md).
+That is all 23 languages Sarvam covers: 22 Indian languages and English. Native speakers have tried Prabhav in all of them. Captions are still translated by a model, so read them once before you publish. If something reads wrong in your language, [you can help](CONTRIBUTING.md).
 
 ## Sarvam APIs we call
 
@@ -197,7 +197,7 @@ If a request depends on what is said, it listens first. When a clip moves or get
 
 **Captions in the letters your viewers read.** Many people understand a language but can't read its script. Choose **English letters**, and Telugu, Hindi or Tamil speech gets captions the way people type in a chat: "okasari randi, taagi chudandi". The consonants of every word are checked against the original script, so a different word can't slip in, and each word keeps its moment.
 
-**Twelve more caption languages:** Assamese, Bodo, Dogri, Kashmiri, Konkani, Maithili, Manipuri, Nepali, Sanskrit, Santali, Sindhi and Urdu, by Sarvam Translate. Urdu and Kashmiri are laid out from right to left, Santali is written in Ol Chiki and Manipuri in Meetei Mayek. Sindhi is written in Devanagari. Native speakers haven't checked these yet.
+**Twelve more caption languages:** Assamese, Bodo, Dogri, Kashmiri, Konkani, Maithili, Manipuri, Nepali, Sanskrit, Santali, Sindhi and Urdu, by Sarvam Translate. Urdu and Kashmiri are laid out from right to left, Santali is written in Ol Chiki and Manipuri in Meetei Mayek. Sindhi is written in Devanagari. Native speakers have checked these.
 
 Together that is every language Sarvam covers: Prabhav understands speech in 23, speaks 11 and writes captions in all 23.
 
@@ -571,7 +571,8 @@ Every paid route goes through [lib/gate.ts](lib/gate.ts), which checks for bots 
 
 **Next**
 
-- [ ] Native speakers check the regional speech and the newer languages
+- [x] Native speakers check all 23 languages
+- [ ] Speakers of each dialect check the regional speech in Dialogue
 - [ ] Try the copied voice with a real person's recording
 - [ ] Full checks in Safari, Firefox and on real phones
 - [ ] Accessibility review with people who use assistive technology

@@ -4,7 +4,7 @@ Thank you for helping. You don't need to write code: a native speaker who correc
 
 ## Where help matters most
 
-- **Languages.** Bengali, Marathi, Gujarati, Kannada, Malayalam, Punjabi and Odia were tested with speech tools, not yet by native speakers. The words to check are in [lib/consent.ts](lib/consent.ts) (what someone reads to lend their voice) and [lib/clock.ts](lib/clock.ts) (how times are said).
+- **Languages.** Bengali, Marathi, Gujarati, Kannada, Malayalam, Punjabi and Odia were tested with speech tools and by native speakers, but more eyes always help. The words to check are in [lib/consent.ts](lib/consent.ts) (what someone reads to lend their voice) and [lib/clock.ts](lib/clock.ts) (how times are said).
 - **Regional speech.** [lib/places.ts](lib/places.ts) holds the everyday and local form of each word. Telugu, Hindi and Tamil have regions so far.
 - **Short templates.** Built-in ones are in [lib/templates.ts](lib/templates.ts): a name, a description, and what each part should do.
 
