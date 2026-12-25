@@ -563,6 +563,7 @@ Every paid route goes through [lib/gate.ts](lib/gate.ts), which checks for bots 
 - [x] **Direct a line:** eight moods, three paces, new words, and takes to compare
 - [x] **Voices:** 11 languages, and your own voice with recorded permission
 - [x] **Captions:** English letters, and 12 languages the voices don't speak yet
+- [x] **Languages:** all 23 checked by native speakers
 - [x] **Scripts:** pasted, written for you, or spoken with Sarvam Dictate
 - [x] **Shorts and Re-voice:** clips to a finished Short, and a video to another language
 - [x] **Dialogue:** typed, spoken or scanned scenes, regional speech, saved scenes and pitch videos
@@ -571,7 +572,6 @@ Every paid route goes through [lib/gate.ts](lib/gate.ts), which checks for bots 
 
 **Next**
 
-- [x] Native speakers check all 23 languages
 - [ ] Speakers of each dialect check the regional speech in Dialogue
 - [ ] Try the copied voice with a real person's recording
 - [ ] Full checks in Safari, Firefox and on real phones
