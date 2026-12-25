@@ -72,7 +72,7 @@ main:focus { outline: none; }
 
 /* Opening: a creator's valley, with Sarvam's tools around the line being performed */
 .stage {
-  position: relative; isolation: isolate; overflow: clip;
+  position: relative; isolation: isolate;
   display: grid; align-content: start; justify-items: center; gap: clamp(1.5rem, 4vh, 2.5rem);
   min-height: min(100svh, 66rem); padding: clamp(5.5rem, 13vh, 8.5rem) var(--gutter) clamp(6rem, 15vh, 9rem);
   text-align: center;
@@ -82,7 +82,7 @@ main:focus { outline: none; }
 .valley img { object-fit: cover; object-position: 60% 100%; }
 /* Light behind the words, so they stay easy to read, and a soft end into the page. */
 .valley::after {
-  content: ""; position: absolute; inset: -2px;
+  content: ""; position: absolute; inset: 0 0 -2px;
   background: linear-gradient(rgb(255 255 255 / 0) 84%, var(--paper) 98%), radial-gradient(ellipse 44% 46% at 50% 30%, rgb(255 255 255 / 0.74), rgb(255 255 255 / 0.5) 45%, rgb(255 255 255 / 0) 100%);
 }
 .orbits { display: none; }
