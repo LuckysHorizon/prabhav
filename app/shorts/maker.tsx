@@ -7,7 +7,9 @@ import { fromCuts, fromLines, templateIds, templates, type Pick, type Slot, type
 import { languageCodes, languages, type Language } from "../../lib/types.ts";
 import { voices } from "../../lib/voices.ts";
 import { shoot } from "../studio/film.ts";
+import { ActorVoice } from "../studio/actor.tsx";
 import { Icon } from "../studio/icons.tsx";
+import { setMine, useMine } from "../studio/mine.ts";
 import { quiet } from "../studio/record.ts";
 import { getSound } from "../studio/sound.ts";
 import { explain } from "../studio/stream.ts";
@@ -48,6 +50,11 @@ export function Maker() {
   const [note, setNote] = useState("");
   const [picking, setPicking] = useState<number | null>(null);
   const [over, setOver] = useState(false);
+  const mine = useMine();
+  // Someone who has lent their voice almost always wants to hear it.
+  const [self, setSelf] = useState(true);
+  const [lending, setLending] = useState(false);
+  const lend = useRef<HTMLButtonElement>(null);
 
   const picker = useRef<HTMLInputElement>(null);
   const timer = useRef<HTMLInputElement>(null);
@@ -125,7 +132,7 @@ export function Maker() {
   /** Voices and cuts. The voice is only paid for when it has not been heard before. */
   async function make(next: Work, signal: AbortSignal) {
     setStage("voicing");
-    const sound = await getSound(next.script.take, { key: next.voice });
+    const sound = await getSound(next.script.take, mine?.key === next.voice ? { key: mine.key, actor: mine } : { key: next.voice });
     if (signal.aborted) return;
     setStage("cutting");
     setPart(0);
@@ -172,7 +179,7 @@ export function Maker() {
       const next: Work = {
         slots, script, screens: script.parts.map((p) => p.screen),
         picks: script.parts.map((p) => p.frames.map((n) => frames[n - 1])),
-        voice: work && work.script.take.language === language && work.script.take.speaker === speaker ? work.voice : voices[language][speaker][0].id,
+        voice: mine && self ? mine.key : work && work.voice !== mine?.key && work.script.take.language === language && work.script.take.speaker === speaker ? work.voice : voices[language][speaker][0].id,
       };
       setWork(next);
       setNote("");
@@ -181,6 +188,14 @@ export function Maker() {
   }
 
   const change = (next: Partial<Work>) => { if (work) { setWork({ ...work, ...next }); setChanged(true); } };
+  /** A removed voice can't be used again, so the Short goes back to one of ours. */
+  function castVoice(key: string | undefined) {
+    setSelf(Boolean(key));
+    if (!work) return;
+    const { language: spoken, speaker: who } = work.script.take;
+    change({ voice: key ?? voices[spoken][who][0].id });
+  }
+  const pickVoice = (key: string) => { setSelf(key === mine?.key); change({ voice: key }); };
   const update = () => work && run((signal) => make(work, signal));
 
   async function send() {
@@ -303,8 +318,20 @@ export function Maker() {
                   <option value="man">Man</option><option value="woman">Woman</option>
                 </select>
               </label>
+              <div className="lend">
+                {mine
+                  ? <>
+                      <label className="tick"><input type="checkbox" checked={self} disabled={busy} onChange={(e) => castVoice(e.target.checked ? mine.key : undefined)} /><span>Your own voice in every shot</span></label>
+                      <button type="button" className="tool" disabled={busy} onClick={() => { castVoice(undefined); setMine(null); setSelf(true); requestAnimationFrame(() => lend.current?.focus()); }}>Remove voice</button>
+                    </>
+                  : !lending && <button type="button" ref={lend} className="button light" disabled={busy} onClick={() => { quiet(); setLending(true); }}><Icon name="mic" />Use your own voice</button>}
+              </div>
               <button type="button" className="button go" aria-disabled={busy || reading > 0} onClick={() => write()}>{busy ? "Working…" : work ? "Make a new one" : "Make my Short"}</button>
             </div>
+            {lending && <ActorVoice start={language}
+              onClose={() => { setLending(false); requestAnimationFrame(() => lend.current?.focus()); }}
+              onReady={(ready) => { castVoice(setMine(ready)!.key); setLending(false); }} />}
+            <p className="message" role="status">{mine && self ? "Your voice will perform every shot, in any of the four languages." : ""}</p>
           </section>
         </div>
       </div>
@@ -372,7 +399,8 @@ export function Maker() {
               <div className="finish">
                 <div className="setup">
                   <label className="pick"><span>Performed by</span>
-                    <select value={work.voice} disabled={busy} onChange={(e) => change({ voice: e.target.value })}>
+                    <select value={work.voice} disabled={busy} onChange={(e) => pickVoice(e.target.value)}>
+                      {mine && <option value={mine.key}>Your voice, AI copy</option>}
                       {voices[work.script.take.language][work.script.take.speaker].map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}
                     </select>
                   </label>

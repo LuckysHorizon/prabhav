@@ -61,9 +61,8 @@ main:focus { outline: none; }
 /* Opening: the type performs the line */
 .stage {
   position: relative; isolation: isolate; overflow: clip;
-  min-height: min(100svh, 62rem);
-  display: grid; align-content: space-between; gap: 2.5rem;
-  padding: clamp(6rem, 13vh, 8.5rem) var(--gutter) clamp(2rem, 5vh, 3.5rem);
+  display: grid; align-content: start; gap: clamp(1.5rem, 3.5vh, 2.25rem);
+  padding: clamp(5.25rem, 10vh, 7rem) var(--gutter) clamp(1rem, 3vh, 2rem);
   text-align: center;
 }
 .glow {
@@ -77,49 +76,59 @@ main:focus { outline: none; }
 }
 .offer { max-width: 47rem; margin-inline: auto; }
 .offer h1 { font-size: clamp(2.1rem, 4.4vw, 3.5rem); }
-.offer p { margin: 1.1rem auto 0; max-width: 35rem; }
+.offer p { margin: 0.9rem auto 0; max-width: 35rem; }
+.offer .button { margin-top: 1.25rem; }
 
-.performance { display: grid; justify-items: center; }
-.performance .spoken {
-  display: grid; align-content: center;
-  min-height: 2.84em;
-  font-size: clamp(1.25rem, 6.4vw, 5.6rem);
-}
+.performance { display: grid; justify-items: center; min-width: 0; }
+.lines { display: grid; place-items: center; font-size: clamp(1.25rem, 6.2vw, 5.4rem); min-height: 2.84em; }
+.lines .spoken { grid-area: 1 / 1; }
+/* Tamil letters and English sentences run wider, so they are set a little smaller. */
+.lines .spoken:lang(en) { font-size: 0.86em; }
+.lines .spoken:lang(ta) { font-size: 0.74em; }
 .row { display: block; white-space: nowrap; }
-.word {
-  display: inline-block; white-space: pre;
-  font-weight: 500; font-stretch: 96%;
-  transition: font-weight 480ms var(--settle), font-stretch 480ms var(--settle);
-  transition-delay: calc(var(--i) * 45ms);
-}
-.performance .meaning { color: var(--ink); font-size: 1.2rem; margin-top: 0.5rem; }
+.word { display: inline-block; white-space: pre; font-weight: 500; font-stretch: 96%; }
+[data-delivery="whisper"] > .row .word { font-weight: 200; font-stretch: 76%; }
+[data-delivery="shout"] > .row .word { font-weight: 800; font-stretch: 106%; }
+.stage[data-delivery="whisper"] .glow { transform: scale(0.8); }
+.stage[data-delivery="shout"] .glow { transform: scale(1.22); }
 
-[data-delivery="whisper"] .word { font-weight: 200; font-stretch: 76%; }
-[data-delivery="shout"] .word { font-weight: 800; font-stretch: 106%; }
-[data-delivery="whisper"] .glow { transform: scale(0.8); }
-[data-delivery="shout"] .glow { transform: scale(1.22); }
+[data-state="in"] .word { animation: arrive 520ms var(--settle) calc(120ms + var(--i) * 55ms) backwards; }
+[data-state="out"] { pointer-events: none; }
+[data-state="out"] .word { animation: leave 240ms ease-in calc(var(--i) * 18ms) both; }
+[data-saying] .word { animation: say 460ms ease-out var(--said) both; }
+@keyframes arrive { from { opacity: 0; transform: translateY(0.45em); font-weight: 200; font-stretch: 76%; } }
+@keyframes leave { to { opacity: 0; transform: translateY(-0.4em); } }
+@keyframes say { 35% { transform: translateY(-0.1em) scale(1.06); } }
 
-.deliveries { border: 0; margin-top: 1.75rem; min-width: 0; }
-.deliveries legend { margin: 0 auto 0.7rem; padding: 0; }
-.options {
-  display: flex; gap: 0.25rem; padding: 0.3rem;
-  border-radius: 99px; background: var(--paper);
-  border: 1px solid #7c80a0;
+.performance .meaning { color: var(--ink); font-size: 1.2rem; min-height: 1.55em; margin-top: 0.4rem; text-wrap: balance; }
+.deliveries { margin-top: 1.25rem; }
+.deliveries > p { margin-bottom: 0.6rem; }
+.stage button { font: inherit; color: inherit; cursor: pointer; }
+.stage .options {
+  display: flex; justify-content: center; width: fit-content; margin-inline: auto; gap: 0.25rem; padding: 0.3rem;
+  border-radius: 99px; background: var(--paper); border: 1px solid #7c80a0;
 }
-.option { position: relative; cursor: pointer; }
-.option input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.option span {
-  display: grid; place-items: center;
-  min-height: 46px; min-width: clamp(5.6rem, 24vw, 8rem); padding: 0 1.1rem;
-  border-radius: 99px; transition: background-color 180ms, color 180ms;
+.stage .option {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+  min-height: 46px; min-width: clamp(6.1rem, 25vw, 8.5rem); padding: 0 0.9rem; border: 0;
+  border-radius: 99px; background: none; transition: background-color 180ms, color 180ms, transform 140ms ease-out;
 }
-.option:hover span { background: #eef1ff; }
-.option input:checked + span { background: var(--ink); color: var(--paper); }
-.option input:focus-visible + span { outline: 3px solid var(--indigo); outline-offset: 3px; }
-.option.whisper span { font-weight: 300; font-stretch: 80%; }
-.option.cold span { font-weight: 500; }
-.option.shout span { font-weight: 800; font-stretch: 115%; }
-.note { margin-top: 0.8rem; }
+.stage .option:hover { background: #eef1ff; }
+.stage .option:active { transform: scale(0.97); }
+.stage .option[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.stage .option[aria-pressed="true"] .icon { color: var(--saffron); }
+.stage .option .icon { width: 16px; height: 16px; }
+.stage .option.whisper { font-weight: 300; font-stretch: 80%; }
+.stage .option.cold { font-weight: 500; }
+.stage .option.shout { font-weight: 800; font-stretch: 112%; }
+.tongues { display: flex; flex-wrap: wrap; justify-content: center; margin-top: 0.6rem; }
+.tongues button { min-width: 44px; min-height: 44px; padding: 0 0.8rem; border: 0; background: none; border-radius: 99px; }
+.tongues button:hover { background: rgb(255 255 255 / 0.55); }
+.tongues [aria-pressed="true"] { font-weight: 650; text-decoration: underline 2px; text-underline-offset: 0.35em; }
+.still { display: grid; place-items: center; }
+.still svg { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.performance .note { margin-top: 0.3rem; min-height: 2.8rem; display: grid; align-content: center; }
+.performance .note a { display: inline-block; padding: 0.6rem 0.2rem; color: var(--ink); }
 
 /* Sections */
 section:not(.stage) { padding: var(--gap) var(--gutter) 0; max-width: 90rem; margin-inline: auto; scroll-margin-top: -3rem; }
@@ -171,6 +180,17 @@ mark {
   text-decoration: underline 0.11em var(--saffron); text-underline-offset: 0.3em;
 }
 
+.voice { display: grid; gap: 2rem clamp(3rem, 8vw, 8rem); align-items: center; }
+.voice .intro p + p { color: var(--slate); }
+.studio.inset { min-height: 0; padding: 0; overflow: visible; }
+.inset .actor { margin-top: 0; }
+.mine { margin-top: 0.75rem; }
+.mine li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; padding: 1.1rem 0; border-bottom: 1px solid var(--line); }
+.mine li > div { flex: 1 1 16rem; min-width: 0; }
+.mine-line { font-size: 1.45rem; line-height: 1.45; font-weight: 500; }
+.mine-next { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; }
+.mine-next a.button { text-decoration: none; }
+
 .short { display: grid; gap: 2.5rem clamp(3rem, 8vw, 8rem); align-items: center; }
 .short video { display: block; width: min(100%, 22rem); margin-inline: auto; aspect-ratio: 9 / 16; border-radius: 28px; background: var(--ink); }
 
@@ -193,8 +213,16 @@ mark {
 footer { padding: 2rem var(--gutter) 3rem; border-top: 1px solid var(--line); color: var(--slate); font-size: 1rem; }
 footer p { max-width: 82rem; margin-inline: auto; }
 
+@media (max-width: 40rem) {
+  .bar a { white-space: nowrap; }
+  .bar .extra { display: none; }
+  .lines { font-size: clamp(1.25rem, 7.3vw, 2.9rem); }
+  .performance .meaning { min-height: 3.1em; font-size: 1.125rem; }
+  .tongues button { padding: 0 0.6rem; }
+}
+
 @media (min-width: 56rem) {
-  .talk, .short, .access, .build { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+  .talk, .voice, .short, .access, .build { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
   .talk .intro { position: sticky; top: 4rem; align-self: start; }
   .script li { grid-template-columns: 5rem 1fr; }
   .script .meaning { grid-column: 2; }
@@ -206,5 +234,5 @@ footer p { max-width: 82rem; margin-inline: auto; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
 @media (forced-colors: active) {
-  .option input:checked + span { outline: 3px solid Highlight; }
+  .option input:checked + span, .stage [aria-pressed="true"] { outline: 3px solid Highlight; }
 }

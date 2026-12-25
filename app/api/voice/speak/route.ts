@@ -1,5 +1,6 @@
 import { enter, refuse } from "../../../../lib/gate.ts";
 import { audio, note, problem, readBody, sorry } from "../../../../lib/http.ts";
+import { kinds } from "../../../../lib/limits.ts";
 import { isOurs, passFits } from "../../../../lib/sign.ts";
 import { take } from "../../../../lib/types.ts";
 import { performAs, rate, recorded } from "../../../../lib/voice.ts";
@@ -24,7 +25,8 @@ export async function POST(request: Request) {
   try {
     if (!isOurs(line)) return problem("Only lines written in Prabhav can be played.", 403);
     if (!clip || !passFits(String(form.get("pass")), clip)) return problem("This voice needs the actor's permission again. Record it once more.", 403);
-    pass = await enter(request, "clone");
+    // Room for a second recording of a long line.
+    pass = await enter(request, "clone", Math.max(0, (line.text.length * 4) / 1000 - kinds.clone.most));
     const { meter } = pass;
     const result = await performAs(clip, line, meter);
     note("clone", meter, { language: line.language });

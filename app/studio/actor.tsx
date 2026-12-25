@@ -48,8 +48,8 @@ export function ActorVoice({ start, onReady, onClose }: { start: Language; onRea
 
   return (
     <div className="actor" role="group" aria-labelledby="actor-title">
-      <h3 id="actor-title">Hear these lines in your actor&rsquo;s voice</h3>
-      <p>Ask the actor to read this aloud, the way their character would speak. The voice copies their mood as well as their sound.</p>
+      <h3 id="actor-title">Lend your voice in about 10 seconds</h3>
+      <p>Read this aloud the way you want the lines to feel. The copy picks up your mood as well as your sound. An actor can lend their voice here too, by reading it themselves.</p>
       <blockquote lang={languages[language].html} aria-busy={!passage}>{passage?.text ?? "Getting the words…"}</blockquote>
       <div className="actor-controls">
         <button type="button" className="button" aria-disabled={checking || !passage} onClick={() => {
@@ -71,7 +71,7 @@ export function ActorVoice({ start, onReady, onClose }: { start: Language; onRea
       </div>
       <span className="hidden" role="status">{live ? "Recording" : checking ? "Checking the recording" : ""}</span>
       {problem && <p className="problem" role="alert">{problem}</p>}
-      <p className="small">Only the actor can lend their voice, by reading this themselves. The recording is sent to Sarvam to check the words and to make each take. Prabhav doesn&rsquo;t store it, and this page forgets it when you close it.</p>
+      <p className="small">Only the person whose voice it is can lend it, by reading this themselves. The recording is sent to Sarvam to check the words and to make each take. Prabhav doesn&rsquo;t store it, and this page forgets it when you close it.</p>
     </div>
   );
 }

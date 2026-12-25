@@ -8,7 +8,7 @@ Prabhav is a dialogue studio for Indian film writers, directors and actors. You 
 
 *Prabhav* means "impact" in Hindi, with close cousins in Telugu (ప్రభావం) and other Indian languages.
 
-> **Status:** in development for the Sarvam Year-End Hackathon, 25 to 29 December 2026. You can speak, type or scan a scene and hear three performed takes, even in your actor's own voice, when you run it locally. The public studio opens soon.
+> **Status:** in development for the Sarvam Year-End Hackathon, 25 to 29 December 2026. You can speak, type or scan a scene and hear three performed takes, even in your own voice, when you run it locally. The public studio opens soon.
 
 ## The problem
 
@@ -75,7 +75,7 @@ In our tests a Short took about 10 seconds from click to video. Writing cost ₹
 | Sarvam Prism | Ranks the drafts, so only the best are performed | In use |
 | Bulbul | Performs the takes | In use |
 | Document AI | Reads scenes from a script page | In use |
-| Instant Voice Cloning | Performs the takes in an actor's own voice, with their permission | In use |
+| Instant Voice Cloning | Performs takes and whole Shorts in your own voice or an actor's, with permission | In use |
 | Saaras | Turns mixed-language speech into text, and checks an actor's permission | In use |
 | Sarvam 105B | Asks what the scene leaves out | In use |
 
@@ -113,9 +113,9 @@ Writing a scene cost ₹0.41 in our first version. It now costs about ₹0.21, m
 - **Stop when it's good enough.** A third writer runs only if fewer than three lines hold up, and a second recording is made only if the first is flat. The idea comes from [FrugalGPT](https://arxiv.org/abs/2305.05176) and work on [stopping best-of-N early](https://arxiv.org/abs/2611.26413).
 - **Nothing is made unheard.** The first take is ready when you see it. The next is made while you listen, and the extra lines are directed only when you open them.
 
-### An actor's own voice
+### Your own voice, or your actor's
 
-The actor reads a short passage aloud. In it they say the voice is theirs, agree to an AI copy, and speak three words picked at random. Saaras checks that all of it was said. The copy is made from that same recording, so a film clip or an old interview can't be used.
+Record once, for about 10 seconds, and the copy performs your takes, every shot of a Short and all four languages. The speaker reads a short passage aloud. In it they say the voice is theirs, agree to an AI copy, and speak three words picked at random. Saaras checks that all of it was said. The copy is made from that same recording, so a film clip or an old interview can't be used.
 
 The recording is not saved as a voice at Sarvam, and Prabhav does not store it. The browser sends it with each take, along with a signed pass that fits only that recording and expires after 12 hours.
 
@@ -165,7 +165,7 @@ Then open http://localhost:3000. The landing page needs no API key; the studio d
 - [x] Type a scene, hear three takes
 - [x] Scan a script page
 - [x] Talk, and answer questions
-- [x] An actor's own voice, with permission
+- [x] Your own voice or an actor's, with permission, in takes and Shorts
 - [x] Push a take, and carry it to another language
 - [x] Usage limits, daily budget and bot checks
 - [x] Regional speech and kinds of film

@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { moodIds, moods, placeIds, placeIn, places, placesIn, type Mood, type PlaceId } from "../../lib/places.ts";
 import { languageCodes, languages, type Language, type Question, type Reading, type SceneInput, type Take, type TakesEvent } from "../../lib/types.ts";
 import { voices } from "../../lib/voices.ts";
-import { ActorVoice, type Actor } from "./actor.tsx";
+import { ActorVoice } from "./actor.tsx";
+import { setMine, useMine, type Mine } from "./mine.ts";
 import { forget, keep, list as listScenes, type Saved, type Version } from "./library.ts";
 import { Questions, type Answers } from "./questions.tsx";
 import { quiet } from "./record.ts";
@@ -12,7 +13,7 @@ import { useScanner, type Picked } from "./scan.tsx";
 import { Speak } from "./speak.tsx";
 import { explain, follow } from "./stream.ts";
 import { Shelf } from "./shelf.tsx";
-import { silence, type Voice } from "./sound.ts";
+import type { Voice } from "./sound.ts";
 import { Versions } from "./versions.tsx";
 
 type Scene = Omit<SceneInput, "answers" | "reading">;
@@ -66,7 +67,7 @@ export function Studio() {
   const [shelf, setShelf] = useState<Saved[]>([]);
   /** Words that were in the box when an older scene was opened over them. */
   const [before, setBefore] = useState<Scene | null>(null);
-  const [actor, setActor] = useState<(Actor & { key: string }) | null>(null);
+  const actor = useMine();
   const field = useRef<HTMLTextAreaElement>(null);
   // Asked once for each scene. Writing it again uses the same answers.
   const asked = useRef<{ input: Scene; answers: Answers; reading?: Reading } | null>(null);
@@ -295,14 +296,14 @@ export function Studio() {
       </form>
 
       {questions.length > 0 && <Questions list={questions} reading={reading} onDone={(answers, read) => write({ scene: scene.trim(), language, speaker, place, mood }, answers, read)} />}
-      {result && <Results key={result.saved.id} saved={result.saved} fresh={result.fresh} actor={actor} onActor={setActor} onPatch={(update) => patch(result.saved.id, update)} />}
+      {result && <Results key={result.saved.id} saved={result.saved} fresh={result.fresh} actor={actor} onPatch={(update) => patch(result.saved.id, update)} />}
       {shelf.length > 0 && !step && <Shelf scenes={shelf} open={result?.saved.id} onOpen={reopen} onDelete={remove} />}
     </>
   );
 }
 
-function Results({ saved, fresh, actor, onActor, onPatch }: {
-  saved: Saved; fresh: boolean; onPatch: (update: (s: Saved) => Partial<Saved>) => void; actor: (Actor & { key: string }) | null; onActor: (actor: (Actor & { key: string }) | null) => void;
+function Results({ saved, fresh, actor, onPatch }: {
+  saved: Saved; fresh: boolean; onPatch: (update: (s: Saved) => Partial<Saved>) => void; actor: Mine | null;
 }) {
   const { language, speaker, place, mood, scene } = saved.input;
   const keepVersions = (id: string) => (versions: Version[]) => onPatch((s) => ({ versions: { ...s.versions, [id]: versions } }));
@@ -341,7 +342,7 @@ function Results({ saved, fresh, actor, onActor, onPatch }: {
                 {actor && (
                   <label className="pill">
                     <input type="radio" name="voice" checked={chosen === actor.key} onChange={() => setChosen(actor.key)} />
-                    <span>Your actor, AI copy</span>
+                    <span>Your recorded voice, AI copy</span>
                   </label>
                 )}
               </div>
@@ -349,13 +350,12 @@ function Results({ saved, fresh, actor, onActor, onPatch }: {
             {!lending && (
               <div className="lend">
                 <button type="button" ref={lend} className="button light" onClick={() => { quiet(); setNotice(""); setLending(true); }}>
-                  {actor ? "Record a different actor" : "Use your actor’s voice"}
+                  {actor ? "Record a different voice" : "Use your own voice, or your actor’s"}
                 </button>
                 {actor && <button type="button" className="tool" onClick={() => {
                   if (chosen === actor.key) setChosen(choices[0].id);
-                  silence(actor.key);
-                  onActor(null);
-                  setNotice("The actor’s voice is removed.");
+                  setMine(null);
+                  setNotice("The recorded voice is removed.");
                   lend.current?.focus();
                 }}>Remove voice</button>}
               </div>
@@ -364,9 +364,7 @@ function Results({ saved, fresh, actor, onActor, onPatch }: {
           {lending && <ActorVoice start={language}
             onClose={() => { setLending(false); requestAnimationFrame(() => lend.current?.focus()); }}
             onReady={(ready) => {
-              const key = crypto.randomUUID();
-              onActor({ ...ready, key });
-              setChosen(key);
+              setChosen(setMine(ready)!.key);
               setLending(false);
               setNotice("The voice is ready. Press Play on any take to hear it.");
               requestAnimationFrame(() => lend.current?.focus());

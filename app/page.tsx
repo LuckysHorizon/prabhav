@@ -1,10 +1,23 @@
 import Link from "next/link";
+import { heroBeats, heroLanguages, heroLines, heroPace } from "../lib/hero.ts";
+import { sign } from "../lib/sign.ts";
 import { ready } from "../lib/store.ts";
+import { OwnVoice } from "./own";
 import { Push, Stage } from "./stage";
+import "./studio/studio.css";
 
 // The studio needs its keys. Without them, the page says it is still being built.
 const open = ready();
 const repo = "https://github.com/LuckysHorizon/prabhav";
+
+/** The cold line in each language, signed so our voice route will perform it in a lent voice. */
+const yours = open ? heroLanguages.map((language) => {
+  const { rows, en } = heroLines[language].cold;
+  return sign({
+    id: `hero-${language}`, language, speaker: "man", technique: "reversal", text: rows.join(" "), meaning: en, note: "",
+    delivery: heroPace("cold"), beats: heroBeats(language, "cold"),
+  });
+}) : [];
 
 const talk = [
   {
@@ -98,9 +111,10 @@ export default function Home() {
           Prabhav
         </a>
         <nav aria-label="Page">
-          <a href="#talk">How it works</a>
+          <a className="extra" href="#talk">How it works</a>
+          <a href="#voice">Your voice</a>
           <a href="#shorts">Shorts</a>
-          <a href={repo}>GitHub</a>
+          <a className="extra" href={repo}>GitHub</a>
         </nav>
       </header>
 
@@ -192,6 +206,21 @@ export default function Home() {
           </dl>
         </section>
 
+        <section className="voice" id="voice" aria-labelledby="voice-title">
+          <div className="intro">
+            <h2 id="voice-title">Ten seconds of you. Every line in your voice.</h2>
+            <p>
+              Read a short passage aloud and Prabhav copies your voice. It then performs your dialogues and every
+              shot of your Shorts, in Telugu, Hindi, Tamil and English, even the ones you don&rsquo;t speak.
+            </p>
+            <p>
+              The passage says you agree, and has three words picked just then, so nobody can copy a voice from
+              a film or an old recording. We don&rsquo;t keep it. Close the page and it&rsquo;s gone.
+            </p>
+          </div>
+          {open ? <OwnVoice takes={yours} /> : <p className="meaning">You can try it here when the studio opens.</p>}
+        </section>
+
         <section className="short" id="shorts" aria-labelledby="short-title">
           <video controls playsInline preload="none" poster="/samples/short.jpg" src="/samples/short.mp4" aria-label="A Short about a tea stall, made by Prabhav. Captions are part of the picture." />
           <div className="intro">
@@ -224,8 +253,8 @@ export default function Home() {
             <h2 id="build-title">Being built this week, in the open</h2>
             <p>
               Prabhav is an entry in Sarvam&rsquo;s Year-End Hackathon, 25 to 29
-              December 2026. {open ? "You can already speak, type or scan a scene, answer a question or two, hear three takes, even in your actor’s own voice, push them or change their language, and turn the best one into a pitch video. Or give it clips and a template, and get a finished Short." : "The studio isn’t open yet."}{" "}
-              The sample lines on this page were written by hand.
+              December 2026. {open ? "You can already speak, type or scan a scene, answer a question or two, hear three takes, even in your own voice or your actor’s, push them or change their language, and turn the best one into a pitch video. Or give it clips and a template, and get a finished Short." : "The studio isn’t open yet."}{" "}
+              The sample lines on this page were written by hand. The ones at the top are performed by Sarvam&rsquo;s latest TTS model.
             </p>
             <a className="button" href={repo}>
               Follow the build on GitHub
