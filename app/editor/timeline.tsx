@@ -130,7 +130,7 @@ export function Timeline({ project, library, zoom, picked, scroller, now, onSeek
                     onPointerDown={(event) => down(event, item.id, "body")} onPointerMove={moveTo} onPointerUp={up} onPointerCancel={up}
                     onClick={() => onPick(item.id)} onKeyDown={(event) => keys(event, item.id)}>
                     {hit.kind === "clip" || hit.kind === "layer" ? <Strip media={media} from={hit.item.from} to={hit.item.to} width={item.length * zoom} />
-                      : hit.kind === "sound" ? <><Wave media={media} from={hit.item.from} to={hit.item.to} width={item.length * zoom} /><span className="ed-said">{label}</span></>
+                      : hit.kind === "sound" ? <><Wave media={media} from={hit.item.from} to={hit.item.to} width={item.length * zoom} /><span className="ed-said" data-emotion={hit.item.by?.own ? undefined : hit.item.emotion}>{label}</span></>
                       : <span className="ed-said">{label}</span>}
                   </button>
                   {keys_.map((k) => <i key={k.at} className="ed-key" style={{ left: k.at * zoom }} aria-hidden="true" />)}

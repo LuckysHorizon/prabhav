@@ -27,7 +27,7 @@ Edit videos, make Shorts, write film dialogue and give a video a new voice, in 1
 > [!IMPORTANT]
 > **Under construction, and for the hackathon jury only.** Prabhav is our entry in the Sarvam Year-End Hackathon, 25 to 29 December 2026. It changes every day, and parts of it may be closed while we work. To control costs, the whole app may spend ₹150 on Sarvam's APIs. After that it shows "Rate limit hit" until we raise the limit.
 
-**On this page:** [What you can make](#what-you-can-make) | [Sarvam APIs](#sarvam-apis-we-call) | [Editor](#the-editor-a-timeline-and-an-agent-that-edits-it) | [Your own voice](#your-own-voice-in-every-language) | [Shorts](#shorts-clips-and-a-template-in-a-finished-video-out) | [Re-voice](#re-voice-the-same-video-another-language) | [Dialogue](#dialogue-describe-a-scene-hear-it-performed) | [Safety and cost](#keeping-it-safe) | [Code](#inside-the-code) | [Run it](#run-it-locally) | [Progress](#progress)
+**On this page:** [What you can make](#what-you-can-make) | [Sarvam APIs](#sarvam-apis-we-call) | [Editor](#the-editor-a-timeline-and-an-agent-that-edits-it) | [Direct a line](#direct-every-line) | [Your own voice](#your-own-voice-in-every-language) | [Shorts](#shorts-clips-and-a-template-in-a-finished-video-out) | [Re-voice](#re-voice-the-same-video-another-language) | [Dialogue](#dialogue-describe-a-scene-hear-it-performed) | [Safety and cost](#keeping-it-safe) | [Code](#inside-the-code) | [Run it](#run-it-locally) | [Progress](#progress)
 
 ## What you can make
 
@@ -119,6 +119,17 @@ Then pick one of six caption styles, drawn with your own words on your own video
 Your files stay in your browser, and so does your project, so you can close the page and carry on later. In our tests on a laptop, a request with five changes took about 3 seconds, a new Telugu voice with captions about 5, and a 27-second video exported in 6.
 
 </details>
+
+## Direct every line
+
+A dub shouldn't sound like one long reading. Open any line the AI voice says and choose how it should be performed. Only that line is recorded again.
+
+- **Say it** warm, whispered, cold, angry, shouted, sad, afraid or unsure, at a slower, natural or faster pace.
+- **Change its words.** If your captions show what the voice says, they change with it.
+- **Keep every take.** The last eight stay with the line, so you can switch between them and pick the best.
+- **Or just ask:** "Whisper the first line", "Say all of it angrily and a bit faster".
+
+Each take is fitted into the time the line has. If it still runs into the next one, the editor says by how much. Your own copied voice takes its mood from the recording you gave, so there you can change its pace and words, not its mood.
 
 ## Your own voice, in every language
 
@@ -410,6 +421,7 @@ Then open http://localhost:3000. The home page needs no API key; the studios do.
 - [x] Six caption styles in all 11 languages, and scripts for silent videos
 - [x] Looks for finished videos: titles, captions and transitions
 - [x] Captions in English letters and in seven more languages, and scripts you can speak
+- [x] Direct any line of a dub, and keep the best take
 - [ ] Native speakers check the regional speech and the newer languages
 - [x] Open the live studio to the jury
 - [ ] Accessibility review and demo

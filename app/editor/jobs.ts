@@ -1,6 +1,6 @@
 import * as e from "../../lib/editor.ts";
 import { batches, fit, splitNames, spread, toLines, type Heard, type Said, type Spoken, type Word } from "../../lib/revoice.ts";
-import { captionOnly, type CaptionOnly, type Language } from "../../lib/types.ts";
+import { captionOnly, languages, type CaptionOnly, type Delivery, type Emotion, type Language } from "../../lib/types.ts";
 import { voices } from "../../lib/voices.ts";
 import { clipsOf, type Clip } from "../revoice/video.ts";
 import { wavOf } from "../studio/record.ts";
@@ -192,8 +192,8 @@ export async function caption(p: e.Project, ears: Ears, language: Language | Cap
 type Voiced = Clip & { words: Word[] };
 const made = new Map<string, Promise<Voiced[]>>();
 /** Voices made on this page, so the same words are never paid for twice. */
-function voiced(lines: Spoken[], { language, speaker, voice, own }: Voice, signal: AbortSignal): Promise<Voiced[]> {
-  const body = own ? JSON.stringify({ lines, language, speaker, clean: own.film }) : JSON.stringify({ lines, language, speaker, voice: voice ?? voices[language][speaker][0].id }), name = body + (own?.key ?? ""), known = made.get(name);
+function voiced(lines: Spoken[], { language, speaker, voice, own }: Voice, signal: AbortSignal, delivery: Delivery = "open", again = 0): Promise<Voiced[]> {
+  const body = own ? JSON.stringify({ lines, language, speaker, delivery, clean: own.film }) : JSON.stringify({ lines, language, speaker, delivery, voice: voice ?? voices[language][speaker][0].id }), name = `${body}${own?.key ?? ""}#${again}`, known = made.get(name);
   if (known) return known;
   const making = (async () => {
     const form = new FormData();
@@ -228,13 +228,35 @@ export async function revoice(p: e.Project, ears: Ears, voice: Voice, signal: Ab
   const { sounds, placed, when } = fit(said, clips, Math.max(e.mainLength(p), said.at(-1)!.to));
   const media = sounds.map((s, i) => recording(s, clips[i].hz, lines[i].text));
   const next: e.Sound[] = media.map((m, i) => ({
-    id: e.newId("s"), media: m.id, role: "voice", start: e.round(placed[i].from), from: 0, to: m.seconds, speed: e.round(placed[i].speed), volume: 1, ai: true, said: lines[i].text, words: movedBy(clips[i].words, when[i]),
+    id: e.newId("s"), media: m.id, role: "voice", start: e.round(placed[i].from), from: 0, to: m.seconds, speed: e.round(placed[i].speed), volume: 1, ai: true, said: lines[i].text, emotion: lines[i].emotion, by: byOf(voice), words: movedBy(clips[i].words, when[i]),
     before: Math.max(0, placed[i].from - said[i].from) + 0.15, after: Math.max(0, said[i].to - placed[i].to) + 0.2,
   }));
   let project: e.Project = { ...e.keepVersion(p), tongue: voice.language, sounds: [...p.sounds.filter((s) => !e.stands(s)), ...next] };
   // Captions in the old words would no longer match what is said.
   if (p.texts.some((t) => t.role === "caption")) project = e.setCaptions(project, await lettered(p, saidBy(next), voice.language, signal));
   return { project, media };
+}
+
+const byOf = ({ language, speaker, voice, own }: Voice): e.Performer => own ? { language, speaker, own: true } : { language, speaker, voice: voice ?? voices[language][speaker][0].id };
+
+/** Performs one line again, the way it's asked for, in the same voice. The other lines aren't touched. `late` is how far it runs into the next one. */
+export async function direct(p: e.Project, id: string, how: { text?: string; emotion?: Emotion; delivery?: Delivery }, voice: Voice, signal: AbortSignal): Promise<Made & { late: number }> {
+  const line = p.sounds.find((s) => s.id === id);
+  if (!line?.said) throw new Error("That line isn't on the timeline any more.");
+  const text = (how.text ?? line.said).slice(0, 300), emotion = how.emotion ?? line.emotion ?? "warm", delivery = how.delivery ?? line.delivery ?? "open";
+  const next = e.linesOf(p).find((s) => s.start > line.start + 0.05), end = line.start + e.lengthOf(line);
+  const room = Math.max(0.5, (next?.start ?? Math.max(e.mainLength(p), end)) - line.start);
+  // Coldness is anger held back, so it's never hurried by itself.
+  const clips = await voiced([{ text, emotion }], voice, signal, emotion === "cold" && delivery === "open" && !voice.own ? "held" : delivery, e.takesOf(line).length);
+  const { sounds, placed, when } = fit([{ from: 0, to: room }], clips, room), media = recording(sounds[0], clips[0].hz, text);
+  const take: e.Take = { media: media.id, from: 0, to: media.seconds, speed: e.round(placed[0].speed), said: text, words: movedBy(clips[0].words, when[0]), emotion, delivery };
+  if (text !== line.said) {
+    // New words need new captions, but only where the captions say what the voice says.
+    const near = p.texts.filter((t) => t.role === "caption" && t.start >= line.start - 0.15 && t.start < end), script = languages[voice.language].font, reads = near[0] && (languages[near[0].language].font === script || p.latin);
+    if (reads) take.shown = (await lettered(p, e.wordsIn({ ...line, ...take }).map((w) => ({ ...w, start: w.start + line.start, end: w.end + line.start })), voice.language, signal)).map((t) => ({ ...t, look: near[0].look, place: near[0].place }));
+  }
+  const project = e.putTake({ ...p, sounds: p.sounds.map((s) => s.id === id ? { ...s, by: byOf(voice) } : s) }, id, take);
+  return { project, media: [media], late: next ? Math.max(0, line.start + e.lengthOf(take) - next.start) : 0 };
 }
 
 /** Nine moments of the edited video on one sheet, small and numbered. */
@@ -271,7 +293,7 @@ export async function useScript(p: e.Project, script: string, language: Language
   const { sounds, placed, when } = fit(said.map((s, i) => ({ from: s.from, to: Math.max(s.to, s.from + clips[i].sound.length / clips[i].hz) })), clips, long);
   const media = sounds.map((s, i) => recording(s, clips[i].hz, lines[i].text));
   const next = media.map((m, i): e.Sound => ({
-    id: e.newId("s"), media: m.id, role: "voice", start: e.round(placed[i].from), from: 0, to: m.seconds, speed: e.round(placed[i].speed), volume: 1, ai: true, said: lines[i].text, words: movedBy(clips[i].words, when[i]),
+    id: e.newId("s"), media: m.id, role: "voice", start: e.round(placed[i].from), from: 0, to: m.seconds, speed: e.round(placed[i].speed), volume: 1, ai: true, said: lines[i].text, emotion: lines[i].emotion, by: byOf({ ...voice, language }), words: movedBy(clips[i].words, when[i]),
     // The video's own sound stays off between the lines too, so it doesn't come and go.
     before: placed[i].from - (placed[i - 1]?.to ?? 0) + 0.01, after: i === media.length - 1 ? Math.max(0, long - placed[i].to) : 0,
   }));
@@ -316,7 +338,7 @@ export async function versions(p: e.Project, make: (language: Language) => Promi
 export async function narrate(p: e.Project, text: string, at: number, voice: Voice, emotion: Spoken["emotion"], signal: AbortSignal): Promise<Made> {
   const [clip] = await voiced([{ text: text.slice(0, 300), emotion }], voice, signal);
   const { sounds, when } = fit([{ from: 0, to: 999 }], [clip], 999), media = recording(sounds[0], clip.hz, text);
-  return { media: [media], project: { ...p, sounds: [...p.sounds, { id: e.newId("s"), media: media.id, role: "voice", start: e.round(at), from: 0, to: media.seconds, speed: 1, volume: 1, ai: true, said: text, words: movedBy(clip.words, when[0]), before: 0, after: 0 }] } };
+  return { media: [media], project: { ...p, sounds: [...p.sounds, { id: e.newId("s"), media: media.id, role: "voice", start: e.round(at), from: 0, to: media.seconds, speed: 1, volume: 1, ai: true, said: text, emotion, by: byOf(voice), words: movedBy(clip.words, when[0]), before: 0, after: 0 }] } };
 }
 
 /** Takes out the long silences. */

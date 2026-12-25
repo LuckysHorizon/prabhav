@@ -8,13 +8,13 @@ import { Icon } from "../studio/icons.tsx";
 import { Speak } from "../studio/speak.tsx";
 import { explain } from "../studio/stream.ts";
 import type { Library } from "./engine.ts";
-import { caption, hear, heardOf, json, narrate, revoice, speakerOf, send, spokenIn, tighten, type Ears, type Own } from "./jobs.ts";
+import { caption, direct, hear, heardOf, json, narrate, revoice, speakerOf, send, spokenIn, tighten, type Ears, type Own, type Voice } from "./jobs.ts";
 import type { Media } from "./media.ts";
 
 type Row = { label: string; state: "wait" | "now" | "done" | "failed" };
 type Turn = { ask: string; say: string; rows: Row[]; error?: string; before?: e.Project; after?: e.Project };
 export type Desk = {
-  project: () => e.Project; library: Library; ears: () => Ears; setEars: (e: Ears) => void; /** The visitor's own voice, once they have lent it and said it sounds right. */ own: () => Own | undefined; now: () => number; picked: () => string;
+  project: () => e.Project; library: Library; ears: () => Ears; setEars: (e: Ears) => void; /** The visitor's own voice, once they have lent it and said it sounds right. */ own: () => Own | undefined; /** Who said this line, or null when that voice isn't here now. */ voiceOf: (s: e.Sound) => Voice | null; now: () => number; picked: () => string;
   commit: (p: e.Project, key?: string) => void; addMedia: (m: Media[]) => void;
 };
 
@@ -52,9 +52,9 @@ export function Agent({ desk, project, busy, run }: { desk: Desk; project: e.Pro
           show({ rows });
           reply = await plan(true);
         }
-        const steps = reply.steps.filter((s) => s.do !== "listen"), quick = steps.filter((s) => !["pauses", "captions", "voice", "narrate"].includes(s.do));
+        const steps = reply.steps.filter((s) => s.do !== "listen"), quick = steps.filter((s) => !["pauses", "captions", "voice", "direct", "narrate"].includes(s.do));
         // The times belong to the timeline as it was, so new speech goes in first and long pauses come out before a new voice is fitted.
-        const slow = [...steps.filter((s) => s.do === "pauses"), ...steps.filter((s) => s.do === "voice"), ...steps.filter((s) => s.do === "captions")];
+        const slow = [...steps.filter((s) => s.do === "pauses"), ...steps.filter((s) => s.do === "voice"), ...steps.filter((s) => s.do === "direct"), ...steps.filter((s) => s.do === "captions")];
         const order: Step[] = [...steps.filter((s) => s.do === "narrate"), ...quick, ...slow];
         rows = order.map((s) => ({ label: name(s), state: "wait" }));
         show({ rows });
@@ -70,10 +70,18 @@ export function Agent({ desk, project, busy, run }: { desk: Desk; project: e.Pro
               applied = true;
             }
           } else {
-            if (s.do !== "narrate") await listen();
+            if (s.do !== "narrate" && s.do !== "direct") await listen();
             const p = desk.project();
             if (s.do === "pauses") desk.commit(tighten(p, desk.ears()), key);
             if (s.do === "captions") desk.commit(await caption(s.latin === undefined ? p : { ...p, latin: s.latin || undefined }, desk.ears(), s.other ?? s.language, signal), key);
+            if (s.do === "direct") {
+              const lines = e.linesOf(p).filter((l) => s.id === "all" || l.id === s.id), how = { emotion: s.emotion, delivery: s.pace, text: s.id === "all" ? undefined : s.text };
+              if (!lines.length) throw new Error("There's no AI voice line to direct yet. Give the video a new voice first.");
+              const who = lines.map((l) => { const as = desk.voiceOf(l); if (!as) throw new Error("Lend your voice again, in Voice, to direct these lines."); if (as.own && s.emotion && !s.pace && !how.text) throw new Error("Your own voice takes its mood from the recording you gave, so only its pace can be directed."); return as; });
+              // Recorded three at a time. Then each is put in its place from what was just recorded.
+              for (let k = 0; k < lines.length; k += 3) await Promise.all(lines.slice(k, k + 3).map((l, j) => direct(p, l.id, how, who[k + j], signal)));
+              for (let k = 0; k < lines.length; k++) { const made = await direct(desk.project(), lines[k].id, how, who[k], signal); signal.throwIfAborted(); desk.addMedia(made.media); desk.commit(made.project, key); }
+            }
             if (s.do === "voice" || s.do === "narrate") {
               const voice = { language: s.language ?? (s.text ? e.scriptOf(s.text, script) : script), speaker: s.speaker ?? desk.own()?.speaker ?? speakerOf(p, desk.library, desk.ears()), own: s.speaker ? undefined : desk.own() };
               const made = s.do === "voice" ? await revoice(p, desk.ears(), voice, signal) : s.text ? await narrate(p, s.text, s.from ?? 0, voice, s.emotion ?? "warm", signal) : null;
@@ -97,7 +105,7 @@ export function Agent({ desk, project, busy, run }: { desk: Desk; project: e.Pro
     ...!captions ? ["Add captions in the language I speak"] : [`Translate the captions into ${project.latin ? "Maithili" : captions.language === "te-IN" ? "Hindi" : "Telugu"}`],
     "Take out the pauses and mistakes",
     project.look === "plain" ? "Make it a punchy reel with a title" : "Make it calmer",
-    ...!project.sounds.some((s) => s.ai) ? ["Voice it in Tamil, by a woman"] : [],
+    ...!project.sounds.some((s) => s.ai) ? ["Voice it in Tamil, by a woman"] : ["Whisper the first line"],
   ];
   return (
     <div className="ed-agent">

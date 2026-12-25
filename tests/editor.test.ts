@@ -166,3 +166,48 @@ test("a voice is copied from the parts with the most talking", () => {
   assert.ok(parts[0].from >= 29.8 && parts[0].to - parts[0].from <= 13.3 && parts[0].to - parts[0].from >= 6);
   assert.deepEqual(e.voiceParts(talk(0, 5, 0.1)), []);
 });
+
+const line = (over: Partial<e.Sound> = {}): e.Sound => ({ ...sound("v1", "voice", 1, 2), media: "one", ai: true, said: "come home now", before: 0.1, after: 0.3, emotion: "warm",
+  words: [{ text: "come", start: 0, end: 0.5 }, { text: "home", start: 0.6, end: 1.2 }, { text: "now", start: 1.3, end: 2 }], ...over });
+const shownAs = (id: string, text: string, start: number, length: number): e.Text => ({ id, text, language: "en-IN", role: "caption", start, length, words: e.evenly(text, length), place: e.still, keys: [] });
+const second: e.Take = { media: "two", from: 0, to: 3, speed: 1, said: "come home now", emotion: "whisper", delivery: "open", words: [{ text: "come", start: 0, end: 1 }, { text: "home", start: 1.1, end: 2 }, { text: "now", start: 2.2, end: 3 }] };
+
+test("a new take replaces the line, keeps the old one and moves its captions", () => {
+  const p = { ...e.empty(), clips: [clip("a", 0, 8)], sounds: [line(), { ...line(), id: "v2", start: 5 }], texts: [shownAs("t1", "come home", 1, 1.3), shownAs("t2", "now", 2.3, 0.7), shownAs("t3", "come home now", 5, 2)] };
+  const next = e.putTake(p, "v1", second), s = next.sounds[0];
+  assert.equal(s.media, "two"); assert.equal(s.emotion, "whisper"); assert.equal(s.start, 1);
+  assert.deepEqual(e.takesOf(s).map((t) => t.media), ["one", "two"]); assert.equal(e.takeNow(s), 1);
+  assert.equal(next.sounds[1], p.sounds[1]);
+  assert.equal(next.texts.find((t) => t.id === "t2")!.start, 3.2);
+  assert.equal(next.texts.find((t) => t.id === "t3"), p.texts[2]);
+  const back = e.putTake(next, "v1", e.takesOf(s)[0]);
+  assert.equal(back.sounds[0].media, "one"); assert.equal(back.sounds[0].emotion, "warm"); assert.equal(e.takesOf(back.sounds[0]).length, 2);
+  assert.equal(back.texts.find((t) => t.id === "t2")!.start, 2.3);
+});
+
+test("a take with new words brings its captions, and going back brings the old ones", () => {
+  const p = { ...e.empty(), clips: [clip("a", 0, 8)], sounds: [line()], texts: [shownAs("t1", "come home now", 1, 2)] };
+  const next = e.putTake(p, "v1", { ...second, said: "please stay", words: e.evenly("please stay", 3), shown: [shownAs("n1", "please stay", 1, 3)] });
+  assert.deepEqual(next.texts.map((t) => t.text), ["please stay"]);
+  const back = e.putTake(next, "v1", e.takesOf(next.sounds[0])[0]);
+  assert.deepEqual(back.texts.map((t) => t.text), ["come home now"]);
+  const again = e.putTake(back, "v1", e.takesOf(back.sounds[0])[1]);
+  assert.deepEqual(again.texts.map((t) => t.text), ["please stay"]);
+});
+
+test("the take in use is never dropped when there are many", () => {
+  let p: e.Project = { ...e.empty(), clips: [clip("a", 0, 8)], sounds: [line()] };
+  for (let i = 0; i < 12; i++) p = e.putTake(p, "v1", { ...second, media: `m${i}` });
+  assert.equal(e.takesOf(p.sounds[0]).length, 8); assert.equal(e.takeNow(p.sounds[0]), 7);
+});
+
+test("a line that is cut starts its takes afresh", () => {
+  const p = e.putTake({ ...e.empty(), clips: [clip("a", 0, 8)], sounds: [line()] }, "v1", second);
+  for (const s of e.split(p, 2.5, "v1").sounds) assert.equal(e.takesOf(s).length, 1);
+});
+
+test("a longer take's caption stops where the next line's caption begins", () => {
+  const p = { ...e.empty(), clips: [clip("a", 0, 8)], sounds: [line()], texts: [shownAs("t1", "come home now", 1, 2), shownAs("t2", "wait", 3.5, 1)] };
+  const t = e.putTake(p, "v1", second).texts.find((x) => x.id === "t1")!;
+  assert.equal(e.round(t.start + t.length), 3.5);
+});

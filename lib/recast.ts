@@ -3,7 +3,7 @@ import { hearWords } from "./hear.ts";
 import { heardIn, match, timeWords, type Spoken, type WordsInput } from "./revoice.ts";
 import { ask, SarvamError, type Meter } from "./sarvam.ts";
 import { wordsFor } from "./templates.ts";
-import { emotions, languages, type Beat, type Language } from "./types.ts";
+import { emotions, languages, type Beat, type Delivery, type Language } from "./types.ts";
 import { perform, performAs, rate } from "./voice.ts";
 
 const translator = `You prepare the voice-over for a video that is getting a new voice. You get what is said in it, line by line.
@@ -77,18 +77,18 @@ export async function rewrite({ lines, from, to, speaker }: WordsInput, meter: M
   throw new SarvamError("unreadable");
 }
 
-type Request = { lines: Spoken[]; language: Language; speaker: "man" | "woman"; voice: string };
+type Request = { lines: Spoken[]; delivery?: Delivery; language: Language; speaker: "man" | "woman"; voice: string };
 
 /** One recording for all the lines, so it sounds like one person, and where each line is inside it. */
-export async function speak({ lines, language, speaker, voice }: Request, meter: Meter) {
+export async function speak({ lines, language, speaker, voice, delivery = "open" }: Request, meter: Meter) {
   const beats: Beat[] = lines.map((l) => ({ text: l.text, acted: l.text, emotion: l.emotion, sound: "none" }));
-  return heardBack(lines, language, await perform({ beats, delivery: "open", speaker, language }, voice, meter, true), meter);
+  return heardBack(lines, language, await perform({ beats, delivery, speaker, language }, voice, meter, true), meter);
 }
 
 /** The same, in the voice of someone who gave permission. A copied voice can wander off the script, so a recording that doesn't match is made once more. */
-export async function speakAs(clip: Buffer, clean: boolean, { lines, language, speaker }: Omit<Request, "voice">, meter: Meter) {
+export async function speakAs(clip: Buffer, clean: boolean, { lines, language, speaker, delivery = "open" }: Omit<Request, "voice">, meter: Meter) {
   const beats: Beat[] = lines.map((l) => ({ text: l.text, acted: l.text, emotion: l.emotion, sound: "none" }));
-  const take = async () => heardBack(lines, language, { ...await performAs(clip, { beats, delivery: "open", speaker, language }, meter, { once: true, clean }), usedBackup: false }, meter);
+  const take = async () => heardBack(lines, language, { ...await performAs(clip, { beats, delivery, speaker, language }, meter, { once: true, clean }), usedBackup: false }, meter);
   const first = await take();
   return first.matched ? first : await take().then((second) => second.matched ? second : first, () => first);
 }

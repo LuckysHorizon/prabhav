@@ -26,7 +26,7 @@ const motions: Record<e.Motion, string> = { none: "Still", push: "Push in", pull
 const shapes: Record<e.Shape, string> = { tall: "Tall, for Reels", square: "Square", wide: "Wide, for YouTube" };
 
 /** Everything that can be changed about the picked item. */
-export function Adjust({ project, picked, at, room, onChange, onSeek, onRemove }: { project: e.Project; picked: string; at: number; room: (id: string) => number; onChange: Commit; onSeek: (at: number) => void; onRemove: () => void }) {
+export function Adjust({ project, picked, at, room, onChange, onSeek, onRemove, children }: { /** What comes first, such as directing a spoken line. */ children?: ReactNode; project: e.Project; picked: string; at: number; room: (id: string) => number; onChange: Commit; onSeek: (at: number) => void; onRemove: () => void }) {
   const hit = e.find(project, picked);
   if (!hit) return <p className="aside">Pick a clip, words or a sound on the timeline to change it here.</p>;
   const { item, start, length } = hit, set = (next: Record<string, unknown>) => onChange(e.change(project, item.id, next), `${item.id}${Object.keys(next)}`);
@@ -40,6 +40,7 @@ export function Adjust({ project, picked, at, room, onChange, onSeek, onRemove }
   );
   return (
     <div className="ed-adjust">
+      {children}
       {hit.kind === "text" && (
         <>
           <label className="field"><span>Words</span><textarea rows={2} maxLength={300} value={hit.item.text} onChange={(event) => set({ text: event.target.value, language: e.scriptOf(event.target.value, hit.item.language) })} /></label>
@@ -54,7 +55,7 @@ export function Adjust({ project, picked, at, room, onChange, onSeek, onRemove }
           {hit.kind === "clip" && <Choose label="Colour" value={hit.item.grade} options={names(gradeNames)} onChange={(grade) => set({ grade })} />}
         </>
       )}
-      {"speed" in item && <Slide label="Speed" value={item.speed} min={0.25} max={4} step={0.05} show={(n) => `${n.toFixed(2).replace(/0$/, "")}×`} onChange={(speed) => set({ speed })} />}
+      {!children && "speed" in item && <Slide label="Speed" value={item.speed} min={0.25} max={4} step={0.05} show={(n) => `${n.toFixed(2).replace(/0$/, "")}×`} onChange={(speed) => set({ speed })} />}
       {"volume" in item && <Slide label="Volume" value={item.volume} min={0} max={2} step={0.05} show={percent} onChange={(volume) => set({ volume })} />}
       {place && (
         <fieldset>
@@ -73,6 +74,7 @@ export function Adjust({ project, picked, at, room, onChange, onSeek, onRemove }
         </fieldset>
       )}
       {hit.kind === "clip" && <label className="tick"><input type="checkbox" checked={hit.item.whole} onChange={(event) => set({ whole: event.target.checked })} /><span>Show the whole picture</span></label>}
+      {children && "speed" in item && <Slide label="Speed" value={item.speed} min={0.25} max={4} step={0.05} show={(n) => `${n.toFixed(2).replace(/0$/, "")}×`} onChange={(speed) => set({ speed })} />}
       <div className="ed-pair">{hit.kind !== "clip" && time("Starts", "start", start)}{time("Ends", "end", start + length)}</div>
       <button type="button" className="tool" onClick={onRemove}><Icon name="bin" />Delete</button>
     </div>

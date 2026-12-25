@@ -13,12 +13,13 @@ import { explain } from "../studio/stream.ts";
 import { Agent, type Desk } from "./agent.tsx";
 import { filmOf, loadFonts, schedule, Stage, type Boxes, type Library } from "./engine.ts";
 import { Captions, blankDraft, type Draft } from "./captions.tsx";
-import { caption, clipFrom, hear, narrate, nobody, partsToCopy, revoice, tighten, tryOut, useScript, versions, write, type Ears, type Voice } from "./jobs.ts";
+import { caption, clipFrom, direct, hear, narrate, nobody, partsToCopy, revoice, tighten, tryOut, useScript, versions, write, type Ears, type Voice } from "./jobs.ts";
 import { openMedia, type Media } from "./media.ts";
 import type { Mine } from "./own.tsx";
 import { Adjust, Looks, Tabs } from "./panels.tsx";
 import { clearWork, readFile, readWork, saveFile, saveWork } from "./store.ts";
 import { Timeline } from "./timeline.tsx";
+import { Direct, Lines, type How } from "./direct.tsx";
 import { tongueName, VoicePanel } from "./voice.tsx";
 
 type Tool = "media" | "text" | "voice" | "look";
@@ -85,7 +86,10 @@ export function Editor() {
     } catch (error) { console.error(error); } finally { painting.current = false; }
   }, [library]);
 
+  /** Where to stop, when only one line is being heard. */
+  const stopAt = useRef<{ from: number; to: number } | null>(null);
   const pause = useCallback(() => {
+    stopAt.current = null;
     if (!run.current) return;
     run.current.stop();
     run.current = null;
@@ -109,6 +113,8 @@ export function Editor() {
     let frame = 0;
     const tick = () => {
       const now = from + Math.max(0, sound.currentTime - begin);
+      const only = stopAt.current;
+      if (only && now >= only.to) { pause(); at.current = only.from; setStill(only.from); show(true); paint(); return; }
       if (now >= end) { at.current = end; pause(); return; }
       at.current = now;
       show(true);
@@ -349,7 +355,8 @@ export function Editor() {
 
   const lent = useRef<Mine | undefined>(undefined);
   lent.current = own && mine?.sure ? mine : undefined;
-  const desk = useMemo<Desk>(() => ({ project: () => latest.current, library, ears: () => hears.current, setEars, own: () => lent.current, now: () => at.current, picked: () => chosen.current, commit, addMedia }), [addMedia, commit, library, setEars]);
+  const voiceOf = useRef<(s: e.Sound) => Voice | null>(() => null);
+  const desk = useMemo<Desk>(() => ({ project: () => latest.current, library, ears: () => hears.current, setEars, own: () => lent.current, voiceOf: (s) => voiceOf.current(s), now: () => at.current, picked: () => chosen.current, commit, addMedia }), [addMedia, commit, library, setEars]);
   const box = !playing && picked ? boxes[picked] : undefined, blank = ready && !project.clips.length && !project.sounds.length && !project.texts.length && !project.layers.length;
   const thumb = media.find((m) => m.id === project.clips[0]?.media)?.still ?? "", isBusy = busy !== "";
   const canShare = Boolean(made && typeof navigator !== "undefined" && navigator.canShare?.({ files: made.map((m) => m.file) }));
@@ -371,8 +378,43 @@ export function Editor() {
     signal.throwIfAborted();
     addMedia(result.media);
     commit(result.project);
+    // What can be done with a new voice comes into view.
+    setTimeout(() => root.current?.querySelector(".ed-lines")?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }), 120);
     if (result.failed.length) throw new Error(`${result.failed.map((f) => tongueName(f.language)).join(" and ")} couldn't be made. ${explain(result.failed[0].why)}`);
   });
+  /** The panel is drawn again with each take, so whoever uses the keyboard is put back where they were. */
+  const focusOn = (what: string) => { if (document.activeElement === document.body) root.current?.querySelector<HTMLElement>(what)?.focus({ preventScroll: true }); };
+  const hearLine = (id: string) => {
+    const s = latest.current.sounds.find((x) => x.id === id);
+    if (!s) return;
+    seek(s.start);
+    stopAt.current = { from: s.start, to: s.start + e.lengthOf(s) + 0.1 };
+    play(s.start);
+  };
+  /** The voice a line was said in. None when it was a lent voice that isn't here now. */
+  const performerOf = (s: e.Sound): Voice | null => {
+    const by = s.by;
+    if (by?.own) return lent.current ? { language: by.language, speaker: lent.current.speaker, own: lent.current } : null;
+    return by ? { language: by.language, speaker: by.speaker, voice: by.voice } : { ...inTongue(e.scriptOf(s.said ?? "", voice.language)), own: undefined };
+  };
+  voiceOf.current = performerOf;
+  const perform = async (id: string, how: How) => {
+    let fine = false;
+    await work("Performing the line", async (signal) => {
+      const s = latest.current.sounds.find((x) => x.id === id), as = s && performerOf(s);
+      if (!as) throw new Error("Lend your voice again to direct this line.");
+      const made = await direct(latest.current, id, how, as, signal);
+      signal.throwIfAborted();
+      addMedia(made.media);
+      commit(made.project);
+      fine = true;
+      if (made.late > 0.15) setTimeout(() => setProblem(`This take runs ${made.late.toFixed(1)} seconds into the next line. Choose Faster, or use fewer words.`));
+    });
+    // Hearing it is the point, so it plays by itself.
+    if (fine) setTimeout(() => { hearLine(id); focusOn(".ed-direct > .button"); }, 80);
+  };
+  const line = project.sounds.find((s) => s.id === picked && s.ai && s.said);
+  const openLine = (s: e.Sound) => { pick(s.id); seek(s.start); if (matchMedia("(max-width: 62rem)").matches) requestAnimationFrame(() => root.current?.querySelector(".ed-right")?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })); };
   const setSpeaker = (language: Language, speaker: "man" | "woman") => setVoice({ language, speaker, voice: voices[language][speaker][0].id });
 
   return (
@@ -417,6 +459,7 @@ export function Editor() {
                 onFind={async () => { let parts; await work("Finding where you talk", async (signal) => { parts = partsToCopy(latest.current, library, await listened(signal)); }); return parts; }}
                 clipOf={(part) => clipFrom(part, library)} hear={(language) => tryOut(mine!, language, new AbortController().signal)}
                 onMake={makeVersions} onShow={(tongue) => commit(e.showVersion(latest.current, tongue))} onExport={finish} />
+              <Lines project={project} picked={picked} onOpen={openLine} />
               <label className="field"><span>Say something new</span><textarea rows={2} maxLength={300} value={say} onChange={(event) => setSay(event.target.value)} placeholder="Type it in the language it&rsquo;s spoken in" /></label>
               <button type="button" className="button light" disabled={!say.trim()} onClick={() => work("Recording the new voice", async (signal) => { const made = await narrate(latest.current, say.trim(), at.current, inTongue(e.scriptOf(say, voice.language)), "warm", signal); signal.throwIfAborted(); addMedia(made.media); commit(made.project); setSay(""); })}>Add it at the playhead</button>
               <h2>Your own sound</h2>
@@ -466,7 +509,10 @@ export function Editor() {
       <section className="ed-panel ed-right" aria-label="Agent and adjustments">
         <Tabs label="Editing" tabs={[["agent", "Agent"], ["adjust", "Adjust"]]} value={side} onChange={setSide}>
           <div hidden={side !== "agent"} className="ed-fill"><Agent desk={desk} project={project} busy={isBusy} run={(job) => work("The agent is editing", job)} /></div>
-          {side === "adjust" && <div inert={isBusy}><Adjust project={project} picked={picked} at={still} room={(id) => { const hit = e.find(project, id); return hit && hit.kind !== "text" ? library.get(hit.item.media)?.seconds || Infinity : Infinity; }} onChange={commit} onSeek={seek} onRemove={() => remove()} /></div>}
+          {side === "adjust" && <div inert={isBusy}><Adjust project={project} picked={picked} at={still} room={(id) => { const hit = e.find(project, id); return hit && hit.kind !== "text" ? library.get(hit.item.media)?.seconds || Infinity : Infinity; }} onChange={commit} onSeek={seek} onRemove={() => remove()}>
+            {line && <Direct key={`${line.id}${line.media}`} line={line} busy={busy === "Performing the line"} lost={Boolean(line.by?.own && !lent.current)} onPerform={(how) => perform(line.id, how)} onHear={() => hearLine(line.id)}
+              onTake={(n) => { commit(e.putTake(latest.current, line.id, e.takesOf(line)[n])); setTimeout(() => { hearLine(line.id); focusOn(".ed-takes :checked"); }, 80); }} onLend={() => { setTool("voice"); setOwn(true); }} />}
+          </Adjust></div>}
         </Tabs>
       </section>
 

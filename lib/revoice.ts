@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { emotions, languageCodes, type Emotion } from "./types.ts";
+import { deliveries, emotions, languageCodes, type Emotion } from "./types.ts";
 
 /** Everything Saaras understands. A video in any of these can get a new voice in any language in types.ts. */
 export const heardIn = {
@@ -41,6 +41,8 @@ const toSay = {
   lines: z.array(z.object({ text, emotion: z.enum(emotions) })).min(1).max(12),
   language: z.enum(languageCodes),
   speaker: z.enum(["man", "woman"]),
+  /** How fast, when someone directs a line. */
+  delivery: z.enum(deliveries).default("open"),
 };
 const fits = (v: { lines: { text: string }[] }) => v.lines.length === 1 || v.lines.reduce((sum, l) => sum + l.text.length, 0) <= mostLetters;
 export const voiceInput = z.object({ ...toSay, voice: z.string().max(60) }).refine(fits);

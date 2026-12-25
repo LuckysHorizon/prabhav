@@ -207,6 +207,7 @@
 .ed-strip { position: absolute; inset: 0; display: flex; }
 .ed-strip i { flex: none; height: 100%; background-size: cover; background-position: center; }
 .ed-wave { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.42; }
+[data-kind="voice"] .ed-wave { opacity: 0.2; }
 .ed-strip .ed-wave { inset: auto 0 0; height: 22px; opacity: 1; color: var(--paper); background: rgb(20 22 42 / 0.62); }
 .ed-wave path { stroke: currentColor; stroke-width: 0.6; fill: none; }
 .ed-grip { position: absolute; inset-block: 0; width: 14px; background: var(--indigo); cursor: ew-resize; touch-action: none; }
@@ -264,3 +265,41 @@
 .ed-script .aside { grid-column: 1 / -1; margin-top: 0.5rem; }
 .ed-spoken { display: grid; gap: 0.4rem; justify-items: start; }
 .ed-link { min-height: 24px; padding: 0; border: 0; background: none; color: var(--indigo); font: inherit; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
+
+/* Directing a line. The letters look the way the line will sound. */
+.ed [data-emotion="warm"] { font-weight: 480; font-stretch: 102%; }
+.ed [data-emotion="joyful"] { font-weight: 480; font-stretch: 102%; }
+.ed [data-emotion="whisper"] { font-weight: 260; font-stretch: 78%; }
+.ed [data-emotion="cold"] { font-weight: 420; font-stretch: 86%; }
+.ed [data-emotion="angry"] { font-weight: 720; font-stretch: 98%; }
+.ed [data-emotion="shout"] { font-weight: 800; font-stretch: 116%; }
+.ed [data-emotion="sad"] { font-weight: 300; font-stretch: 94%; }
+.ed [data-emotion="afraid"] { font-weight: 340; font-stretch: 78%; }
+.ed [data-emotion="unsure"] { font-weight: 380; font-stretch: 86%; }
+.ed-direct { display: grid; gap: 0.85rem; padding-bottom: 1.1rem; border-bottom: 1px solid var(--line); }
+.ed-direct-top { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.ed .ed-direct h2, .ed .ed-lines h2 { margin: 0; }
+.ed .ed-direct fieldset { padding: 0; border: 0; gap: 0; }
+.ed .ed-direct legend { float: none; margin-bottom: 0.5rem; }
+.ed .ed-direct .ed-moods { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.4rem; }
+.ed-moods label { position: relative; display: grid; place-items: center; min-height: 48px; padding: 0.3rem 0.2rem; border-radius: 13px; background: var(--mist); text-align: center; cursor: pointer; transition: background-color 140ms ease-out; }
+.ed-moods label:hover { background: var(--tint); }
+.ed-moods input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
+.ed-moods label:has(:checked) { background: var(--ink); color: var(--paper); }
+.ed :is(.ed-moods, .ed-takes) label:has(:focus-visible) { outline: 3px solid var(--indigo); outline-offset: 2px; }
+.ed .ed-direct .ed-pace { grid-template-columns: repeat(3, 1fr); }
+.ed-pace label:nth-of-type(2) { border-right: 0; }
+.ed .ed-direct .ed-takes { display: grid; gap: 0.3rem; }
+.ed-takes label { display: grid; grid-template-columns: 20px auto minmax(0, 1fr); gap: 0 0.6rem; align-items: center; min-height: 44px; padding: 0.3rem 0.7rem; border-radius: 13px; cursor: pointer; }
+.ed-takes label:has(:checked) { background: #ffecdc; }
+.ed-takes label:hover:not(:has(:checked)) { background: var(--mist); }
+.ed-takes input { width: 18px; height: 18px; margin: 0; accent-color: var(--ink); }
+.ed-takes b { font-weight: 500; font-variant-numeric: tabular-nums; }
+.ed-takes small { grid-column: 3; font-family: var(--any); font-size: 0.95rem; color: var(--slate); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ed-lines { display: grid; gap: 0.5rem; padding-top: 0.6rem; scroll-margin-top: 0.5rem; }
+.ed-lines ol { display: grid; }
+.ed-lines button { display: grid; gap: 0.1rem; width: 100%; padding: 0.6rem 0.7rem; border: 0; border-radius: 13px; background: none; text-align: left; line-height: 1.35; cursor: pointer; }
+.ed-lines button:hover { background: var(--mist); }
+.ed-lines button[aria-pressed="true"] { background: var(--tint); }
+.ed-lines button > span { font-family: var(--any); overflow-wrap: anywhere; }
+.ed-lines small { font-size: 0.95rem; color: var(--slate); }

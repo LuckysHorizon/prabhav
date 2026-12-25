@@ -134,7 +134,7 @@ export default function Home() {
             <h2 id="edits-title">Edit by asking</h2>
             <p>
               &ldquo;Cut the pauses, voice it in Telugu, and make it punchy.&rdquo; Say it in any language, and the agent makes the
-              cuts, captions and voices on a real timeline. Change anything by hand, or undo all of it at once. Lend your voice, and it speaks every language you pick.
+              cuts, captions and voices on a real timeline. Change anything by hand, or undo all of it at once. Have any line whispered, shouted or slowed down. Lend your voice, and it speaks every language you pick.
             </p>
             {open && <Link className="button" href="/editor">Open the editor</Link>}
           </div>

@@ -1,4 +1,4 @@
-import { languages, type Language } from "./types.ts";
+import { languages, type Delivery, type Emotion, type Language } from "./types.ts";
 import type { Word } from "./revoice.ts";
 
 /** The editor's project and every change that can be made to it. Nothing here touches the screen, so it can all be tested. */
@@ -29,7 +29,12 @@ type Item = { id: string; place: Place; keys: Key[] };
 export type Clip = Item & { media: string; from: number; to: number; speed: number; volume: number; motion: Motion; join: Join; grade: Grade; whole: boolean };
 export type Layer = Clip & { start: number };
 export type Text = Item & { text: string; language: Language; role: "title" | "caption"; look?: Look | Lettering; start: number; length: number; words: Word[] };
-export type Sound = { id: string; media: string; role: "voice" | "music"; start: number; from: number; to: number; volume: number; speed: number; ai: boolean; said?: string; /** When each word is said, in seconds inside the file. */ words?: Word[]; before: number; after: number };
+export type Sound = { id: string; media: string; role: "voice" | "music"; start: number; from: number; to: number; volume: number; speed: number; ai: boolean; said?: string; /** When each word is said, in seconds inside the file. */ words?: Word[]; before: number; after: number; /** Who says it. A lent voice itself is never kept. */ by?: Performer; /** Every recording of this line, the one in use included. */ takes?: Take[] } & Way;
+/** How a line is said. */
+export type Way = { emotion?: Emotion; delivery?: Delivery };
+export type Performer = { language: Language; speaker: "man" | "woman"; voice?: string; own?: boolean };
+/** One recording of a line. `shown` is its captions, kept only when its words differ from another take's. */
+export type Take = Way & Pick<Sound, "media" | "from" | "to" | "speed" | "said" | "words"> & { shown?: Text[] };
 export type Tongue = Language | "own";
 /** One language of the video: its voices and captions, and the cut they were made for. */
 export type Version = { sounds: Sound[]; captions: Text[]; cut: string };
@@ -121,7 +126,7 @@ function slice<T extends Clip | Layer>(c: T, a: number, b: number): T {
 }
 
 /** The words said in one part of a voice, so captions still fit after it is cut. */
-const saidIn = (s: Sound, a: number, b: number) => s.said === undefined ? {} : { said: wordsIn(s).filter((w) => (w.start + w.end) / 2 >= a && (w.start + w.end) / 2 < b).map((w) => w.text).join(" ") };
+const saidIn = (s: Sound, a: number, b: number) => s.said === undefined ? {} : { takes: undefined, said: wordsIn(s).filter((w) => (w.start + w.end) / 2 >= a && (w.start + w.end) / 2 < b).map((w) => w.text).join(" ") };
 
 /** Takes a stretch of time out of everything except music, and closes the gap. */
 export function cutOut(p: Project, a: number, b: number): Project {
@@ -352,6 +357,43 @@ export function showVersion(p: Project, tongue: Tongue): Project {
   return v ? setCaptions({ ...kept, tongue, sounds: [...kept.sounds.filter((s) => !stands(s)), ...v.sounds] }, v.captions) : p;
 }
 /** False when clips were cut or moved after this version was made, so its voice would no longer fit. */
+/** The lines a voice says, in order. */
+export const linesOf = (p: Project) => p.sounds.filter((s) => s.ai && s.said).sort((a, b) => a.start - b.start);
+const takeOf = ({ media, from, to, speed, said, words, emotion, delivery }: Sound): Take => ({ media, from, to, speed, said, words, emotion, delivery });
+export const takesOf = (s: Sound): Take[] => s.takes ?? [takeOf(s)];
+export const takeNow = (s: Sound) => takesOf(s).findIndex((t) => t.media === s.media);
+
+/** Puts one recording of a line in place of another. Its captions keep their words and look, and move to when they're now said. */
+export function putTake(p: Project, id: string, take: Take): Project {
+  const s = p.sounds.find((x) => x.id === id);
+  if (!s) return p;
+  const long = lengthOf(s), end = s.start + long, inside = (t: Text) => t.role === "caption" && t.start >= s.start - 0.15 && t.start < end;
+  const shown = p.texts.filter(inside), same = take.said === s.said;
+  const known = takesOf(s).map((t) => t.media === s.media && !same ? { ...t, shown } : t);
+  const { shown: kept, ...plain } = take;
+  const next: Sound = { ...s, ...plain, takes: known.some((t) => t.media === take.media) ? known : [...known, take].slice(-8) };
+  const now = lengthOf(next);
+  // The video's own voice stays off for as long as before.
+  if (s.before || s.after) next.after = round(Math.max(0, end + s.after - (s.start + now)));
+  let moved: Text[];
+  const said = wordsIn(next), counts = shown.map((t) => t.text.split(/\s+/).filter(Boolean)), all = counts.flat();
+  if (!same && kept) moved = kept.map((t) => ({ ...t, start: round(s.start + Math.max(0, t.start - s.start)) }));
+  else if (all.length === said.length) {
+    let at = 0;
+    moved = shown.map((t, i) => {
+      const words = said.slice(at, at += counts[i].length), start = words[0].start, after = said[at]?.start ?? Infinity;
+      return { ...t, start: round(s.start + start), length: round(Math.max(shortest, Math.min(after, words.at(-1)!.end + 0.35) - start)), words: words.map((w, k) => ({ text: counts[i][k], start: round(w.start - start), end: round(w.end - start) })) };
+    });
+  } else {
+    // Captions in another language have other words, so they share the new length the way they shared the old one.
+    const by = now / long;
+    moved = shown.map((t) => ({ ...t, start: round(s.start + (t.start - s.start) * by), length: round(Math.max(shortest, t.length * by)), words: t.words.map((w) => ({ ...w, start: round(w.start * by), end: round(w.end * by) })) }));
+  }
+  // A caption gives way to the next line's, so two are never shown at once.
+  const others = p.texts.filter((t) => !inside(t)), then = Math.min(Infinity, ...others.filter((t) => t.role === "caption" && t.start >= end - 0.15).map((t) => t.start));
+  moved = moved.map((t) => t.start < then && t.start + t.length > then ? { ...t, length: round(Math.max(shortest, then - t.start)) } : t);
+  return { ...p, sounds: p.sounds.map((x) => x.id === id ? next : x), texts: [...others, ...moved] };
+}
 export const versionFits = (p: Project, tongue: Tongue) => tongue === tongueOf(p) || tongue === "own" || p.versions?.[tongue]?.cut === cutOf(p);
 
 /** The parts of a recording with the most speech in them, best first. Long enough to copy a voice from. */

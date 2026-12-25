@@ -1,16 +1,16 @@
 import { z } from "zod";
 import * as e from "./editor.ts";
 import { ask, type Meter } from "./sarvam.ts";
-import { emotions, captionOnly, captionOnlyCodes, languageCodes, languages, type Emotion, type Language } from "./types.ts";
+import { emotions, captionOnly, captionOnlyCodes, deliveries, languageCodes, languages, type Emotion, type Language } from "./types.ts";
 
 /** What the agent can do. The editor's own buttons use the same changes, so anything it does can be undone. */
-export const deeds = ["listen", "cut", "trim", "split", "delete", "move", "set", "place", "title", "look", "shape", "pauses", "captions", "voice", "narrate"] as const;
+export const deeds = ["listen", "cut", "trim", "split", "delete", "move", "set", "place", "title", "look", "shape", "pauses", "captions", "voice", "direct", "narrate"] as const;
 export const step = z.object({
   do: z.enum(deeds),
   id: z.string().max(40).optional(),
   from: z.number().optional(), to: z.number().optional(),
   text: z.string().max(300).optional(),
-  language: z.enum(languageCodes).optional(), speaker: z.enum(["man", "woman"]).optional(), emotion: z.enum(emotions).optional(),
+  language: z.enum(languageCodes).optional(), speaker: z.enum(["man", "woman"]).optional(), emotion: z.enum(emotions).optional(), pace: z.enum(deliveries).optional(),
   look: z.enum(e.looks).optional(), letters: z.enum(e.letterings).optional(), shape: z.enum(e.shapes).optional(),
   volume: z.number().optional(), speed: z.number().optional(), motion: z.enum(e.motions).optional(), join: z.enum(e.joins).optional(), grade: z.enum(e.grades).optional(), whole: z.boolean().optional(), latin: z.boolean().optional(), other: z.enum(captionOnlyCodes).optional(),
   x: z.number().optional(), y: z.number().optional(), scale: z.number().optional(), turn: z.number().optional(), fade: z.number().optional(),
@@ -44,6 +44,7 @@ Steps:
 - shape: tall for Reels and Shorts, square, wide for YouTube.
 - captions (language, latin, other): captions for what is said. Leave out language to keep the one spoken. "latin" true writes them in English letters, the way people chat (Hinglish, Tanglish, "Telugu in English letters"), false in the language's own letters. The language stays the one they speak, never English. "other" is for languages only captions have: ${captionOnlyCodes.map((c) => `${c} ${captionOnly[c].name}`).join(", ")}. The editor hears the words itself.
 - voice (language, speaker): replace the speaker with an AI voice in a language, line by line. Give speaker only when the request says man or woman. The editor matches the speaker itself.
+- direct (id of a voice line, or "all" for every line; emotion, pace, text): has an AI voice line performed again, in the same voice. emotion is one of warm, whisper, cold, angry, shout, sad, afraid, unsure. pace is held (slower), open or rush (faster). text only when the words should change. Use it when someone wants a line said differently. With a voice step in the same request, only "all" works.
 - narrate (text, from, language, speaker, emotion): an AI voice says this text at that time.
 
 Rules:
@@ -80,7 +81,7 @@ export function describe(p: e.Project, names: Record<string, string>, heard: Rec
     `Clips in order:\n${p.clips.map((c, i) => `${c.id} ${t(starts[i])}-${t(starts[i] + e.lengthOf(c))} ${name(c.media)} ${more(c)}`).join("\n") || "none"}`,
     p.layers.length && `Pictures on top:\n${p.layers.map((l) => `${l.id} ${t(l.start)}-${t(l.start + e.lengthOf(l))} ${name(l.media)}`).join("\n")}`,
     p.texts.length && `Text:\n${p.texts.slice(0, 120).map((x) => `${x.id} ${t(x.start)}-${t(x.start + x.length)} ${x.role} ${JSON.stringify(x.text.slice(0, 120))}`).join("\n")}`,
-    p.sounds.length && `Sounds:\n${p.sounds.slice(0, 80).map((s) => `${s.id} ${t(s.start)}-${t(s.start + e.lengthOf(s))} ${s.role} ${s.said ? JSON.stringify(s.said.slice(0, 100)) : name(s.media)} volume ${s.volume}`).join("\n")}`,
+    p.sounds.length && `Sounds:\n${p.sounds.slice(0, 80).map((s) => `${s.id} ${t(s.start)}-${t(s.start + e.lengthOf(s))} ${s.role} ${s.said ? JSON.stringify(s.said.slice(0, 100)) : name(s.media)} volume ${s.volume}${s.said ? `, said ${s.by?.own ? "in the visitor's own voice" : s.emotion ?? "warm"}${s.delivery === "held" ? ", slower" : s.delivery === "rush" ? ", faster" : ""}` : ""}`).join("\n")}`,
     words.length ? `Words, each with its start and end:\n${words.slice(0, 1400).map((w) => `${t(w.start)}-${t(w.end)} ${w.text}`).join(" | ")}` : quietClips ? "Words: not heard yet." : "Words: nobody speaks.",
   ].filter(Boolean).join("\n\n").slice(0, 59_000);
 }
@@ -144,7 +145,7 @@ export function name(s: Step): string {
     listen: "Listened to the video", cut: `Cut ${(s.from ?? 0).toFixed(1)} to ${(s.to ?? 0).toFixed(1)} seconds`, trim: "Trimmed", split: "Split", delete: "Removed an item", move: "Moved a clip",
     set: ["speed", "volume", "motion", "join", "grade", "whole", "text"].filter((k) => s[k as keyof Step] !== undefined).map((k) => ({ speed: `Speed ${s.speed}×`, volume: `Volume ${Math.round((s.volume ?? 1) * 100)}%`, motion: `Motion: ${s.motion}`, join: "Transitions", grade: `Colour: ${s.grade}`, whole: "Whole picture", text: "New words" })[k]).join(", ") || "Adjusted",
     place: s.from !== undefined ? "Added a keyframe" : "Moved on screen", title: `Title: ${s.text ?? ""}`, look: s.look ? `Look: ${s.look}` : `Captions: ${s.letters === "board" ? "signboard" : s.letters ?? "changed"}`, shape: `Shape: ${s.shape ?? ""}`, pauses: "Removed long pauses",
-    captions: `Captions${s.other ? ` in ${captionOnly[s.other].name}` : lang ? ` in ${lang}` : ""}${s.latin ? ", English letters" : ""}`, voice: `New voice${lang ? ` in ${lang}` : ""}`, narrate: `Narration${lang ? ` in ${lang}` : ""}`,
+    captions: `Captions${s.other ? ` in ${captionOnly[s.other].name}` : lang ? ` in ${lang}` : ""}${s.latin ? ", English letters" : ""}`, direct: `${s.id === "all" ? "Every line" : "The line"} performed ${[s.emotion, s.pace === "held" ? "slower" : s.pace === "rush" ? "faster" : ""].filter(Boolean).join(", ") || "again"}`, voice: `New voice${lang ? ` in ${lang}` : ""}`, narrate: `Narration${lang ? ` in ${lang}` : ""}`,
   };
   return said[s.do];
 }
