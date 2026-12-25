@@ -30,3 +30,11 @@ test("the agent reads the project, and is told when nothing was heard", () => {
   assert.match(describe(base(), { m: "tea.mp4" }, {}, [], 0), /a 0\.00-10\.00 "tea\.mp4"[\s\S]*not heard yet/);
   assert.match(describe(base(), {}, { m: [] }, [], 0, "a"), /Selected: a[\s\S]*nobody speaks/);
 });
+
+test("a title asked for twice is added once, and captions can change their letters alone", () => {
+  const title = { do: "title" as const, text: "రాజు టీ స్టాల్", from: 0, to: 3, letters: "board" as const };
+  const p = applySteps(base(), [title, title, { do: "look", letters: "board" }], "te-IN");
+  assert.equal(p.texts.filter((t) => t.text === title.text).length, 1);
+  assert.equal(p.letters, "board");
+  assert.equal(p.look, base().look);
+});

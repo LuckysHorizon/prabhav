@@ -34,8 +34,8 @@ const timed = z.object({
   words: z.array(z.object({ text: z.string(), start: z.number().nullable(), end: z.number().nullable() })).nullish(),
 });
 
-/** Sarvam Saaras. Every word with the moment it is said, in any of its 23 languages. Leave out `language` to have it recognised. */
-export async function hearWords(sound: Buffer, hz: number, meter: Meter, language?: string): Promise<{ language: string; words: Word[] }> {
+/** Sarvam Saaras. Every word with the moment it is said, in any of its 23 languages. Leave out `language` to have it recognised. `names` are words it should listen for. */
+export async function hearWords(sound: Buffer, hz: number, meter: Meter, language?: string, names: string[] = []): Promise<{ language: string; words: Word[] }> {
   let at = 0;
   const found = await Promise.all(pieces(sound, hz).map(async (part) => {
     const from = at, long = part.length / 2 / hz;
@@ -46,6 +46,7 @@ export async function hearWords(sound: Buffer, hz: number, meter: Meter, languag
     form.set("mode", "transcribe");
     form.set("language_code", language ?? "unknown");
     form.set("timestamp_granularity", "word");
+    if (names.length) form.set("keyterms", JSON.stringify(names));
     const start = Date.now();
     const reply = timed.parse(await call("/speech-to-text", form, 30_000));
     meter.add("hear", Date.now() - start, (long / 3600) * 30);

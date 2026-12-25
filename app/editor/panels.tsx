@@ -4,6 +4,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import * as e from "../../lib/editor.ts";
 import { languageCodes, languages, type Language } from "../../lib/types.ts";
 import { drawJoin, gradeNames, joinNames, styles, type Line } from "../looks/looks.ts";
+import { fontOf, letters } from "../looks/letters.ts";
 import { family } from "../studio/film.ts";
 import { Icon } from "../studio/icons.tsx";
 
@@ -42,7 +43,7 @@ export function Adjust({ project, picked, at, room, onChange, onSeek, onRemove }
       {hit.kind === "text" && (
         <>
           <label className="field"><span>Words</span><textarea rows={2} maxLength={300} value={hit.item.text} onChange={(event) => set({ text: event.target.value, language: e.scriptOf(event.target.value, hit.item.language) })} /></label>
-          <Choose label="Style" value={hit.item.look ?? "same"} options={[["same", "Same as the video"], ...e.looks.map((l): [e.Look, string] => [l, styles[l].name])]} onChange={(look) => set({ look: look === "same" ? undefined : look })} />
+          <Choose label="Style" value={hit.item.look ?? "same"} options={[["same", "Same as the video"], ...e.letterings.map((l): [e.Lettering, string] => [l, letters[l].name]), ...e.looks.map((l): [e.Look, string] => [l, `${styles[l].name} look`])]} onChange={(look) => set({ look: look === "same" ? undefined : look })} />
           <Choose label="Shown as" value={hit.item.role} options={[["title", "Title"], ["caption", "Caption"]]} onChange={(role) => set({ role })} />
         </>
       )}
@@ -123,7 +124,7 @@ export function Looks({ project, thumb, onChange }: { project: e.Project; thumb:
     <>
       <fieldset className="ed-looks"><legend>Look</legend>
         {e.looks.map((look) => (
-          <label key={look}><input type="radio" name="look" checked={project.look === look} onChange={() => onChange({ ...project, look })} /><LookPicture look={look} thumb={thumb} /><strong>{styles[look].name}</strong><span>{styles[look].note}</span></label>
+          <label key={look}><input type="radio" name="look" checked={project.look === look} onChange={() => onChange({ ...project, look, letters: undefined })} /><LookPicture look={look} thumb={thumb} /><strong>{styles[look].name}</strong><span>{styles[look].note}</span></label>
         ))}
       </fieldset>
       <Choose label="Shape" value={project.shape} options={names(shapes)} onChange={(shape) => onChange({ ...project, shape })} />

@@ -11,7 +11,7 @@ export const step = z.object({
   from: z.number().optional(), to: z.number().optional(),
   text: z.string().max(300).optional(),
   language: z.enum(languageCodes).optional(), speaker: z.enum(["man", "woman"]).optional(), emotion: z.enum(emotions).optional(),
-  look: z.enum(e.looks).optional(), shape: z.enum(e.shapes).optional(),
+  look: z.enum(e.looks).optional(), letters: z.enum(e.letterings).optional(), shape: z.enum(e.shapes).optional(),
   volume: z.number().optional(), speed: z.number().optional(), motion: z.enum(e.motions).optional(), join: z.enum(e.joins).optional(), grade: z.enum(e.grades).optional(), whole: z.boolean().optional(),
   x: z.number().optional(), y: z.number().optional(), scale: z.number().optional(), turn: z.number().optional(), fade: z.number().optional(),
 });
@@ -39,8 +39,8 @@ Steps:
 - delete (id). move (id, to): put a clip at position "to" in the order, counting from 0.
 - set (id, or "all" for every clip): volume 0 to 2, speed 0.25 to 4, motion (${e.motions.join(", ")}), join to the clip before it (${e.joins.join(", ")}), grade (${e.grades.join(", ")}), whole true to show the entire picture instead of filling the frame; for text: text, from, to.
 - place (id): x and y as a share of the frame from the item's usual place (0.1 is right or down), scale, turn in degrees, fade 0 to 1. With "from", it is a keyframe at that time; two or more make an animation.
-- title (text, from, to): big words on screen, usually 2 to 4 seconds. Short and exact, in the language asked for or the one spoken in the video. "look" can differ from the project's.
-- look: plain, poster (one giant word behind the speaker, bold), signal (thin lines, words light up, calm and technical), kolam (dots and looping lines, festive, traditional).
+- title (text, from, to): big words on screen, usually 2 to 4 seconds. Short and exact, in the language asked for or the one spoken in the video. "look" or "letters" can differ from the project's.
+- look: plain, poster (one giant word behind the speaker, bold), signal (thin lines, words light up, calm and technical), kolam (dots and looping lines, festive, traditional). Or letters, which changes only how captions are written: highlight (a saffron block follows the spoken word, the best start for reels), label (dark on white, clean), pop (one or two big bouncing words, fun), ribbon (slanted colour bands, energetic), cinema (quiet serif, films and stories), board (painted Indian shop sign, food and local shops). Setting a look also gives captions that look, unless you give letters too.
 - shape: tall for Reels and Shorts, square, wide for YouTube.
 - captions (language): captions for what is said. Leave out language to keep the one spoken. The editor hears the words itself.
 - voice (language, speaker): replace the speaker with an AI voice in a language, line by line. Give speaker only when the request says man or woman. The editor matches the speaker itself.
@@ -76,7 +76,7 @@ export function describe(p: e.Project, names: Record<string, string>, heard: Rec
   const name = (id: string) => JSON.stringify((names[id] ?? "file").slice(0, 60));
   const quietClips = p.clips.length > 0 && p.clips.some((c) => !heard[c.media]);
   return [
-    `Shape ${p.shape}, look ${p.look}, ${t(e.duration(p))} seconds long. Playhead at ${t(at)}.${picked ? ` Selected: ${picked}.` : ""}`,
+    `Shape ${p.shape}, look ${p.look}, caption letters ${p.letters ?? "from the look"}, ${t(e.duration(p))} seconds long. Playhead at ${t(at)}.${picked ? ` Selected: ${picked}.` : ""}`,
     `Clips in order:\n${p.clips.map((c, i) => `${c.id} ${t(starts[i])}-${t(starts[i] + e.lengthOf(c))} ${name(c.media)} ${more(c)}`).join("\n") || "none"}`,
     p.layers.length && `Pictures on top:\n${p.layers.map((l) => `${l.id} ${t(l.start)}-${t(l.start + e.lengthOf(l))} ${name(l.media)}`).join("\n")}`,
     p.texts.length && `Text:\n${p.texts.slice(0, 120).map((x) => `${x.id} ${t(x.start)}-${t(x.start + x.length)} ${x.role} ${JSON.stringify(x.text.slice(0, 120))}`).join("\n")}`,
@@ -92,8 +92,10 @@ export function applySteps(start: e.Project, steps: Step[], script: Language, ro
   const long = e.duration(p), cuts: { from: number; to: number }[] = [], each = (kind: Step["do"], work: (s: Step) => void) => steps.filter((s) => s.do === kind).forEach(work);
   each("title", (s) => {
     if (!s.text?.trim()) return;
-    const from = bound(s.from ?? 0, 0, Math.max(0, long - 0.5)), language = s.language ?? e.scriptOf(s.text, script);
-    p = { ...p, texts: [...p.texts, { id: e.newId("t"), role: "title", text: s.text.trim(), language, ...s.look ? { look: s.look } : {}, start: from, length: bound((s.to ?? from + 3) - from, 0.5, 30), words: [], place: e.still, keys: [] }] };
+    const from = bound(s.from ?? 0, 0, Math.max(0, long - 0.5)), language = s.language ?? e.scriptOf(s.text, script), text = s.text.trim();
+    // The same title asked for twice is one title.
+    if (p.texts.some((t) => t.role === "title" && t.text === text && Math.abs(t.start - from) < 0.5)) return;
+    p = { ...p, texts: [...p.texts, { id: e.newId("t"), role: "title", text: s.text.trim(), language, ...s.letters ?? s.look ? { look: s.letters ?? s.look } : {}, start: from, length: bound((s.to ?? from + 3) - from, 0.5, 30), words: [], place: e.still, keys: [] }] };
   });
   each("place", (s) => {
     const hits = s.id === "all" ? p.clips.map((c) => c.id) : [s.id ?? ""], next = Object.fromEntries((["x", "y", "scale", "turn", "fade"] as const).flatMap((k) => s[k] === undefined ? [] : [[k, s[k]]]));
@@ -126,11 +128,11 @@ export function applySteps(start: e.Project, steps: Step[], script: Language, ro
     if (s.id === "all") { for (const c of p.clips) p = e.change(p, c.id, next); return; }
     const hit = e.find(p, s.id ?? "");
     if (!hit) return;
-    if (hit.kind === "text") p = e.change(p, hit.item.id, { ...s.text?.trim() ? { text: s.text.trim(), language: e.scriptOf(s.text, hit.item.language) } : {}, ...s.look ? { look: s.look } : {} });
+    if (hit.kind === "text") p = e.change(p, hit.item.id, { ...s.text?.trim() ? { text: s.text.trim(), language: e.scriptOf(s.text, hit.item.language) } : {}, ...s.letters ?? s.look ? { look: s.letters ?? s.look } : {} });
     else if (hit.kind === "sound") p = e.change(p, hit.item.id, "volume" in next ? { volume: next.volume } : {});
     else p = e.change(p, hit.item.id, next);
   });
-  each("look", (s) => { if (s.look) p = { ...p, look: s.look }; });
+  each("look", (s) => { if (s.look || s.letters) p = { ...p, ...s.look ? { look: s.look } : {}, letters: s.letters }; });
   each("shape", (s) => { if (s.shape) p = { ...p, shape: s.shape }; });
   return p;
 }
@@ -141,7 +143,7 @@ export function name(s: Step): string {
   const said: Record<Step["do"], string> = {
     listen: "Listened to the video", cut: `Cut ${(s.from ?? 0).toFixed(1)} to ${(s.to ?? 0).toFixed(1)} seconds`, trim: "Trimmed", split: "Split", delete: "Removed an item", move: "Moved a clip",
     set: ["speed", "volume", "motion", "join", "grade", "whole", "text"].filter((k) => s[k as keyof Step] !== undefined).map((k) => ({ speed: `Speed ${s.speed}×`, volume: `Volume ${Math.round((s.volume ?? 1) * 100)}%`, motion: `Motion: ${s.motion}`, join: "Transitions", grade: `Colour: ${s.grade}`, whole: "Whole picture", text: "New words" })[k]).join(", ") || "Adjusted",
-    place: s.from !== undefined ? "Added a keyframe" : "Moved on screen", title: `Title: ${s.text ?? ""}`, look: `Look: ${s.look ?? ""}`, shape: `Shape: ${s.shape ?? ""}`, pauses: "Removed long pauses",
+    place: s.from !== undefined ? "Added a keyframe" : "Moved on screen", title: `Title: ${s.text ?? ""}`, look: s.look ? `Look: ${s.look}` : `Captions: ${s.letters === "board" ? "signboard" : s.letters ?? "changed"}`, shape: `Shape: ${s.shape ?? ""}`, pauses: "Removed long pauses",
     captions: `Captions${lang ? ` in ${lang}` : ""}`, voice: `New voice${lang ? ` in ${lang}` : ""}`, narrate: `Narration${lang ? ` in ${lang}` : ""}`,
   };
   return said[s.do];

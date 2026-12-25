@@ -144,6 +144,13 @@ Add videos, photos and sound, and edit them on a timeline: cut, trim, split, reo
 
 If a request depends on what is said, it listens first. When a clip moves or gets shorter, its captions and voices move with it.
 
+**Captions start one of two ways:**
+
+- **From the video's voice.** Saaras v4, Sarvam's newest speech model, times every word. You can give it names to spell right, and "uh" and "um" are left out. Only the sound is sent.
+- **From a script,** for videos with no speech. Paste your own, or describe the video and have one written to its length. An AI voice can read it, and each caption follows the moment its words are really said.
+
+Then pick one of six caption styles, drawn with your own words on your own video: Highlight, Label, Pop, Ribbon, Cinema and Signboard. Telugu is set in Ramabhadra, Baloo Tammudu 2 and Noto Serif Telugu, and every style works in all 11 languages.
+
 **Three looks,** besides a simple one, are drawn by the same code in the preview and in the finished file:
 
 - **Poster** puts one giant word at a time behind the person speaking. Your browser finds the person itself.
@@ -255,6 +262,7 @@ Then open http://localhost:3000. The landing page needs no API key; the studio d
 - [x] All 11 languages Sarvam's voices speak
 - [x] Re-voice a video in another language
 - [x] A video editor with a timeline, keyframes and an agent
+- [x] Six caption styles in all 11 languages, and scripts for silent videos
 - [x] Looks for finished videos: titles, captions and transitions
 - [ ] Native speakers check the regional speech and the newer languages
 - [x] Open the live studio to the jury

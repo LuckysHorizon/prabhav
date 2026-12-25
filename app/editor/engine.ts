@@ -1,6 +1,7 @@
 import type { WrappedCanvas } from "mediabunny";
-import { clipAt, duration, lengthOf, placeAt, sizes, starts, type Clip, type Join, type Layer, type Place, type Project, type Text } from "../../lib/editor.ts";
+import { clipAt, duration, lengthOf, placeAt, sizes, starts, styleFor, type Clip, type Join, type Layer, type Place, type Project, type Text } from "../../lib/editor.ts";
 import { stretch } from "../../lib/revoice.ts";
+import { fontOf, letters } from "../looks/letters.ts";
 import { person } from "../looks/person.ts";
 import { drawGrade, drawJoin, joinTime, styles, type Box } from "../looks/looks.ts";
 import { ease, family, fps, type Film } from "../studio/film.ts";
@@ -128,12 +129,13 @@ export class Stage {
       if (picked === clip.id) { const at = placeAt(clip, inside); boxes[clip.id] = { x: at.x * w + (w - w * at.scale) / 2, y: at.y * h + (h - h * at.scale) / 2, width: w * at.scale, height: h * at.scale, turn: at.turn }; }
     } else { fit(base, screen.width, screen.height); const p = base.getContext("2d")!; p.setTransform(1, 0, 0, 1, 0, 0); p.fillStyle = "#14162a"; p.fillRect(0, 0, base.width, base.height); }
 
-    const styleOf = (t: Text) => styles[t.look ?? project.look], showing = project.texts.filter((t) => now >= t.start && now < t.start + t.length && t.text.trim());
+    const styleOf = (t: Text) => { const s = styleFor(project, t); return s.letters ? { behind: false, title: letters[s.letters].draw, caption: letters[s.letters].draw } : styles[s.look]; };
+    const showing = project.texts.filter((t) => now >= t.start && now < t.start + t.length && t.text.trim());
     // A giant title and giant captions would land on each other, so the title goes first.
     const giant = showing.some((t) => t.role === "title" && styleOf(t).behind), texts = showing.filter((t) => !(giant && t.role === "caption" && styleOf(t).behind));
     const under = base.getContext("2d")!;
     under.setTransform(scale, 0, 0, scale, 0, 0);
-    if (clips.length) styles[project.look].dress?.(under, w, h, end ? now / end : 0, texts.length > 0);
+    if (clips.length) styles[project.look].dress?.(under, w, h, end ? now / end : 0, texts.some((t) => !styleFor(project, t).letters));
     const people = texts.some((t) => styleOf(t).behind) && clips.length ? await person(base) : null;
     if (people) for (const t of texts) if (!this.heads.has(t.id)) this.heads.set(t.id, people.head);
     // A head that touches the top leaves no room above it, so the words come to the front.
@@ -259,7 +261,9 @@ export function schedule(context: BaseAudioContext, project: Project, library: L
 /** Canvas text falls back to a plain font until the right one has loaded. */
 export async function loadFonts(project: Project) {
   await Promise.all([document.fonts.load(`600 34px ${family("en-IN")}`), ...project.texts.flatMap((t) => {
-    const weights = { plain: [660, 700], poster: [800], signal: [540, 330], kolam: [600, 640] }[t.look ?? project.look];
+    const style = styleFor(project, t);
+    if (style.letters) return [document.fonts.load(fontOf(style.letters, t.language), t.text)];
+    const weights = { plain: [660, 700], poster: [800], signal: [540, 330], kolam: [600, 640] }[style.look];
     return weights.map((w) => document.fonts.load(`${w} 90px ${family(t.language)}`, t.text));
   })]);
 }

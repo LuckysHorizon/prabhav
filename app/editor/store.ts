@@ -3,7 +3,7 @@ import type { Word } from "../../lib/revoice.ts";
 import type { Media } from "./media.ts";
 
 /** The project being worked on, kept in this browser only so closing the page loses nothing. */
-export type Kept = { project: Project; heard: Record<string, Word[]>; spoken: Record<string, string>; media: { id: string; name: string }[] };
+export type Kept = { project: Project; heard: Record<string, Word[]>; spoken: Record<string, string>; names?: string; media: { id: string; name: string }[] };
 let ready: Promise<IDBDatabase> | undefined;
 const open = () => ready ??= new Promise((done, fail) => {
   const request = indexedDB.open("prabhav-editor", 1);

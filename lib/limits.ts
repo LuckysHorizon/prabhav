@@ -19,6 +19,7 @@ export const kinds = {
   voice: { most: 0.15, writes: 0 },
   words: { most: 0.15, writes: 2 },
   revoice: { most: 0.4, writes: 0 },
+  script: { most: 0.25, writes: 2 },
   edit: { most: 0.6, writes: 2 },
   scan: { most: 0.7, writes: 0 },
 } as const;

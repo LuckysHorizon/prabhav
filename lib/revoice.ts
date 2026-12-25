@@ -18,6 +18,14 @@ export type Word = { text: string; start: number; end: number };
 export type Said = { text: string; from: number; to: number };
 export type Spoken = { text: string; emotion: Emotion };
 
+/** Names to spell right, from a header, since the body is the sound. Saaras takes up to 50, of 64 letters each. */
+export function namesIn(header: string | null): string[] {
+  let text = "";
+  try { text = decodeURIComponent((header ?? "").slice(0, 4000)); } catch { /* Not ours. */ }
+  return splitNames(text);
+}
+export const splitNames = (text: string) => [...new Set(text.split(/[,;\n]+/).map((n) => n.replace(/[<>{}[\]"]/g, "").trim()).filter((n) => n.length > 1 && n.length <= 64))].slice(0, 50);
+
 const text = z.string().trim().min(1).max(300);
 export const wordsInput = z.object({
   lines: z.array(z.object({ text, seconds: z.number().min(0.1).max(longest) })).min(1).max(mostLines),
@@ -135,6 +143,27 @@ export function match(lines: string[], heard: Word[]): { from: number; to: numbe
   return spans.every((s) => s !== null) ? spans : null;
 }
 
+/** Gives each written word the time it is really said, by following the letters of the words that were heard. */
+export function timeWords(text: string, heard: Word[], from: number, to: number): Word[] {
+  const size = (w: string) => Math.max(1, plain(w).length), words = text.split(/\s+/).filter(Boolean);
+  const mine = heard.filter((w) => (w.start + w.end) / 2 >= from && (w.start + w.end) / 2 <= to);
+  const known = mine.length ? mine : [{ text, start: from, end: to }], all = known.reduce((s, w) => s + size(w.text), 0), want = words.reduce((s, w) => s + size(w), 0);
+  // How far through the letters a moment is, and back again.
+  const at = (part: number, ending: boolean) => {
+    let left = part * all;
+    for (const w of known) {
+      const n = size(w.text);
+      if (left < n - 1e-6 || (ending && left <= n + 1e-6)) return w.start + (w.end - w.start) * Math.max(0, left / n);
+      left -= n;
+    }
+    return known.at(-1)!.end;
+  };
+  // The same number of words almost always means the same words.
+  if (words.length === known.length) return words.map((w, i) => ({ text: w, start: known[i].start, end: known[i].end }));
+  let done = 0;
+  return words.map((w) => { const start = at(done / want, false); done += size(w); return { text: w, start, end: Math.max(start + 0.05, at(done / want, true)) }; });
+}
+
 export type Placed = { from: number; to: number; speed: number; late: number };
 export const fastest = 1.35;
 
@@ -163,7 +192,9 @@ export function place(slots: { from: number; to: number }[], lengths: number[], 
  * Removes the quiet before and after a line. With `pauses`, long pauses inside it are shortened too,
  * which sounds more natural than speaking faster.
  */
-export function trim(sound: Float32Array, hz: number, pauses = false): Float32Array {
+export const trim = (sound: Float32Array, hz: number, pauses = false): Float32Array => tidy(sound, hz, pauses).sound;
+/** The trimmed sound, and where a moment of the old one is in it. */
+function tidy(sound: Float32Array, hz: number, pauses: boolean): { sound: Float32Array; when: (t: number) => number } {
   const step = Math.round(hz * 0.01), count = Math.floor(sound.length / step);
   const loud = Array.from({ length: count }, (_, i) => {
     let most = 0;
@@ -171,7 +202,7 @@ export function trim(sound: Float32Array, hz: number, pauses = false): Float32Ar
     return most > 0.015;
   });
   const first = loud.indexOf(true), last = loud.lastIndexOf(true);
-  if (first < 0) return sound;
+  if (first < 0) return { sound, when: (t) => t };
   const from = Math.max(0, first - 3), to = Math.min(count, last + 7), keep: number[] = [];
   let still = 0;
   for (let i = from; i < to; i++) {
@@ -185,16 +216,16 @@ export function trim(sound: Float32Array, hz: number, pauses = false): Float32Ar
   }
   const out = new Float32Array(keep.length * step);
   keep.forEach((k, i) => out.set(sound.subarray(k * step, (k + 1) * step), i * step));
-  return out;
+  return { sound: out, when: (t) => { const n = keep.findIndex((k) => k >= (t * hz) / step - 0.5); return ((n < 0 ? keep.length : n) * step) / hz; } };
 }
 
 /** Puts the recorded lines in place, shortening pauses only in the lines that would have to be rushed. */
 export function fit(slots: { from: number; to: number }[], clips: { sound: Float32Array; hz: number }[], seconds: number) {
   const put = () => place(slots, sounds.map((s, i) => s.length / clips[i].hz), seconds);
-  const sounds = clips.map((c) => trim(c.sound, c.hz));
+  const tidied = clips.map((c) => tidy(c.sound, c.hz, false)), sounds = tidied.map((t) => t.sound), when = tidied.map((t) => t.when);
   const placed = put();
-  placed.forEach((p, i) => { if (p.speed > 1.08) sounds[i] = trim(sounds[i], clips[i].hz, true); });
-  return { sounds, placed: put() };
+  placed.forEach((p, i) => { if (p.speed > 1.08) { const again = tidy(sounds[i], clips[i].hz, true), first = when[i]; sounds[i] = again.sound; when[i] = (t) => again.when(first(t)); } });
+  return { sounds, when, placed: put() };
 }
 
 /** Changes how fast speech goes without changing its pitch, by overlapping short pieces where they match best (WSOLA). */

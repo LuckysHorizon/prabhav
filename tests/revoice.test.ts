@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { batches, fit, heardCodes, match, mostLetters, place, spread, stretch, toLines, trim, voiceInput, type Word } from "../lib/revoice.ts";
+import { batches, fit, heardCodes, match, mostLetters, namesIn, place, spread, stretch, timeWords, toLines, trim, voiceInput, type Word } from "../lib/revoice.ts";
 import { languageCodes } from "../lib/types.ts";
 import { readable, speakable } from "../lib/recast.ts";
 import { voices } from "../lib/voices.ts";
@@ -85,4 +85,17 @@ test("a line must be in the letters of its own language", () => {
   assert.ok(readable("आज 5 रुपये", "mr-IN") && readable("Only 5 rupees", "en-IN"));
   assert.ok(readable("సర్వమ్ AI హ్యాకథాన్", "te-IN") && speakable("ఈ frontier మోడల్స్", "te-IN") && !speakable("this is all English", "te-IN"));
   assert.ok(!readable("आज only", "hi-IN") && !readable("আজ", "hi-IN") && !readable("<shout>hi", "en-IN") && !readable("...", "en-IN"));
+});
+
+test("captions follow the words that were heard, even when their number differs", () => {
+  const heard = [{ text: "సర్వం", start: 1, end: 1.4 }, { text: "ఏఐ", start: 1.6, end: 2 }, { text: "బిల్డ్చేస్తున్నా", start: 3, end: 4 }];
+  assert.deepEqual(timeWords("సర్వం AI బిల్డ్చేస్తున్నా", heard, 0.9, 4.1).map((w) => w.start), [1, 1.6, 3]);
+  const split = timeWords("సర్వం AI బిల్డ్ చేస్తున్నా", heard, 0.9, 4.1);
+  assert.ok(split.length === 4 && split.every((w, i) => w.end > w.start && (!i || w.start >= split[i - 1].start)) && split[2].start > 2 && split[3].end <= 4.01, JSON.stringify(split));
+  assert.equal(timeWords("one two", [], 0, 2).length, 2);
+});
+
+test("names to listen for are tidied", () => {
+  assert.deepEqual(namesIn(encodeURIComponent("Sarvam, ప్రభవ్, sarvam ,a,Sarvam")), ["Sarvam", "ప్రభవ్", "sarvam"]);
+  assert.deepEqual(namesIn("%E0%A4%A"), []);
 });

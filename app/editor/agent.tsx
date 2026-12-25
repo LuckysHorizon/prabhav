@@ -92,9 +92,9 @@ export function Agent({ desk, project, busy, run }: { desk: Desk; project: e.Pro
     });
   }
 
-  const captions = project.texts.some((t) => t.role === "caption");
+  const captions = project.texts.find((t) => t.role === "caption");
   const ideas = !project.clips.length ? [] : [
-    ...!captions ? ["Add captions in the language I speak"] : ["Translate the captions into Telugu"],
+    ...!captions ? ["Add captions in the language I speak"] : [`Translate the captions into ${captions.language === "te-IN" ? "Hindi" : "Telugu"}`],
     "Take out the pauses and mistakes",
     project.look === "plain" ? "Make it a punchy reel with a title" : "Make it calmer",
     ...!project.sounds.some((s) => s.ai) ? ["Voice it in Tamil, by a woman"] : [],

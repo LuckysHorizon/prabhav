@@ -12,7 +12,8 @@ import { quiet, takeOver, useRecorder } from "../studio/record.ts";
 import { explain } from "../studio/stream.ts";
 import { Agent, type Desk } from "./agent.tsx";
 import { filmOf, loadFonts, schedule, Stage, type Boxes, type Library } from "./engine.ts";
-import { caption, hear, narrate, revoice, tighten, type Ears } from "./jobs.ts";
+import { Captions, blankDraft, type Draft } from "./captions.tsx";
+import { caption, hear, narrate, nobody, revoice, tighten, useScript, write, type Ears } from "./jobs.ts";
 import { openMedia, type Media } from "./media.ts";
 import { Adjust, Choose, Looks, Tabs, Tongues } from "./panels.tsx";
 import { clearWork, readFile, readWork, saveFile, saveWork } from "./store.ts";
@@ -20,6 +21,8 @@ import { Timeline } from "./timeline.tsx";
 
 type Tool = "media" | "text" | "voice" | "look";
 const clockOf = (s: number) => `${Math.floor(s / 60)}:${(Math.floor((s % 60) * 10) / 10).toFixed(1).padStart(4, "0")}`;
+/** True when no clip has any sound that could be a voice. */
+const isSilent = (p: e.Project, library: Library) => p.clips.every((c) => c.volume === 0 || !library.get(c.media)?.peaks.some((v) => v > 0.01));
 const samples = [["talk", "Tea stall, AI voice"], ["street", "Street"], ["night", "Night"]];
 
 export function Editor() {
@@ -40,7 +43,7 @@ export function Editor() {
   const [steps, setSteps] = useState({ back: 0, on: 0 });
   const [say, setSay] = useState("");
   const [voice, setVoice] = useState<{ language: Language; speaker: "man" | "woman"; voice: string }>({ language: "te-IN", speaker: "woman", voice: voices["te-IN"].woman[0].id });
-  const [tongue, setTongue] = useState<Language | "">("");
+  const [draft, setDraft] = useState<Draft>(blankDraft);
   const [made, setMade] = useState<{ url: string; file: File } | null>(null);
   const [part, setPart] = useState(-1);
 
@@ -157,7 +160,7 @@ export function Editor() {
           if (gone) return;
           const has = (x: { media: string }) => library.has(x.media);
           setMedia([...library.values()]);
-          setEars({ parts: kept.heard, spoken: kept.spoken });
+          setEars({ parts: kept.heard, spoken: kept.spoken, names: kept.names });
           put({ ...kept.project, clips: kept.project.clips.filter(has), layers: kept.project.layers.filter(has), sounds: kept.project.sounds.filter(has) });
         }
       } catch (error) { console.warn("The last project couldn't be opened", error); }
@@ -167,7 +170,7 @@ export function Editor() {
   }, [fitZoom, library, put, setEars]);
   useEffect(() => {
     if (!ready) return;
-    const timer = setTimeout(() => saveWork({ project, heard: ears.parts, spoken: ears.spoken, media: media.map(({ id, name }) => ({ id, name })) }).catch(() => {}), 500);
+    const timer = setTimeout(() => saveWork({ project, heard: ears.parts, spoken: ears.spoken, names: ears.names, media: media.map(({ id, name }) => ({ id, name })) }).catch(() => {}), 500);
     return () => clearTimeout(timer);
   }, [project, ears, media, ready]);
 
@@ -214,10 +217,15 @@ export function Editor() {
       addMedia(opened);
       if (next.name === "Untitled" && opened[0]) next = { ...next, name: opened[0].name.replace(/\.\w+$/, "") };
       commit(next);
-      if (first && last) requestAnimationFrame(fitZoom);
+      if (first && last) {
+        requestAnimationFrame(fitZoom);
+        // The next step is nearly always the words, and a silent video needs a script for them.
+        setTool("text");
+        setDraft((d) => ({ ...d, way: isSilent(next, library) ? "script" : "voice" }));
+      }
       if (wrong.length) throw new Error(wrong.join(" "));
     });
-  }, [addMedia, commit, fitZoom, ready, work]);
+  }, [addMedia, commit, fitZoom, library, ready, work]);
   const fromList = (list: FileList | null) => add([...list ?? []].map((file) => ({ file, name: file.name })));
   const trySample = async () => {
     try {
@@ -344,7 +352,7 @@ export function Editor() {
       <input ref={picker} type="file" multiple accept="video/*,image/*,audio/*" hidden onChange={(event) => { fromList(event.target.files); event.target.value = ""; }} />
 
       <section className="ed-panel ed-left" aria-label="Add and style" inert={isBusy}>
-        <Tabs label="Tools" tabs={[["media", "Media"], ["text", "Text"], ["voice", "Voice"], ["look", "Look"]]} value={tool} onChange={setTool}>
+        <Tabs label="Tools" tabs={[["media", "Media"], ["text", "Captions"], ["voice", "Voice"], ["look", "Look"]]} value={tool} onChange={setTool}>
           {tool === "media" && (
             <>
               <button type="button" className="button light" disabled={!ready} onClick={() => picker.current?.click()}><Icon name="add" />Add files</button>
@@ -361,13 +369,15 @@ export function Editor() {
             </>
           )}
           {tool === "text" && (
-            <>
-              <div className="ed-pair"><button type="button" className="button light" onClick={() => addText("title")}>Add a title</button><button type="button" className="button light" onClick={() => addText("caption")}>Add a caption</button></div>
-              <h2>Captions from speech</h2>
-              <p className="aside">Each word is timed to the voice. Only the sound is sent to Sarvam.</p>
-              <Tongues label="Language" any="As spoken" value={tongue} onChange={setTongue} />
-              <button type="button" className="button" disabled={!project.clips.length} onClick={() => work("Writing captions", async (signal) => { const heard = await listened(signal); commit(await caption(latest.current, heard, tongue || undefined, signal)); })}>Write the captions</button>
-            </>
+            <Captions project={project} silent={isSilent(project, library)} draft={draft} voice={voice} thumb={thumb} onDraft={(next) => setDraft((d) => ({ ...d, ...next }))} onChange={commit} onAdd={addText}
+              onVoice={(language, speaker, id) => id ? setVoice({ language, speaker, voice: id }) : setSpeaker(language, speaker)}
+              onHear={() => work("Listening and writing captions", async (signal) => {
+                const heard = await listened(signal);
+                try { commit(await caption(latest.current, heard, draft.tongue || undefined, signal)); }
+                catch (error) { if (error instanceof Error && error.message === nobody) setDraft((d) => ({ ...d, way: "script" })); throw error; }
+              })}
+              onWrite={() => work("Writing a script", async (signal) => { const script = await write(latest.current, library, draft.idea.trim(), voice.language, draft.look, signal); signal.throwIfAborted(); setDraft((d) => ({ ...d, script })); })}
+              onUse={() => work(draft.aloud ? "Recording the voice" : "Adding captions", async (signal) => { const made = await useScript(latest.current, draft.script, voice.language, draft.aloud ? voice : null, signal); signal.throwIfAborted(); addMedia(made.media); commit(made.project); })} />
           )}
           {tool === "voice" && (
             <>

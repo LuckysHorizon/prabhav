@@ -7,7 +7,10 @@ export const shapes = ["tall", "square", "wide"] as const;
 export const motions = ["none", "push", "pull", "drift", "punch", "shake"] as const;
 export const joins = ["cut", "look", "fade", "dip", "slide", "zoom", "line", "dots", "slam"] as const;
 export const grades = ["none", "warm", "cool", "mono", "dusk", "bold"] as const;
+/** Ways to letter the words, each with its own typeface and background. */
+export const letterings = ["highlight", "label", "pop", "ribbon", "cinema", "board"] as const;
 export type Look = (typeof looks)[number];
+export type Lettering = (typeof letterings)[number];
 export type Shape = (typeof shapes)[number];
 export type Motion = (typeof motions)[number];
 export type Join = (typeof joins)[number];
@@ -25,13 +28,20 @@ type Item = { id: string; place: Place; keys: Key[] };
 /** `from` and `to` are seconds inside the file. A picture has no time of its own, so there they are just a length. */
 export type Clip = Item & { media: string; from: number; to: number; speed: number; volume: number; motion: Motion; join: Join; grade: Grade; whole: boolean };
 export type Layer = Clip & { start: number };
-export type Text = Item & { text: string; language: Language; role: "title" | "caption"; look?: Look; start: number; length: number; words: Word[] };
-export type Sound = { id: string; media: string; role: "voice" | "music"; start: number; from: number; to: number; volume: number; speed: number; ai: boolean; said?: string; before: number; after: number };
-export type Project = { name: string; shape: Shape; look: Look; clips: Clip[]; layers: Layer[]; texts: Text[]; sounds: Sound[] };
+export type Text = Item & { text: string; language: Language; role: "title" | "caption"; look?: Look | Lettering; start: number; length: number; words: Word[] };
+export type Sound = { id: string; media: string; role: "voice" | "music"; start: number; from: number; to: number; volume: number; speed: number; ai: boolean; said?: string; /** When each word is said, in seconds inside the file. */ words?: Word[]; before: number; after: number };
+export type Project = { name: string; /** How the captions are lettered. Without it, the look decides. */ letters?: Lettering; /** Names and words the captions should spell right. */ names?: string; shape: Shape; look: Look; clips: Clip[]; layers: Layer[]; texts: Text[]; sounds: Sound[] };
 
-export const empty = (): Project => ({ name: "Untitled", shape: "tall", look: "plain", clips: [], layers: [], texts: [], sounds: [] });
+export const empty = (): Project => ({ name: "Untitled", letters: "highlight", shape: "tall", look: "plain", clips: [], layers: [], texts: [], sounds: [] });
 let count = 0;
 export const newId = (kind: string) => `${kind}${Date.now().toString(36).slice(-4)}${(count++).toString(36)}`;
+
+const isLettering = (l: Look | Lettering): l is Lettering => (letterings as readonly string[]).includes(l);
+/** How one text is drawn: by its own style, by the captions' lettering, or by the look. */
+export function styleFor(p: Project, t: { role: Text["role"]; look?: Look | Lettering }): { letters: Lettering; look?: undefined } | { look: Look; letters?: undefined } {
+  const own = t.look ?? (t.role === "caption" ? p.letters : undefined) ?? p.look;
+  return isLettering(own) ? { letters: own } : { look: own };
+}
 
 export const lengthOf = (c: { from: number; to: number; speed: number }) => (c.to - c.from) / c.speed;
 export const shortest = 0.1;
@@ -108,7 +118,7 @@ function slice<T extends Clip | Layer>(c: T, a: number, b: number): T {
 }
 
 /** The words said in one part of a voice, so captions still fit after it is cut. */
-const saidIn = (s: Sound, a: number, b: number) => s.said === undefined ? {} : { said: evenly(s.said, lengthOf(s)).filter((w) => (w.start + w.end) / 2 >= a && (w.start + w.end) / 2 < b).map((w) => w.text).join(" ") };
+const saidIn = (s: Sound, a: number, b: number) => s.said === undefined ? {} : { said: wordsIn(s).filter((w) => (w.start + w.end) / 2 >= a && (w.start + w.end) / 2 < b).map((w) => w.text).join(" ") };
 
 /** Takes a stretch of time out of everything except music, and closes the gap. */
 export function cutOut(p: Project, a: number, b: number): Project {
@@ -236,6 +246,10 @@ export function evenly(text: string, seconds: number): Word[] {
   return words.map((w) => { const start = at; at += ((w.length + 1) / all) * seconds; return { text: w, start: round(start), end: round(at) }; });
 }
 
+/** What a voice we made says, timed from its own start on the timeline. */
+export const wordsIn = (s: Sound): Word[] => !s.words ? evenly(s.said ?? "", lengthOf(s)) :
+  s.words.filter((w) => (w.start + w.end) / 2 >= s.from && (w.start + w.end) / 2 < s.to).map((w) => ({ text: w.text, start: round(Math.max(0, w.start - s.from) / s.speed), end: round((Math.min(s.to, w.end) - s.from) / s.speed) }));
+
 /** Words heard in the files, placed on the timeline. Cuts, order and speed are already taken into account. */
 export function heardOn(p: Project, heard: Record<string, Word[]>): (Word & { clip: string })[] {
   return starts(p.clips).flatMap((start, n) => {
@@ -250,7 +264,7 @@ export function speech(p: Project, heard: Record<string, Word[]>): Word[] {
   const voices = p.sounds.filter((s) => s.role === "voice" && s.volume > 0), hush = voices.filter((s) => s.before || s.after);
   const off = new Set(p.clips.filter((c) => c.volume === 0).map((c) => c.id));
   const own = heardOn(p, heard).filter((w) => !off.has(w.clip) && !hush.some((s) => (w.start + w.end) / 2 > s.start - s.before && (w.start + w.end) / 2 < s.start + lengthOf(s) + s.after));
-  const added = voices.flatMap((s) => evenly(s.said ?? "", lengthOf(s)).map((w) => ({ text: w.text, start: round(w.start + s.start), end: round(w.end + s.start) })));
+  const added = voices.flatMap((s) => wordsIn(s).map((w) => ({ text: w.text, start: round(w.start + s.start), end: round(w.end + s.start) })));
   return [...own.map(({ text, start, end }) => ({ text, start, end })), ...added].sort((a, b) => a.start - b.start);
 }
 
@@ -284,14 +298,34 @@ export function tighten(p: Project, heard: Record<string, Word[]>): Project {
 }
 
 const sentenceEnd = /[.!?।॥۔؟]["'”’]?$/u;
+/** Sounds people make while thinking. They are heard, but nobody wants to read them. */
+const filler = /^(?:u+h+|u+m+|e+r+m*|h+m+|అహ్|ఆఁ|ఉమ్|अह+|अं|उम+|हम्म|ம்ம்|ஆஹ்)$/iu;
+export const readable = (words: Word[]): Word[] => words.filter((w) => !filler.test(w.text.replace(/[.,…!?-]+/gu, "")));
+
 /** Turns timed words into short captions that end where the voice pauses. */
 export function captionsFrom(words: Word[], language: Language, room = 22): Text[] {
-  const rows: Word[][] = [];
+  const size = (row: Word[]) => row.reduce((s, x) => s + [...x.text].length + 1, -1), parts: Word[][] = [];
   words.forEach((w, i) => {
-    const row = rows.at(-1), before = words[i - 1];
-    const long = row ? row.reduce((s, x) => s + [...x.text].length + 1, 0) : Infinity;
-    if (!row || long + [...w.text].length > room || w.start - before.end > 0.45 || sentenceEnd.test(before.text) || (long > room * 0.6 && /[,;:،]$/u.test(before.text))) rows.push([w]);
-    else row.push(w);
+    const before = words[i - 1];
+    if (!before || w.start - before.end > 0.45 || sentenceEnd.test(before.text) || (size(parts.at(-1)!) > room * 0.6 && /[,;:،]$/u.test(before.text))) parts.push([w]);
+    else parts.at(-1)!.push(w);
+  });
+  // A word on its own joins the words before it, unless there was a real pause.
+  const joined: Word[][] = [];
+  for (const part of parts) {
+    const last = joined.at(-1);
+    if (last && (part.length === 1 || last.length === 1) && part[0].start - last.at(-1)!.end < 0.45 && size(last) + size(part) < room && !sentenceEnd.test(last.at(-1)!.text)) last.push(...part); else joined.push([...part]);
+  }
+  // A long part is shared evenly, so no caption is left with one lonely word.
+  const rows = joined.flatMap((part) => {
+    const out: Word[][] = [];
+    for (let left = part; left.length;) {
+      const many = Math.ceil(size(left) / room), aim = size(left) / many;
+      let n = 1;
+      while (n < left.length && size(left.slice(0, n + 1)) <= room && (many > 1 ? Math.abs(size(left.slice(0, n + 1)) - aim) <= Math.abs(size(left.slice(0, n)) - aim) : true)) n++;
+      out.push(left.slice(0, n)); left = left.slice(n);
+    }
+    return out;
   });
   return rows.map((row, i) => {
     const start = row[0].start, next = rows[i + 1]?.[0].start ?? Infinity, end = Math.min(next, row.at(-1)!.end + 0.35);

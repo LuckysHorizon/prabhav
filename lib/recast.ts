@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { hearWords } from "./hear.ts";
-import { heardIn, match, type Spoken, type WordsInput } from "./revoice.ts";
+import { heardIn, match, timeWords, type Spoken, type WordsInput } from "./revoice.ts";
 import { ask, SarvamError, type Meter } from "./sarvam.ts";
 import { wordsFor } from "./templates.ts";
 import { emotions, languages, type Beat, type Language } from "./types.ts";
@@ -84,11 +84,12 @@ export async function speak({ lines, language, speaker, voice }: Request, meter:
   const beats: Beat[] = lines.map((l) => ({ text: l.text, acted: l.text, emotion: l.emotion, sound: "none" }));
   const { audio, sound, times, usedBackup } = await perform({ beats, delivery: "open", speaker, language }, voice, meter, true);
   const seconds = sound.length / 2 / rate;
-  const heard = lines.length > 1 ? await hearWords(sound, rate, meter, language).catch(() => null) : null;
+  const heard = await hearWords(sound, rate, meter, language).catch(() => null);
   const exact = heard && match(lines.map((l) => l.text), heard.words);
   // Listening back is precise. Without it, pauses in the sound are the next best guide.
   const spans = exact ?? times.map((from, i) => ({ from, to: times[i + 1] ?? seconds }));
-  return { audio, usedBackup, matched: Boolean(exact) || lines.length === 1, spans: borders(sound, spans, seconds) };
+  const words = lines.map((l, i) => timeWords(l.text, exact && heard ? heard.words : [], spans[i].from - 0.02, spans[i].to + 0.02));
+  return { audio, usedBackup, matched: Boolean(exact) || lines.length === 1, spans: borders(sound, spans, seconds), words };
 }
 
 /** Cuts between two lines where the sound is quietest, so no word loses its start or end. */

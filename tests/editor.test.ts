@@ -120,3 +120,23 @@ test("no flash of picture is left where a cut meets a pause", () => {
   const lengths = next.clips.map(e.lengthOf);
   assert.ok(lengths.every((l) => l > 0.3), String(lengths));
 });
+
+test("long sentences are shared evenly between captions", () => {
+  const words = "one two three four five six seven".split(" ").map((text, i) => ({ text, start: i * 0.3, end: i * 0.3 + 0.28 }));
+  const rows = e.captionsFrom(words, "en-IN", 26).map((t) => t.text);
+  assert.equal(rows.join(" "), "one two three four five six seven");
+  assert.ok(rows.length === 2 && rows.every((r) => r.split(" ").length > 1 && r.length <= 26), rows.join("|"));
+});
+
+test("captions follow their lettering, and other text the look", () => {
+  const p = { ...e.empty(), look: "poster" as const };
+  assert.deepEqual(e.styleFor(p, { role: "caption" }), { letters: "highlight" });
+  assert.deepEqual(e.styleFor(p, { role: "title" }), { look: "poster" });
+  assert.deepEqual(e.styleFor(p, { role: "title", look: "board" }), { letters: "board" });
+  assert.deepEqual(e.styleFor({ ...p, letters: undefined }, { role: "caption" }), { look: "poster" });
+});
+
+test("captions leave out uh and um, and keep real words", () => {
+  const said = ["uh", "so,", "Um,", "human", "అహ్", "hum"].map((text, i) => ({ text, start: i, end: i + 0.5 }));
+  assert.deepEqual(e.readable(said).map((w) => w.text), ["so,", "human", "hum"]);
+});
