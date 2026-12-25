@@ -28,7 +28,7 @@ test("one device is stopped at its daily share, and others are not", async () =>
 
 test("many requests at the same moment can't pass the total budget", async () => {
   const s = memory(() => at);
-  const tries = await Promise.allSettled(Array.from({ length: 1000 }, (_, i) => admit(s, "speak", person(i), 0, at)));
+  const tries = await Promise.allSettled(Array.from({ length: 1200 }, (_, i) => admit(s, "speak", person(i), 0, at)));
   const allowed = tries.filter((t) => t.status === "fulfilled").length;
   assert.ok(allowed * 0.3 <= caps().total && allowed * 0.3 > caps().total - 0.31);
   const last = tries.find((t) => t.status === "rejected") as PromiseRejectedResult;
@@ -52,15 +52,15 @@ test("limits open again at midnight in India", async () => {
   await admit(s, "scan", person(1), 0, late + 60_000);
 });
 
-test("the budget is 150 rupees in all: it holds for judges, never resets, and opens when raised", async () => {
-  assert.equal(caps().total, 150);
+test("the budget is 300 rupees in all: it holds for judges, never resets, and opens when raised", async () => {
+  assert.equal(caps().total, 300);
   const s = memory(() => at);
   // Judges skip the daily share for each device, so one can reach the total.
-  const done = await admit(s, "takes", person(1, true), 149, at);
-  await done(149.8);
+  const done = await admit(s, "takes", person(1, true), 299, at);
+  await done(299.8);
   const later = at + 3 * 24 * 60 * 60_000;
   for (const who of [person(1, true), person(2)]) await assert.rejects(admit(s, "takes", who, 0, later), refused(/^Rate limit hit\. .*whole budget/));
-  process.env.TOTAL_BUDGET_INR = "300";
+  process.env.TOTAL_BUDGET_INR = "450";
   try {
     await admit(s, "takes", person(2), 0, later);
   } finally {

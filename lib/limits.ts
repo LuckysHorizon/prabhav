@@ -35,7 +35,7 @@ const setting = (name: string, normal: number) => {
 };
 /** `total` is for good: it never starts again by itself. Raise TOTAL_BUDGET_INR to allow more. `device` and `network` are rupees a day. */
 export const caps = () => ({
-  total: setting("TOTAL_BUDGET_INR", 150),
+  total: setting("TOTAL_BUDGET_INR", 300),
   device: 12,
   network: 40,
   requestsPerMinute: 60,

@@ -25,7 +25,7 @@ Edit videos, make Shorts, write film dialogue and give a video a new voice, in 1
 </div>
 
 > [!IMPORTANT]
-> **Under construction, and for the hackathon jury only.** Prabhav is our entry in the Sarvam Year-End Hackathon, 25 to 29 December 2026. It changes every day, and parts of it may be closed while we work. To control costs, the whole app may spend ₹150 on Sarvam's APIs. After that it shows "Rate limit hit" until we raise the limit.
+> **Under construction, and for the hackathon jury only.** Prabhav is our entry in the Sarvam Year-End Hackathon, 25 to 29 December 2026. It changes every day, and parts of it may be closed while we work. To control costs, the whole app may spend ₹300 on Sarvam's APIs. After that it shows "Rate limit hit" until we raise the limit.
 
 **On this page:** [What you can make](#what-you-can-make) | [Sarvam APIs](#sarvam-apis-we-call) | [Editor](#the-editor-a-timeline-and-an-agent-that-edits-it) | [Direct a line](#direct-every-line) | [Your own voice](#your-own-voice-in-every-language) | [Shorts](#shorts-clips-and-a-template-in-a-finished-video-out) | [Re-voice](#re-voice-the-same-video-another-language) | [Dialogue](#dialogue-describe-a-scene-hear-it-performed) | [Safety and cost](#keeping-it-safe) | [Code](#inside-the-code) | [Run it](#run-it-locally) | [Progress](#progress)
 
@@ -303,15 +303,15 @@ Writing a scene cost ₹0.41 in our first version. It now costs about ₹0.21, m
 
 ## Keeping it safe
 
-- **Every paid request reserves its cost first.** Shared counters stop the whole app at ₹150 in total, one device at ₹12 a day and one network at ₹40 a day, even when many requests arrive at once. The real cost replaces the reserved one afterwards. Costs come from Sarvam's public prices.
-- **"Rate limit hit."** That is what the app shows at any of these limits, or when too many requests arrive in a minute. The ₹150 doesn't reset. We raise it with `TOTAL_BUDGET_INR`.
+- **Every paid request reserves its cost first.** Shared counters stop the whole app at ₹300 in total, one device at ₹12 a day and one network at ₹40 a day, even when many requests arrive at once. The real cost replaces the reserved one afterwards. Costs come from Sarvam's public prices.
+- **"Rate limit hit."** That is what the app shows at any of these limits, or when too many requests arrive in a minute. The ₹300 doesn't reset. We raise it with `TOTAL_BUDGET_INR`.
 - **No counters, no spending.** If the counters can't be reached, the public site stops paid work.
 - **People, not scripts.** Vercel BotID checks each request without a puzzle.
 - **In the dialogue studio and Shorts, a copied voice only says our own lines.** Each line carries a signature, so a person's voice can't be used there to read out other text. Re-voice only uses Sarvam's voices.
 - **In the editor, your copied voice says your own words,** so it needs a different permission, read aloud, that names videos and other languages. Permission for one use doesn't work for the other.
 - **A voice from a video is copied only for the person in it.** The server compares the permission with the video, and refuses if it hears two people or can't be sure. In our tests with Sarvam's stock voices it refused all 15 comparisons between different people of the same gender, and accepted all 9 of the same person. With heavy noise added it wrongly refused the right person in 3 of 6, who can then read a sample instead. It isn't proof of identity, and it can't tell a live person from a good recording of them.
 - **Little is kept.** Scenes and takes stay in your browser, and an actor's voice is gone when you close the page. Videos are made on your device and always say that the voice is AI. For a Short, small stills from your clips go to Sarvam. For a re-voiced or edited video, its sound and words do. The clips and videos themselves don't leave your device. The counters hold amounts against scrambled IDs, never words, sound or IP addresses.
-- **Judges skip the daily shares.** `pnpm judge-link https://your-site 14` prints a private link that lasts 14 days. Only the ₹150 total applies to it.
+- **Judges skip the daily shares.** `pnpm judge-link https://your-site 14` prints a private link that lasts 14 days. Only the ₹300 total applies to it.
 
 ## Accessibility
 
@@ -389,7 +389,7 @@ Then open http://localhost:3000. The home page needs no API key; the studios do.
 | `SARVAM_API_KEY` | Yes | From the [Sarvam dashboard](https://dashboard.sarvam.ai) |
 | `SESSION_SECRET` | Yes | Any random text of 32 characters or more. It signs takes and voice permissions |
 | `SARVAM_TTS_MODEL` | No | The ID of Sarvam's latest TTS model. Without it, Bulbul is used |
-| `TOTAL_BUDGET_INR` | No | The most the app may ever spend, in rupees. 150 if left out |
+| `TOTAL_BUDGET_INR` | No | The most the app may ever spend, in rupees. 300 if left out |
 | `KV_REST_API_URL`, `KV_REST_API_TOKEN` | On a public site | Shared counters for the limits (Upstash Redis). Without them a public site stays closed |
 
 | Command | What it does |
@@ -409,7 +409,7 @@ Then open http://localhost:3000. The home page needs no API key; the studios do.
 - [x] Talk, and answer questions
 - [x] Your own voice or an actor's, with permission, in takes and Shorts
 - [x] Push a take, and carry it to another language
-- [x] Usage limits, a ₹150 total budget and bot checks
+- [x] Usage limits, a ₹300 total budget and bot checks
 - [x] Regional speech and kinds of film
 - [x] Saved scenes
 - [x] Pitch video
