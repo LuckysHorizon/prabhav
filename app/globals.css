@@ -82,8 +82,8 @@ main:focus { outline: none; }
 .valley img { object-fit: cover; object-position: 60% 100%; }
 /* Light behind the words, so they stay easy to read, and a soft end into the page. */
 .valley::after {
-  content: ""; position: absolute; inset: 0;
-  background: linear-gradient(rgb(255 255 255 / 0) 84%, var(--paper) 99%), radial-gradient(ellipse 44% 46% at 50% 30%, rgb(255 255 255 / 0.74), rgb(255 255 255 / 0.5) 45%, rgb(255 255 255 / 0) 100%);
+  content: ""; position: absolute; inset: -2px;
+  background: linear-gradient(rgb(255 255 255 / 0) 84%, var(--paper) 98%), radial-gradient(ellipse 44% 46% at 50% 30%, rgb(255 255 255 / 0.74), rgb(255 255 255 / 0.5) 45%, rgb(255 255 255 / 0) 100%);
 }
 .orbits { display: none; }
 .glow {
