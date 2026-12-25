@@ -122,7 +122,9 @@ export function fromLines(text: string): Slot[] {
 }
 
 /** Words a voice gets through in a second, from our own recordings. Telugu and Tamil words are long, so there are fewer. */
-const pace: Record<Language, number> = { "te-IN": 1.6, "ta-IN": 1.5, "hi-IN": 2, "en-IN": 2.1 };
+const pace: Record<Language, number> = {
+  "te-IN": 1.6, "ta-IN": 1.5, "kn-IN": 1.5, "ml-IN": 1.5, "hi-IN": 2, "en-IN": 2.1, "bn-IN": 1.9, "mr-IN": 1.8, "gu-IN": 2, "pa-IN": 2, "od-IN": 1.8,
+};
 export const wordsFor = (seconds: number, language: Language) => Math.max(3, Math.round(seconds * pace[language]));
 
 /** What we know about a clip after looking at it here in the browser. */

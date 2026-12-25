@@ -10,7 +10,7 @@ import { quiet, takeOver } from "./studio/record.ts";
 import { getSound } from "./studio/sound.ts";
 import { explain } from "./studio/stream.ts";
 
-/** Lend your voice, then hear yourself say our lines in four languages. */
+/** Lend your voice, then hear yourself say our lines in other languages. */
 export function OwnVoice({ takes }: { takes: Take[] }) {
   const mine = useMine();
   const [lending, setLending] = useState(false);

@@ -5,6 +5,7 @@ import { moodIds, moods, placeIds, placeIn, places, placesIn, type Mood, type Pl
 import { languageCodes, languages, type Language, type Question, type Reading, type SceneInput, type Take, type TakesEvent } from "../../lib/types.ts";
 import { voices } from "../../lib/voices.ts";
 import { ActorVoice } from "./actor.tsx";
+import { LanguageOptions } from "./languages.tsx";
 import { setMine, useMine, type Mine } from "./mine.ts";
 import { forget, keep, list as listScenes, type Saved, type Version } from "./library.ts";
 import { Questions, type Answers } from "./questions.tsx";
@@ -220,17 +221,10 @@ export function Studio() {
         <p id="hint">Who is there, what just happened, and what should the audience feel? Mix languages freely.</p>
 
         <div className="setup">
-          <fieldset>
-            <legend>Lines in</legend>
-            <div className="options">
-              {languageCodes.map((code) => (
-                <label key={code} className="option">
-                  <input type="radio" name="language" checked={language === code} onChange={() => speakIn(code)} />
-                  <span lang={languages[code].html}>{languages[code].own}</span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
+          <label className="pick">
+            <span>Lines in</span>
+            <LanguageOptions value={language} onChange={speakIn} />
+          </label>
           <fieldset>
             <legend>Spoken by</legend>
             <div className="options">

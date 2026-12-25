@@ -8,6 +8,7 @@ import { languageCodes, languages, type Language } from "../../lib/types.ts";
 import { voices } from "../../lib/voices.ts";
 import { shoot } from "../studio/film.ts";
 import { ActorVoice } from "../studio/actor.tsx";
+import { LanguageOptions } from "../studio/languages.tsx";
 import { Icon } from "../studio/icons.tsx";
 import { setMine, useMine } from "../studio/mine.ts";
 import { quiet } from "../studio/record.ts";
@@ -302,9 +303,7 @@ export function Maker() {
             {says("idea")}
             <div className="setup">
               <label className="pick"><span>Language</span>
-                <select value={language} disabled={busy} onChange={(e) => { setLanguage(e.target.value as Language); setPlace("everyday"); }}>
-                  {languageCodes.map((code) => <option key={code} value={code}>{languages[code].name}</option>)}
-                </select>
+                <LanguageOptions value={language} disabled={busy} onChange={(code) => { setLanguage(code); setPlace("everyday"); }} />
               </label>
               {placesIn[language].length > 0 && (
                 <label className="pick"><span>Speech</span>
@@ -332,7 +331,7 @@ export function Maker() {
             {lending && <ActorVoice start={language}
               onClose={() => { setLending(false); requestAnimationFrame(() => lend.current?.focus()); }}
               onReady={(ready) => { castVoice(setMine(ready)!.key); setLending(false); }} />}
-            <p className="message" role="status">{mine && self ? "Your voice will perform every shot, in any of the four languages." : ""}</p>
+            <p className="message" role="status">{mine && self ? `Your voice will perform every shot, in any of the ${languageCodes.length} languages.` : ""}</p>
           </section>
         </div>
       </div>

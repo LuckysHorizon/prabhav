@@ -4,7 +4,7 @@ import { ready } from "../../lib/store.ts";
 import "./studio.css";
 
 /** The page around both studios. */
-export function Shell({ here, children }: { here: "studio" | "shorts"; children: ReactNode }) {
+export function Shell({ here, children }: { here: "studio" | "shorts" | "revoice"; children: ReactNode }) {
   return (
     <div className="studio">
       <a className="skip" href="#main">Skip to content</a>
@@ -14,6 +14,7 @@ export function Shell({ here, children }: { here: "studio" | "shorts"; children:
         <nav aria-label="Studios">
           <Link href="/studio" aria-current={here === "studio" ? "page" : undefined}>Dialogue</Link>
           <Link href="/shorts" aria-current={here === "shorts" ? "page" : undefined}>Shorts</Link>
+          <Link href="/revoice" aria-current={here === "revoice" ? "page" : undefined}>Re-voice</Link>
         </nav>
       </header>
       <main id="main" tabIndex={-1}>

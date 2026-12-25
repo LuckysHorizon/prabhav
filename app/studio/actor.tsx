@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { languageCodes, languages, type Language } from "../../lib/types.ts";
+import { languages, type Language } from "../../lib/types.ts";
 import { Icon } from "./icons.tsx";
+import { LanguageOptions } from "./languages.tsx";
 import { clock, useRecorder } from "./record.ts";
 import { explain } from "./stream.ts";
 
@@ -63,9 +64,7 @@ export function ActorVoice({ start, onReady, onClose }: { start: Language; onRea
         {live
           ? <span className="time"><progress max={limit} value={recorder.seconds} aria-label="Recording time" />{clock(recorder.seconds)} of {clock(limit)}</span>
           : <label className="pick">Read in
-              <select value={language} disabled={checking} onChange={(e) => { setError(""); setLanguage(e.target.value as Language); }}>
-                {languageCodes.map((c) => <option key={c} value={c}>{languages[c].name}</option>)}
-              </select>
+              <LanguageOptions value={language} disabled={checking} onChange={(code) => { setError(""); setLanguage(code); }} />
             </label>}
         {!live && !checking && <button type="button" className="tool" onClick={onClose}>Not now</button>}
       </div>

@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { flavour, moods, placeIn, places, placesIn, reminder, speech } from "../lib/places.ts";
 import { languageCodes, sceneInput } from "../lib/types.ts";
 
-const script = { "te-IN": /^[\p{Script=Telugu}\u200c\s]+$/u, "hi-IN": /^[\p{Script=Devanagari}\s]+$/u, "ta-IN": /^[\p{Script=Tamil}\s]+$/u, "en-IN": /^$/ };
+const script: Record<string, RegExp> = { "te-IN": /^[\p{Script=Telugu}\u200c\s]+$/u, "hi-IN": /^[\p{Script=Devanagari}\s]+$/u, "ta-IN": /^[\p{Script=Tamil}\s]+$/u, "en-IN": /^$/ };
 
 test("every place belongs to one language and is written in its script", () => {
   const listed = languageCodes.flatMap((c) => placesIn[c]);

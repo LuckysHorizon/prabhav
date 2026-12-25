@@ -9,7 +9,9 @@ export type HeroLine = { rows: [string, string]; en: string; at: [number, number
 /** The order the page goes through them. */
 export const heroLanguages = ["te-IN", "hi-IN", "en-IN", "ta-IN"] as const satisfies readonly Language[];
 
-export const heroLines: Record<Language, Record<HeroDelivery, HeroLine>> = {
+export type HeroLanguage = (typeof heroLanguages)[number];
+
+export const heroLines: Record<HeroLanguage, Record<HeroDelivery, HeroLine>> = {
   "te-IN": {
     whisper: { rows: ["దీపం ఆర్పకు...", "చీకటికి నేనంటే ఇష్టం."], en: "Don’t put out the lamp. The dark is fond of me.", at: [1.86, 4.42] },
     cold: { rows: ["భయపడటం నాకు రాదు...", "భయపెట్టడం నీకు చేతకాదు."], en: "I don’t know how to fear. You don’t know how to cause it.", at: [2.23, 4.78] },
@@ -34,6 +36,6 @@ export const heroLines: Record<Language, Record<HeroDelivery, HeroLine>> = {
 
 const emotion: Record<HeroDelivery, Emotion> = { whisper: "whisper", cold: "cold", shout: "shout" };
 
-export const heroBeats = (language: Language, delivery: HeroDelivery): Beat[] =>
+export const heroBeats = (language: HeroLanguage, delivery: HeroDelivery): Beat[] =>
   heroLines[language][delivery].rows.map((row) => ({ text: row, acted: row.replaceAll("’", "'"), emotion: emotion[delivery], sound: "none" }));
 export const heroPace = (delivery: HeroDelivery) => delivery === "shout" ? "open" as const : "held" as const;

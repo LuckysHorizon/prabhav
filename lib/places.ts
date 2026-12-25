@@ -140,7 +140,8 @@ export const placesIn: Record<Language, (keyof typeof places)[]> = {
   "te-IN": ["telangana", "rayalaseema", "godavari", "uttarandhra"],
   "hi-IN": ["mumbai", "haryana", "uttarpradesh", "bihar", "hyderabad"],
   "ta-IN": ["chennai", "kongu", "madurai", "nellai"],
-  "en-IN": [],
+  // Everyday speech only, until each region's speech has been researched like the ones above.
+  "en-IN": [], "bn-IN": [], "mr-IN": [], "gu-IN": [], "kn-IN": [], "ml-IN": [], "pa-IN": [], "od-IN": [],
 };
 
 const known = (language: Language, id: PlaceId): Place | undefined =>

@@ -15,6 +15,7 @@ const { pieces } = await import("../lib/hear.ts");
 const { isOurQuestion } = await import("../lib/talk.ts");
 const { choose } = await import("../lib/rework.ts");
 const { voices } = await import("../lib/voices.ts");
+const { languageCodes } = await import("../lib/types.ts");
 
 const draft = (text: string) => ({ technique: "image" as const, text });
 const beat = (text: string, emotion: import("../lib/types.ts").Emotion = "cold") =>
@@ -144,6 +145,8 @@ test("the language of a page is found from its letters", () => {
   assert.equal(detect("SCENE 14. EXT. రైల్వే స్టేషన్ - NIGHT వర్షం పడుతోంది"), "te-IN");
   assert.equal(detect("INT. POLICE STATION - NIGHT"), "en-IN");
   assert.equal(detect("दृश्य 3. अस्पताल"), "hi-IN");
+  assert.equal(detect("माझा भाऊ आज घरी आला नाही"), "mr-IN");
+  assert.equal(detect("ମୁଁ କାଲି ଘରକୁ ଯିବି"), "od-IN");
 });
 
 test("only photos and PDFs are read, and long PDFs are cut", async () => {
@@ -177,13 +180,15 @@ test("a second recording is only needed when the first is flat or rambling", () 
 });
 
 test("an actor must say the permission and all three words", () => {
-  for (const language of ["te-IN", "hi-IN", "ta-IN", "en-IN"] as const) {
+  for (const language of languageCodes) {
     const { text, ticket } = invite(language);
     const asked = readTicket(ticket)!;
     assert.equal(asked.text, text);
     assert.ok(agrees(text.replace(/[.,।:]/g, ""), asked), language);
     assert.ok(!agrees(asked.words.join(" "), asked), "only the words");
-    assert.ok(!agrees(text.replace(asked.words[1], ""), asked), "a word is missing");
+    // From the end, because a short word can also be part of a longer one in the sentence.
+    const at = text.lastIndexOf(asked.words[1]);
+    assert.ok(!agrees(text.slice(0, at) + text.slice(at + asked.words[1].length), asked), "a word is missing");
     assert.ok(!agrees("", asked));
   }
 });

@@ -5,7 +5,7 @@
 .studio > .glow { height: 46rem; inset: -21rem -25% auto; }
 .studio main { padding: clamp(6.5rem, 15vh, 9.5rem) var(--gutter) 0; max-width: 76rem; margin-inline: auto; }
 .studio textarea, .studio select, .studio button, .studio input { font: inherit; color: inherit; }
-.studio :is(textarea, input[type="text"], .beat, .options span, .pill, .found, legend) { font-family: var(--font-latin), var(--font-telugu), var(--font-devanagari), var(--font-tamil), sans-serif; }
+.studio :is(textarea, input[type="text"], .beat, .options span, .pill, .found, legend, select) { font-family: var(--any); }
 .studio ::selection { background: #ffd9bd; }
 .studio fieldset { border: 0; min-width: 0; }
 .studio legend { padding: 0; font-weight: 600; }
@@ -206,7 +206,7 @@
 .field > span { font-weight: 500; }
 .field :is(input, textarea) {
   width: 100%; min-height: 48px; padding: 0.6rem 1.1rem; border: 1px solid var(--edge); border-radius: 18px; background: var(--paper);
-  font-family: var(--font-latin), var(--font-telugu), var(--font-devanagari), var(--font-tamil), sans-serif;
+  font-family: var(--any);
 }
 .field textarea { display: block; resize: none; field-sizing: content; line-height: 1.5; }
 .asked .reading { display: grid; gap: 1rem; margin-top: 2.25rem; padding: 1.25rem; border-radius: 20px; background: var(--mist); }

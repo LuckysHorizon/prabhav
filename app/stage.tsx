@@ -1,8 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { heroLanguages, heroLines, type HeroDelivery } from "../lib/hero.ts";
-import { languages, type Language } from "../lib/types.ts";
+import { heroLanguages, heroLines, type HeroDelivery, type HeroLanguage } from "../lib/hero.ts";
+import { languages } from "../lib/types.ts";
 import { Icon } from "./studio/icons.tsx";
 import { quiet, takeOver } from "./studio/record.ts";
 
@@ -12,7 +12,7 @@ const deliveries: { id: HeroDelivery; label: string; note: string }[] = [
   { id: "shout", label: "Shout", note: "Across the whole street" },
 ];
 
-type Shown = { language: Language; delivery: HeroDelivery };
+type Shown = { language: HeroLanguage; delivery: HeroDelivery };
 const same = (a: Shown, b: Shown) => a.language === b.language && a.delivery === b.delivery;
 const file = ({ language, delivery }: Shown) => `/hero/${language.slice(0, 2)}-${delivery}.m4a`;
 const reading = 4600; // How long each line stays, in milliseconds.

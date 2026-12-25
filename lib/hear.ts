@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { call, type Meter } from "./sarvam.ts";
+import type { Word } from "./revoice.ts";
 import type { Language } from "./types.ts";
 import { wav } from "./voice.ts";
 
@@ -23,6 +24,40 @@ export function pieces(sound: Buffer, hz: number): Buffer[] {
   }
   parts.push(sound.subarray(at * 2));
   return parts;
+}
+
+const timed = z.object({
+  language_code: z.string().nullish(),
+  words: z.array(z.object({ text: z.string(), start: z.number().nullable(), end: z.number().nullable() })).nullish(),
+});
+
+/** Sarvam Saaras. Every word with the moment it is said, in any of its 23 languages. Leave out `language` to have it recognised. */
+export async function hearWords(sound: Buffer, hz: number, meter: Meter, language?: string): Promise<{ language: string; words: Word[] }> {
+  let at = 0;
+  const found = await Promise.all(pieces(sound, hz).map(async (part) => {
+    const from = at, long = part.length / 2 / hz;
+    at += long;
+    const form = new FormData();
+    form.set("file", new Blob([new Uint8Array(wav(part, hz))], { type: "audio/wav" }), "speech.wav");
+    form.set("model", "saaras:v4");
+    form.set("mode", "transcribe");
+    form.set("language_code", language ?? "unknown");
+    form.set("timestamp_granularity", "word");
+    const start = Date.now();
+    const reply = timed.parse(await call("/speech-to-text", form, 30_000));
+    meter.add("hear", Date.now() - start, (long / 3600) * 30);
+    let last = 0;
+    const words = (reply.words ?? []).filter((w) => w.text.trim()).map((w) => {
+      // A word that couldn't be timed sits right after the one before it.
+      const begin = Math.max(last, w.start ?? last);
+      last = Math.min(long, Math.max(begin + 0.05, w.end ?? begin + 0.25));
+      return { text: w.text.trim(), start: from + begin, end: from + last };
+    });
+    return { language: reply.language_code ?? "", words };
+  }));
+  const said = new Map<string, number>();
+  for (const f of found) if (f.language) said.set(f.language, (said.get(f.language) ?? 0) + f.words.length);
+  return { language: language ?? [...said].sort((a, b) => b[1] - a[1])[0]?.[0] ?? "", words: found.flatMap((f) => f.words) };
 }
 
 /** Sarvam Saaras, speech to text. `language` is left out when the speaker may mix languages. */

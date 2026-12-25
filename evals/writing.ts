@@ -13,6 +13,13 @@ const scenes: Record<string, Partial<SceneInput> & Pick<SceneInput, "scene" | "l
   nellai: { language: "ta-IN", speaker: "woman", place: "nellai", mood: "family", scene: "Tirunelveli. A daughter comes home after ten years. Her father sits outside and says nothing. Her mother comes out with a plate of food and speaks to her." },
   mumbai: { language: "hi-IN", speaker: "man", place: "mumbai", mood: "mass", scene: "A tea seller in Dharavi. A local goon tells him to pay for protection by tonight. The tea seller keeps pouring the tea." },
   love: { language: "ta-IN", speaker: "woman", scene: "A shy college student has taken the same bus as a boy every day for two years without speaking. Today is his last day. The bus is about to reach his stop." },
+  bengali: { language: "bn-IN", speaker: "woman", scene: "Kolkata. A daughter finds out that her father sold her late mother's harmonium to pay her college fees. He is pretending he lost it. She speaks to him." },
+  marathi: { language: "mr-IN", speaker: "man", scene: "A drought-hit village near Latur. A water tanker owner says he will give water only to those who vote for him. An old farmer, holding an empty pot, answers." },
+  gujarati: { language: "gu-IN", speaker: "man", scene: "Comedy. A shopkeeper in Surat finds his nephew giving a huge discount to a pretty customer. The nephew has worked there for one day." },
+  kannada: { language: "kn-IN", speaker: "man", scene: "Mass action scene. The hero stands alone at the village gate at night. Twenty men with sickles stop in front of him. He is sitting and eating a guava." },
+  malayalam: { language: "ml-IN", speaker: "man", scene: "A father who has worked in the Gulf for twenty years comes home. His son does not recognise him at the airport and asks if he needs a taxi." },
+  punjabi: { language: "pa-IN", speaker: "woman", scene: "A grandmother's land is about to be sold by her sons. They bring her the papers to sign at breakfast. She folds the papers and wraps her paratha in them." },
+  odia: { language: "od-IN", speaker: "woman", scene: "A cyclone is coming to a village near Puri. A fisherman wants to go back for his boat. His wife stands in the doorway." },
 };
 
 const ids = process.argv.slice(2);

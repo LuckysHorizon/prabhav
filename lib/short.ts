@@ -120,7 +120,7 @@ const local = (input: ShortInput) => speech(input.language, input.place).replace
 const placeNote = ({ place }: ShortInput) => place === "everyday" ? "" :
   `Speak like someone from ${places[place].name}, above all in the verb endings. The local forms are a guide to how things sound, not things to mention: never add a person, object or event because its word is in that list.`;
 
-const fathers = /father|\bdad|nanna|naina|papa\b|నాన్న|నాయిన|పిత\b|తండ్రి|पिता|पापा|बाप|अब्बा|அப்பா|தந்தை|நைனா/iu;
+const fathers = /father|\bdad|nanna|naina|papa\b|నాన్న|నాయిన|పిత\b|తండ్రి|पिता|पापा|बाप|अब्बा|அப்பா|தந்தை|நைனா|বাবা|আব্বা|वडील|वडिलां|પપ્પા|બાપુજી|પિતા|ಅಪ್ಪ|ತಂದೆ|അച്ഛ|അപ്പ[നച]|ഉപ്പ|ਪਿਤਾ|ਪਾਪਾ|ਬਾਪੂ|ବାପା|ପିତା/iu;
 /** True when a line brings in a father nobody mentioned, the mistake seen most in our tests. */
 export const strayFather = (line: string, source: string) => fathers.test(line) && !fathers.test(source);
 

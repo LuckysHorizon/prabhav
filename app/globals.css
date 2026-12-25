@@ -16,6 +16,9 @@ html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 body, h1, h2, h3, p, ul, ol, dl, dd, fieldset { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
 
+/* For boxes where any language may be typed. */
+html { --any: var(--font-latin), var(--font-telugu), var(--font-devanagari), var(--font-tamil), var(--font-bangla), var(--font-gujarati), var(--font-kannada), var(--font-malayalam), var(--font-gurmukhi), var(--font-odia), sans-serif; }
+
 body {
   background: var(--paper);
   color: var(--ink);
@@ -28,6 +31,13 @@ body {
 :lang(te) { font-family: var(--font-telugu), var(--font-latin), sans-serif; }
 :lang(hi) { font-family: var(--font-devanagari), var(--font-latin), sans-serif; }
 :lang(ta) { font-family: var(--font-tamil), var(--font-latin), sans-serif; }
+:lang(bn) { font-family: var(--font-bangla), var(--font-latin), sans-serif; }
+:lang(mr) { font-family: var(--font-devanagari), var(--font-latin), sans-serif; }
+:lang(gu) { font-family: var(--font-gujarati), var(--font-latin), sans-serif; }
+:lang(kn) { font-family: var(--font-kannada), var(--font-latin), sans-serif; }
+:lang(ml) { font-family: var(--font-malayalam), var(--font-latin), sans-serif; }
+:lang(pa) { font-family: var(--font-gurmukhi), var(--font-latin), sans-serif; }
+:lang(or) { font-family: var(--font-odia), var(--font-latin), sans-serif; }
 
 h1, h2 { text-wrap: balance; font-weight: 600; letter-spacing: -0.02em; line-height: 1.08; }
 h2 { font-size: clamp(2rem, 4.2vw, 3.25rem); }
@@ -191,6 +201,12 @@ mark {
 .mine-next { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; }
 .mine-next a.button { text-decoration: none; }
 
+.recast { display: grid; gap: 2.5rem clamp(3rem, 8vw, 8rem); align-items: center; }
+.recast video { display: block; width: min(100%, 22rem); margin-inline: auto; aspect-ratio: 9 / 16; border-radius: 28px; background: var(--ink); }
+.hear-in { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 1.75rem 0 1.5rem; }
+.hear-in button { display: inline-flex; align-items: center; min-height: 48px; padding: 0 1.25rem; border: 1px solid #7c80a0; border-radius: 99px; background: var(--paper); font-size: 1.05rem; cursor: pointer; }
+.hear-in button:hover { border-color: var(--ink); }
+.hear-in button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
 .short { display: grid; gap: 2.5rem clamp(3rem, 8vw, 8rem); align-items: center; }
 .short video { display: block; width: min(100%, 22rem); margin-inline: auto; aspect-ratio: 9 / 16; border-radius: 28px; background: var(--ink); }
 
@@ -216,13 +232,15 @@ footer p { max-width: 82rem; margin-inline: auto; }
 @media (max-width: 40rem) {
   .bar a { white-space: nowrap; }
   .bar .extra { display: none; }
+  .bar { gap: 0.75rem; }
+  .bar nav { gap: clamp(0.75rem, 4vw, 1.25rem); }
   .lines { font-size: clamp(1.25rem, 7.3vw, 2.9rem); }
   .performance .meaning { min-height: 3.1em; font-size: 1.125rem; }
   .tongues button { padding: 0 0.6rem; }
 }
 
 @media (min-width: 56rem) {
-  .talk, .voice, .short, .access, .build { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+  .talk, .voice, .short, .recast, .access, .build { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
   .talk .intro { position: sticky; top: 4rem; align-self: start; }
   .script li { grid-template-columns: 5rem 1fr; }
   .script .meaning { grid-column: 2; }
@@ -235,4 +253,8 @@ footer p { max-width: 82rem; margin-inline: auto; }
 }
 @media (forced-colors: active) {
   .option input:checked + span, .stage [aria-pressed="true"] { outline: 3px solid Highlight; }
+}
+
+@media (max-width: 21.5rem) {
+  .bar { flex-wrap: wrap; row-gap: 0; padding-top: 0.5rem; }
 }

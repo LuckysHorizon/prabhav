@@ -10,6 +10,18 @@ export function takeOver(stop: () => void) {
 }
 export const quiet = () => { stopCurrent?.(); stopCurrent = null; };
 
+/** One plain WAV: 16-bit, one channel. */
+export function wavOf(data: Float32Array, hz: number): Blob {
+  const out = new DataView(new ArrayBuffer(44 + data.length * 2));
+  const word = (at: number, text: string) => [...text].forEach((c, i) => out.setUint8(at + i, c.charCodeAt(0)));
+  word(0, "RIFF"); out.setUint32(4, 36 + data.length * 2, true); word(8, "WAVEfmt ");
+  out.setUint32(16, 16, true); out.setUint16(20, 1, true); out.setUint16(22, 1, true);
+  out.setUint32(24, hz, true); out.setUint32(28, hz * 2, true); out.setUint16(32, 2, true); out.setUint16(34, 16, true);
+  word(36, "data"); out.setUint32(40, data.length * 2, true);
+  data.forEach((v, i) => out.setInt16(44 + i * 2, Math.max(-1, Math.min(1, v)) * 32767, true));
+  return new Blob([out.buffer], { type: "audio/wav" });
+}
+
 /** Browsers record in different formats. This makes one plain WAV from any of them. */
 async function toWav(recording: Blob, hz: number, limit: number): Promise<Blob> {
   const context = new AudioContext();
@@ -21,15 +33,7 @@ async function toWav(recording: Blob, hz: number, limit: number): Promise<Blob> 
     source.buffer = sound;
     source.connect(offline.destination);
     source.start();
-    const data = (await offline.startRendering()).getChannelData(0);
-    const out = new DataView(new ArrayBuffer(44 + data.length * 2));
-    const word = (at: number, text: string) => [...text].forEach((c, i) => out.setUint8(at + i, c.charCodeAt(0)));
-    word(0, "RIFF"); out.setUint32(4, 36 + data.length * 2, true); word(8, "WAVEfmt ");
-    out.setUint32(16, 16, true); out.setUint16(20, 1, true); out.setUint16(22, 1, true);
-    out.setUint32(24, hz, true); out.setUint32(28, hz * 2, true); out.setUint16(32, 2, true); out.setUint16(34, 16, true);
-    word(36, "data"); out.setUint32(40, data.length * 2, true);
-    data.forEach((v, i) => out.setInt16(44 + i * 2, Math.max(-1, Math.min(1, v)) * 32767, true));
-    return new Blob([out.buffer], { type: "audio/wav" });
+    return wavOf((await offline.startRendering()).getChannelData(0), hz);
   } finally {
     context.close();
   }

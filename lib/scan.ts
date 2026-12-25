@@ -86,7 +86,9 @@ export function detect(text: string): Language {
   const count = (code: Language) => [...text].filter((c) => languages[code].script.test(c)).length;
   const indian = languageCodes.filter((c) => c !== "en-IN").sort((a, b) => count(b) - count(a))[0];
   // Scripts often keep headings and names in English, so an Indian script wins early.
-  return count(indian) > count("en-IN") * 0.25 ? indian : "en-IN";
+  if (count(indian) <= count("en-IN") * 0.25) return "en-IN";
+  // Hindi and Marathi share their letters. These words and this letter are Marathi only.
+  return indian === "hi-IN" && /ळ|आहे|आणि|नाही|मला|झाल/u.test(text) ? "mr-IN" : indian;
 }
 
 const finder = `You read pages of a film script or a director's notes and find the scenes in them.

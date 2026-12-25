@@ -1,7 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import {
+  Anek_Bangla,
   Anek_Devanagari,
+  Anek_Gujarati,
+  Anek_Gurmukhi,
+  Anek_Kannada,
   Anek_Latin,
+  Anek_Malayalam,
+  Anek_Odia,
   Anek_Tamil,
   Anek_Telugu,
 } from "next/font/google";
@@ -29,6 +35,43 @@ const tamil = Anek_Tamil({
   variable: "--font-tamil",
   preload: false,
 });
+const bangla = Anek_Bangla({
+  subsets: ["bengali"],
+  axes: ["wdth"],
+  variable: "--font-bangla",
+  preload: false,
+});
+const gujarati = Anek_Gujarati({
+  subsets: ["gujarati"],
+  axes: ["wdth"],
+  variable: "--font-gujarati",
+  preload: false,
+});
+const gurmukhi = Anek_Gurmukhi({
+  subsets: ["gurmukhi"],
+  axes: ["wdth"],
+  variable: "--font-gurmukhi",
+  preload: false,
+});
+const kannada = Anek_Kannada({
+  subsets: ["kannada"],
+  axes: ["wdth"],
+  variable: "--font-kannada",
+  preload: false,
+});
+const malayalam = Anek_Malayalam({
+  subsets: ["malayalam"],
+  axes: ["wdth"],
+  variable: "--font-malayalam",
+  preload: false,
+});
+const odia = Anek_Odia({
+  subsets: ["oriya"],
+  axes: ["wdth"],
+  variable: "--font-odia",
+  preload: false,
+});
+const fonts = [latin, telugu, devanagari, tamil, bangla, gujarati, gurmukhi, kannada, malayalam, odia];
 
 const title = "Prabhav: describe the moment, hear the dialogue";
 const description =
@@ -51,7 +94,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${latin.variable} ${telugu.variable} ${devanagari.variable} ${tamil.variable}`}
+      className={fonts.map((f) => f.variable).join(" ")}
     >
       <body>{children}</body>
     </html>

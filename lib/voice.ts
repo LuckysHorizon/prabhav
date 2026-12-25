@@ -102,8 +102,11 @@ async function best(record: () => Promise<Buffer>, letters: number): Promise<Buf
 const length = (beats: Beat[]) => beats.reduce((sum, b) => sum + b.text.length, 0);
 const finish = (sound: Buffer, beats: Beat[]) => ({ audio: wav(sound), times: beatTimes(sound, beats.map((b) => b.text.length)) });
 
-/** Performs a line in one of our voices with Sarvam's latest TTS model. Falls back to Bulbul, the public model, same speaker. */
-export async function perform({ beats, delivery, speaker, language }: Line, voice: string, meter: Meter) {
+/**
+ * Performs a line in one of our voices with Sarvam's latest TTS model. Falls back to Bulbul, the public model, same speaker.
+ * `once` skips the second try: narration is meant to be calm, so a calm recording isn't a bad one.
+ */
+export async function perform({ beats, delivery, speaker, language }: Line, voice: string, meter: Meter, once = false) {
   const main = process.env.SARVAM_TTS_MODEL?.trim();
   const backup = process.env.SARVAM_TTS_BACKUP_MODEL?.trim() || "bulbul:v4-flash";
   const record = async (model: string, text: string, timeout: number) => {
@@ -120,14 +123,15 @@ export async function perform({ beats, delivery, speaker, language }: Line, voic
   if (main) {
     const text = script(beats);
     try {
-      sound = await best(() => inTurn(() => record(main, text, 60_000)), length(beats));
+      const take = () => inTurn(() => record(main, text, 60_000));
+      sound = once ? await take() : await best(take, length(beats));
     } catch (error) {
       if (error instanceof SarvamError && ["setup", "credits"].includes(error.kind)) throw error;
     }
   }
   const usedBackup = !sound;
   sound ??= await record(backup, beats.map((b) => b.acted).join(" "), 30_000);
-  return { ...finish(sound, beats), usedBackup };
+  return { ...finish(sound, beats), sound, usedBackup };
 }
 
 /** Sarvam Bulbul, text to speech. Reads one of our questions aloud. A plain, friendly voice is right here, so the cheaper model does it. */

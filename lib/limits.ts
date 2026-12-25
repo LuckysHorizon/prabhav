@@ -17,6 +17,8 @@ export const kinds = {
   say: { most: 0.4, writes: 0 },
   listen: { most: 1.05, writes: 0 },
   voice: { most: 0.15, writes: 0 },
+  words: { most: 0.15, writes: 2 },
+  revoice: { most: 0.4, writes: 0 },
   scan: { most: 0.7, writes: 0 },
 } as const;
 export type Kind = keyof typeof kinds;

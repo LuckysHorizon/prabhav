@@ -1,4 +1,4 @@
-import { languages, type Emotion, type Take } from "../../lib/types.ts";
+import { languageCodes, languages, type Emotion, type Take } from "../../lib/types.ts";
 import type { Sound } from "./sound.ts";
 
 export type Shape = "tall" | "wide";
@@ -18,7 +18,7 @@ export const look: Record<Emotion, { weight: number; size: number }> = {
 
 export function family(language: Take["language"]) {
   const style = getComputedStyle(document.documentElement);
-  const name = { "te-IN": "telugu", "hi-IN": "devanagari", "ta-IN": "tamil", "en-IN": "latin" }[language];
+  const name = languages[language].font;
   return `${style.getPropertyValue(`--font-${name}`)}, ${style.getPropertyValue("--font-latin")}, sans-serif`;
 }
 
@@ -85,7 +85,7 @@ export async function plan({ title, shape, picture, shots, actor }: {
   const sounds = await Promise.all(shots.map(async (s) => decoder.decodeAudioData(await s.sound.blob.arrayBuffer())));
   // Canvas text falls back to a plain font unless the right one has loaded.
   await Promise.all(shots.flatMap(({ take }) => take.beats.map((b) => document.fonts.load(`${look[b.emotion].weight} 80px ${family(take.language)}`, b.text)))
-    .concat(document.fonts.load(`500 40px ${family("en-IN")}`), title ? document.fonts.load(`500 90px ${family("te-IN")}`, title) : [], title ? document.fonts.load(`500 90px ${family("hi-IN")}`, title) : [], title ? document.fonts.load(`500 90px ${family("ta-IN")}`, title) : []));
+    .concat(document.fonts.load(`500 40px ${family("en-IN")}`), title ? languageCodes.map((l) => document.fonts.load(`500 90px ${family(l)}`, title)) : []));
 
   let at = title ? opening : 0.3;
   const timeline = shots.map((shot, i) => {
@@ -110,7 +110,7 @@ export async function plan({ title, shape, picture, shots, actor }: {
 
   const side = width * 0.075, room = width - side * 2, small = Math.round(Math.min(width, height) * 0.03);
   const latin = family("en-IN");
-  const every = `${["en-IN", "te-IN", "hi-IN", "ta-IN"].map((l) => family(l as Take["language"]).split(",")[0]).join(", ")}, sans-serif`;
+  const every = `${["en-IN" as const, ...languageCodes].map((l) => family(l).split(",")[0]).join(", ")}, sans-serif`;
   const pen = document.createElement("canvas").getContext("2d")!;
   const rows = shots.map((s) => layout(pen, s.take, room, height * (shape === "tall" ? 0.42 : 0.46), shape === "tall" ? 146 : 140));
 

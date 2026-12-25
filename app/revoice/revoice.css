@@ -1,0 +1,30 @@
+.original { display: flex; flex-wrap: wrap; align-items: end; gap: 1.25rem; margin-top: 1.4rem; }
+.original video { display: block; width: auto; max-width: 100%; height: min(20rem, 50svh); border-radius: 18px; background: #14162a; }
+.original[data-wide] video { width: min(100%, 32rem); height: auto; }
+.original > div { min-width: 0; max-width: 100%; }
+
+.said, .new-lines { display: grid; margin-top: 1.2rem; }
+.said li, .new-lines li { display: grid; grid-template-columns: 3rem minmax(0, 1fr); gap: 0.75rem; align-items: start; }
+.said li { padding: 0.25rem 0; }
+.said .time, .new-lines .time { min-height: 48px; color: var(--slate); }
+.said textarea, .new-lines textarea {
+  display: block; width: 100%; min-height: 48px; padding: 0.6rem 1rem; border: 1px solid var(--line); border-radius: 16px; background: var(--paper);
+  resize: none; field-sizing: content; line-height: 1.5;
+}
+.said textarea:hover, .new-lines textarea:hover { border-color: var(--edge); }
+.new-lines textarea { font-size: 1.25rem; font-weight: 500; }
+.board .new-lines > li { grid-template-columns: 3rem minmax(0, 1fr); gap: 0.75rem; padding: 1.25rem 0; }
+.new-lines .part { justify-items: stretch; }
+.new-lines .pick { justify-self: start; }
+.tight { color: #8a3b00; font-weight: 500; }
+
+.result[data-wide] { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+.result[data-wide][data-empty] { grid-template-columns: minmax(0, 40rem); }
+.result .phone :is(canvas, video, .phone-wait)[style] { height: auto; }
+@media (max-width: 56rem) {
+  .result[data-wide] { grid-template-columns: minmax(0, 1fr); }
+  .result[data-wide] .phone { width: 100%; }
+}
+@media (max-width: 40rem) {
+  .maker .setup .pick:has(option[value="between"]), .maker .setup .pick:has(option[value="te-IN"]) { flex-basis: 100%; }
+}

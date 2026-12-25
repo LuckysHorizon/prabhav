@@ -1,11 +1,20 @@
 import { z } from "zod";
 import { moodIds, placeIds } from "./places.ts";
 
+/** Every language Sarvam's voices speak. */
 export const languages = {
-  "te-IN": { name: "Telugu", own: "తెలుగు", html: "te", script: /\p{Script=Telugu}/u },
-  "hi-IN": { name: "Hindi", own: "हिन्दी", html: "hi", script: /\p{Script=Devanagari}/u },
-  "ta-IN": { name: "Tamil", own: "தமிழ்", html: "ta", script: /\p{Script=Tamil}/u },
-  "en-IN": { name: "Indian English", own: "English", html: "en", script: /\p{Script=Latin}/u },
+  "te-IN": { name: "Telugu", own: "తెలుగు", html: "te", font: "telugu", script: /\p{Script=Telugu}/u },
+  "hi-IN": { name: "Hindi", own: "हिन्दी", html: "hi", font: "devanagari", script: /\p{Script=Devanagari}/u },
+  "ta-IN": { name: "Tamil", own: "தமிழ்", html: "ta", font: "tamil", script: /\p{Script=Tamil}/u },
+  "en-IN": { name: "Indian English", own: "English", html: "en", font: "latin", script: /\p{Script=Latin}/u },
+  "bn-IN": { name: "Bengali", own: "বাংলা", html: "bn", font: "bangla", script: /\p{Script=Bengali}/u },
+  "mr-IN": { name: "Marathi", own: "मराठी", html: "mr", font: "devanagari", script: /\p{Script=Devanagari}/u },
+  "gu-IN": { name: "Gujarati", own: "ગુજરાતી", html: "gu", font: "gujarati", script: /\p{Script=Gujarati}/u },
+  "kn-IN": { name: "Kannada", own: "ಕನ್ನಡ", html: "kn", font: "kannada", script: /\p{Script=Kannada}/u },
+  "ml-IN": { name: "Malayalam", own: "മലയാളം", html: "ml", font: "malayalam", script: /\p{Script=Malayalam}/u },
+  "pa-IN": { name: "Punjabi", own: "ਪੰਜਾਬੀ", html: "pa", font: "gurmukhi", script: /\p{Script=Gurmukhi}/u },
+  // Sarvam's code for Odia is od-IN on every service we use.
+  "od-IN": { name: "Odia", own: "ଓଡ଼ିଆ", html: "or", font: "odia", script: /\p{Script=Oriya}/u },
 } as const;
 
 export type Language = keyof typeof languages;

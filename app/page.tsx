@@ -3,6 +3,7 @@ import { heroBeats, heroLanguages, heroLines, heroPace } from "../lib/hero.ts";
 import { sign } from "../lib/sign.ts";
 import { ready } from "../lib/store.ts";
 import { OwnVoice } from "./own";
+import { Revoiced } from "./revoiced.tsx";
 import { Push, Stage } from "./stage";
 import "./studio/studio.css";
 
@@ -91,12 +92,12 @@ const access = [
 ];
 
 const tools = [
-  ["Saaras", "hears your scene, even when you mix languages"],
+  ["Saaras", "hears your scene, even when you mix languages, and times every word in your videos"],
   ["Sarvam 105B", "asks what your scene leaves out"],
   ["Document AI", "reads a script page from a photo or PDF"],
   ["Token Factory", "runs the open model that looks at your clips, and writes and directs the lines"],
   ["Sarvam Prism", "ranks the drafts so you only hear the best"],
-  ["Sarvam’s latest TTS model", "performs the takes"],
+  ["Sarvam’s latest TTS model", "performs the takes, in 11 languages"],
   ["Bulbul", "reads the questions aloud, and steps in if the main voice is busy"],
 ];
 
@@ -112,8 +113,9 @@ export default function Home() {
         </a>
         <nav aria-label="Page">
           <a className="extra" href="#talk">How it works</a>
-          <a href="#voice">Your voice</a>
+          <a className="extra" href="#voice">Your voice</a>
           <a href="#shorts">Shorts</a>
+          <a href="#revoice">Re-voice</a>
         </nav>
       </header>
 
@@ -210,7 +212,7 @@ export default function Home() {
             <h2 id="voice-title">Ten seconds of you. Every line in your voice.</h2>
             <p>
               Read a short passage aloud and Prabhav copies your voice. It then performs your dialogues and every
-              shot of your Shorts, in Telugu, Hindi, Tamil and English, even the ones you don&rsquo;t speak.
+              shot of your Shorts, in 11 languages, even the ones you don&rsquo;t speak.
             </p>
             <p>
               The passage says you agree, and has three words picked just then, so nobody can copy a voice from
@@ -235,6 +237,8 @@ export default function Home() {
           </div>
         </section>
 
+        <Revoiced open={open} />
+
         <section className="access" aria-labelledby="access-title">
           <h2 id="access-title">You don&rsquo;t need a voice to direct one</h2>
           <dl>
@@ -252,7 +256,7 @@ export default function Home() {
             <h2 id="build-title">Still being built</h2>
             <p>
               Prabhav is an entry in Sarvam&rsquo;s Year-End Hackathon, 25 to 29
-              December 2026. For now it&rsquo;s only for the jury, and it changes every day. {open ? "You can already speak, type or scan a scene, answer a question or two, hear three takes, even in your own voice or your actor’s, push them or change their language, and turn the best one into a pitch video. Or give it clips and a template, and get a finished Short." : "The studio isn’t open yet."}{" "}
+              December 2026. For now it&rsquo;s only for the jury, and it changes every day. {open ? "You can already speak, type or scan a scene, answer a question or two, hear three takes, even in your own voice or your actor’s, push them or change their language, and turn the best one into a pitch video. Or give it clips and a template, and get a finished Short. Or bring a video you already have, and give it a new voice in another language." : "The studio isn’t open yet."}{" "}
               The sample lines on this page were written by hand. The ones at the top are performed by Sarvam&rsquo;s latest TTS model.
             </p>
           </div>

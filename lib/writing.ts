@@ -81,7 +81,7 @@ export function check(draft: { text: string }, language: Language): string | nul
   if (!languages[language].script.test(text)) return "wrong script";
   if (language !== "en-IN" && /\p{Script=Latin}/u.test(text)) return "mixed script";
   for (const [code, other] of Object.entries(languages)) {
-    if (code !== language && code !== "en-IN" && other.script.test(text)) return "mixed script";
+    if (other.font !== languages[language].font && code !== "en-IN" && other.script.test(text)) return "mixed script";
   }
   if (words.length < 2) return "too short";
   if (words.length > 24) return "too long";
