@@ -102,7 +102,7 @@ async function best(record: () => Promise<Buffer>, letters: number): Promise<Buf
 const length = (beats: Beat[]) => beats.reduce((sum, b) => sum + b.text.length, 0);
 const finish = (sound: Buffer, beats: Beat[]) => ({ audio: wav(sound), times: beatTimes(sound, beats.map((b) => b.text.length)) });
 
-/** Sarvam Bulbul, text to speech. Performs a line in one of our voices. Falls back to the public voice model, same speaker. */
+/** Performs a line in one of our voices with Sarvam's latest TTS model. Falls back to Bulbul, the public model, same speaker. */
 export async function perform({ beats, delivery, speaker, language }: Line, voice: string, meter: Meter) {
   const main = process.env.SARVAM_TTS_MODEL?.trim();
   const backup = process.env.SARVAM_TTS_BACKUP_MODEL?.trim() || "bulbul:v4-flash";

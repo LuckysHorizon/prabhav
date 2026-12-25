@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "A dialogue and Shorts studio for Indian film-makers, built with Sarvam's Bulbul, Saaras and Sarvam 105B.",
+  "description": "A dialogue and Shorts studio for Indian film-makers, built with Sarvam's latest TTS model, Bulbul, Saaras and Sarvam 105B.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

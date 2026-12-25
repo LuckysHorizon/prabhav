@@ -96,7 +96,8 @@ const tools = [
   ["Document AI", "reads a script page from a photo or PDF"],
   ["Token Factory", "runs the open model that looks at your clips, and writes and directs the lines"],
   ["Sarvam Prism", "ranks the drafts so you only hear the best"],
-  ["Bulbul", "performs the takes"],
+  ["Sarvam’s latest TTS model", "performs the takes"],
+  ["Bulbul", "reads the questions aloud, and steps in if the main voice is busy"],
 ];
 
 export default function Home() {

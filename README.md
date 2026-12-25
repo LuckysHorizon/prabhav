@@ -6,7 +6,7 @@
 
 A dialogue and Shorts studio for Indian film-makers, built on Sarvam's APIs.
 
-![Bulbul](https://img.shields.io/badge/Sarvam-Bulbul-FF7A1A) ![Saaras](https://img.shields.io/badge/Sarvam-Saaras-FF7A1A) ![Sarvam 105B](https://img.shields.io/badge/Sarvam-105B-FF7A1A)
+![Sarvam's latest TTS model](https://img.shields.io/badge/Sarvam-latest%20TTS%20model-FF7A1A) ![Bulbul](https://img.shields.io/badge/Sarvam-Bulbul-FF7A1A) ![Saaras](https://img.shields.io/badge/Sarvam-Saaras-FF7A1A) ![Sarvam 105B](https://img.shields.io/badge/Sarvam-105B-FF7A1A)
 
 [Live site](https://prabhav-studio.vercel.app) | [Sarvam APIs we call](#sarvam-apis-we-call) | [Run it](#run-it-locally)
 
@@ -19,11 +19,12 @@ A dialogue and Shorts studio for Indian film-makers, built on Sarvam's APIs.
 
 ## Sarvam APIs we call
 
-Prabhav is built around three Sarvam products:
+Prabhav is built around these Sarvam products:
 
 | Product | What it does here | API call | Code |
 |---|---|---|---|
-| **Bulbul** | Performs every line with emotion | `POST /text-to-speech` | [lib/voice.ts](lib/voice.ts) |
+| **Sarvam's latest TTS model** | Performs every line with emotion | `POST /text-to-speech` | [lib/voice.ts](lib/voice.ts) |
+| **Bulbul** | Reads Prabhav's questions aloud, and performs a line if the main voice is busy | `POST /text-to-speech` | [lib/voice.ts](lib/voice.ts) |
 | **Saaras** | Hears scenes in mixed languages, and checks a speaker's permission before their voice is copied | `POST /speech-to-text` | [lib/hear.ts](lib/hear.ts) |
 | **Sarvam 105B** | Reads the scene, and asks only what it leaves out | `POST /v1/chat/completions` | [lib/talk.ts](lib/talk.ts) |
 
@@ -42,7 +43,7 @@ Every request goes to `https://api.sarvam.ai` through one function, `call`, in [
 git grep -nE 'call\(["`]/|path: "/v' lib
 ```
 
-The performed lines on the home page and in the sample Short were made with these same calls, using Sarvam's latest TTS model. Its ID is a server setting. The public Bulbul model is in the code as the backup.
+The performed lines on the home page and in the sample Short were made with these same calls, using Sarvam's latest TTS model. Its ID is a server setting, so it isn't in this repo.
 
 ### How a scene moves through them
 
@@ -56,7 +57,7 @@ flowchart TB
   C --> W[Token Factory<br/>writes 16 lines]
   W --> R[Sarvam Prism<br/>scores them]
   R --> X[Token Factory<br/>directs the best 3]
-  X --> V[Bulbul<br/>performs them]
+  X --> V[Sarvam's latest TTS model<br/>performs them]
   X --> Y[Voice cloning<br/>your own voice]
 ```
 
@@ -141,7 +142,7 @@ You can also choose the kind of film. A thriller and a family drama want differe
 2. **Code checks** remove lines in the wrong script, near copies and stray markup.
 3. **A script editor** strikes out lines that contradict the scene or break the grammar, while **Prism** scores sense, punch, natural speech and originality.
 4. **A director** decides how each line is played: its feeling, where it turns, the pauses and a note for the actor. It may change punctuation, never words.
-5. **The voice** performs the whole line in one breath. Code measures the movement in pitch and loudness. If the take is flat, it is recorded once more and the livelier one is kept. If the main voice is busy, the same speaker is used on the public model.
+5. **Sarvam's latest TTS model** performs the whole line in one breath. Code measures the movement in pitch and loudness. If the take is flat, it is recorded once more and the livelier one is kept. If the main voice is busy, the same speaker is used on Bulbul, the public model.
 
 In our local tests the lines take about 4 seconds.
 
