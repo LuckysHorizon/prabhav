@@ -2,6 +2,7 @@ import Link from "next/link";
 import { heroBeats, heroLanguages, heroLines, heroPace } from "../lib/hero.ts";
 import { sign } from "../lib/sign.ts";
 import { ready } from "../lib/store.ts";
+import { Bar } from "./bar.tsx";
 import { OwnVoice } from "./own";
 import { Revoiced } from "./revoiced.tsx";
 import { Push, Stage } from "./stage";
@@ -98,18 +99,7 @@ export default function Home() {
       <a className="skip" href="#main">
         Skip to content
       </a>
-      <header className="bar float">
-        <a className="name" href="#main" aria-label="Prabhav, top of page">
-          Prabhav
-        </a>
-        <nav aria-label="Page">
-          <a href="#editor">Editor</a>
-          <a href="#shorts">Shorts</a>
-          <a href="#revoice">Re-voice</a>
-          <a className="extra" href="#voice">Your voice</a>
-          <a className="extra" href="#talk">Dialogue</a>
-        </nav>
-      </header>
+      <Bar open={open} />
 
       <main id="main" tabIndex={-1}>
         <Stage>

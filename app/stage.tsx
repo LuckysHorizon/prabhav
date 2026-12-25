@@ -101,10 +101,10 @@ export function Stage({ children }: { children: React.ReactNode }) {
   const key = `${shown.language}-${shown.delivery}`;
 
   return (
-    <section className="stage" data-delivery={shown.delivery} aria-labelledby="title">
+    <section className="stage" data-delivery={shown.delivery} data-still={!moving || undefined} aria-labelledby="title">
       <picture className="valley">
-        <source media="(max-width: 40rem)" type="image/avif" srcSet="/hero/valley-tall.avif" />
-        <source media="(max-width: 40rem)" srcSet="/hero/valley-tall.webp" />
+        <source media="(max-width: 40rem)" type="image/avif" srcSet="/hero/meadow.avif" />
+        <source media="(max-width: 40rem)" srcSet="/hero/meadow.webp" />
         <source type="image/avif" srcSet="/hero/valley.avif" />
         <img src="/hero/valley.webp" alt="" width={1672} height={941} fetchPriority="high" />
       </picture>
@@ -112,13 +112,13 @@ export function Stage({ children }: { children: React.ReactNode }) {
         <ellipse cx="50" cy="50" rx="42" ry="44" /><ellipse cx="50" cy="50" rx="34.5" ry="37" />
       </svg>
       {children}
-      <div className="performance">
+      <div className="performance glass">
         <div className="performing">
         <div className="lines">
           {leaving && <Line key={`${leaving.language}-${leaving.delivery}-out`} shown={leaving} state="out" />}
           <Line key={key} shown={shown} state={leaving ? "in" : "first"} saying={playing} />
         </div>
-          <button type="button" className="button hear" onClick={() => play(now.current)}><Icon name={playing ? "stop" : "play"} solid />{playing ? "Stop" : "Hear it"}</button>
+          <button type="button" className="button hear" onClick={() => play(now.current)}><Icon name={playing ? "stop" : "play"} solid /><span>{playing ? "Stop" : "Hear it"}</span></button>
         </div>
         <p className="meaning" key={`${key}-en`}>{en}</p>
         <div className="controls-row">
@@ -153,7 +153,7 @@ export function Stage({ children }: { children: React.ReactNode }) {
         <h2 id="made-title">Made with Sarvam</h2>
         <ul aria-labelledby="made-title">
           {tools.map((tool, i) => (
-            <li key={tool.icon} data-live={(playing && tool.icon === "voice") || undefined} style={{ "--x": `${tool.x}%`, "--y": `${tool.y}%`, "--tilt": `${tool.tilt}deg`, "--i": i } as React.CSSProperties}>
+            <li key={tool.icon} data-live={(playing && tool.icon === "voice") || undefined} style={{ "--x": `${tool.x}%`, "--y": `${tool.y}%`, "--tilt": `${tool.tilt}deg`, "--i": i, "--arc": tool.arc, "--far": Math.abs(tool.arc - 3) } as React.CSSProperties}>
               <span className="tile"><img src={`/tools/${tool.icon}.svg`} alt="" width={40} height={40} /></span>
               <span className="tag">{tool.short ?? tool.name}</span>
             </li>

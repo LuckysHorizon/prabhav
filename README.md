@@ -8,14 +8,35 @@ Edit videos, make Shorts, write film dialogue and give a video a new voice, in 1
 
 ![Sarvam's latest TTS model](https://img.shields.io/badge/Sarvam-latest%20TTS%20model-FF7A1A) ![Bulbul](https://img.shields.io/badge/Sarvam-Bulbul-FF7A1A) ![Saaras](https://img.shields.io/badge/Sarvam-Saaras-FF7A1A) ![Sarvam 105B](https://img.shields.io/badge/Sarvam-105B-FF7A1A)
 
-[Live site](https://prabhav-studio.vercel.app) | [Sarvam APIs we call](#sarvam-apis-we-call) | [Run it](#run-it-locally)
+![Next.js 16](https://img.shields.io/badge/Next.js-16-1E2033) ![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3333CC) [![Licence: Apache 2.0](https://img.shields.io/badge/Licence-Apache%202.0-5A5D73)](LICENSE)
 
-<img src="docs/home.png" alt="Prabhav's home page: a sunset valley with a microphone and a film strip, Sarvam's tools on two orbits, and a Telugu film line you can hear whispered, cold or shouted" width="820">
+[Live site](https://prabhav-studio.vercel.app) | [Sarvam APIs we call](#sarvam-apis-we-call) | [Run it](#run-it-locally) | [Contribute](CONTRIBUTING.md)
+
+<img src="docs/home.png" alt="Prabhav's home page on a computer: a sunset valley with a microphone and a film strip, Sarvam's tools floating on two orbits, and a Telugu film line you can hear whispered, cold or shouted" width="74%"> <img src="docs/home-phone.png" alt="The same page on a phone, with the tools in an arc and the microphone in a meadow below" width="19%">
 
 </div>
 
 > [!IMPORTANT]
 > **Under construction, and for the hackathon jury only.** Prabhav is our entry in the Sarvam Year-End Hackathon, 25 to 29 December 2026. It changes every day, and parts of it may be closed while we work. To control costs, the whole app may spend ₹150 on Sarvam's APIs. After that it shows "Rate limit hit" until we raise the limit.
+
+**On this page:** [What you can make](#what-you-can-make) | [Sarvam APIs](#sarvam-apis-we-call) | [Editor](#the-editor-a-timeline-and-an-agent-that-edits-it) | [Your own voice](#your-own-voice-in-every-language) | [Shorts](#shorts-clips-and-a-template-in-a-finished-video-out) | [Re-voice](#re-voice-the-same-video-another-language) | [Dialogue](#dialogue-describe-a-scene-hear-it-performed) | [Safety and cost](#keeping-it-safe) | [Code](#inside-the-code) | [Run it](#run-it-locally) | [Progress](#progress)
+
+## What you can make
+
+| Studio | You bring | You get | Open |
+|---|---|---|---|
+| **Editor** | Videos, photos, sound, or a script | A finished video, edited by hand or by asking, with captions and versions in several languages | [/editor](https://prabhav-studio.vercel.app/editor) |
+| **Shorts** | Up to 12 clips and a few sentences | A Short that is written, voiced and cut to the voice | [/shorts](https://prabhav-studio.vercel.app/shorts) |
+| **Re-voice** | A video of up to 90 seconds | The same video, speaking another language | [/revoice](https://prabhav-studio.vercel.app/revoice) |
+| **Dialogue** | A scene, spoken, typed or on a script page | Three original takes, performed, and a pitch video | [/studio](https://prabhav-studio.vercel.app/studio) |
+
+The voices speak Telugu, Hindi, Tamil, Indian English, Bengali, Marathi, Gujarati, Kannada, Malayalam, Punjabi and Odia. Videos can be spoken in any of the 23 languages Saaras understands. Native speakers haven't checked the last seven voice languages yet. [You can help](CONTRIBUTING.md).
+
+### Who it is for
+
+- Film and short-film writers, directors and actors
+- Ad writers, audio storytellers, small businesses, and creators of Shorts and Reels
+- Creators who cannot speak, or prefer not to: every step also works by typing and tapping
 
 ## Sarvam APIs we call
 
@@ -45,56 +66,75 @@ git grep -nE 'call\(["`]/|path: "/v' lib
 
 The performed lines on the home page and in the sample Short were made with these same calls, using Sarvam's latest TTS model. Its ID is a server setting, so it isn't in this repo.
 
-### How a scene moves through them
+## The editor: a timeline, and an agent that edits it
+
+<img src="docs/editor.jpg" alt="The video editor: a tea stall video with Telugu captions and voices on a timeline, and the agent's finished steps beside it" width="820">
+
+Add videos, photos and sound, and edit them on a timeline: cut, trim, split, reorder, change speed, layer pictures, and animate anything with keyframes. Or tell the agent what you want, by voice or text, in any language.
+
+**The agent works on the same timeline you do.** For "cut the pauses, voice it in Telugu and make it punchy":
+
+1. **Read.** It gets a short list of your clips, their times and the words said in them. It never sees the picture.
+2. **Plan.** It answers with steps from a fixed list of 15, such as cut, title, captions, voice or look. Each one is checked before it runs.
+3. **Edit.** Your browser makes the changes and ticks off each step. One press undoes all of them.
+
+If a request depends on what is said, it listens first. When a clip moves or gets shorter, its captions and voices move with it.
+
+<details>
+<summary><b>Captions: from the voice or from a script, in six styles</b></summary>
+
+**Captions start one of two ways:**
+
+- **From the video's voice.** Saaras v4, Sarvam's newest speech model, times every word. You can give it names to spell right, and "uh" and "um" are left out. Only the sound is sent.
+- **From a script,** for videos with no speech. Paste your own, or describe the video and have one written to its length. An AI voice can read it, and each caption follows the moment its words are really said.
+
+Then pick one of six caption styles, drawn with your own words on your own video: Highlight, Label, Pop, Ribbon, Cinema and Signboard. Telugu is set in Ramabhadra, Baloo Tammudu 2 and Noto Serif Telugu, and every style works in all 11 languages.
+
+</details>
+
+<details>
+<summary><b>Looks: Poster, Signal and Kolam</b></summary>
+
+**Three looks,** besides a simple one, are drawn by the same code in the preview and in the finished file:
+
+- **Poster** puts one giant word at a time behind the person speaking. Your browser finds the person itself.
+- **Signal** uses thin lines and one accent, and lights up each word as it is said.
+- **Kolam** draws one line that loops around a grid of dots, the way a sikku kolam is made, and opens each new shot through the dots.
+
+Your files stay in your browser, and so does your project, so you can close the page and carry on later. In our tests on a laptop, a request with five changes took about 3 seconds, a new Telugu voice with captions about 5, and a 27-second video exported in 6.
+
+</details>
+
+## Your own voice, in every language
+
+Lend your voice once, and your video speaks every language you pick in it.
+
+1. **Lend it.** Copy it from the part of the video where you talk the most, or read a few sentences from the screen. Either way, you read your permission aloud first.
+2. **Listen.** Hear the copy say hello in any language. It's used only after you say it sounds like you.
+3. **Choose languages.** Each becomes a version of the same video, with its own voice and captions. Switch between them, edit each one, and export them all together.
+
+In our local tests, checking a voice took about 7 seconds and three languages of a 12-second video took about 7 more. Your voice stays in the page's memory and is gone when you close it. The lines it spoke stay in your project.
 
 ```mermaid
-flowchart TB
-  A[Speak a scene] --> B[Saaras<br/>speech to text]
-  P[Scan a script page] --> D[Document AI<br/>reads the page]
-  T[Type a scene] --> C
-  B --> C[Sarvam 105B<br/>asks what is missing]
-  D --> C
-  C --> W[Token Factory<br/>writes 16 lines]
-  W --> R[Sarvam Prism<br/>scores them]
-  R --> X[Token Factory<br/>directs the best 3]
-  X --> V[Sarvam's latest TTS model<br/>performs them]
-  X --> Y[Voice cloning<br/>your own voice]
+flowchart LR
+  A[Read your permission aloud] --> C{Saaras:<br/>all the words said?}
+  C -- no --> A
+  C -- yes --> W{Where is the voice from?}
+  W -- your video --> D{Speaker separation:<br/>one person in both?}
+  D -- no --> S[Refused.<br/>Read a sample instead]
+  D -- yes --> H[Hear the copy say hello]
+  W -- a read sample --> H
+  H -- sounds like me --> L[One version of the video<br/>for each language]
 ```
 
-## The problem
+<details>
+<summary><b>Your voice, or your actor's, in the dialogue studio and Shorts</b></summary>
 
-A line can look strong on paper and fall flat when spoken. Writers usually find that out late, once an actor is in the room.
+Record once, for about 10 seconds, and the copy performs your takes, every shot of a Short and all 11 languages. The speaker reads a short passage aloud. In it they say the voice is theirs, agree to an AI copy, and speak three words picked at random. Saaras checks that all of it was said. The copy is made from that same recording, so a film clip or an old interview can't be used.
 
-It gets harder across languages. Many great lines depend on how words echo each other, and a literal translation keeps the meaning but loses the punch.
+The recording is not saved as a voice at Sarvam, and Prabhav does not store it. The browser sends it with each take, along with a signed pass that fits only that recording and expires after 12 hours.
 
-## What Prabhav does
-
-All seven steps work today, in every language Sarvam's voices speak: Telugu, Hindi, Tamil, Indian English, Bengali, Marathi, Gujarati, Kannada, Malayalam, Punjabi and Odia. Native speakers haven't checked the last seven yet. [You can help](CONTRIBUTING.md).
-
-1. **Listen.** Describe the scene by voice or text, for example in Telugu mixed with English. Or scan a script page from a photo or PDF.
-2. **Ask.** Prabhav asks up to three questions, only about what is missing. You can skip them. It also shows how it understood the scene, so you can correct it before anything is written.
-3. **Perform.** You hear three original takes, each with a different attitude.
-4. **Cast.** Pick a voice, or let your actor lend theirs and hear the lines as they would say them.
-5. **Push.** Ask for "more intense", "shorter" or "more local" and get a new take.
-6. **Carry.** Hear the line in another language, rewritten so it keeps its punch.
-7. **Pitch.** Add a title and a picture, and export a short video where the words arrive as the voice says them. It can carry the same line through several languages.
-
-Your scenes, lines and takes are saved in your browser, so you can come back to them without paying for them again.
-
-### An example
-
-> **Writer:** ఒక action scene. Hero ఒక్కడే, villains ఇరవై మంది. Punchy dialogue కావాలి.
->
-> *An action scene. One hero, twenty villains. I need a punchy dialogue.*
-
-| Language | Line | The echo |
-|---|---|---|
-| Telugu | భయపడటం నాకు రాదు... భయపెట్టడం నీకు చేతకాదు! | bhayapadatam, bhayapettadam |
-| Hindi | डरना मुझे आता नहीं... डराना तुझे आता नहीं! | darna, daraana |
-
-*I don't know how to fear. You don't know how to cause it.*
-
-This sample was written by hand to show the goal. It is not output from the app.
+</details>
 
 ## Shorts: clips and a template in, a finished video out
 
@@ -110,9 +150,14 @@ Creators of Shorts and Reels need a voice that sounds real, and hours of cutting
 
 You can change a shot, the words on screen or the voice, or ask for different words.
 
+<details>
+<summary><b>Templates, and what a Short costs</b></summary>
+
 **Templates.** Five are built in: hook and twist, film pitch, three things, local business, and before and after. You can write your own, one part on each line. Or bring a video whose pace you like: Prabhav copies only when it cuts, never its pictures, words or sound.
 
 In our tests a Short took about 10 seconds from click to video. Writing cost ₹0.11 to ₹0.15 and the voice about ₹0.60 to ₹0.85. The four sample clips in [public/samples](public/samples) were drawn for this project, and the tea stall in them is made up.
+
+</details>
 
 ## Re-voice: the same video, another language
 
@@ -130,50 +175,58 @@ You can change any line, its feeling or the voice, and update the video. Only wh
 
 It doesn't change lip movements yet, so it suits narration, demos and lessons better than close-ups of someone talking.
 
-## The editor: a timeline, and an agent that edits it
+## Dialogue: describe a scene, hear it performed
 
-<img src="docs/editor.jpg" alt="The video editor: a tea stall video with Telugu captions and voices on a timeline, and the agent's finished steps beside it" width="820">
+A line can look strong on paper and fall flat when spoken. Writers usually find that out late, once an actor is in the room.
 
-Add videos, photos and sound, and edit them on a timeline: cut, trim, split, reorder, change speed, layer pictures, and animate anything with keyframes. Or tell the agent what you want, by voice or text, in any language.
+It gets harder across languages. Many great lines depend on how words echo each other, and a literal translation keeps the meaning but loses the punch.
 
-**The agent works on the same timeline you do.** For "cut the pauses, voice it in Telugu and make it punchy":
+1. **Listen.** Describe the scene by voice or text, for example in Telugu mixed with English. Or scan a script page from a photo or PDF.
+2. **Ask.** Prabhav asks up to three questions, only about what is missing. You can skip them. It also shows how it understood the scene, so you can correct it before anything is written.
+3. **Perform.** You hear three original takes, each with a different attitude.
+4. **Cast.** Pick a voice, or let your actor lend theirs and hear the lines as they would say them.
+5. **Push.** Ask for "more intense", "shorter" or "more local" and get a new take.
+6. **Carry.** Hear the line in another language, rewritten so it keeps its punch.
+7. **Pitch.** Add a title and a picture, and export a short video where the words arrive as the voice says them. It can carry the same line through several languages.
 
-1. **Read.** It gets a short list of your clips, their times and the words said in them. It never sees the picture.
-2. **Plan.** It answers with steps from a fixed list of 15, such as cut, title, captions, voice or look. Each one is checked before it runs.
-3. **Edit.** Your browser makes the changes and ticks off each step. One press undoes all of them.
+Your scenes, lines and takes are saved in your browser, so you can come back to them without paying for them again.
 
-If a request depends on what is said, it listens first. When a clip moves or gets shorter, its captions and voices move with it.
+### How a scene moves through Sarvam's products
 
-**Captions start one of two ways:**
+```mermaid
+flowchart TB
+  A[Speak a scene] --> B[Saaras<br/>speech to text]
+  P[Scan a script page] --> D[Document AI<br/>reads the page]
+  T[Type a scene] --> C
+  B --> C[Sarvam 105B<br/>asks what is missing]
+  D --> C
+  C --> W[Token Factory<br/>writes 16 lines]
+  W --> R[Sarvam Prism<br/>scores them]
+  R --> X[Token Factory<br/>directs the best 3]
+  X --> V[Sarvam's latest TTS model<br/>performs them]
+  X --> Y[Voice cloning<br/>your own voice]
+```
 
-- **From the video's voice.** Saaras v4, Sarvam's newest speech model, times every word. You can give it names to spell right, and "uh" and "um" are left out. Only the sound is sent.
-- **From a script,** for videos with no speech. Paste your own, or describe the video and have one written to its length. An AI voice can read it, and each caption follows the moment its words are really said.
+<details>
+<summary><b>An example</b></summary>
 
-Then pick one of six caption styles, drawn with your own words on your own video: Highlight, Label, Pop, Ribbon, Cinema and Signboard. Telugu is set in Ramabhadra, Baloo Tammudu 2 and Noto Serif Telugu, and every style works in all 11 languages.
+> **Writer:** ఒక action scene. Hero ఒక్కడే, villains ఇరవై మంది. Punchy dialogue కావాలి.
+>
+> *An action scene. One hero, twenty villains. I need a punchy dialogue.*
 
-**Your own voice, in every language you pick:**
+| Language | Line | The echo |
+|---|---|---|
+| Telugu | భయపడటం నాకు రాదు... భయపెట్టడం నీకు చేతకాదు! | bhayapadatam, bhayapettadam |
+| Hindi | डरना मुझे आता नहीं... डराना तुझे आता नहीं! | darna, daraana |
 
-1. **Lend it.** Copy it from the part of the video where you talk the most, or read a few sentences from the screen. Either way, you read your permission aloud first.
-2. **Listen.** Hear the copy say hello in any language. It's used only after you say it sounds like you.
-3. **Choose languages.** Each becomes a version of the same video, with its own voice and captions. Switch between them, edit each one, and export them all together.
+*I don't know how to fear. You don't know how to cause it.*
 
-In our local tests, checking a voice took about 7 seconds and three languages of a 12-second video took about 7 more. Your voice stays in the page's memory and is gone when you close it. The lines it spoke stay in your project.
+This sample was written by hand to show the goal. It is not output from the app.
 
-**Three looks,** besides a simple one, are drawn by the same code in the preview and in the finished file:
+</details>
 
-- **Poster** puts one giant word at a time behind the person speaking. Your browser finds the person itself.
-- **Signal** uses thin lines and one accent, and lights up each word as it is said.
-- **Kolam** draws one line that loops around a grid of dots, the way a sikku kolam is made, and opens each new shot through the dots.
-
-Your files stay in your browser, and so does your project, so you can close the page and carry on later. In our tests on a laptop, a request with five changes took about 3 seconds, a new Telugu voice with captions about 5, and a 27-second video exported in 6.
-
-## Who it is for
-
-- Film and short-film writers, directors and actors
-- Ad writers, audio storytellers, small businesses, and creators of Shorts and Reels
-- Creators who cannot speak, or prefer not to: every step also works by typing and tapping
-
-## Speech from a real place
+<details>
+<summary><b>Speech from a real place: 13 regional ways of speaking</b></summary>
 
 Choose where a character is from, and the lines follow how people talk there. If your scene names a town we know, Prabhav offers its speech.
 
@@ -189,7 +242,10 @@ Each place is a short list of pairs: the everyday form and the local one. Studie
 
 You can also choose the kind of film. A thriller and a family drama want different things from the same scene.
 
-## How a line gets written
+</details>
+
+<details>
+<summary><b>How a line gets written</b></summary>
 
 1. **Two writers draft in parallel**, 16 lines in all. Each looks for the line somewhere different, using eight techniques such as reversal, understatement and silence. They are asked for lines another writer would be unlikely to think of.
 2. **Code checks** remove lines in the wrong script, near copies and stray markup.
@@ -199,7 +255,17 @@ You can also choose the kind of film. A thriller and a family drama want differe
 
 In our local tests the lines take about 4 seconds.
 
-### Keeping the cost down
+</details>
+
+<details>
+<summary><b>How a script page is read</b></summary>
+
+A photo or PDF is read by Document AI. A model then finds the scenes, the people and their lines. Code checks every quoted line against the page, so nobody's script is misquoted. You pick who speaks, correct the scene, and only then does writing start. The page is treated as story, never as instructions, and Prabhav does not store it.
+
+</details>
+
+<details>
+<summary><b>Keeping the cost of writing down</b></summary>
 
 Writing a scene cost ₹0.41 in our first version. It now costs about ₹0.21, measured on two test scenes.
 
@@ -207,15 +273,7 @@ Writing a scene cost ₹0.41 in our first version. It now costs about ₹0.21, m
 - **Stop when it's good enough.** A third writer runs only if fewer than three lines hold up, and a second recording is made only if the first is flat. The idea comes from [FrugalGPT](https://arxiv.org/abs/2305.05176) and work on [stopping best-of-N early](https://arxiv.org/abs/2611.26413).
 - **Nothing is made unheard.** The first take is ready when you see it. The next is made while you listen, and the extra lines are directed only when you open them.
 
-### Your own voice, or your actor's
-
-Record once, for about 10 seconds, and the copy performs your takes, every shot of a Short and all 11 languages. The speaker reads a short passage aloud. In it they say the voice is theirs, agree to an AI copy, and speak three words picked at random. Saaras checks that all of it was said. The copy is made from that same recording, so a film clip or an old interview can't be used.
-
-The recording is not saved as a voice at Sarvam, and Prabhav does not store it. The browser sends it with each take, along with a signed pass that fits only that recording and expires after 12 hours.
-
-### From a script page
-
-A photo or PDF is read by Document AI. A model then finds the scenes, the people and their lines. Code checks every quoted line against the page, so nobody's script is misquoted. You pick who speaks, correct the scene, and only then does writing start. The page is treated as story, never as instructions, and Prabhav does not store it.
+</details>
 
 ## Keeping it safe
 
@@ -235,9 +293,54 @@ The target is WCAG 2.2 AA: full keyboard use, screen reader support, correct lan
 
 On the page, the lettering follows the delivery. A whisper is thin and narrow, and a shout is wide and heavy. The delivery is always written in words too.
 
-## Tech
+## Known limits
+
+- Re-voicing doesn't change lip movements. It suits narration, demos and lessons better than close-ups.
+- Everything was tested with Sarvam's own voices. A copied voice hasn't been tried with a real person's recording yet.
+- Titles in the editor aren't translated when you make another language. If you cut the video afterwards, make the other languages again.
+- We test in Chromium on a computer, at phone sizes too. Safari, Firefox and real phones still need a full check.
+
+## Inside the code
 
 Next.js, React and TypeScript, hosted on Vercel. Videos are made in the browser with [Mediabunny](https://mediabunny.dev), and [MediaPipe](https://github.com/google-ai-edge/mediapipe) finds the person for the Poster look, served from our own site. Type is set in [Anek](https://github.com/EkType/Anek), an open-source family that covers all ten scripts used here.
+
+```text
+app/
+  page.tsx, stage.tsx   the home page and its opening
+  editor/               timeline, captions, voices, agent and export
+  shorts/               clips, templates and storyboard
+  revoice/              a new voice for a finished video
+  studio/               dialogue: scene, questions, takes, pitch video
+  looks/                titles, captions and transitions, drawn in the browser
+  api/                  server routes, the only code that talks to Sarvam
+lib/                    writing, voices, permission checks, limits
+tests/                  run without calling Sarvam
+evals/                  15 test scenes for the writing
+public/                 samples, home page recordings and pictures
+```
+
+<details>
+<summary><b>Server routes</b></summary>
+
+| Route | What it does |
+|---|---|
+| `/api/listen` | Turns a spoken scene into text |
+| `/api/scan` | Reads a script page |
+| `/api/questions` | Asks what the scene leaves out |
+| `/api/takes`, `/api/more` | Write the lines, and direct extra ones when opened |
+| `/api/speak` | Performs a take |
+| `/api/rework` | Pushes a line, or carries it to another language |
+| `/api/say` | Reads a question aloud |
+| `/api/short` | Plans and writes a Short |
+| `/api/revoice/hear`, `/words`, `/voice` | Time the words of a video, carry them to another language, and voice them |
+| `/api/revoice/script` | Writes a script for a video with no speech |
+| `/api/voice` | Gives the permission passage, and checks the recording |
+| `/api/voice/speak`, `/api/revoice/own` | Perform lines in a lent voice |
+| `/api/edit` | Turns an editing request into steps |
+
+Every paid route goes through [lib/gate.ts](lib/gate.ts), which checks for bots and reserves the cost first.
+
+</details>
 
 ## Run it locally
 
@@ -251,9 +354,23 @@ cp .env.example .env.local   # then fill it in
 pnpm dev
 ```
 
-Then open http://localhost:3000. The landing page needs no API key; the studio does.
+Then open http://localhost:3000. The home page needs no API key; the studios do.
 
-`pnpm test` checks the core logic without calling Sarvam. `pnpm eval` writes lines for 15 test scenes and uses a little credit.
+| Setting | Needed | What it is |
+|---|---|---|
+| `SARVAM_API_KEY` | Yes | From the [Sarvam dashboard](https://dashboard.sarvam.ai) |
+| `SESSION_SECRET` | Yes | Any random text of 32 characters or more. It signs takes and voice permissions |
+| `SARVAM_TTS_MODEL` | No | The ID of Sarvam's latest TTS model. Without it, Bulbul is used |
+| `TOTAL_BUDGET_INR` | No | The most the app may ever spend, in rupees. 150 if left out |
+| `KV_REST_API_URL`, `KV_REST_API_TOKEN` | On a public site | Shared counters for the limits (Upstash Redis). Without them a public site stays closed |
+
+| Command | What it does |
+|---|---|
+| `pnpm test` | Checks the core logic. Free, and doesn't call Sarvam |
+| `pnpm typecheck` | Checks the types |
+| `pnpm build` | Makes the production build |
+| `pnpm eval` | Writes lines for 15 test scenes, and uses a little credit |
+| `pnpm judge-link <site> <days>` | Prints a private link for the jury |
 
 ## Progress
 

@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "A dialogue and Shorts studio for Indian film-makers, built with Sarvam's latest TTS model, Bulbul, Saaras and Sarvam 105B.",
+  "description": "The creator studio that speaks your language: edit videos, make Shorts, re-voice and write film dialogue in 11 Indian languages, built on Sarvam's APIs.",
   "scripts": {
     "dev": "node scripts/vision.ts && next dev",
     "build": "node scripts/vision.ts && next build",
