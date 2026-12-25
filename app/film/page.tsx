@@ -3,18 +3,19 @@ import Link from "next/link";
 import { ready } from "../../lib/store.ts";
 import { Film } from "./player.tsx";
 
+const site = "https://prabhav-studio.vercel.app";
 const title = "Prabhav in 20 seconds";
 const description = "Watch the launch film: edit videos by asking, turn clips into Shorts, and speak 11 languages, even in your own voice.";
 const picture = { url: "/launch/card.jpg", width: 1280, height: 720, alt: "Prabhav, the creator studio that speaks your language" };
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://prabhav-studio.vercel.app"),
+  metadataBase: new URL(site),
   title: `${title} | Prabhav`,
   description,
   alternates: { canonical: "/film" },
   openGraph: {
     title, description, type: "video.other", url: "/film", images: [picture],
-    videos: [{ url: "/launch/prabhav.mp4", type: "video/mp4", width: 1920, height: 1080 }],
+    videos: [{ url: `${site}/launch/prabhav.mp4`, type: "video/mp4", width: 1920, height: 1080 }],
   },
   twitter: { card: "summary_large_image", title, description, images: [picture] },
 };
