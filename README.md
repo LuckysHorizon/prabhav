@@ -48,7 +48,7 @@ Prabhav puts the whole job in one place. You edit by asking, direct every line t
 **What makes it different**
 
 - **You direct the voice.** Each line can be whispered, cold, angry or shouted, performed again on its own, and compared take by take.
-- **The agent edits the same timeline you do.** You can see each step, change it by hand, or undo everything at once.
+- **The agent edits the same timeline you do.** Named cursors show each cut, caption and voice as it is made. You can see each step, change it by hand, or undo everything at once.
 - **A voice needs its owner.** Copying one takes spoken permission, and a voice taken from a video must match the person who gives it.
 - **Your video stays with you.** Editing and export happen in your browser. Your video files are never uploaded.
 

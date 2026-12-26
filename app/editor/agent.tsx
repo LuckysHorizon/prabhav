@@ -7,23 +7,33 @@ import { languages, type Language } from "../../lib/types.ts";
 import { Icon } from "../studio/icons.tsx";
 import { Speak } from "../studio/speak.tsx";
 import { explain } from "../studio/stream.ts";
+import { Badge, crew, roleOf, roles, type CrewHandle, type Role } from "./crew.tsx";
 import type { Library } from "./engine.ts";
 import { caption, direct, hear, heardOf, json, narrate, revoice, speakerOf, send, spokenIn, tighten, type Ears, type Own, type Voice } from "./jobs.ts";
 import type { Media } from "./media.ts";
 
-type Row = { label: string; state: "wait" | "now" | "done" | "failed" };
+type Row = { who?: Role; label: string; state: "wait" | "now" | "done" | "failed" };
 type Turn = { ask: string; say: string; rows: Row[]; error?: string; before?: e.Project; after?: e.Project };
 export type Desk = {
   project: () => e.Project; library: Library; ears: () => Ears; setEars: (e: Ears) => void; /** The visitor's own voice, once they have lent it and said it sounds right. */ own: () => Own | undefined; /** Who said this line, or null when that voice isn't here now. */ voiceOf: (s: e.Sound) => Voice | null; now: () => number; picked: () => string;
+  /** The agents seen moving over the timeline as they work. */ crew: () => CrewHandle | null;
   commit: (p: e.Project, key?: string) => void; addMedia: (m: Media[]) => void;
 };
 
 /** Ask for a change in your own words. Every step is shown, and all of it can be undone at once. */
-export function Agent({ desk, project, busy, run }: { desk: Desk; project: e.Project; busy: boolean; run: (job: (signal: AbortSignal) => Promise<void>) => Promise<void> }) {
+export function Agent({ desk, project, busy, run, onStop }: { desk: Desk; project: e.Project; busy: boolean; onStop: () => void; run: (job: (signal: AbortSignal) => Promise<void>) => Promise<void> }) {
   const [text, setText] = useState("");
   const [turns, setTurns] = useState<Turn[]>([]);
-  const log = useRef<HTMLOListElement>(null);
-  useEffect(() => { const box = log.current?.parentElement; box?.scrollTo({ top: box.scrollHeight, behavior: "smooth" }); }, [turns]);
+  const log = useRef<HTMLOListElement>(null), form = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    const box = log.current?.parentElement;
+    if (!box || !turns.length) return;
+    box.scrollTo({ top: box.scrollHeight, behavior: "smooth" });
+    // On a phone the panel is put away while the crew works. It opens again at the latest answer.
+    const back = new ResizeObserver(() => { box.scrollTop = box.scrollHeight; });
+    back.observe(box);
+    return () => back.disconnect();
+  }, [turns]);
 
   function ask(words: string) {
     const wish = words.trim();
@@ -35,7 +45,9 @@ export function Agent({ desk, project, busy, run }: { desk: Desk; project: e.Pro
     const mark = (i: number, state: Row["state"]) => { rows = rows.map((r, k) => k === i ? { ...r, state } : r); show({ rows }); };
     setTurns((all) => [...all, { ask: wish, say: "", rows }]);
     run(async (signal) => {
-      const start = desk.project(), key = `drag-agent${Date.now()}`;
+      const start = desk.project(), key = `drag-agent${Date.now()}`, crew = desk.crew();
+      const make = (next: e.Project) => crew ? crew.change(next, () => desk.commit(next, key)) : desk.commit(next, key);
+      crew?.gather(form.current);
       try {
         const names = Object.fromEntries([...desk.library.values()].map((m) => [m.id, m.name]));
         const plan = (listened: boolean) => {
@@ -47,7 +59,9 @@ export function Agent({ desk, project, busy, run }: { desk: Desk; project: e.Pro
         if (reply.steps.some((s) => s.do === "listen")) {
           rows = [{ label: "Listening to the video", state: "now" }];
           show({ rows });
+          crew?.begin("voice", "Listening");
           await listen();
+          crew?.gather(form.current);
           rows = [{ label: "Listened to the video", state: "done" }, { label: "Choosing the edits", state: "now" }];
           show({ rows });
           reply = await plan(true);
@@ -56,24 +70,26 @@ export function Agent({ desk, project, busy, run }: { desk: Desk; project: e.Pro
         // The times belong to the timeline as it was, so new speech goes in first and long pauses come out before a new voice is fitted.
         const slow = [...steps.filter((s) => s.do === "pauses"), ...steps.filter((s) => s.do === "voice"), ...steps.filter((s) => s.do === "direct"), ...steps.filter((s) => s.do === "captions")];
         const order: Step[] = [...steps.filter((s) => s.do === "narrate"), ...quick, ...slow];
-        rows = order.map((s) => ({ label: name(s), state: "wait" }));
+        rows = order.map((s) => ({ who: roleOf(s.do), label: name(s), state: "wait" }));
+        crew?.cast(order.map((s) => roleOf(s.do)));
         show({ rows });
         const heard = spokenIn(start, desk.ears()), script = (heard && heard in languages ? heard : "en-IN") as Language;
         let applied = false;
         for (let i = 0; i < order.length; i++) {
           const s = order[i];
           mark(i, "now");
+          if (!quick.includes(s)) crew?.begin(roleOf(s.do), { pauses: "Finding the pauses", captions: "Writing captions", voice: "Recording the voice", direct: "Performing it again", narrate: "Recording" }[s.do as string] ?? "");
           if (quick.includes(s)) {
             if (!applied) {
               const rooms = Object.fromEntries([...desk.library.values()].filter((m) => m.seconds).map((m) => [m.id, m.seconds]));
-              desk.commit(applySteps(desk.project(), quick, script, rooms), key);
+              await make(applySteps(desk.project(), quick, script, rooms));
               applied = true;
             }
           } else {
             if (s.do !== "narrate" && s.do !== "direct") await listen();
             const p = desk.project();
-            if (s.do === "pauses") desk.commit(tighten(p, desk.ears()), key);
-            if (s.do === "captions") desk.commit(await caption(s.latin === undefined ? p : { ...p, latin: s.latin || undefined }, desk.ears(), s.other ?? s.language, signal), key);
+            if (s.do === "pauses") await make(tighten(p, desk.ears()));
+            if (s.do === "captions") await make(await caption(s.latin === undefined ? p : { ...p, latin: s.latin || undefined }, desk.ears(), s.other ?? s.language, signal));
             if (s.do === "direct") {
               const lines = e.linesOf(p).filter((l) => s.id === "all" || l.id === s.id), how = { emotion: s.emotion, delivery: s.pace, text: s.id === "all" ? undefined : s.text };
               if (!lines.length) throw new Error("There's no AI voice line to direct yet. Give the video a new voice first.");
@@ -85,7 +101,7 @@ export function Agent({ desk, project, busy, run }: { desk: Desk; project: e.Pro
             if (s.do === "voice" || s.do === "narrate") {
               const voice = { language: s.language ?? (s.text ? e.scriptOf(s.text, script) : script), speaker: s.speaker ?? desk.own()?.speaker ?? speakerOf(p, desk.library, desk.ears()), own: s.speaker ? undefined : desk.own() };
               const made = s.do === "voice" ? await revoice(p, desk.ears(), voice, signal) : s.text ? await narrate(p, s.text, s.from ?? 0, voice, s.emotion ?? "warm", signal) : null;
-              if (made) { signal.throwIfAborted(); desk.addMedia(made.media); desk.commit(made.project, key); }
+              if (made) { signal.throwIfAborted(); desk.addMedia(made.media); await make(made.project); }
             }
           }
           signal.throwIfAborted();
@@ -96,38 +112,49 @@ export function Agent({ desk, project, busy, run }: { desk: Desk; project: e.Pro
         rows = rows.map((r): Row => r.state === "now" ? { ...r, state: "failed" } : r).filter((r) => r.state !== "wait");
         const after = desk.project();
         show({ rows, error: signal.aborted ? "Stopped." : explain(error), ...after !== start ? { before: start, after } : {} });
-      }
+      } finally { crew?.leave(form.current); }
     });
   }
 
-  const captions = project.texts.find((t) => t.role === "caption");
-  const empty = !project.clips.length, ideas = empty ? ["Give it a Hindi voice, a title and captions", "Take out the pauses and mistakes", "Add captions in Urdu"] : [
-    ...!captions ? ["Add captions in the language I speak"] : [`Translate the captions into ${project.latin ? "Maithili" : captions.language === "te-IN" ? "Hindi" : "Telugu"}`],
-    "Take out the pauses and mistakes",
-    project.look === "plain" ? "Make it a punchy reel with a title" : "Make it calmer",
-    ...!project.sounds.some((s) => s.ai) ? ["Voice it in Tamil, by a woman"] : ["Whisper the first line"],
+  const captions = project.texts.find((t) => t.role === "caption"), empty = !project.clips.length, last = turns.at(-1);
+  const ideas: [Role, string, string][] = [
+    captions ? ["caption", `Captions in ${captions.language === "te-IN" ? "Hindi" : "Telugu"}`, `Translate the captions into ${captions.language === "te-IN" ? "Hindi" : "Telugu"}`] : ["caption", "Add captions", "Add captions in the language I speak"],
+    ["cut", "Cut pauses and mistakes", "Take out the pauses and mistakes"],
+    project.sounds.some((s) => s.ai) ? ["voice", "Whisper the first line", "Whisper the first line"] : ["voice", "New voice in Hindi", "Give it a Hindi voice"],
+    project.look === "plain" ? ["look", "Make it a punchy reel", "Make it a punchy reel with a title"] : ["look", "Make it calmer", "Make it calmer"],
   ];
+  const chips = <ul className="ed-ideas" aria-label="Ideas" data-small={turns.length > 0 || undefined}>{ideas.map(([who, short, wish]) => <li key={who}><button type="button" onClick={() => { if (empty) { setText(wish); form.current?.querySelector("textarea")?.focus(); } else ask(wish); }}><Badge who={who} />{short}</button></li>)}</ul>;
   return (
     <div className="ed-agent">
       <div className="ed-log">
-        {!turns.length && <div className="ed-hello"><h2>Say what you want changed</h2><p className="aside">In any language. The agent edits the timeline for you, and you can undo anything it does.</p></div>}
+        {!turns.length && <div className="ed-hello"><h2>What should we change?</h2><p className="aside">Ask in any language. Your crew makes the edits in front of you, and you can undo them all.</p>{chips}</div>}
         <ol ref={log} aria-live="polite">
           {turns.map((t, i) => (
             <li key={i}>
-              <p className="ed-ask">{t.ask}</p>
-              {t.rows.length > 0 && <ul className="ed-steps">{t.rows.map((r, k) => <li key={k} data-state={r.state}>{r.state === "done" ? <Icon name="done" /> : <i aria-hidden="true" />}<span>{r.label}{r.state === "failed" && <span className="hidden"> (didn&rsquo;t finish)</span>}</span></li>)}</ul>}
-              {t.say && <p>{t.say}</p>}
+              <p className="ed-ask" dir="auto">{t.ask}</p>
+              {t.rows.length > 0 && (
+                <ul className="ed-steps">
+                  {t.rows.map((r, k) => (
+                    <li key={k} data-state={r.state}>
+                      {r.who ? <Badge who={r.who} /> : <span className="ed-all" aria-hidden="true">{roles.map((who) => <i key={who} data-by={who} />)}</span>}
+                      <span>{r.who && <b>{crew[r.who].name}</b>}{r.label}{r.state === "failed" && <span className="hidden"> (didn&rsquo;t finish)</span>}</span>
+                      {r.state === "done" ? <Icon name="done" /> : r.state === "failed" ? <Icon name="close" /> : r.state === "now" ? <i className="ed-spin" aria-hidden="true" /> : null}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {t.say && <p dir="auto">{t.say}</p>}
               {t.error && <p className="problem">{t.error}</p>}
               {t.before && t.after === project && t.before !== t.after && <button type="button" className="tool" onClick={() => desk.commit(t.before!)}><Icon name="undo" />Undo all of this</button>}
             </li>
           ))}
         </ol>
       </div>
-      {!busy && ideas.length > 0 && !turns.length && <ul className="ed-ideas" aria-label="Ideas">{ideas.map((idea) => <li key={idea}><button type="button" className="tool" onClick={() => { if (empty) setText(idea); else ask(idea); }}>{idea}</button></li>)}</ul>}
-      <form onSubmit={(event) => { event.preventDefault(); ask(text); }}>
+      {!busy && last && (last.say || last.error) && chips}
+      <form ref={form} onSubmit={(event) => { event.preventDefault(); ask(text); }}>
         <textarea rows={2} maxLength={1000} value={text} aria-label="What should change?" placeholder={project.clips.length ? "Cut the part where I repeat myself" : "Add a video first, then ask here"} onChange={(event) => setText(event.target.value)}
           onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); ask(text); } }} />
-        <div className="ed-send"><Speak label="Speak" limit={60} onText={(said) => setText((now) => (now ? `${now} ${said}` : said).slice(0, 1000))} /><button type="submit" className="button" disabled={busy || empty || !text.trim()}>Edit</button></div>
+        <div className="ed-send"><Speak label="Speak" limit={60} onText={(said) => setText((now) => (now ? `${now} ${said}` : said).slice(0, 1000))} />{busy ? <button type="button" className="button light" onClick={onStop}><Icon name="stop" solid />Stop</button> : <button type="submit" className="button" disabled={empty || !text.trim()}>Edit</button>}</div>
       </form>
     </div>
   );

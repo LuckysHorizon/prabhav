@@ -11,6 +11,7 @@ import { Icon, type IconName } from "../studio/icons.tsx";
 import { quiet, takeOver, useRecorder } from "../studio/record.ts";
 import { explain } from "../studio/stream.ts";
 import { Agent, type Desk } from "./agent.tsx";
+import { Crew, type CrewHandle, type Role } from "./crew.tsx";
 import { filmOf, loadFonts, schedule, Stage, type Boxes, type Library } from "./engine.ts";
 import { Captions, blankDraft, type Draft } from "./captions.tsx";
 import { caption, clipFrom, direct, hear, narrate, nobody, partsToCopy, revoice, tighten, tryOut, useScript, versions, write, type Ears, type Voice } from "./jobs.ts";
@@ -67,7 +68,9 @@ export function Editor() {
   const picker = useRef<HTMLInputElement>(null), dialog = useRef<HTMLDialogElement>(null), film = useRef<HTMLCanvasElement>(null);
   const stage = useRef<Stage | null>(null), painting = useRef(false), again = useRef(false), halted = useRef(false);
   const context = useRef<AudioContext | null>(null), ears_ = useRef<ReturnType<typeof meter> | null>(null), held = useRef<{ at: number; x: number } | null>(null), run = useRef<{ stop: () => void } | null>(null), control = useRef<AbortController | null>(null);
+  const hands = useRef<CrewHandle>(null), framed = useRef(boxes);
   chosen.current = picked;
+  framed.current = boxes;
 
   const show = useCallback((follow = false) => {
     root.current?.style.setProperty("--at", String(at.current));
@@ -424,7 +427,7 @@ export function Editor() {
   const lent = useRef<Mine | undefined>(undefined);
   lent.current = own && mine?.sure ? mine : undefined;
   const voiceOf = useRef<(s: e.Sound) => Voice | null>(() => null);
-  const desk = useMemo<Desk>(() => ({ project: () => latest.current, library, ears: () => hears.current, setEars, own: () => lent.current, voiceOf: (s) => voiceOf.current(s), now: () => at.current, picked: () => chosen.current, commit, addMedia }), [addMedia, commit, library, setEars]);
+  const desk = useMemo<Desk>(() => ({ project: () => latest.current, library, ears: () => hears.current, setEars, own: () => lent.current, voiceOf: (s) => voiceOf.current(s), now: () => at.current, picked: () => chosen.current, crew: () => hands.current, commit, addMedia }), [addMedia, commit, library, setEars]);
   const box = !playing && picked ? boxes[picked] : undefined, blank = ready && !project.clips.length && !project.sounds.length && !project.texts.length && !project.layers.length;
   const thumb = media.find((m) => m.id === project.clips[0]?.media)?.still ?? "", isBusy = busy !== "";
   const canShare = Boolean(made && typeof navigator !== "undefined" && navigator.canShare?.({ files: made.map((m) => m.file) }));
@@ -481,10 +484,19 @@ export function Editor() {
     // Hearing it is the point, so it plays by itself.
     if (fine) setTimeout(() => { hearLine(id); focusOn(".ed-direct > .button"); }, 80);
   };
+  /** A slow job from a button, with the agent it belongs to seen doing it. */
+  const byHand = (label: string, who: Role, job: (signal: AbortSignal, make: (next: e.Project) => Promise<void>) => Promise<void>) => work(label, async (signal) => {
+    const seen = small() ? sheet : "";
+    if (seen) setSheet("");
+    hands.current?.begin(who, label);
+    try { await job(signal, async (next) => { if (hands.current) await hands.current.change(next, () => commit(next)); else commit(next); }); }
+    finally { hands.current?.leave(); }
+  });
   const line = project.sounds.find((s) => s.id === picked && s.ai && s.said);
   const openLine = (s: e.Sound) => { pick(s.id); seek(s.start); if (small()) setSheet("adjust"); };
   const setSpeaker = (language: Language, speaker: "man" | "woman") => setVoice({ language, speaker, voice: voices[language][speaker][0].id });
 
+  const projectNow = useCallback(() => latest.current, []), boxesNow = useCallback(() => framed.current, []);
   const pickedItem = picked ? e.find(project, picked) : null;
   const open = (id: (typeof dock)[number][0]) => { if (id === "agent" || id === "adjust") setSide(id); else setTool(id); setSheet(sheet === id ? "" : id); };
   const sheetTop = <div className="ed-sheet"><strong>{dock.find(([id]) => id === sheet)?.[1]}</strong><button type="button" className="ed-act" aria-label="Close" onClick={() => setSheet("")}><Icon name="close" /></button></div>;
@@ -527,13 +539,13 @@ export function Editor() {
           {tool === "text" && (
             <Captions project={project} silent={silent} draft={draft} voice={speaking} thumb={thumb} onDraft={(next) => setDraft((d) => ({ ...d, ...next }))} onChange={commit} onAdd={addText}
               onVoice={(language, speaker, id) => id ? setVoice({ language, speaker, voice: id }) : setSpeaker(language, speaker)}
-              onHear={() => work("Listening and writing captions", async (signal) => {
+              onHear={() => byHand("Writing captions", "caption", async (signal, make) => {
                 const heard = await listened(signal);
-                try { commit(await caption(latest.current, heard, draft.tongue || undefined, signal)); }
+                try { await make(await caption(latest.current, heard, draft.tongue || undefined, signal)); }
                 catch (error) { if (error instanceof Error && error.message === nobody) setDraft((d) => ({ ...d, way: "script" })); throw error; }
               })}
               onWrite={() => work("Writing a script", async (signal) => { const script = await write(latest.current, library, draft.idea.trim(), voice.language, draft.look, signal); signal.throwIfAborted(); setDraft((d) => ({ ...d, script })); })}
-              onUse={() => work(draft.aloud ? "Recording the voice" : "Adding captions", async (signal) => { const made = await useScript(latest.current, draft.script, voice.language, draft.aloud ? speaking : null, signal); signal.throwIfAborted(); addMedia(made.media); commit(made.project); })} />
+              onUse={() => byHand(draft.aloud ? "Recording the voice" : "Adding captions", draft.aloud ? "voice" : "caption", async (signal, make) => { const made = await useScript(latest.current, draft.script, voice.language, draft.aloud ? speaking : null, signal); signal.throwIfAborted(); addMedia(made.media); await make(made.project); })} />
           )}
           {tool === "voice" && (
             <>
@@ -544,11 +556,11 @@ export function Editor() {
                 onMake={makeVersions} onShow={(tongue) => commit(e.showVersion(latest.current, tongue))} onExport={finish} />
               <Lines project={project} picked={picked} onOpen={openLine} />
               <label className="field"><span>Say something new</span><textarea rows={2} maxLength={300} value={say} onChange={(event) => setSay(event.target.value)} placeholder="Type it in the language it&rsquo;s spoken in" /></label>
-              <button type="button" className="button light" disabled={!say.trim()} onClick={() => work("Recording the new voice", async (signal) => { const made = await narrate(latest.current, say.trim(), at.current, inTongue(e.scriptOf(say, voice.language)), "warm", signal); signal.throwIfAborted(); addMedia(made.media); commit(made.project); setSay(""); })}>Add it at the playhead</button>
+              <button type="button" className="button light" disabled={!say.trim()} onClick={() => byHand("Recording the voice", "voice", async (signal, make) => { const made = await narrate(latest.current, say.trim(), at.current, inTongue(e.scriptOf(say, voice.language)), "warm", signal); signal.throwIfAborted(); addMedia(made.media); await make(made.project); setSay(""); })}>Add it at the playhead</button>
               <h2>Your own sound</h2>
               <div className="controls">
                 <button type="button" className="tool" data-live={recorder.recording || undefined} onClick={() => { if (recorder.recording) recorder.stop(); else recorder.start(); }}><Icon name={recorder.recording ? "stop" : "mic"} solid={recorder.recording} />{recorder.recording ? `Finish, ${recorder.seconds}s` : "Record yourself"}</button>
-                <button type="button" className="tool" disabled={!project.clips.length} onClick={() => work("Finding the pauses", async (signal) => { const heard = await listened(signal); commit(tighten(latest.current, heard)); })}>Cut long pauses</button>
+                <button type="button" className="tool" disabled={!project.clips.length} onClick={() => byHand("Finding the pauses", "cut", async (signal, make) => { const heard = await listened(signal); await make(tighten(latest.current, heard)); })}>Cut long pauses</button>
               </div>
               {recorder.error && <p className="problem" role="alert">{recorder.error}</p>}
             </>
@@ -573,6 +585,7 @@ export function Editor() {
           {!ready && <p role="status" className="ed-wait">Opening your project<span className="working" aria-hidden="true" /></p>}
           {blank && (
             <div className="ed-blank">
+              <div className="ed-fan" aria-hidden="true">{["kettle", "street", "night"].map((name) => <img key={name} src={`/samples/frame-${name}.jpg`} width={540} height={960} alt="" />)}</div>
               <p className="ed-big">Drop your video here</p>
               <p className="aside">Cut it, caption it and give it a new voice. Or just tell the agent what you want.</p>
               <div className="controls"><button type="button" className="button" disabled={isBusy} onClick={() => picker.current?.click()}><Icon name="add" />Choose files</button><button type="button" className="button light" disabled={isBusy} onClick={trySample}>Try our sample</button></div>
@@ -598,7 +611,12 @@ export function Editor() {
       <section className="ed-panel ed-right" aria-label="Agent and adjustments">
         {sheetTop}
         <Tabs label="Editing" tabs={[["agent", "Agent"], ["adjust", "Adjust"]]} value={side} onChange={setSide}>
-          <div hidden={side !== "agent"} className="ed-fill"><Agent desk={desk} project={project} busy={isBusy} run={(job) => work("The agent is editing", job)} /></div>
+          <div hidden={side !== "agent"} className="ed-fill"><Agent desk={desk} project={project} busy={isBusy} onStop={() => control.current?.abort()} run={async (job) => {
+            // On a small screen the panel makes way for the timeline, so the work can be seen, then comes back with the answer.
+            const seen = small() && sheet === "agent";
+            await work("Your crew is editing", (signal) => { if (seen) setSheet(""); return job(signal); });
+            if (seen) setTimeout(() => setSheet("agent"), 2600);
+          }} /></div>
           {side === "adjust" && <div inert={isBusy}><Adjust name={pickedItem && pickedItem.kind !== "text" ? library.get(pickedItem.item.media)?.name : undefined} project={project} picked={picked} at={still} room={(id) => { const hit = e.find(project, id); return hit && hit.kind !== "text" ? library.get(hit.item.media)?.seconds || Infinity : Infinity; }} onChange={commit} onSeek={seek} onRemove={() => remove()}>
             {line && <Direct key={`${line.id}${line.media}`} line={line} busy={busy === "Performing the line"} lost={Boolean(line.by?.own && !lent.current)} onPerform={(how) => perform(line.id, how)} onHear={() => hearLine(line.id)}
               onTake={(n) => { commit(e.putTake(latest.current, line.id, e.takesOf(line)[n])); setTimeout(() => { hearLine(line.id); focusOn(".ed-takes :checked"); }, 80); }} onLend={() => { setTool("voice"); setOwn(true); if (small()) setSheet("voice"); }} />}
@@ -611,11 +629,11 @@ export function Editor() {
           <Act icon="undo" label="Undo" keys="Ctrl Z" disabled={!steps.back || isBusy} onClick={() => travel(past, future)} />
           <Act icon="redo" label="Redo" keys="Ctrl Y" disabled={!steps.on || isBusy} onClick={() => travel(future, past)} />
           <i aria-hidden="true" />
-          <Act icon="split" label="Split" keys="S" disabled={blank || isBusy} onClick={split} />
+          <Act icon="split" label="Split" word="Split" keys="S" disabled={blank || isBusy} onClick={split} />
           <Act icon="trimstart" label="Trim start to the playhead" keys="Q" disabled={blank || isBusy} onClick={() => trimHere("start")} />
           <Act icon="trimend" label="Trim end to the playhead" keys="W" disabled={blank || isBusy} onClick={() => trimHere("end")} />
-          <Act icon="copy" label="Duplicate" keys="Ctrl D" disabled={!picked || isBusy} onClick={again_} />
-          <Act icon="bin" label="Delete" keys="Del" disabled={!picked || isBusy} onClick={() => remove()} />
+          <Act icon="copy" label="Duplicate" word="Duplicate" keys="Ctrl D" disabled={!picked || isBusy} onClick={again_} />
+          <Act icon="bin" label="Delete" word="Delete" keys="Del" disabled={!picked || isBusy} onClick={() => remove()} />
           <i aria-hidden="true" />
           <Act icon="magnet" label="Snapping" keys="N" aria-pressed={snaps} onClick={() => setSnaps((on) => !on)} />
           <p role="status" className="ed-busy">{busy && <><span className="working" aria-hidden="true" />{busy}</>}</p>
@@ -636,6 +654,8 @@ export function Editor() {
       <Grip side="left" label="Width of the tools" now={panes.left ?? 330} min={280} max={520} onSize={resize("left")} />
       <Grip side="right" label="Width of the agent and adjustments" now={panes.right ?? 330} min={280} max={520} onSize={resize("right")} />
       <Grip side="time" label="Height of the timeline" now={panes.time ?? 320} min={190} max={560} onSize={resize("time")} />
+
+      <Crew ref={hands} project={projectNow} boxes={boxesNow} onShow={seek} />
 
       <nav className="ed-dock" aria-label="Panels">{dock.map(([id, name, icon]) => <button key={id} type="button" aria-expanded={sheet === id} disabled={isBusy && id !== "agent"} onClick={() => open(id)}><Icon name={icon} />{name}</button>)}</nav>
 

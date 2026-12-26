@@ -27,8 +27,8 @@ export function Slide({ label, value, min, max, step, unit, by = 1, rest = min, 
   );
 }
 /** A button that is only an icon. Its name, and its key, show when it's pointed at. */
-export function Act({ icon, label, keys, solid, ...rest }: { icon: IconName; label: string; keys?: string; solid?: boolean } & ButtonHTMLAttributes<HTMLButtonElement>) {
-  return <button type="button" className="ed-act" aria-label={label} data-tip={label} data-keys={keys} {...rest}><Icon name={icon} solid={solid} /></button>;
+export function Act({ icon, label, keys, solid, word, ...rest }: { icon: IconName; label: string; keys?: string; solid?: boolean; /** Shown beside the icon when there is room. */ word?: string } & ButtonHTMLAttributes<HTMLButtonElement>) {
+  return <button type="button" className="ed-act" aria-label={label} data-tip={label} data-keys={keys} {...rest}><Icon name={icon} solid={solid} />{word && <span aria-hidden="true">{word}</span>}</button>;
 }
 /** A line between two panels. Drag it, or use the arrow keys. Double-click puts it back. */
 export function Grip({ side, label, now, min, max, onSize }: { side: "left" | "right" | "time"; label: string; now: number; min: number; max: number; onSize: (n: number | undefined) => void }) {
@@ -42,8 +42,9 @@ export function Grip({ side, label, now, min, max, onSize }: { side: "left" | "r
       onKeyDown={(event) => { const by = { ArrowLeft: side === "right" ? 16 : -16, ArrowRight: side === "right" ? -16 : 16, ArrowUp: 16, ArrowDown: -16 }[event.key]; if (!by || (side === "time") !== /Up|Down/.test(event.key)) return; event.preventDefault(); event.stopPropagation(); onSize(fit(size(event) + by)); }} />
   );
 }
-function Section({ name, children }: { name: string; children: ReactNode }) {
-  return <details className="ed-sec" open><summary><Icon name="open" />{name}</summary><div>{children}</div></details>;
+/** `later` is for what most videos never need. It starts closed. */
+function Section({ name, later, children }: { name: string; later?: boolean; children: ReactNode }) {
+  return <details className="ed-sec" open={!later}><summary><Icon name="open" />{name}</summary><div>{children}</div></details>;
 }
 export function Choose<T extends string>({ options, ...rest }: { label: string; value: T; options: [T, string][]; onChange: (v: T) => void }) {
   return <Pick {...rest} options={options.map(([value, name]) => ({ value, name }))} />;
@@ -91,7 +92,7 @@ export function Adjust({ project, picked, at, room, onChange, onSeek, onRemove, 
         </Section>
       )}
       {place && (
-        <Section name="Position and keyframes">
+        <Section name="Position and keyframes" later={hit.kind === "clip"}>
           <Slide label="Size" value={place.scale} min={0.1} max={4} step={0.01} unit="%" by={100} rest={1} onChange={(scale) => put({ scale })} />
           <Slide label="Across" value={place.x} min={-1} max={1} step={0.005} unit="%" by={100} rest={0} onChange={(x) => put({ x })} />
           <Slide label="Down" value={place.y} min={-1} max={1} step={0.005} unit="%" by={100} rest={0} onChange={(y) => put({ y })} />
@@ -105,7 +106,7 @@ export function Adjust({ project, picked, at, room, onChange, onSeek, onRemove, 
           <p className="aside">{keys.length ? "Move the playhead and change something. It animates between the diamonds." : "Add a keyframe, move the playhead, then change something to animate it."}</p>
         </Section>
       )}
-      <Section name="Timing"><div className="ed-pair">{hit.kind !== "clip" && time("Starts", "start", start)}{time("Ends", "end", start + length)}</div></Section>
+      <Section name="Timing" later><div className="ed-pair">{hit.kind !== "clip" && time("Starts", "start", start)}{time("Ends", "end", start + length)}</div></Section>
       <button type="button" className="tool" onClick={onRemove}><Icon name="bin" />Delete</button>
     </div>
   );

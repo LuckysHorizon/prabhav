@@ -165,7 +165,7 @@ export function Timeline({ project, library, zoom, picked, scroller, now, onSeek
               const label = hit.kind === "text" ? hit.item.text : hit.kind === "sound" ? hit.item.said ?? media?.name ?? "Sound" : media?.name ?? "Clip";
               const keys_ = hit.kind === "sound" ? [] : hit.item.keys;
               return (
-                <li key={item.id} className="ed-item" data-picked={picked === item.id || undefined} data-ghost={ghost?.id === item.id || undefined}
+                <li key={item.id} className="ed-item" data-id={item.id} data-picked={picked === item.id || undefined} data-ghost={ghost?.id === item.id || undefined}
                   style={{ left: item.start * zoom, width: Math.max(6, item.length * zoom - 2), translate: ghost?.id === item.id ? `${ghost.dx}px` : undefined }}>
                   <button type="button" aria-pressed={picked === item.id} aria-label={`${row.name}: ${label}, at ${item.start.toFixed(1)} seconds, ${item.length.toFixed(1)} long`}
                     onPointerDown={(event) => down(event, item.id, "body")} onPointerMove={moveTo} onPointerUp={up} onPointerCancel={up}

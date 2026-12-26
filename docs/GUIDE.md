@@ -17,7 +17,7 @@ How each part works, in detail. For the short version, start with the [README](.
 
 ## The editor: a timeline, and an agent that edits it
 
-<img src="editor.jpg" alt="The video editor: files on the left, a tea stall video in the middle, settings for the picked clip on the right, and the timeline below" width="820">
+<img src="editor.jpg" alt="The video editor while the agent works: named cursors called Cutter, Captioner and Stylist move over the picture and the timeline, two stretches are marked in red to be cut, and the list of edits is on the right" width="820">
 
 Add videos, photos and sound, and edit them on a timeline: cut, trim, split, reorder, change speed, layer pictures, and animate anything with keyframes. Or tell the agent what you want, by voice or text, in any language.
 
@@ -28,6 +28,8 @@ Press **?** for the keyboard shortcuts. The common ones: **Space** plays, **S** 
 1. **Read.** It gets a short list of your clips, their times and the words said in them. It never sees the picture.
 2. **Plan.** It answers with steps from a fixed list of 16, such as cut, title, captions, voice or direct. Each one is checked before it runs.
 3. **Edit.** Your browser makes the changes and ticks off each step. One press undoes all of them.
+
+You can watch it happen. Four named cursors, Cutter, Captioner, Voice artist and Stylist, each show one kind of edit: cuts are marked before they close up, captions and voices land one by one, and a new look wipes across the picture. They show a single plan being carried out, and not four separate AI models. If your device is set to reduce motion, you get the list without the cursors.
 
 If a request depends on what is said, it listens first. When a clip moves or gets shorter, its captions and voices move with it.
 

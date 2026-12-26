@@ -118,14 +118,18 @@ const poster: Style = {
     const letters = Math.max(6, line.text.length / Math.min(4, Math.max(1, words.length)));
     for (const word of words) { const last = rows.at(-1); if (last && last.length + word.length <= letters) rows[rows.length - 1] = `${last} ${word}`; else rows.push(word); }
     // With a speaker in the picture, the last row is the one that goes behind them.
-    const low = line.head === undefined ? h : Math.max(h * 0.3, line.head * h), most = Math.min(h * 0.62, line.head === undefined ? h : low * 1.12 - h * 0.05) / rows.length / 1.12, sizes = rows.map((r) => fit(p, r, 800, face, Math.min(most, h * 0.3), w * 0.92));
-    const tall = sizes.reduce((s, z) => s + z * 1.12, 0), top = Math.max(h * 0.05, Math.min(h * 0.36 - tall / 2, line.head === undefined ? h : low * 1.12 - tall));
+    const low = line.head === undefined ? h : Math.max(h * 0.3, line.head * h), room = Math.min(h * 0.62, line.head === undefined ? h : low * 1.12 - h * 0.05), most = room / rows.length / 1.12, gap = h * 0.02;
+    // Indian letters reach far above and below their line, so rows are stacked by the shapes that are drawn.
+    const set = (r: string, size: number) => { p.font = `800 ${Math.round(size)}px ${face}`; return { size, ink: inkOf(p, r) }; }, high = (all: { ink: { high: number } }[]) => all.reduce((sum, r) => sum + r.ink.high, gap * (all.length - 1));
+    let drawn = rows.map((r) => { const first = set(r, fit(p, r, 800, face, Math.min(most, h * 0.3), w * 0.92)); return first.ink.wide > w * 0.92 ? set(r, first.size * w * 0.92 / first.ink.wide) : first; });
+    if (high(drawn) > room) { const k = room / high(drawn); drawn = rows.map((r, i) => set(r, drawn[i].size * k)); }
+    const tall = high(drawn), top = Math.max(h * 0.05, Math.min(h * 0.36 - tall / 2, line.head === undefined ? h : low * 1.12 - tall));
     let y = top; p.textAlign = "center";
     rows.forEach((r, i) => {
-      const since = line.now - i * 0.11, land = 1.25 - 0.25 * out(since / 0.16);
-      p.save(); p.globalAlpha *= a * out(since / 0.08); p.translate(w / 2, y + sizes[i] * 0.58); p.scale(land, land);
-      p.font = `800 ${Math.round(sizes[i])}px ${face}`; p.fillStyle = i % 2 ? saffron : paper; p.fillText(r, 0, 0); p.restore();
-      y += sizes[i] * 1.12;
+      const { size, ink } = drawn[i], since = line.now - i * 0.11, land = 1.25 - 0.25 * out(since / 0.16);
+      p.save(); p.globalAlpha *= a * out(since / 0.08); p.translate(w / 2, y + ink.up); p.scale(land, land);
+      p.font = `800 ${Math.round(size)}px ${face}`; p.fillStyle = i % 2 ? saffron : paper; p.fillText(r, ink.shift, 0); p.restore();
+      y += ink.high + gap;
     });
     return { x: w * 0.04, y: top, width: w * 0.92, height: tall };
   },
