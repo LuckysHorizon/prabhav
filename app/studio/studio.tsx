@@ -12,6 +12,7 @@ import { forget, keep, list as listScenes, type Saved, type Version } from "./li
 import { Questions, type Answers } from "./questions.tsx";
 import { quiet } from "./record.ts";
 import { useScanner, type Picked } from "./scan.tsx";
+import { Icon } from "./icons.tsx";
 import { Speak } from "./speak.tsx";
 import { explain, follow } from "./stream.ts";
 import { Shelf } from "./shelf.tsx";
@@ -73,7 +74,9 @@ export function Studio() {
   const field = useRef<HTMLTextAreaElement>(null);
   // Asked once for each scene. Writing it again uses the same answers.
   const asked = useRef<{ input: Scene; answers: Answers; reading?: Reading } | null>(null);
-  const scanner = useScanner(fill);
+  const scanner = useScanner(fill), [over, setOver] = useState(false);
+  /** What was in the box before they spoke, and every word they really said. */
+  const [spoken, setSpoken] = useState<{ before: string; heard: string; now: string } | null>(null);
 
   useEffect(() => {
     try {
@@ -231,14 +234,26 @@ export function Studio() {
         </div>
 
         <div className="frame">
-          <div className="composer">
+          <div
+            className="composer" data-over={over || undefined}
+            onDragOver={(e) => { if (e.dataTransfer.types.includes("Files")) { e.preventDefault(); setOver(true); } }}
+            onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOver(false); }}
+            onDrop={(e) => { if (e.dataTransfer.files.length) { e.preventDefault(); scanner.read([...e.dataTransfer.files]); } setOver(false); }}
+            onPaste={(e) => { if (e.clipboardData.files.length) { e.preventDefault(); scanner.read([...e.clipboardData.files]); } }}
+          >
             <textarea
-              id="scene" ref={field} value={scene} rows={4} maxLength={4000} placeholder="Type it, say it, or scan a page"
+              id="scene" ref={field} value={scene} rows={4} maxLength={4000} placeholder="Type it, say it, or scan your script"
               aria-describedby={error ? "hint problem" : "hint"} aria-invalid={Boolean(error) && scene.trim().length < 8}
               onChange={(e) => change(e.target.value)}
             />
+            {scanner.attached}
             <div className="tools">
-              <Speak label="Speak" onText={(text) => { change([scene.trim(), text].filter(Boolean).join(" ")); setMessage("We wrote down what you said. Check it, then write the lines."); }} />
+              <Speak label="Speak" onText={(text, heard) => {
+                const join = (words: string) => [scene.trim(), words].filter(Boolean).join(" ").slice(0, 4000);
+                change(join(text));
+                setSpoken({ before: scene, heard: join(heard), now: join(text) });
+                setMessage("We wrote down what you said. Check it, then write the lines.");
+              }} />
               {scanner.button}
               <button className="button go" aria-disabled={Boolean(step)}>{step ? "Working…" : result ? "Write new lines" : "Write the lines"}</button>
             </div>
@@ -246,6 +261,12 @@ export function Studio() {
         </div>
         {heard && !step && !questions.length && (
           <p className="hint-place">Your scene is set in {places[heard].name}. <button type="button" className="tool" onClick={() => { setPlace(heard); setMessage(`The lines will sound like ${places[heard].name}.`); field.current?.focus(); }}>Write it in that speech</button></p>
+        )}
+        {spoken && spoken.now === scene && !step && (
+          <p className="hint-place">
+            {spoken.heard !== spoken.now && <button type="button" className="tool" onClick={() => { change(spoken.heard); setSpoken({ ...spoken, now: spoken.heard }); setMessage("These are your exact words."); field.current?.focus(); }}>Use my exact words</button>}{" "}
+            <button type="button" className="tool" onClick={() => { change(spoken.before); setSpoken(null); setMessage("Your spoken words were taken out."); field.current?.focus(); }}><Icon name="undo" />Undo</button>
+          </p>
         )}
         {before && <p className="hint-place">Your unfinished scene is safe. <button type="button" className="tool" onClick={() => { put(before); setBefore(null); field.current?.focus(); }}>Bring it back</button></p>}
         <p className="message" role="status">{step ? steps[step] : message}</p>

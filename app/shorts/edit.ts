@@ -3,9 +3,10 @@ import type { Emotion, Take } from "../../lib/types.ts";
 import { ease, family, fps, look, wrap, type Film } from "../studio/film.ts";
 import type { Sound } from "../studio/sound.ts";
 import { high, tall, type Clip } from "./clips.ts";
+import { whole } from "../studio/whole.ts";
 
 export type Cut = { slots: Slot[]; take: Take; sound: Sound; picks: Pick[][]; screens: string[]; clips: Clip[]; captioned: boolean; natural: boolean };
-export type Edited = Film & { shots: Shot[] };
+export type Edited = Film & { shots: Shot[]; cues: { from: number; to: number; text: string }[] };
 
 const rate = 48000, tail = 0.9;
 
@@ -39,7 +40,6 @@ export async function edit({ slots, take, sound, picks, screens, clips, captione
   speaker.connect(mix.destination);
   speaker.start();
   if (natural) {
-    const { AudioBufferSink } = await import("mediabunny");
     for (const shot of shots) {
       const video = clips[shot.clip].video;
       if (!video?.sound) continue;
@@ -51,13 +51,11 @@ export async function edit({ slots, take, sound, picks, screens, clips, captione
       level.gain.linearRampToValueAtTime(0, shot.end);
       level.connect(mix.destination);
       const from = video.first + shot.from, length = (shot.end - shot.start) * shot.speed;
-      for await (const { buffer, timestamp } of new AudioBufferSink(video.sound).buffers(from, from + length)) {
-        const late = timestamp - from, source = mix.createBufferSource();
-        source.buffer = buffer;
-        source.playbackRate.value = shot.speed;
-        source.connect(level);
-        source.start(shot.start + Math.max(0, late) / shot.speed, Math.max(0, -late));
-      }
+      const source = mix.createBufferSource();
+      source.buffer = await whole(video.sound, from, length);
+      source.playbackRate.value = shot.speed;
+      source.connect(level);
+      source.start(shot.start);
     }
   }
   const audio = await mix.startRendering();
@@ -162,7 +160,7 @@ export async function edit({ slots, take, sound, picks, screens, clips, captione
     p.font = `600 34px ${latin}`;
     outlined("AI voice", 56, 92, 7);
   };
-  return { width: tall, height: high, seconds, poster: Math.min(1, seconds / 4), audio, draw, shots, done: () => { current?.frames.return(); current = null; } };
+  return { width: tall, height: high, seconds, poster: Math.min(1, seconds / 4), audio, draw, shots, cues: said.map((s, i) => ({ from: s.start, to: Math.max(s.start + 0.1, Math.min(said[i + 1]?.start ?? Infinity, voice.duration + 0.4)), text: s.text })), done: () => { current?.frames.return(); current = null; } };
 }
 
 const weight = (emotion: Emotion) => Math.max(560, look[emotion].weight);

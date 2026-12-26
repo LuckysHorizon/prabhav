@@ -8,6 +8,7 @@ import { peaksOf, rate, type Media } from "../editor/media.ts";
 import { saveFile, saveWork } from "../editor/store.ts";
 import { loadPerson, whereIs } from "../looks/person.ts";
 import { wavOf } from "../studio/record.ts";
+import { whole } from "../studio/whole.ts";
 
 /** A long video, opened without loading it: its sound and pictures are read only where they are needed. */
 export type Long = { file: File; key: string; seconds: number; first: number; width: number; height: number; track: InputVideoTrack; sound: InputAudioTrack; url: string; close: () => void };
@@ -40,16 +41,12 @@ export async function openLong(file: File): Promise<Long> {
 
 /** The sound between two times. Only this stretch is ever in memory. */
 async function soundOf(long: Long, from: number, to: number, into: number, channels: number) {
-  const m = await import("mediabunny"), begin = long.first + from;
+  const begin = long.first + from;
   const mix = new OfflineAudioContext(channels, Math.max(1, Math.ceil((to - from) * into)), into);
-  for await (const part of new m.AudioBufferSink(long.sound).buffers(begin, long.first + to)) {
-    const at = part.timestamp - begin;
-    if (at + part.buffer.duration <= 0) continue;
-    const source = mix.createBufferSource();
-    source.buffer = part.buffer;
-    source.connect(mix.destination);
-    source.start(Math.max(0, at), Math.max(0, -at));
-  }
+  const source = mix.createBufferSource();
+  source.buffer = await whole(long.sound, begin, to - from);
+  source.connect(mix.destination);
+  source.start();
   return mix.startRendering();
 }
 

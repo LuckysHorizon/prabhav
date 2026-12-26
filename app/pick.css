@@ -62,6 +62,7 @@
   .setup .pick[data-wide] { flex-basis: 100%; }
   .pick-open { width: 100%; min-width: 0; }
   .either label { padding: 0 0.4rem; }
+  .setup .either label { padding: 0 0.1rem; font-size: 0.9375rem; white-space: nowrap; }
   /* A sheet from the bottom, where a thumb can reach it. */
   .pick-layer { background: rgb(20 22 42 / 0.42); transition: background-color 180ms; }
   .pick-sheet { left: 0; right: 0; bottom: 0; border: 0; border-radius: 24px 24px 0 0; padding-bottom: env(safe-area-inset-bottom); }

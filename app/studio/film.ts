@@ -1,4 +1,5 @@
 import { drawings, languageCodes, languages, type Drawn, type Emotion, type Take } from "../../lib/types.ts";
+import { level } from "../../lib/loud.ts";
 import type { Sound } from "./sound.ts";
 
 export type Shape = "tall" | "wide";
@@ -189,6 +190,9 @@ export async function plan({ title, shape, picture, shots, actor }: {
 }
 
 /** Makes the video file in the browser. MP4 where the browser can, otherwise WebM. */
+/** YouTube asks for 8 Mbps at 1080p and 30 frames. A little over that keeps edges clean after an app squeezes it again. */
+const rateOf = (width: number, height: number) => Math.round(Math.max(4e6, Math.min(24e6, 10e6 * (width * height) / (1920 * 1080))));
+
 export async function shoot(film: Film, canvas: HTMLCanvasElement, onProgress: (part: number) => void, signal: AbortSignal) {
   const m = await import("mediabunny");
   const { width, height } = film;
@@ -205,12 +209,15 @@ export async function shoot(film: Film, canvas: HTMLCanvasElement, onProgress: (
   const target = new m.BufferTarget();
   const output = new m.Output({ format: kind === "mp4" ? new m.Mp4OutputFormat({ fastStart: "in-memory" }) : new m.WebMOutputFormat(), target });
   try {
-    const frames = new m.CanvasSource(canvas, { codec: video, quality: new m.Quality({ bitrate: 6e6 }), keyFrameInterval: 2 });
-    const track = new m.AudioBufferSource({ codec: sound, quality: new m.Quality({ bitrate: 160e3 }) });
+    const frames = new m.CanvasSource(canvas, { codec: video, quality: new m.Quality({ bitrate: rateOf(width, height) }), keyFrameInterval: 2 });
+    const track = new m.AudioBufferSource({ codec: sound, quality: new m.Quality({ bitrate: 192e3 }) });
     output.addVideoTrack(frames, { frameRate: fps });
     output.addAudioTrack(track);
     await output.start();
-    await track.add(film.audio);
+    const { audio } = film;
+    await level(Array.from({ length: audio.numberOfChannels }, (_, n) => audio.getChannelData(n)), audio.sampleRate, () => new Promise((r) => setTimeout(r)));
+    if (signal.aborted) throw new DOMException("Stopped", "AbortError");
+    await track.add(audio);
     track.close();
     const total = Math.floor(film.seconds * fps);
     for (let i = 0; i < total; i++) {

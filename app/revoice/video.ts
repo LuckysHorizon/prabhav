@@ -4,6 +4,7 @@ import { captions } from "../../lib/templates.ts";
 import type { Language } from "../../lib/types.ts";
 import { ease, family, fps, look, type Film } from "../studio/film.ts";
 import { wavOf } from "../studio/record.ts";
+import { whole } from "../studio/whole.ts";
 
 /** A video, opened in this browser. The file itself is never sent anywhere. */
 export type Source = {
@@ -44,13 +45,10 @@ export async function openVideo(file: File): Promise<Source> {
 /** Plays the video's own sound into a mix, at its place in time. */
 export async function original({ sound, first, seconds }: Source, mix: OfflineAudioContext, into: AudioNode) {
   if (!sound) return;
-  const { AudioBufferSink } = await import("mediabunny");
-  for await (const { buffer, timestamp } of new AudioBufferSink(sound).buffers(first, first + seconds)) {
-    const at = timestamp - first, source = mix.createBufferSource();
-    source.buffer = buffer;
-    source.connect(into);
-    source.start(Math.max(0, at), Math.max(0, -at));
-  }
+  const source = mix.createBufferSource();
+  source.buffer = await whole(sound, first, seconds);
+  source.connect(into);
+  source.start();
 }
 
 /** Only the sound of the video, small enough to send. Null when it is silent. */
@@ -64,7 +62,7 @@ export async function soundOf(source: Source): Promise<Blob | null> {
 
 export type Clip = { sound: Float32Array; hz: number };
 export type Under = "between" | "under" | "off";
-export type Recasting = Film & { placed: Placed[] };
+export type Recasting = Film & { placed: Placed[]; cues: { from: number; to: number; text: string }[] };
 
 /** Cuts one recording into its lines. */
 export async function clipsOf(wav: Blob, spans: { from: number; to: number }[]): Promise<Clip[]> {
@@ -173,5 +171,5 @@ export async function recast({ source, said, lines, clips, language, captioned, 
     p.font = `600 ${Math.round(34 * unit)}px ${latin}`;
     outlined("AI voice", 48 * unit, 72 * unit, 7 * unit);
   };
-  return { width, height, seconds, poster: 0, audio, draw, placed, done: () => { frames?.return(); frames = null; } };
+  return { width, height, seconds, poster: 0, audio, draw, placed, cues: rows.map((r, i) => ({ from: r.start, to: Math.max(r.start + 0.1, Math.min(r.end + 0.35, rows[i + 1]?.start ?? seconds)), text: r.text })), done: () => { frames?.return(); frames = null; } };
 }

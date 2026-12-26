@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { languages, type Take } from "../../lib/types.ts";
+import { SaveFace, useSaved } from "../editor/tick.tsx";
 import { Icon } from "./icons.tsx";
 import { takeOver } from "./record.ts";
 import { getSound, type Voice } from "./sound.ts";
@@ -24,6 +25,7 @@ export function TakeView({ take, voice, ready = false, onPlay, children }: {
   const [beat, setBeat] = useState(-1);
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
+  const [saved, mark] = useSaved();
   const audio = useRef<HTMLAudioElement | null>(null);
   const turn = useRef(0);
 
@@ -82,6 +84,16 @@ export function TakeView({ take, voice, ready = false, onPlay, children }: {
     }
   }
 
+  /** Our own voices only. A recording in someone's lent voice stays in this page. */
+  async function download() {
+    setError("");
+    try {
+      const sound = await getSound(take, voice);
+      Object.assign(document.createElement("a"), { href: sound.url, download: `${take.text.split(/\s+/).slice(0, 5).join(" ").replace(/[\\/:*?"<>|.]+/g, "")} (AI voice).${sound.blob.type.includes("mpeg") ? "mp3" : "wav"}` }).click();
+      mark();
+    } catch (problem) { setError(explain(problem)); }
+  }
+
   const active = state !== "idle";
   const summary = [...new Set(take.beats.map((b) => feelings[b.emotion]))].join(", then ");
   return (
@@ -102,6 +114,7 @@ export function TakeView({ take, voice, ready = false, onPlay, children }: {
         </button>
         <button type="button" className="tool" aria-disabled={state === "loading"} onClick={() => { if (state !== "loading") play(true); }}>Another take</button>
         <button type="button" className="tool" onClick={copy}>{copied ? "Copied" : "Copy line"}</button>
+        {!voice.actor && <button type="button" className="tool" onClick={download}><SaveFace saved={saved}>Download sound</SaveFace></button>}
         {children}
       </div>
       {error && <p className="problem" role="alert">{error}</p>}

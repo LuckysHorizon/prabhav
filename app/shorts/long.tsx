@@ -6,6 +6,7 @@ import { lengthOf, longest, longestListen, shortest, type Moment } from "../../l
 import { captionOnly, languages, type CaptionOnly, type Language } from "../../lib/types.ts";
 import { filmOf } from "../editor/engine.ts";
 import { json, send } from "../editor/jobs.ts";
+import { Captions, leave, useLeave } from "../finish.tsx";
 import { readWork } from "../editor/store.ts";
 import { letters } from "../looks/letters.ts";
 import { captionTongues, Pick, tongues } from "../pick.tsx";
@@ -129,10 +130,11 @@ export function Long() {
       const mine = control.current = new AbortController();
       setAsking(""); setDoing({ id: c.id, what: "editor", part: 0 });
       await sendToEditor(video, result.span, result.made, mine.signal);
-      location.assign("/editor");
+      leave("/editor");
     } catch (error) { fail(c.id, error); setDoing(null); }
   }
 
+  useLeave(Object.values(results).at(-1)?.url ?? (cards.length ? "moments" : undefined));
   const cost = video ? price(unheard(video, from, to)) : 0;
   const lang = heard?.language, spoken = lang && lang in languages ? languages[lang as Language] : lang && lang in captionOnly ? captionOnly[lang as CaptionOnly] : null;
   const wide = video ? video.width / video.height > 0.62 : false;
@@ -240,6 +242,7 @@ export function Long() {
                         <>
                           {fresh ? <a className="button" href={result.url} download={result.file.name}>Download</a> : <button type="button" className="button" aria-disabled={busy} onClick={() => make([c])}>{result ? "Make it again" : "Make this Short"}</button>}
                           {fresh && <button type="button" className="button light" disabled={busy} onClick={() => edited(c, false)}>Open in the editor</button>}
+                          {fresh && <Captions cues={result.made.project.texts.filter((t) => t.role === "caption").map((t) => ({ from: t.start, to: t.start + t.length, text: t.text }))} video={result.file.name} />}
                           <button type="button" className="tool" disabled={busy} onClick={() => { setPlaying(""); setCards(cards.filter((x) => x.id !== c.id)); heading.current?.focus({ preventScroll: true }); }}>Skip it</button>
                         </>
                       )}

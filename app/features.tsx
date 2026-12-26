@@ -59,7 +59,7 @@ export const features: Feature[] = [
     show: <p className="f-moods"><span>Whisper</span><span>Cold</span><span>Shout</span></p>,
   },
   {
-    name: "Scan a script page", href: "/studio", what: "A photo or PDF of a script becomes a scene you can hear.",
+    name: "Scan a script page", href: "/studio", what: "Scan with your camera, or upload a photo or PDF. It becomes a scene you can hear.",
     show: <div className="f-page"><i /><i /><p>You came back.</p><i /><i /></div>,
   },
   {

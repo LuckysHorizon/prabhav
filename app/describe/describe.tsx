@@ -5,6 +5,7 @@ import { toText, toVtt, type Plan } from "../../lib/describe.ts";
 import { batches, longest, type Word } from "../../lib/revoice.ts";
 import { languages, type Language } from "../../lib/types.ts";
 import { voices } from "../../lib/voices.ts";
+import { ToEditor, useLeave } from "../finish.tsx";
 import { json, send } from "../editor/jobs.ts";
 import Link from "next/link";
 import { Pick, tongues } from "../pick.tsx";
@@ -207,10 +208,11 @@ export function Describe() {
     catch { setProblem({ at: "make", text: "Copying is blocked here. Select the text and copy it yourself." }); }
   }
   async function share() {
-    try { await navigator.share({ files: [made!.file] }); }
+    try { await navigator.share({ files: [made!.file] }); kept(); }
     catch (error) { if (!(error instanceof Error && error.name === "AbortError")) setProblem({ at: "make", text: "Sharing didn't open. Download the video and share it from there." }); }
   }
 
+  const kept = useLeave(made?.url ?? (work ? "words" : undefined));
   const canShare = Boolean(made && navigator.canShare?.({ files: [made.file] }));
   const limited = problem?.text.startsWith("Rate limit hit. "), wide = source ? source.width > source.height : false;
   const says = (where: Place) => problem?.at === where && <p className="problem" role="alert">{problem.text}</p>;
@@ -315,6 +317,7 @@ export function Describe() {
                   {work && (changed || !made) && <button type="button" className="button" onClick={update}>{made ? "Update the video" : "Finish the video"}</button>}
                   {made && <a className={changed ? "button light" : "button"} href={made.url} download={made.file.name}>Download</a>}
                   {canShare && <button type="button" className="button light" onClick={share}>Share</button>}
+                  {made && !changed && <ToEditor file={made.file} />}
                 </>
               )}
             </div>

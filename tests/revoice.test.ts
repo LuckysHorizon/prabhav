@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { batches, fit, heardCodes, match, mostLetters, namesIn, place, spread, stretch, timeWords, toLines, trim, voiceInput, type Word } from "../lib/revoice.ts";
+import { byPitch, pitchOf } from "../lib/pitch.ts";
+import { batches, fit, heardCodes, match, mostLetters, namesIn, place, shareOut, spread, stretch, timeWords, toLines, trim, voiceInput, type Word } from "../lib/revoice.ts";
 import { languageCodes } from "../lib/types.ts";
 import { readable, speakable } from "../lib/recast.ts";
 import { voices } from "../lib/voices.ts";
@@ -98,4 +99,25 @@ test("captions follow the words that were heard, even when their number differs"
 test("names to listen for are tidied", () => {
   assert.deepEqual(namesIn(encodeURIComponent("Sarvam, ప్రభవ్, sarvam ,a,Sarvam")), ["Sarvam", "ప్రభవ్", "sarvam"]);
   assert.deepEqual(namesIn("%E0%A4%A"), []);
+});
+
+test("two people are told apart word by word, and never share a line", () => {
+  const words = timed("hello how are you I am fine thanks"), turn = (speaker_id: string, from: number, to: number) => ({ speaker_id, start_time_seconds: from, end_time_seconds: to });
+  const half = words[4].start - 0.01, end = words.at(-1)!.end;
+  const both = shareOut(words, [turn("7", 0, half), turn("3", half, end)])!;
+  assert.deepEqual(both.map((w) => w.who), [0, 0, 0, 0, 1, 1, 1, 1]);
+  assert.deepEqual(toLines(both).map((l) => [l.text, l.who]), [["hello how are you", 0], ["I am fine thanks", 1]]);
+  assert.equal(shareOut(words, [turn("7", 0, end)]), null);
+  assert.equal(shareOut(words, [turn("7", 0, end - 0.3), turn("3", end - 0.3, end)]), null);
+  assert.equal("who" in toLines(words)[0], false);
+});
+
+test("a low and a high voice are told apart by pitch, and two alike are not", () => {
+  const hz = 16000, voice = (seconds: number, tone: number) => Array.from({ length: hz * seconds }, (_, i) => { const t = (i / hz) * tone; return Math.round(9000 * (Math.sin(2 * Math.PI * t) + 0.6 * Math.sin(4 * Math.PI * t) + 0.4 * Math.sin(6 * Math.PI * t)) / 2); });
+  const sound = (...tones: number[]) => Buffer.from(Int16Array.from(tones.flatMap((t) => voice(1, t))).buffer), lines = [0, 1, 2, 3].map((from) => ({ text: "line", from, to: from + 1 }));
+  assert.ok(Math.abs(pitchOf(sound(110), hz, 0, 1)! - 12) < 0.5);
+  assert.ok(Math.abs(pitchOf(sound(220), hz, 0, 1)! - 24) < 0.5);
+  assert.deepEqual(byPitch(sound(118, 210, 122, 205), hz, lines)?.sort((a, b) => a.start_time_seconds - b.start_time_seconds).map((t) => t.speaker_id), ["low", "high", "low", "high"]);
+  assert.equal(byPitch(sound(118, 130, 122, 126), hz, lines), null);
+  assert.equal(byPitch(Buffer.alloc(hz * 8), hz, lines), null);
 });

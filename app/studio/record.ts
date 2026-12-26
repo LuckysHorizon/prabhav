@@ -55,10 +55,11 @@ type Options = { hz: number; limit: number; natural?: boolean; onDone: (wav: Blo
 /** Records from the microphone up to `limit` seconds. `natural` leaves the voice untouched, for copying it. */
 export function useRecorder({ hz, limit, natural = false, onDone }: Options) {
   const [recording, setRecording] = useState(false);
+  const [starting, setStarting] = useState(false);
   const [seconds, setSeconds] = useState(0);
   const [error, setError] = useState("");
   const active = useRef<{ stop: (keep: boolean) => void } | null>(null);
-  const starting = useRef(false);
+  const waking = useRef(false);
   const loud = useRef(0);
   const gone = useRef(false);
   const done = useRef(onDone);
@@ -70,8 +71,9 @@ export function useRecorder({ hz, limit, natural = false, onDone }: Options) {
   }, []);
 
   async function start() {
-    if (active.current || starting.current) return;
-    starting.current = true;
+    if (active.current || waking.current) return;
+    waking.current = true;
+    setStarting(true);
     quiet();
     setError("");
     setSeconds(0);
@@ -121,11 +123,12 @@ export function useRecorder({ hz, limit, natural = false, onDone }: Options) {
         : name === "NotFoundError" ? "We couldn't find a microphone. Connect one, or type instead."
         : "The microphone couldn't start. Try again, or type instead.");
     } finally {
-      starting.current = false;
+      waking.current = false;
+      if (!gone.current) setStarting(false);
     }
   }
 
-  return { recording, seconds, error, /** For the Orb. */ loud, start, stop: () => active.current?.stop(true), cancel: () => active.current?.stop(false) };
+  return { recording, /** The microphone is waking up, or waiting to be allowed. */ starting, seconds, error, /** For the Orb. */ loud, start, stop: () => active.current?.stop(true), cancel: () => active.current?.stop(false) };
 }
 
 export const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;

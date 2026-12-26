@@ -11,5 +11,5 @@ export const metadata: Metadata = {
 
 export default async function Page() {
   await connection();
-  return <Shell here="studio"><Rehearse open={canRehearse()} seconds={callSeconds} /></Shell>;
+  return <Shell here="rehearse"><Rehearse open={canRehearse()} seconds={callSeconds} /></Shell>;
 }

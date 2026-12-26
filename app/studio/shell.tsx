@@ -4,10 +4,10 @@ import { ready } from "../../lib/store.ts";
 import { Icon } from "./icons.tsx";
 import "./studio.css";
 
-const places = [["studio", "Dialogue"], ["shorts", "Shorts"], ["revoice", "Re-voice"], ["describe", "Describe"], ["access", "Access"], ["editor", "Editor"]] as const;
+const places = [["studio", "Dialogue"], ["rehearse", "Rehearse"], ["shorts", "Shorts"], ["revoice", "Re-voice"], ["describe", "Describe"], ["access", "Access"], ["editor", "Editor"]] as const;
 
 /** The page around each studio. The editor needs the room, so there the others are in a menu. */
-export function Shell({ here, children }: { here: "studio" | "shorts" | "revoice" | "describe" | "access" | "editor"; children: ReactNode }) {
+export function Shell({ here, children }: { here: "studio" | "rehearse" | "shorts" | "revoice" | "describe" | "access" | "editor"; children: ReactNode }) {
   const links = places.map(([to, name]) => <Link key={to} href={`/${to}`} aria-current={here === to ? "page" : undefined}>{name}</Link>);
   return (
     <div className="studio">

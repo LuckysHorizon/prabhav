@@ -21,6 +21,6 @@ async function run<T>(name: "files" | "work", mode: IDBTransactionMode, work: (s
 }
 export const saveWork = (kept: Kept) => run("work", "readwrite", (s) => s.put(kept, "now"));
 export const readWork = () => run<Kept | undefined>("work", "readonly", (s) => s.get("now"));
-export const saveFile = (m: Media) => run("files", "readwrite", (s) => s.put(m.file, m.id));
+export const saveFile = (m: Pick<Media, "id" | "file">) => run("files", "readwrite", (s) => s.put(m.file, m.id));
 export const readFile = (id: string) => run<Blob | undefined>("files", "readonly", (s) => s.get(id));
 export async function clearWork() { await run("work", "readwrite", (s) => s.clear()); await run("files", "readwrite", (s) => s.clear()); }

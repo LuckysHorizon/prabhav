@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 /** The launch film and the demo. A large play button first, then the browser's own controls. Nothing but the poster loads until someone presses play. */
 const films = {
   film: { src: "/launch/prabhav.mp4", poster: "/launch/poster.webp", captions: "/launch/captions.vtt", name: "Prabhav launch film, 20 seconds", play: "Play the film, 20 seconds with sound" },
-  demo: { src: "/launch/demo.mp4", poster: "/launch/demo.webp", captions: "/launch/demo.vtt", name: "Prabhav demo, about 90 seconds", play: "Play the demo, about 90 seconds with sound" },
+  demo: { src: "/launch/tour.mp4", poster: "/launch/tour.webp", captions: "/launch/tour.vtt", name: "Prabhav demo, 45 seconds", play: "Play the demo, 45 seconds with sound" },
 };
 
 export function Film({ show = "film" }: { show?: keyof typeof films }) {

@@ -5,8 +5,8 @@ import { Film } from "../film/player.tsx";
 
 const site = "https://prabhav-studio.vercel.app";
 const title = "Watch Prabhav at work";
-const description = "Real runs of the app: one request gives a Telugu clip a Hindi voice, a title and captions. Then a line is whispered, and a film scene is performed.";
-const picture = { url: "/launch/demo-card.jpg", width: 1200, height: 630, alt: "The Prabhav editor, with the agent's finished steps beside the video" };
+const description = "Every studio in 45 seconds. Ask the editor for a change, give a Hindi video two Telugu voices, turn a long talk into Shorts, then scan, speak and rehearse a scene.";
+const picture = { url: "/launch/tour-card.jpg", width: 1200, height: 630, alt: "The Prabhav logo above its editor, Re-voice and Dialogue studios" };
 
 export const metadata: Metadata = {
   metadataBase: new URL(site),
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/demo" },
   openGraph: {
     title, description, type: "video.other", url: "/demo", images: [picture],
-    videos: [{ url: `${site}/launch/demo.mp4`, type: "video/mp4", width: 1920, height: 1080 }],
+    videos: [{ url: `${site}/launch/tour.mp4`, type: "video/mp4", width: 1920, height: 1080 }],
   },
   twitter: { card: "summary_large_image", title, description, images: [picture] },
 };
@@ -29,7 +29,7 @@ export default function Page() {
         <h1>{title}</h1>
         <Film show="demo" />
         <div className="under">
-          <p>These are real runs of the app. Waiting is sped up only where the video says so. Every voice is an AI voice: Sarvam&rsquo;s latest TTS model.</p>
+          <p>Every screen is a real recording of the app, with the waiting cut out. Every voice is an AI voice, made with Sarvam&rsquo;s latest TTS model.</p>
           <p className="start">
             {ready() && <Link className="button" href="/editor">Edit a video</Link>}
             <Link className="button light" href="/">See what it does</Link>

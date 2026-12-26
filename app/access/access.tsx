@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { needs, type AccessEvent, type AccessInput, type Call, type Need, type Report, type State, type Tool } from "../../lib/access.ts";
+import { useLeave } from "../finish.tsx";
 import { longest } from "../../lib/revoice.ts";
 import { openVideo, type Source } from "../revoice/video.ts";
 import { Icon } from "../studio/icons.tsx";
@@ -175,7 +176,7 @@ export function Access() {
     if (!busy) run(asked);
   }
   async function share() {
-    try { await navigator.share({ files: [made!.video] }); }
+    try { await navigator.share({ files: [made!.video] }); kept(); }
     catch (error) { if (!(error instanceof Error && error.name === "AbortError")) setProblem({ at: "video", text: "Sharing didn't open. Download the video and share it from there." }); }
   }
   function save(file: File) {
@@ -185,6 +186,7 @@ export function Access() {
   }
 
   const shape = source ? { aspectRatio: `${source.width} / ${source.height}` } : undefined, wide = source ? source.width > source.height : false;
+  const kept = useLeave(made?.url);
   const canShare = Boolean(made && navigator.canShare?.({ files: [made.video] }));
 
   return (

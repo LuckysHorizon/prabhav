@@ -257,9 +257,13 @@ export function Editor() {
       const wrong: string[] = [], first = !latest.current.clips.length;
       let next = latest.current, last = "";
       const opened: Media[] = [];
-      for (const { file, name } of files) {
+      // Three at a time: quicker than one by one, without filling a phone's memory. They land in the order they were chosen.
+      const doors: Promise<Media>[] = [];
+      const open = (n: number) => { if (n < files.length) { doors[n] = openMedia(files[n].file, files[n].name); doors[n].catch(() => {}); } };
+      for (let n = 0; n < 3; n++) open(n);
+      for (const [n] of files.entries()) {
         try {
-          const m = await openMedia(file, name);
+          const m = await doors[n].finally(() => open(n + 3));
           opened.push(m);
           if (m.kind === "sound") { const s: e.Sound = { id: e.newId("s"), media: m.id, role: "music", start: 0, from: 0, to: e.round(m.seconds), volume: 0.5, speed: 1, ai: false, before: 0, after: 0 }; next = { ...next, sounds: [...next.sounds, s] }; }
           else { if (!next.clips.length) next = { ...next, shape: m.width > m.height * 1.15 ? "wide" : m.height > m.width * 1.15 ? "tall" : "square" }; const c = e.newClip(m.id, m.seconds, m.kind === "image"); next = e.insert(next, c); last = c.id; }

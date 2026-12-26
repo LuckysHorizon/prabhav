@@ -25,3 +25,8 @@
   .result[data-wide] { grid-template-columns: minmax(0, 1fr); }
   .result[data-wide] .phone { width: 100%; }
 }
+/* Two people: who says the line sits beside its time, and above the words on a phone. */
+.said[data-two] li { grid-template-columns: 3rem auto minmax(0, 1fr); }
+.said[data-two] .pick { font-size: 1rem; }
+.said[data-two] .pick > span { display: none; }
+@media (max-width: 720px) { .said[data-two] li { grid-template-columns: 3rem minmax(0, 1fr); } .said[data-two] textarea { grid-column: 1 / -1; } }

@@ -9,9 +9,9 @@
 Live site: <https://prabhav-studio.vercel.app><br>
 Demo video: <https://prabhav-studio.vercel.app/demo>
 
-<a href="https://prabhav-studio.vercel.app/demo"><img src="docs/demo.jpg" alt="Play the Prabhav demo: the editor gives a Telugu clip a new Hindi voice, a title and captions, after one typed request" width="97%"></a>
+<a href="https://prabhav-studio.vercel.app/demo"><img src="docs/demo.jpg" alt="Play the 45-second Prabhav demo, with the editor, Re-voice and Dialogue studios on screen" width="97%"></a>
 
-**[Prabhav at work, in about 90 seconds](https://prabhav-studio.vercel.app/demo).** Real runs of the app: one request gives a Telugu clip a Hindi voice, a title and captions, then one line is whispered, the captions change to Urdu, and a film scene is written and performed.
+**[Prabhav at work, in 45 seconds](https://prabhav-studio.vercel.app/demo).** Every screen is a real recording of the app: the editor changes a video on request, a Hindi clip gets two Telugu voices, a long talk becomes Shorts, and a scene is scanned, spoken, performed and rehearsed.
 
 </div>
 
@@ -74,7 +74,7 @@ flowchart LR
 | **Sarvam 105B** | Reads a film scene, and asks only what it leaves out | `POST /v1/chat/completions` | [lib/talk.ts](lib/talk.ts) |
 | **Token Factory** (DeepSeek V4.1 Flash) | Plans edits, writes and directs lines, picks shots and describes videos from stills, understands requests to Saathi, and carries words between languages | `POST /v2/chat/completions` | [lib/agent.ts](lib/agent.ts), [lib/writing.ts](lib/writing.ts), [lib/short.ts](lib/short.ts), [lib/describe.ts](lib/describe.ts), [lib/saathi.ts](lib/saathi.ts), [lib/moments.ts](lib/moments.ts), [lib/recast.ts](lib/recast.ts) |
 | **Sarvam Prism** | Scores 16 drafts, so only the best are performed, and ranks the moments of a long video | `POST /v2/systemone` | [lib/writing.ts](lib/writing.ts), [lib/moments.ts](lib/moments.ts) |
-| **Document AI** | Reads a script page from a photo or PDF | `POST /doc-ai/v1/job/parse` | [lib/scan.ts](lib/scan.ts) |
+| **Document AI** | Reads a script page from your camera, a photo or a PDF | `POST /doc-ai/v1/job/parse` | [lib/scan.ts](lib/scan.ts) |
 | **Dictate** | Turns natural talking into a script, a scene or an editing request | `POST /v2/dictate` | [lib/dictate.ts](lib/dictate.ts) |
 | **Voice Agents** | Plays the other character in a live spoken rehearsal | Agents call over WebSocket | [lib/rehearse.ts](lib/rehearse.ts), [app/rehearse/line.ts](app/rehearse/line.ts) |
 | **Managed Agents** | Runs the Access agent, which checks a video for people who can't hear or see it and calls tools in your browser to fix it | `POST /v1/responses`, `/v1/conversations/{id}/tool-results` | [lib/agents.ts](lib/agents.ts), [lib/access.ts](lib/access.ts) |
@@ -133,7 +133,7 @@ Pick a card to open that part of the app.
 </tr>
 <tr>
 <td width="33%" valign="top"><a href="https://prabhav-studio.vercel.app/studio"><img src="docs/cards/04.jpg" alt="" width="100%"></a><br><a href="https://prabhav-studio.vercel.app/studio"><b>Film dialogue, performed</b></a><br>Describe a scene and hear three original takes. Push them until one lands.</td>
-<td width="33%" valign="top"><a href="https://prabhav-studio.vercel.app/revoice"><img src="docs/cards/05.jpg" alt="" width="100%"></a><br><a href="https://prabhav-studio.vercel.app/revoice"><b>The same video, another language</b></a><br>Re-voice a video of up to 90 seconds in 11 languages.</td>
+<td width="33%" valign="top"><a href="https://prabhav-studio.vercel.app/revoice"><img src="docs/cards/05.jpg" alt="" width="100%"></a><br><a href="https://prabhav-studio.vercel.app/revoice"><b>The same video, another language</b></a><br>Re-voice a video of up to 90 seconds in 11 languages, with one or two people talking.</td>
 <td width="33%" valign="top"><a href="https://prabhav-studio.vercel.app/#voice"><img src="docs/cards/06.jpg" alt="" width="100%"></a><br><a href="https://prabhav-studio.vercel.app/#voice"><b>Your own voice</b></a><br>Lend it for ten seconds, and it performs every line you write.</td>
 </tr>
 <tr>
@@ -336,13 +336,14 @@ The server routes are listed in [the guide](docs/GUIDE.md#server-routes).
 
 ## Testing
 
-`pnpm test` runs 157 tests in a few seconds. They never call Sarvam, so they are free.
+`pnpm test` runs 164 tests in a few seconds. They never call Sarvam, so they are free.
 
 | What is covered | Tests |
 |---|---|
 | Lines, voices, permission and signatures | [core](tests/core.test.ts), [same](tests/same.test.ts) |
 | Timeline edits, versions, takes and the agent's steps | [editor](tests/editor.test.ts), [agent](tests/agent.test.ts) |
 | Fitting speech to a video, scripts and captions in English letters | [revoice](tests/revoice.test.ts), [script](tests/script.test.ts), [letters](tests/letters.test.ts) |
+| How loud a finished video is, and that its peaks never crackle | [loud](tests/loud.test.ts) |
 | Finding pauses, placing descriptions and holding the picture | [describe](tests/describe.test.ts) |
 | What the Access agent may claim, counting flashes, and caption times when the picture waits | [access](tests/access.test.ts) |
 | Reading and mending caption files, and the connector for other agents | [connector](tests/connector.test.ts) |

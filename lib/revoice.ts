@@ -13,9 +13,11 @@ export const heardCodes = Object.keys(heardIn) as [Heard, ...Heard[]];
 
 export const longest = 90, mostLines = 40;
 
-export type Word = { text: string; start: number; end: number };
+/** `who` is 0 for the first person who speaks and 1 for the second. It is left out when there is only one. */
+export type Who = 0 | 1;
+export type Word = { text: string; start: number; end: number; who?: Who };
 /** One sentence, and when the person in the video says it. */
-export type Said = { text: string; from: number; to: number };
+export type Said = { text: string; from: number; to: number; who?: Who };
 export type Spoken = { text: string; emotion: Emotion };
 
 /** Names to spell right, from a header, since the body is the sound. Saaras takes up to 50, of 64 letters each. */
@@ -28,10 +30,12 @@ export const splitNames = (text: string) => [...new Set(text.split(/[,;\n]+/).ma
 
 const text = z.string().trim().min(1).max(300);
 export const wordsInput = z.object({
-  lines: z.array(z.object({ text, seconds: z.number().min(0.1).max(longest) })).min(1).max(mostLines),
+  lines: z.array(z.object({ text, seconds: z.number().min(0.1).max(longest), who: z.union([z.literal(0), z.literal(1)]).optional() })).min(1).max(mostLines),
   from: z.enum(heardCodes).optional(),
   to: z.enum(languageCodes),
   speaker: z.enum(["man", "woman"]),
+  /** The second person's new voice, when two people talk. */
+  second: z.enum(["man", "woman"]).optional(),
 });
 export type WordsInput = z.infer<typeof wordsInput>;
 
@@ -56,30 +60,49 @@ export function toLines(words: Word[]): Said[] {
   const lines: Said[] = [];
   let open: Word[] = [];
   const close = () => {
-    if (open.length) lines.push({ text: open.map((w) => w.text).join(" ").slice(0, 300), from: open[0].start, to: open.at(-1)!.end });
+    if (open.length) lines.push({ text: open.map((w) => w.text).join(" ").slice(0, 300), from: open[0].start, to: open.at(-1)!.end, ...open[0].who !== undefined && { who: open[0].who } });
     open = [];
   };
   words.forEach((word, i) => {
     open.push(word);
     const next = words[i + 1], letters = open.reduce((sum, w) => sum + w.text.length + 1, 0);
     const pause = next ? next.start - word.end : 0;
-    if (ends.test(word.text) || pause > 0.7 || letters > 160 || (letters > 80 && (/[,;:،]$/u.test(word.text) || pause > 0.3))) close();
+    if (ends.test(word.text) || (next && next.who !== word.who) || pause > 0.7 || letters > 160 || (letters > 80 && (/[,;:،]$/u.test(word.text) || pause > 0.3))) close();
   });
   close();
   // One stray word reads better with its neighbour.
   const joined: Said[] = [];
   for (const line of lines) {
     const before = joined.at(-1);
-    if (before && !line.text.includes(" ") && line.from - before.to < 0.4 && before.text.length < 120) {
+    if (before && before.who === line.who && !line.text.includes(" ") && line.from - before.to < 0.4 && before.text.length < 120) {
       before.text += ` ${line.text}`;
       before.to = line.to;
     } else joined.push({ ...line });
   }
   while (joined.length > mostLines) {
     const [a, b] = joined.splice(-2);
-    joined.push({ text: `${a.text} ${b.text}`.slice(0, 300), from: a.from, to: b.to });
+    joined.push({ text: `${a.text} ${b.text}`.slice(0, 300), from: a.from, to: b.to, ...a.who !== undefined && { who: a.who } });
   }
   return joined;
+}
+
+/**
+ * Gives every word to one of the two people who speak most. A word nobody was heard on goes to whoever spoke last.
+ * Null when only one person is heard, or the second says too little to be sure of.
+ */
+export function shareOut(words: Word[], turns: { speaker_id: string; start_time_seconds: number; end_time_seconds: number }[]): Word[] | null {
+  const long = new Map<string, number>();
+  for (const t of turns) long.set(t.speaker_id, (long.get(t.speaker_id) ?? 0) + t.end_time_seconds - t.start_time_seconds);
+  const [a, b] = [...long].sort((x, y) => y[1] - x[1]);
+  if (!b || b[1] < 0.8) return null;
+  const pair = [a[0], b[0]].sort((x, y) => Math.min(...turns.filter((t) => t.speaker_id === x).map((t) => t.start_time_seconds)) - Math.min(...turns.filter((t) => t.speaker_id === y).map((t) => t.start_time_seconds)));
+  let last: Who = 0;
+  const out = words.map((w) => {
+    const time = pair.map((id) => turns.reduce((sum, t) => t.speaker_id === id ? sum + Math.max(0, Math.min(t.end_time_seconds, w.end) - Math.max(t.start_time_seconds, w.start)) : sum, 0));
+    if (time[0] !== time[1]) last = time[0] > time[1] ? 0 : 1;
+    return { ...w, who: last };
+  });
+  return new Set(out.map((w) => w.who)).size === 2 ? out : null;
 }
 
 /** For words that were typed: shares the video between the sentences by their length. */

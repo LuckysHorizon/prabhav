@@ -46,7 +46,7 @@ export function speakable(text: string, language: Language) {
 const clean = (text: string) => text.replace(/[<>[\]{}*_#]/g, " ").replace(/\s+/g, " ").trim().slice(0, 300);
 
 /** What the new voice will say, and how. A line already in the right language and script is kept word for word. */
-export async function rewrite({ lines, from, to, speaker }: WordsInput, meter: Meter): Promise<Spoken[]> {
+export async function rewrite({ lines, from, to, speaker, second }: WordsInput, meter: Meter): Promise<Spoken[]> {
   const same = !from || from === to;
   let best: Spoken[] | undefined, wrong: string[] = [];
   for (let attempt = 0; attempt < 3; attempt++) {
@@ -56,9 +56,10 @@ export async function rewrite({ lines, from, to, speaker }: WordsInput, meter: M
         from && `Spoken in: ${heardIn[from]}`,
         `Target language: ${languages[to].name}`,
         `The new voice is a ${speaker}. Use the right verb endings when the voice speaks about itself.`,
+        second && `Two people talk to each other. Lines marked B are said by the second person, whose new voice is a ${second}. Every other line is the first person. Keep how each one addresses the other.`,
         wrong.length > 0 && `Last time these words were left in the wrong letters. Spell each one in ${languages[to].name} script, by its sound: ${wrong.join(", ")}`,
         same && "A line already in the target language stays word for word. Only choose its emotion.",
-        `${lines.length} lines:\n${lines.map((l, i) => `${i + 1}. (about ${wordsFor(l.seconds, to)} words) ${l.text.replace(/\s+/g, " ")}`).join("\n")}`,
+        `${lines.length} lines:\n${lines.map((l, i) => `${i + 1}. ${second && l.who === 1 ? "B " : ""}(about ${wordsFor(l.seconds, to)} words) ${l.text.replace(/\s+/g, " ")}`).join("\n")}`,
       ].filter(Boolean).join("\n"),
       maxTokens: 400 + lines.length * 180, temperature: 0.3, meter,
     });

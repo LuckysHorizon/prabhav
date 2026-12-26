@@ -78,6 +78,55 @@
 .orb { flex: none; vertical-align: middle; }
 .orb-note:empty { display: none; }
 .orb-note { font-size: 0.9375rem; line-height: 1.35; font-weight: 500; }
+/* Speaking: the whole row belongs to the voice until it is done. */
+.speak[data-on] { flex: 1 1 100%; min-width: 0; }
+.speaking { display: flex; align-items: center; gap: 0.6rem; min-height: 52px; padding: 4px; border-radius: 99px; background: var(--ink); color: var(--paper); }
+.wave { flex: 1; min-width: 0; width: 100%; height: 34px; }
+.wave-note { flex: none; max-width: 11rem; font-size: 0.875rem; line-height: 1.25; }
+.wave-note:empty { display: none; }
+.speaking .clock { min-width: 2.6rem; text-align: right; }
+.speaking .clock[data-late] { color: #ffb27d; }
+.speak-end { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; min-width: 44px; min-height: 44px; border: 0; border-radius: 99px; background: rgb(255 255 255 / 0.12); color: inherit; cursor: pointer; transition: background-color 160ms, transform 140ms ease-out; }
+.speak-end:hover { background: rgb(255 255 255 / 0.22); }
+.speak-end:active, .shutter:active { transform: scale(0.96); }
+.speak-end[data-done] { padding: 0 1.1rem 0 0.8rem; background: var(--saffron); color: var(--ink); font-weight: 600; }
+.speak-end:focus-visible { outline: 3px solid var(--periwinkle); outline-offset: 2px; }
+
+/* Pages being read sit in the box, like an attachment. */
+.composer[data-over] { border-color: var(--indigo); background: var(--mist); }
+.attached { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0 0.75rem; padding: 0.6rem; border-radius: 16px; background: var(--mist); }
+.attached img, .attached-pdf { width: 44px; height: 56px; border-radius: 8px; object-fit: cover; border: 1px solid var(--line); background: var(--paper); }
+.attached-pdf { display: grid; place-items: center; font-size: 0.875rem; font-weight: 600; }
+.attached p { flex: 1; min-width: 8rem; display: grid; overflow-wrap: anywhere; }
+.attached .speak-end { background: var(--paper); }
+.attached .speak-end:hover { background: var(--tint); }
+
+/* The camera */
+.camera { position: fixed; inset: 0; width: 100%; max-width: 46rem; height: 100dvh; max-height: 100dvh; margin: auto; padding: 0; border: 0; overflow: hidden; background: #14162a; color: var(--paper); }
+.camera[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; }
+.camera::backdrop { background: rgb(20 22 42 / 0.72); }
+.camera header { display: flex; align-items: center; justify-content: space-between; padding: 0.75rem 0.75rem 0.75rem 1.25rem; }
+.camera h2 { font-size: 1.2rem; }
+.camera .tool { justify-content: center; width: 44px; padding: 0; background: rgb(255 255 255 / 0.12); }
+.camera-view { position: relative; display: grid; place-items: center; min-height: 0; background: #0b0c18; }
+.camera-view > * { grid-area: 1 / 1; }
+.camera-view video { width: 100%; height: 100%; min-height: 0; object-fit: contain; opacity: 0; transition: opacity 240ms; }
+.camera-view[data-ready] video { opacity: 1; }
+.camera-guide { height: min(88%, 40rem); max-width: 88%; aspect-ratio: 1 / 1.35; border: 2px solid rgb(255 255 255 / 0.85); border-radius: 14px; box-shadow: 0 0 0 100vmax rgb(11 12 24 / 0.28); clip-path: inset(-100vmax); pointer-events: none; }
+.camera-view { overflow: hidden; }
+.camera-problem { display: grid; justify-items: center; gap: 1rem; max-width: 24rem; padding: 1.5rem; text-align: center; }
+.camera-say { min-height: 2.9rem; padding: 0.7rem 1.25rem 0; text-align: center; }
+.camera footer { border: 0; margin: 0; max-width: none; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 0.75rem; padding: 0.75rem 1rem max(1rem, env(safe-area-inset-bottom)); }
+.camera footer ul { display: flex; gap: 0.35rem; margin: 0; padding: 4px 0; list-style: none; overflow-x: auto; scrollbar-width: none; }
+.camera footer li { position: relative; flex: none; }
+.camera footer li img { display: block; width: 44px; height: 58px; border-radius: 8px; object-fit: cover; }
+.camera footer li button { position: absolute; inset: 0; display: grid; place-items: center; width: 100%; border: 0; border-radius: 8px; background: rgb(20 22 42 / 0.45); color: var(--paper); cursor: pointer; }
+.shutter { width: 72px; height: 72px; border: 4px solid var(--ink); border-radius: 50%; background: var(--paper); box-shadow: 0 0 0 4px var(--paper); cursor: pointer; transition: transform 140ms ease-out; }
+.shutter:disabled { opacity: 0.35 !important; }
+.studio .camera .button { justify-self: end; background: var(--saffron); color: var(--ink); white-space: nowrap; padding: 0 1.1rem; }
+.studio .camera .button:hover { background: #ff9447; }
+.camera .button .icon { color: inherit; }
+.camera :focus-visible { outline: 3px solid var(--periwinkle); outline-offset: 3px; }
 .speak:has(.orb) { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
 .speak .problem { flex-basis: 100%; }
 
@@ -269,4 +318,19 @@
 .studio :is(.button, .tool):disabled, .studio :is(input, textarea):disabled { opacity: 0.6; cursor: default; }
 .bar a[aria-current] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.4em; }
 /* Five studios fit in one row on a phone. */
-@media (max-width: 27rem) { .studio > .bar nav { flex-wrap: wrap; gap: 0 0.6rem; font-size: 0.9375rem; } }
+@media (max-width: 27rem) { .studio > .bar nav { width: calc(100% + var(--gutter)); gap: 1rem; padding: 0 var(--gutter) 6px 3px; overflow-x: auto; scrollbar-width: none; font-size: 0.9375rem; } .studio > .bar nav a { flex: none; } .tools .tool { padding: 0 0.8rem; gap: 0.35rem; } }
+
+/* The disc lands, then the tick is drawn. */
+.ed-tick { width: 18px; height: 18px; margin: auto; fill: none; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.ed-tick circle { fill: #7fdcb8; transform-origin: center; animation: ed-land 260ms cubic-bezier(0.23, 1, 0.32, 1) both; }
+.ed-tick path { stroke: #0f1012; stroke-dasharray: 1; animation: ed-draw 220ms 90ms cubic-bezier(0.23, 1, 0.32, 1) both; }
+@keyframes ed-land { from { opacity: 0; transform: scale(0.6); } }
+@keyframes ed-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+/* Before and after share one place, so the button keeps its size. */
+.ed-save { display: inline-grid; justify-items: center; align-items: center; }
+.ed-save > span:not(.hidden) { grid-area: 1 / 1; display: inline-flex; align-items: center; gap: 0.45rem; white-space: nowrap; transition: opacity 180ms, transform 220ms cubic-bezier(0.23, 1, 0.32, 1); }
+.ed-save > span:nth-child(2), .ed-save[data-saved] > span:first-child { opacity: 0; transform: translateY(5px); }
+.ed-save[data-saved] > span:first-child { transform: translateY(-5px); }
+.ed-save[data-saved] > span:nth-child(2) { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .ed-save > span:not(.hidden) { transition: none; } .ed-tick circle, .ed-tick path { animation: none; } }

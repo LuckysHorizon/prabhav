@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import type { Cue } from "../../lib/captions.ts";
+import { Captions, ToEditor, useLeave } from "../finish.tsx";
 import { places, placesIn, type PlaceId } from "../../lib/places.ts";
 import type { Script } from "../../lib/short.ts";
 import { fromCuts, fromLines, templateIds, templates, type Pick as Shot, type Slot, type TemplateId } from "../../lib/templates.ts";
@@ -22,7 +24,7 @@ const stages = { looking: "Looking through your clips", writing: "Choosing shots
 type Stage = keyof typeof stages;
 type Choice = TemplateId | "video" | "own";
 type Work = { slots: Slot[]; script: Script; picks: Shot[][]; screens: string[]; voice: string };
-type Video = { url: string; file: File; seconds: number };
+type Video = { url: string; file: File; seconds: number; cues: Cue[] };
 
 const ownExample = "Hook: ask a question, 3 sec\nThe problem: show what goes wrong, 5 sec\nThe fix: how you solved it, 6 sec\nLast line: leave them smiling, 3 sec";
 const sample = {
@@ -142,7 +144,7 @@ export function Maker() {
     screen.width = tall;
     screen.height = high;
     const { blob, kind } = await shoot(cut, screen, setPart, signal);
-    setVideo({ url: URL.createObjectURL(blob), file: new File([blob], `prabhav-short.${kind}`, { type: blob.type }), seconds: cut.seconds });
+    setVideo({ url: URL.createObjectURL(blob), file: new File([blob], `prabhav-short.${kind}`, { type: blob.type }), seconds: cut.seconds, cues: cut.cues });
     setChanged(false);
   }
 
@@ -201,9 +203,10 @@ export function Maker() {
 
   async function send() {
     if (!video) return;
-    try { await navigator.share({ files: [video.file] }); }
+    try { await navigator.share({ files: [video.file] }); kept(); }
     catch (error) { if (!(error instanceof Error && error.name === "AbortError")) setProblem({ at: "make", text: "Sharing didn't open. Download the Short and share it from there." }); }
   }
+  const kept = useLeave(video?.url ?? (work ? "words" : undefined));
   const canShare = Boolean(video && typeof navigator !== "undefined" && navigator.canShare?.({ files: [video.file] }));
   const stillAt = (pick: Shot) => clips[pick.clip]?.stills.find((s) => s.at === pick.at) ?? clips[pick.clip]?.stills[0];
   const limited = problem?.at === "make" && problem.text.startsWith("Rate limit hit. ");
@@ -343,6 +346,8 @@ export function Maker() {
                   {work && (changed || !video) && <button type="button" className="button" onClick={update}>{video ? "Update the Short" : "Finish the Short"}</button>}
                   {video && <a className={changed ? "button light" : "button"} href={video.url} download={video.file.name}>Download</a>}
                   {canShare && <button type="button" className="button light" onClick={send}>Share</button>}
+                  {video && !changed && <Captions cues={video.cues} video={video.file.name} />}
+                  {video && !changed && <ToEditor file={video.file} />}
                 </>
               )}
             </div>

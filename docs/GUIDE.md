@@ -126,7 +126,9 @@ Creators of Shorts and Reels need a voice that sounds real, and hours of cutting
 4. **Perform.** The whole Short is one recording, so it sounds like one person telling it.
 5. **Cut.** The cuts follow the voice: each part starts when its line does. Captions wait in the pauses.
 
-You can change a shot, the words on screen or the voice, or ask for different words.
+You can change a shot, the words on screen or the voice, or ask for different words. Then download the Short, save its captions as an .srt file, or open it in the editor.
+
+**Every video is as loud as the ones around it.** Each export, from any studio, is measured the way broadcasters do it (ITU-R BS.1770) and set to about −14 LUFS, with peaks kept under −1 dB so nothing crackles. Quiet voices come up and loud ones come down, without anything to set.
 
 <details>
 <summary><b>Templates, and what a Short costs</b></summary>
@@ -162,6 +164,10 @@ Bring a video of up to 90 seconds, spoken in any of the 23 languages Saaras unde
 5. **Finish.** Your browser adds captions and an "AI voice" label, keeps the original sound between the lines, and makes the MP4 in the shape your video had.
 
 You can change any line, its feeling or the voice, and update the video. Only what changed is recorded again. In our tests a 13-second video took about 6 seconds and cost ₹0.45 to ₹0.55.
+
+**Two people talking?** Choose "Two people" before listening, and each person gets their own voice. Saaras is asked who speaks when. If it is still in the queue after a few seconds, your lines are told apart by how high each one is spoken, which works best for a man and a woman. You can always change who says a line.
+
+**You can take away** the video and its captions as an .srt file, or open the video in the editor to keep working on it.
 
 It doesn't change lip movements yet, so it suits narration, demos and lessons better than close-ups of someone talking.
 
@@ -245,7 +251,7 @@ A line can look strong on paper and fall flat when spoken. Writers usually find 
 
 It gets harder across languages. Many great lines depend on how words echo each other, and a literal translation keeps the meaning but loses the punch.
 
-1. **Listen.** Describe the scene by voice or text, for example in Telugu mixed with English. Or scan a script page from a photo or PDF.
+1. **Listen.** Describe the scene by voice or text, for example in Telugu mixed with English. Or scan your script: point the camera at up to five pages, or upload, paste or drop photos or a PDF. If a recording can't be written down the first time, send it again without repeating yourself, and choose between the tidied words and your exact ones.
 2. **Ask.** Prabhav asks up to three questions, only about what is missing. You can skip them. It also shows how it understood the scene, so you can correct it before anything is written.
 3. **Perform.** You hear three original takes, each with a different attitude.
 4. **Cast.** Pick a voice, or let your actor lend theirs and hear the lines as they would say them.

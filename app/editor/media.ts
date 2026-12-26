@@ -1,5 +1,6 @@
 import type { InputVideoTrack } from "mediabunny";
 import { newId } from "../../lib/editor.ts";
+import { whole } from "../studio/whole.ts";
 
 /** A file opened in this browser. It is never sent anywhere. */
 export type Media = {
@@ -45,12 +46,10 @@ export async function openMedia(file: Blob, name: string, id = newId("m")): Prom
     let buffer: AudioBuffer | null = null;
     if (heard) {
       const mix = new OfflineAudioContext(Math.min(2, await heard.getNumberOfChannels()), Math.ceil(seconds * rate), rate);
-      for await (const part of new m.AudioBufferSink(heard).buffers(first, first + seconds)) {
-        const at = part.timestamp - first, source = mix.createBufferSource();
-        source.buffer = part.buffer;
-        source.connect(mix.destination);
-        source.start(Math.max(0, at), Math.max(0, -at));
-      }
+      const source = mix.createBufferSource();
+      source.buffer = await whole(heard, first, seconds);
+      source.connect(mix.destination);
+      source.start();
       buffer = await mix.startRendering();
     }
     const found = { ...base, seconds, first, buffer, peaks: buffer ? peaksOf(buffer) : [], close: () => input.dispose() };
