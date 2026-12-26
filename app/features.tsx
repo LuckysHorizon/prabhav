@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { Icon } from "./studio/icons.tsx";
 import "./features.css";
 
-type Feature = { name: string; what: string; href: string; size?: "wide" | "broad" | "half"; show: ReactNode };
+type Feature = { name: string; what: string; href: string; size?: "wide" | "broad"; show: ReactNode };
 
 const wave = [5, 9, 16, 24, 14, 30, 20, 36, 26, 14, 32, 22, 38, 18, 28, 12, 22, 32, 16, 26, 10, 18, 8];
 const Wave = ({ tone }: { tone: string }) => <span className="f-wave" data-tone={tone}>{wave.map((h, i) => <i key={i} style={{ height: `${tone === "new" ? wave[(i + 6) % wave.length] : h}px` }} />)}</span>;
@@ -19,8 +19,8 @@ export const features: Feature[] = [
     show: <div className="f-long"><span className="f-reel"><i /><b /><i /><b /><i /><b /><i /></span><span className="f-cuts"><img src="/samples/look-poster.jpg" alt="" width={720} height={1280} loading="lazy" /><img src="/samples/short.jpg" alt="" width={720} height={1280} loading="lazy" /><img src="/samples/look-signal.jpg" alt="" width={720} height={1280} loading="lazy" /></span></div>,
   },
   {
-    name: "A partner to rehearse with", href: "/rehearse", size: "broad", what: "Say your line aloud, and an AI scene partner answers in character.",
-    show: <div className="f-talk"><p lang="hi">मैंने आपका पुराना स्कूटर बेच दिया।</p><p lang="hi">क्या? मुझसे पूछा तक नहीं!</p></div>,
+    name: "Hear what your video shows", href: "/describe", size: "broad", what: "A voice describes the picture in the pauses, for people who can’t see it or can’t look right now.",
+    show: <div className="f-describe"><img src="/samples/talk.jpg" alt="" width={720} height={1280} loading="lazy" /><div><p>A man in a white cap stands behind his tea stall.</p><span><i /><b /><i /><b /><i /></span></div></div>,
   },
   {
     name: "Film dialogue, performed", href: "/studio", size: "wide", what: "Describe a scene and hear three original takes. Push them until one lands.",
@@ -51,11 +51,15 @@ export const features: Feature[] = [
     show: <div className="f-page"><i /><i /><p>You came back.</p><i /><i /></div>,
   },
   {
-    name: "Speak instead of typing", href: "/studio", size: "half", what: "Talk the way you do. The “um”s are left out, and what you meant stays.",
+    name: "A partner to rehearse with", href: "/rehearse", what: "Say your line aloud, and an AI scene partner answers in character.",
+    show: <div className="f-talk"><p lang="hi">मैंने आपका पुराना स्कूटर बेच दिया।</p><p lang="hi">क्या? मुझसे पूछा तक नहीं!</p></div>,
+  },
+  {
+    name: "Speak instead of typing", href: "/studio", what: "Talk the way you do. The “um”s are left out, and what you meant stays.",
     show: <div className="f-speak"><span><Icon name="mic" /></span><p><s>Um, so,</s> a father waits <s>like,</s> at the last bus stop</p></div>,
   },
   {
-    name: "A pitch video", href: "/studio", size: "half", what: "Turn your best take into a short film card, ready to send.",
+    name: "A pitch video", href: "/studio", what: "Turn your best take into a short film card, ready to send.",
     show: <div className="f-pitch"><span><Icon name="play" solid /></span><p lang="te">నేను నీ టైమ్‌తో వచ్చా.</p></div>,
   },
 ];

@@ -263,3 +263,5 @@
 /* Shared by every studio. */
 .studio :is(.button, .tool):disabled, .studio :is(input, textarea):disabled { opacity: 0.6; cursor: default; }
 .bar a[aria-current] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.4em; }
+/* Five studios fit in one row on a phone. */
+@media (max-width: 27rem) { .studio > .bar nav { gap: clamp(0.5rem, 3.2vw, 1rem); font-size: 1rem; } }

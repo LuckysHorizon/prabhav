@@ -23,7 +23,7 @@ const feelings: Record<Emotion, string> = {
 
 /** Voices made on this page, so the same words are never paid for twice. */
 const made = new Map<string, Promise<Clip[]>>();
-function voiced(lines: Spoken[], language: Language, speaker: "man" | "woman", voice: string): Promise<Clip[]> {
+export function voiced(lines: Spoken[], language: Language, speaker: "man" | "woman", voice: string): Promise<Clip[]> {
   const body = JSON.stringify({ lines, language, speaker, voice });
   const known = made.get(body);
   if (known) return known;

@@ -10,7 +10,7 @@ import { z } from "zod";
  *   Sarvam Translate  POST /translate          lib/letters.ts
  *   Transliteration   POST /transliterate      lib/letters.ts
  *   Sarvam 105B    POST /v1/chat/completions    lib/talk.ts
- *   Token Factory  POST /v2/chat/completions    lib/writing.ts, lib/rework.ts, lib/short.ts, lib/scan.ts
+ *   Token Factory  POST /v2/chat/completions    lib/writing.ts, lib/rework.ts, lib/short.ts, lib/scan.ts, lib/describe.ts
  *   Sarvam Prism   POST /v2/systemone           lib/writing.ts
  *   Document AI    POST /doc-ai/v1/job/parse    lib/scan.ts
  *   Voice cloning  POST /voices/clone           lib/voice.ts

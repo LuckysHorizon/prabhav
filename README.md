@@ -27,7 +27,7 @@ It's open to everyone. No account, key or files needed.
 4. In **Captions**, choose **Urdu** and press **Generate again**.
 5. Press **Export**. The MP4 is made on your own device.
 
-**Then try:** a film scene in [Dialogue](https://prabhav-studio.vercel.app/studio), or your own clips in [Shorts](https://prabhav-studio.vercel.app/shorts).
+**Then try:** hear a video described aloud in [Describe](https://prabhav-studio.vercel.app/describe), a film scene in [Dialogue](https://prabhav-studio.vercel.app/studio), or your own clips in [Shorts](https://prabhav-studio.vercel.app/shorts).
 
 <p align="center">
 <img src="docs/home-desktop.png" alt="Prabhav's home page on a computer: the Prabhav logo and headline over a sunset valley, a film line you can hear whispered, cold or shouted, and a row of the Sarvam tools it's made with" width="72%"> <img src="docs/home-mobile.png" alt="The same page on a phone, with the Sarvam tools in an arc under the logo" width="24%">
@@ -41,6 +41,7 @@ Filming is easy now. Making the video speak is not.
 - **Flat voices.** Most synthetic voices read a line. They don't whisper it, hold it back or throw it.
 - **Translated words lose their punch.** The meaning survives, but the rhythm and the echo don't.
 - **Not everyone can use their voice.** Some creators can't speak, or would rather not.
+- **A video says little to someone who can't see it.** What happens on screen is rarely said aloud, least of all in an Indian language.
 
 Prabhav puts the whole job in one place. You edit by asking, direct every line the way you would direct an actor, and send the same video out in 11 languages. The voice can even be your own, once you have given permission aloud.
 
@@ -71,7 +72,7 @@ flowchart LR
 | **Bulbul** | Reads Prabhav's questions aloud, and takes over if the main voice is busy | `POST /text-to-speech` | [lib/voice.ts](lib/voice.ts) |
 | **Saaras** | Times every word of a video in 23 languages, and checks spoken permission before a voice is copied | `POST /speech-to-text`, `/speech-to-text/job/v1` | [lib/hear.ts](lib/hear.ts), [lib/same.ts](lib/same.ts) |
 | **Sarvam 105B** | Reads a film scene, and asks only what it leaves out | `POST /v1/chat/completions` | [lib/talk.ts](lib/talk.ts) |
-| **Token Factory** (DeepSeek V4.1 Flash) | Plans edits, writes and directs lines, picks shots from stills, and carries words between languages | `POST /v2/chat/completions` | [lib/agent.ts](lib/agent.ts), [lib/writing.ts](lib/writing.ts), [lib/short.ts](lib/short.ts), [lib/moments.ts](lib/moments.ts), [lib/recast.ts](lib/recast.ts) |
+| **Token Factory** (DeepSeek V4.1 Flash) | Plans edits, writes and directs lines, picks shots and describes videos from stills, and carries words between languages | `POST /v2/chat/completions` | [lib/agent.ts](lib/agent.ts), [lib/writing.ts](lib/writing.ts), [lib/short.ts](lib/short.ts), [lib/describe.ts](lib/describe.ts), [lib/moments.ts](lib/moments.ts), [lib/recast.ts](lib/recast.ts) |
 | **Sarvam Prism** | Scores 16 drafts, so only the best are performed, and ranks the moments of a long video | `POST /v2/systemone` | [lib/writing.ts](lib/writing.ts), [lib/moments.ts](lib/moments.ts) |
 | **Document AI** | Reads a script page from a photo or PDF | `POST /doc-ai/v1/job/parse` | [lib/scan.ts](lib/scan.ts) |
 | **Dictate** | Turns natural talking into a script, a scene or an editing request | `POST /v2/dictate` | [lib/dictate.ts](lib/dictate.ts) |
@@ -99,6 +100,10 @@ We are testing it as beta users, so Prabhav is built to find its range.
 Pick a card to open that part of the app.
 
 <table>
+<tr>
+<td width="33%" valign="top"><a href="https://prabhav-studio.vercel.app/describe"><img src="docs/cards/13.jpg" alt="" width="100%"></a></td>
+<td colspan="2" valign="middle"><a href="https://prabhav-studio.vercel.app/describe"><b>New: hear what your video shows</b></a><br>A voice describes the picture in the pauses, in any of 11 languages. It is for blind and low-vision viewers, for blind creators checking their own shots, and for anyone cooking, driving or listening with the screen off. Check and change every line, then download the video, the text or a description file.</td>
+</tr>
 <tr>
 <td width="33%" valign="top"><a href="https://prabhav-studio.vercel.app/editor"><img src="docs/cards/01.jpg" alt="" width="100%"></a><br><a href="https://prabhav-studio.vercel.app/editor"><b>Edit by asking</b></a><br>Say what you want changed. An agent makes the cuts, captions and voices on a real timeline.</td>
 <td width="33%" valign="top"><a href="https://prabhav-studio.vercel.app/shorts#long"><img src="docs/cards/02.jpg" alt="" width="100%"></a><br><a href="https://prabhav-studio.vercel.app/shorts#long"><b>One long video, several Shorts</b></a><br>Sarvam listens to a talk and picks up to five moments that stand on their own.</td>
@@ -139,6 +144,8 @@ Pick a card to open that part of the app.
 | **A teacher or trainer** | Give a lesson or demo of up to 90 seconds a new voice in another language |
 | **A film writer, director or actor** | Hear a scene performed before anyone is on set, and pitch it with a short video |
 | **An ad writer or audio storyteller** | Compare the same line whispered, cold or shouted, and keep the take that works |
+| **A blind or low-vision creator** | Ask whether your face is in frame or the shot is too dark, and hear the answer. The page is built for a keyboard and a screen reader |
+| **Anyone whose viewers can't see the screen** | Add a spoken description, and get a short text to use as the post's alt text |
 | **Someone who can't speak, or prefers not to** | Do every step by typing and tapping, and let a voice perform your words |
 
 ## Languages
@@ -177,7 +184,7 @@ flowchart TB
 
 ## Four rules it follows
 
-- **Your video stays with you.** It is edited and exported in your browser. Only its sound and words go to Sarvam, and small stills when you make a Short.
+- **Your video stays with you.** It is edited and exported in your browser. Only its sound and words go to Sarvam, and small stills when you make a Short or have a video described.
 - **A voice needs its owner.** Permission is read aloud and checked by Saaras. A voice taken from a video must match the person giving it, and every finished video says the voice is AI.
 - **Models suggest, code checks.** The agent can only pick from a fixed list of steps, and one press undoes them all.
 - **Nothing is spent by surprise.** Each request reserves its cost first, and stops at the limits for a device, a network and the whole app.
@@ -194,6 +201,8 @@ From our own test runs on a laptop. Your times will vary with the connection and
 | Make a Short, from click to video | About 10 seconds | About ₹0.71 to ₹1.00 |
 | Find the Shorts in a 2-minute talk | About 14 seconds | About ₹1.10 to listen |
 | Re-voice a 13-second video | About 6 seconds | ₹0.45 to ₹0.55 |
+| Describe a 13-second video | About 11 to 15 seconds | About ₹0.56 |
+| Ask one question about a shot | About 1 second | About ₹0.04 |
 | An agent request with five changes | About 3 seconds | Not measured |
 | Check a voice before copying it | About 7 seconds | Not measured |
 | Speak a 12-second video in three languages, in one voice | About 7 seconds | Not measured |
@@ -274,6 +283,7 @@ app/
   shorts/               clips, templates and storyboard
   film/, demo/          the launch film, the demo and their player
   revoice/              a new voice for a finished video
+  describe/             a voice that says what a video shows, and questions about a shot
   studio/               dialogue: scene, questions, takes, pitch video
   looks/                titles, captions and transitions, drawn in the browser
   api/                  server routes, the only code that talks to Sarvam
@@ -287,13 +297,14 @@ The server routes are listed in [the guide](docs/GUIDE.md#server-routes).
 
 ## Testing
 
-`pnpm test` runs 119 tests in a few seconds. They never call Sarvam, so they are free.
+`pnpm test` runs 130 tests in a few seconds. They never call Sarvam, so they are free.
 
 | What is covered | Tests |
 |---|---|
 | Lines, voices, permission and signatures | [core](tests/core.test.ts), [same](tests/same.test.ts) |
 | Timeline edits, versions, takes and the agent's steps | [editor](tests/editor.test.ts), [agent](tests/agent.test.ts) |
 | Fitting speech to a video, scripts and captions in English letters | [revoice](tests/revoice.test.ts), [script](tests/script.test.ts), [letters](tests/letters.test.ts) |
+| Finding pauses, placing descriptions and holding the picture | [describe](tests/describe.test.ts) |
 | Shorts, moments in a long video, rehearsals, regional speech and the home page | [shorts](tests/shorts.test.ts), [moments](tests/moments.test.ts), [rehearse](tests/rehearse.test.ts), [places](tests/places.test.ts), [hero](tests/hero.test.ts) |
 | Spending limits, with many requests at the same moment | [limits](tests/limits.test.ts) |
 
@@ -310,6 +321,7 @@ On the page, the lettering follows the delivery. A whisper is thin and narrow, a
 - Re-voicing doesn't change lip movements. It suits narration, demos and lessons better than close-ups.
 - Everything was tested with Sarvam's own voices. A copied voice hasn't been tried with a real person's recording yet.
 - Rehearsals were tested in Hindi, Telugu and Tamil with recorded AI voices as the actor. The other languages, and real actors, still need a check. The partner hangs up after a few quiet seconds.
+- Descriptions are written by a model from stills, so they can miss something quick or get a detail wrong. A second pass checks each line and marks the ones it doubts. No blind person has tried this part yet, and we would like to hear from anyone who does.
 - Long video to Shorts was tested on a drawn 2-minute talk. Its framing of real speakers, and videos longer than 15 minutes, still need a full check.
 - Titles in the editor aren't translated when you make another language. If you cut the video afterwards, make the other languages again.
 - We test in Chromium on a computer, at phone sizes too. Safari, Firefox and real phones still need a full check.
@@ -325,6 +337,7 @@ On the page, the lettering follows the delivery. A whisper is thin and narrow, a
 - [x] **Languages:** all 23 checked by native speakers
 - [x] **Scripts:** pasted, written for you, or spoken with Sarvam Dictate
 - [x] **Rehearsal partner:** a live scene with an AI partner, in the language you act in
+- [x] **Describe:** what a video shows, spoken in its pauses, and answers about a shot
 - [x] **Long video to Shorts:** up to five moments, framed, captioned, and in another language if you like
 - [x] **Shorts and Re-voice:** clips to a finished Short, and a video to another language
 - [x] **Dialogue:** typed, spoken or scanned scenes, regional speech, saved scenes and pitch videos

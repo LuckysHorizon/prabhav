@@ -42,7 +42,7 @@ export async function openVideo(file: File): Promise<Source> {
 }
 
 /** Plays the video's own sound into a mix, at its place in time. */
-async function original({ sound, first, seconds }: Source, mix: OfflineAudioContext, into: AudioNode) {
+export async function original({ sound, first, seconds }: Source, mix: OfflineAudioContext, into: AudioNode) {
   if (!sound) return;
   const { AudioBufferSink } = await import("mediabunny");
   for await (const { buffer, timestamp } of new AudioBufferSink(sound).buffers(first, first + seconds)) {

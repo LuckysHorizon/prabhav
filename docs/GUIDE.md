@@ -7,6 +7,7 @@ How each part works, in detail. For the short version, start with the [README](.
 - [Your own voice, in every language](#your-own-voice-in-every-language)
 - [Shorts: clips and a template in, a finished video out](#shorts-clips-and-a-template-in-a-finished-video-out)
 - [Re-voice: the same video, another language](#re-voice-the-same-video-another-language)
+- [Describe: hear what a video shows](#describe-hear-what-a-video-shows)
 - [Dialogue: describe a scene, hear it performed](#dialogue-describe-a-scene-hear-it-performed)
 - [Safety, privacy and cost](#safety-privacy-and-cost)
 - [Server routes](#server-routes)
@@ -151,6 +152,24 @@ You can change any line, its feeling or the voice, and update the video. Only wh
 
 It doesn't change lip movements yet, so it suits narration, demos and lessons better than close-ups of someone talking.
 
+## Describe: hear what a video shows
+
+Bring a video of up to 90 seconds, with or without speech. A voice says what is on screen, in any of 11 languages. It helps people who can't see the picture, and people who can't look at it right now.
+
+1. **Listen.** Saaras times every word, so the pauses are known. A video with only music or street sounds works too.
+2. **Look.** Your browser makes up to 36 small numbered stills. Token Factory writes one short line for each pause: who, what and where, and never a guess about who someone is.
+3. **Check.** A second pass compares every line with the stills. It corrects what is wrong, and marks what it isn't sure of so you can decide.
+4. **Speak.** Sarvam's latest TTS model reads the lines. The sound of the video gets quieter under them.
+5. **Fit.** If a pause is too short, the picture waits until the line is finished. Choose "Pauses only" to keep the length as it was.
+
+**You have the last word.** Change, remove or add any line and update the video. Lines are recorded in groups, so a change records only its group again. Every video says "AI description" while the voice speaks.
+
+**You can take away** the video, the whole script as text, a WebVTT description file, and a few sentences for the alt text of a post.
+
+**Ask about your shot.** Stop anywhere and ask "Is my face in the frame?", "Is it too dark?" or anything else. Up to three stills around that moment are looked at, with their measured brightness, and the answer can be read aloud.
+
+**Made to be used without looking.** Every control has a spoken name and works from the keyboard. Times are said as "1 minute 5 seconds". When a line is removed, the focus moves to the next one, and news is announced as it happens. We checked this with a keyboard, the browser's accessibility tree and axe. We haven't yet checked it with a blind person, or with every screen reader.
+
 ## Dialogue: describe a scene, hear it performed
 
 A line can look strong on paper and fall flat when spoken. Writers usually find that out late, once an actor is in the room.
@@ -280,7 +299,7 @@ The page ends a scene after 80 seconds, and its whole price is set aside before 
 
 ### Privacy
 
-- **Little is kept.** Scenes and takes stay in your browser, and an actor's voice is gone when you close the page. Videos are made on your device and always say that the voice is AI. For a Short, small stills from your clips go to Sarvam. For a re-voiced or edited video, its sound and words do. The clips and videos themselves don't leave your device. The counters hold amounts against scrambled IDs, never words, sound or IP addresses.
+- **Little is kept.** Scenes and takes stay in your browser, and an actor's voice is gone when you close the page. Videos are made on your device and always say that the voice is AI. For a Short or a described video, small stills go to Sarvam. For a re-voiced, described or edited video, its sound and words do. The clips and videos themselves don't leave your device. The counters hold amounts against scrambled IDs, never words, sound or IP addresses.
 
 ## Server routes
 
@@ -298,6 +317,7 @@ The page ends a scene after 80 seconds, and its whole price is set aside before 
 | `/api/rehearse` | Sets a scene and opens one call to the scene partner |
 | `/api/moments` | Picks the parts of a long video that work as Shorts |
 | `/api/revoice/hear`, `/words`, `/voice` | Time the words of a video, carry them to another language, and voice them |
+| `/api/describe`, `/api/describe/ask` | Write what a video shows, and answer a question about one moment |
 | `/api/revoice/script` | Writes a script for a video with no speech |
 | `/api/voice` | Gives the permission passage, and checks the recording |
 | `/api/voice/speak`, `/api/revoice/own` | Perform lines in a lent voice |
