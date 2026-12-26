@@ -12,7 +12,11 @@
 .f-show { display: grid; place-items: center; height: 13rem; padding: 1.25rem; overflow: hidden; border-radius: 21px; background: linear-gradient(180deg, #e6eaff, #f6f7ff); }
 .f-show p { margin: 0; }
 .features li:nth-child(3n + 2) .f-show { background: linear-gradient(180deg, #ffdcbf, #fff5ec); }
-.features li[data-size="wide"]:nth-child(4) .f-show { background: var(--ink); color: var(--paper); }
+.features li[data-size="wide"]:nth-child(5) .f-show { background: var(--ink); color: var(--paper); }
+.features li:nth-child(4) .f-show { background: radial-gradient(circle at 50% 175%, #ffb377 77%, #fff1e6 77.4%); }
+.f-saathi { display: grid; justify-items: center; gap: 1.6rem; text-align: center; }
+.f-saathi p { font-size: 1.55rem; font-weight: 600; line-height: 1.4; }
+.f-saathi span { padding: 0.55rem 1.4rem; border-radius: 99px; background: var(--ink); color: var(--paper); font-weight: 600; }
 
 .f-edit { display: grid; gap: 1rem; width: min(100%, 27rem); }
 .f-edit > p { justify-self: end; font-size: clamp(0.95rem, 4vw, 1.125rem); padding: 0.55rem 1.1rem; border-radius: 20px 20px 5px 20px; background: var(--ink); color: var(--paper); font-weight: 500; }
@@ -75,10 +79,10 @@
 .f-pitch { flex-direction: column; justify-content: center; gap: 0.6rem; width: 17rem; height: 9.6rem; border-radius: 14px; background: var(--ink); color: var(--paper); }
 .f-pitch span { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: var(--paper); color: var(--ink); }
 
-@media (min-width: 40rem) { .features > ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } .features li:first-child { grid-column: span 2; } }
+@media (min-width: 40rem) { .features > ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } .features li:is(:first-child, :last-child) { grid-column: span 2; } }
 @media (min-width: 64rem) {
   .features > ul { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1.25rem; }
-  .features li, .features li:first-child { grid-column: span 4; }
+  .features li, .features li:is(:first-child, :last-child) { grid-column: span 4; }
   .features li[data-size="wide"][data-size] { grid-column: span 7; }
   .features li[data-size="broad"] { grid-column: span 5; }
 }

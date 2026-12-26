@@ -27,7 +27,7 @@ It's open to everyone. No account, key or files needed.
 4. In **Captions**, choose **Urdu** and press **Generate again**.
 5. Press **Export**. The MP4 is made on your own device.
 
-**Then try:** hear a video described aloud in [Describe](https://prabhav-studio.vercel.app/describe), a film scene in [Dialogue](https://prabhav-studio.vercel.app/studio), or your own clips in [Shorts](https://prabhav-studio.vercel.app/shorts).
+**Then try:** do it all by talking with [Saathi](https://prabhav-studio.vercel.app/saathi), hear a video described aloud in [Describe](https://prabhav-studio.vercel.app/describe), a film scene in [Dialogue](https://prabhav-studio.vercel.app/studio), or your own clips in [Shorts](https://prabhav-studio.vercel.app/shorts).
 
 <p align="center">
 <img src="docs/home-desktop.png" alt="Prabhav's home page on a computer: the Prabhav logo and headline over a sunset valley, a film line you can hear whispered, cold or shouted, and a row of the Sarvam tools it's made with" width="72%"> <img src="docs/home-mobile.png" alt="The same page on a phone, with the Sarvam tools in an arc under the logo" width="24%">
@@ -69,10 +69,10 @@ flowchart LR
 | Product | What it does here | API call | Code |
 |---|---|---|---|
 | **Sarvam's latest TTS model** | Performs every line with emotion, in 11 languages | `POST /text-to-speech` | [lib/voice.ts](lib/voice.ts) |
-| **Bulbul** | Reads Prabhav's questions aloud, and takes over if the main voice is busy | `POST /text-to-speech` | [lib/voice.ts](lib/voice.ts) |
-| **Saaras** | Times every word of a video in 23 languages, and checks spoken permission before a voice is copied | `POST /speech-to-text`, `/speech-to-text/job/v1` | [lib/hear.ts](lib/hear.ts), [lib/same.ts](lib/same.ts) |
+| **Bulbul** | Reads Prabhav's questions and Saathi's fixed phrases, and takes over if the main voice is busy | `POST /text-to-speech` | [lib/voice.ts](lib/voice.ts) |
+| **Saaras** | Times every word of a video in 23 languages, hears what you ask Saathi for, and checks spoken permission before a voice is copied | `POST /speech-to-text`, `/speech-to-text/job/v1` | [lib/hear.ts](lib/hear.ts), [lib/same.ts](lib/same.ts) |
 | **Sarvam 105B** | Reads a film scene, and asks only what it leaves out | `POST /v1/chat/completions` | [lib/talk.ts](lib/talk.ts) |
-| **Token Factory** (DeepSeek V4.1 Flash) | Plans edits, writes and directs lines, picks shots and describes videos from stills, and carries words between languages | `POST /v2/chat/completions` | [lib/agent.ts](lib/agent.ts), [lib/writing.ts](lib/writing.ts), [lib/short.ts](lib/short.ts), [lib/describe.ts](lib/describe.ts), [lib/moments.ts](lib/moments.ts), [lib/recast.ts](lib/recast.ts) |
+| **Token Factory** (DeepSeek V4.1 Flash) | Plans edits, writes and directs lines, picks shots and describes videos from stills, understands requests to Saathi, and carries words between languages | `POST /v2/chat/completions` | [lib/agent.ts](lib/agent.ts), [lib/writing.ts](lib/writing.ts), [lib/short.ts](lib/short.ts), [lib/describe.ts](lib/describe.ts), [lib/saathi.ts](lib/saathi.ts), [lib/moments.ts](lib/moments.ts), [lib/recast.ts](lib/recast.ts) |
 | **Sarvam Prism** | Scores 16 drafts, so only the best are performed, and ranks the moments of a long video | `POST /v2/systemone` | [lib/writing.ts](lib/writing.ts), [lib/moments.ts](lib/moments.ts) |
 | **Document AI** | Reads a script page from a photo or PDF | `POST /doc-ai/v1/job/parse` | [lib/scan.ts](lib/scan.ts) |
 | **Dictate** | Turns natural talking into a script, a scene or an editing request | `POST /v2/dictate` | [lib/dictate.ts](lib/dictate.ts) |
@@ -101,8 +101,12 @@ Pick a card to open that part of the app.
 
 <table>
 <tr>
+<td width="33%" valign="top"><a href="https://prabhav-studio.vercel.app/saathi"><img src="docs/cards/14.jpg" alt="" width="100%"></a></td>
+<td colspan="2" valign="middle"><a href="https://prabhav-studio.vercel.app/saathi"><b>New: Saathi, do it all by talking</b></a><br>The whole screen is one button. Tap, choose a video, and say what you want in any of 11 languages: "Describe it", "Is my face in the frame?", "Make line two shorter", "Save it". Made for people who can't see the screen, and handy for anyone whose hands are busy. You can let your own screen reader speak instead, or type.</td>
+</tr>
+<tr>
 <td width="33%" valign="top"><a href="https://prabhav-studio.vercel.app/describe"><img src="docs/cards/13.jpg" alt="" width="100%"></a></td>
-<td colspan="2" valign="middle"><a href="https://prabhav-studio.vercel.app/describe"><b>New: hear what your video shows</b></a><br>A voice describes the picture in the pauses, in any of 11 languages. It is for blind and low-vision viewers, for blind creators checking their own shots, and for anyone cooking, driving or listening with the screen off. Check and change every line, then download the video, the text or a description file.</td>
+<td colspan="2" valign="middle"><a href="https://prabhav-studio.vercel.app/describe"><b>Hear what your video shows</b></a><br>A voice describes the picture in the pauses, in any of 11 languages. It is for blind and low-vision viewers, for blind creators checking their own shots, and for anyone cooking, driving or listening with the screen off. Check and change every line, then download the video, the text or a description file.</td>
 </tr>
 <tr>
 <td width="33%" valign="top"><a href="https://prabhav-studio.vercel.app/editor"><img src="docs/cards/01.jpg" alt="" width="100%"></a><br><a href="https://prabhav-studio.vercel.app/editor"><b>Edit by asking</b></a><br>Say what you want changed. An agent makes the cuts, captions and voices on a real timeline.</td>
@@ -202,6 +206,7 @@ From our own test runs on a laptop. Your times will vary with the connection and
 | Find the Shorts in a 2-minute talk | About 14 seconds | About ₹1.10 to listen |
 | Re-voice a 13-second video | About 6 seconds | ₹0.45 to ₹0.55 |
 | Describe a 13-second video | About 11 to 15 seconds | About ₹0.56 |
+| From the first tap in Saathi to a described 13-second video | About 20 seconds, with speaking | Not measured |
 | Ask one question about a shot | About 1 second | About ₹0.04 |
 | An agent request with five changes | About 3 seconds | Not measured |
 | Check a voice before copying it | About 7 seconds | Not measured |
@@ -284,6 +289,7 @@ app/
   film/, demo/          the launch film, the demo and their player
   revoice/              a new voice for a finished video
   describe/             a voice that says what a video shows, and questions about a shot
+  saathi/               the voice guide: one button, spoken requests and its phrases
   studio/               dialogue: scene, questions, takes, pitch video
   looks/                titles, captions and transitions, drawn in the browser
   api/                  server routes, the only code that talks to Sarvam
@@ -297,7 +303,7 @@ The server routes are listed in [the guide](docs/GUIDE.md#server-routes).
 
 ## Testing
 
-`pnpm test` runs 130 tests in a few seconds. They never call Sarvam, so they are free.
+`pnpm test` runs 136 tests in a few seconds. They never call Sarvam, so they are free.
 
 | What is covered | Tests |
 |---|---|
@@ -305,6 +311,7 @@ The server routes are listed in [the guide](docs/GUIDE.md#server-routes).
 | Timeline edits, versions, takes and the agent's steps | [editor](tests/editor.test.ts), [agent](tests/agent.test.ts) |
 | Fitting speech to a video, scripts and captions in English letters | [revoice](tests/revoice.test.ts), [script](tests/script.test.ts), [letters](tests/letters.test.ts) |
 | Finding pauses, placing descriptions and holding the picture | [describe](tests/describe.test.ts) |
+| What Saathi may do with a request, and its phrases in 11 languages | [saathi](tests/saathi.test.ts) |
 | Shorts, moments in a long video, rehearsals, regional speech and the home page | [shorts](tests/shorts.test.ts), [moments](tests/moments.test.ts), [rehearse](tests/rehearse.test.ts), [places](tests/places.test.ts), [hero](tests/hero.test.ts) |
 | Spending limits, with many requests at the same moment | [limits](tests/limits.test.ts) |
 
@@ -314,6 +321,8 @@ We also run new editor features in a real browser, at computer and phone sizes. 
 
 The target is WCAG 2.2 AA: full keyboard use, screen reader support, correct language on every line, text for all audio, no sound without a tap, and reduced motion.
 
+[Saathi](https://prabhav-studio.vercel.app/saathi) is a way through Describe without looking at all: one button as big as the screen, spoken answers, and undo in place of questions. It is optional, stays silent until the first tap, and never talks over your screen reader if you choose that voice.
+
 On the page, the lettering follows the delivery. A whisper is thin and narrow, and a shout is wide and heavy. The delivery is always written in words too.
 
 ## Known limits
@@ -322,6 +331,7 @@ On the page, the lettering follows the delivery. A whisper is thin and narrow, a
 - Everything was tested with Sarvam's own voices. A copied voice hasn't been tried with a real person's recording yet.
 - Rehearsals were tested in Hindi, Telugu and Tamil with recorded AI voices as the actor. The other languages, and real actors, still need a check. The partner hangs up after a few quiet seconds.
 - Descriptions are written by a model from stills, so they can miss something quick or get a detail wrong. A second pass checks each line and marks the ones it doubts. No blind person has tried this part yet, and we would like to hear from anyone who does.
+- Saathi was tested with a recorded AI voice in Hindi and typed English requests. Its phrases were translated by a model and not yet checked by native speakers. It needs a try by blind people, with TalkBack and VoiceOver, and on real phones. Sharing a video to it from a gallery works on Android only, after adding Saathi to the home screen.
 - Long video to Shorts was tested on a drawn 2-minute talk. Its framing of real speakers, and videos longer than 15 minutes, still need a full check.
 - Titles in the editor aren't translated when you make another language. If you cut the video afterwards, make the other languages again.
 - We test in Chromium on a computer, at phone sizes too. Safari, Firefox and real phones still need a full check.
@@ -337,6 +347,7 @@ On the page, the lettering follows the delivery. A whisper is thin and narrow, a
 - [x] **Languages:** all 23 checked by native speakers
 - [x] **Scripts:** pasted, written for you, or spoken with Sarvam Dictate
 - [x] **Rehearsal partner:** a live scene with an AI partner, in the language you act in
+- [x] **Saathi:** a voice guide for making a described video without looking
 - [x] **Describe:** what a video shows, spoken in its pauses, and answers about a shot
 - [x] **Long video to Shorts:** up to five moments, framed, captioned, and in another language if you like
 - [x] **Shorts and Re-voice:** clips to a finished Short, and a video to another language

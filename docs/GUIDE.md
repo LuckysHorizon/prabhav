@@ -8,6 +8,7 @@ How each part works, in detail. For the short version, start with the [README](.
 - [Shorts: clips and a template in, a finished video out](#shorts-clips-and-a-template-in-a-finished-video-out)
 - [Re-voice: the same video, another language](#re-voice-the-same-video-another-language)
 - [Describe: hear what a video shows](#describe-hear-what-a-video-shows)
+- [Saathi: the same, by talking](#saathi-the-same-by-talking)
 - [Dialogue: describe a scene, hear it performed](#dialogue-describe-a-scene-hear-it-performed)
 - [Safety, privacy and cost](#safety-privacy-and-cost)
 - [Server routes](#server-routes)
@@ -170,6 +171,32 @@ Bring a video of up to 90 seconds, with or without speech. A voice says what is 
 
 **Made to be used without looking.** Every control has a spoken name and works from the keyboard. Times are said as "1 minute 5 seconds". When a line is removed, the focus moves to the next one, and news is announced as it happens. We checked this with a keyboard, the browser's accessibility tree and axe. We haven't yet checked it with a blind person, or with every screen reader.
 
+## Saathi: the same, by talking
+
+Saathi means companion. It is a voice guide at `/saathi` for people who can't see the screen, or can't look at it.
+
+**How do you add a video without seeing?** The whole screen is one button. Tap anywhere and Saathi says hello. Tap again and your phone's own video chooser opens, which your screen reader already reads out. Many phones offer the camera there too. Saathi then says what the video shows, so you know that you picked the right one.
+
+**Then talk.** Tap once, speak after the rising sound, and stop. It hears the silence, so there is no stop button to find. You can say it in your own words:
+
+| You say | Saathi does |
+|---|---|
+| "Describe my video" | Writes, records and plays the descriptions |
+| "Is my face in the frame?" | Looks at the moment you are at, and answers |
+| "Read the lines", "Make line two shorter", "Remove line one", "Add: my sister walks in" | Reads or changes the lines, and makes the video again |
+| "Undo" | Takes back the last change |
+| "Give me text for a post" | Reads a short summary |
+| "Save it" | Asks for one tap, then opens your phone's share sheet or downloads the video |
+| "Speak Tamil", "Say it again", "Help", "Stop" | Does just that |
+
+**From your gallery, on Android.** Open Saathi in Chrome and add it to the home screen. After that, "Saathi" appears when you share a video from another app. The video goes from one app to the other on your phone.
+
+**With your own screen reader.** Set "Who speaks" to "My screen reader". Saathi then sends words and no sound, which also suits braille displays. You can type each request instead of speaking.
+
+**How it stays safe.** A model names one deed from a fixed list, and code checks it. A line that doesn't exist is never changed, a line in the wrong script is refused, and anything unclear is asked again. Nothing speaks before your first tap. While it works you hear a soft tick, and the end is always announced.
+
+Its fixed phrases were recorded once with Bulbul in 11 languages by [scripts/saathi.ts](../scripts/saathi.ts), so hearing them costs nothing.
+
 ## Dialogue: describe a scene, hear it performed
 
 A line can look strong on paper and fall flat when spoken. Writers usually find that out late, once an actor is in the room.
@@ -299,7 +326,7 @@ The page ends a scene after 80 seconds, and its whole price is set aside before 
 
 ### Privacy
 
-- **Little is kept.** Scenes and takes stay in your browser, and an actor's voice is gone when you close the page. Videos are made on your device and always say that the voice is AI. For a Short or a described video, small stills go to Sarvam. For a re-voiced, described or edited video, its sound and words do. The clips and videos themselves don't leave your device. The counters hold amounts against scrambled IDs, never words, sound or IP addresses.
+- **Little is kept.** Scenes and takes stay in your browser, and an actor's voice is gone when you close the page. Videos are made on your device and always say that the voice is AI. For a Short or a described video, small stills go to Sarvam. What you say to Saathi goes there too, and we don't keep the recording. For a re-voiced, described or edited video, its sound and words do. The clips and videos themselves don't leave your device. The counters hold amounts against scrambled IDs, never words, sound or IP addresses.
 
 ## Server routes
 
@@ -318,6 +345,7 @@ The page ends a scene after 80 seconds, and its whole price is set aside before 
 | `/api/moments` | Picks the parts of a long video that work as Shorts |
 | `/api/revoice/hear`, `/words`, `/voice` | Time the words of a video, carry them to another language, and voice them |
 | `/api/describe`, `/api/describe/ask` | Write what a video shows, and answer a question about one moment |
+| `/api/saathi` | Works out what a spoken or typed request asks for |
 | `/api/revoice/script` | Writes a script for a video with no speech |
 | `/api/voice` | Gives the permission passage, and checks the recording |
 | `/api/voice/speak`, `/api/revoice/own` | Perform lines in a lent voice |

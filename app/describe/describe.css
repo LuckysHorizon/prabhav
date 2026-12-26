@@ -1,3 +1,5 @@
+.studio .to-saathi { margin-top: 1.25rem; text-decoration: none; }
+
 .watch { display: flex; flex-wrap: wrap; align-items: end; gap: 1.25rem 1.75rem; margin-top: 1.4rem; }
 .watch video { display: block; width: auto; max-width: 100%; height: min(20rem, 50svh); border-radius: 18px; background: #14162a; cursor: pointer; }
 .watch[data-wide] video { width: min(100%, 32rem); height: auto; }

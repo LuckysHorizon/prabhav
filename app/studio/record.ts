@@ -23,7 +23,7 @@ export function wavOf(data: Float32Array, hz: number): Blob {
 }
 
 /** Browsers record in different formats. This makes one plain WAV from any of them. */
-async function toWav(recording: Blob, hz: number, limit: number): Promise<Blob> {
+export async function toWav(recording: Blob, hz: number, limit: number): Promise<Blob> {
   const context = new AudioContext();
   try {
     const sound = await context.decodeAudioData(await recording.arrayBuffer());

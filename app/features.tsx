@@ -23,19 +23,23 @@ export const features: Feature[] = [
     show: <div className="f-describe"><img src="/samples/talk.jpg" alt="" width={720} height={1280} loading="lazy" /><div><p>A man in a white cap stands behind his tea stall.</p><span><i /><b /><i /><b /><i /></span></div></div>,
   },
   {
+    name: "Do it all by talking", href: "/saathi", size: "wide", what: "Tap anywhere and say what you want. Saathi, a voice guide, opens your video, describes it, changes it and saves it.",
+    show: <div className="f-saathi"><p lang="hi">मेरा चेहरा फ्रेम में है क्या?</p><span>Tap to talk</span></div>,
+  },
+  {
     name: "Film dialogue, performed", href: "/studio", size: "wide", what: "Describe a scene and hear three original takes. Push them until one lands.",
     show: <p className="f-line" lang="te"><span>భయపడటం నాకు రాదు...</span> <strong>భయపెట్టడం నీకు చేతకాదు!</strong></p>,
   },
   {
-    name: "The same video, another language", href: "/revoice", what: "Re-voice a video of up to 90 seconds in 11 languages.",
+    name: "The same video, another language", href: "/revoice", size: "broad", what: "Re-voice a video of up to 90 seconds in 11 languages.",
     show: <div className="f-tongues"><img src="/samples/talk.jpg" alt="" loading="lazy" /><p><span lang="hi">हिन्दी</span><span lang="te">తెలుగు</span><span lang="bn">বাংলা</span><span lang="ml">മലയാളം</span></p></div>,
   },
   {
-    name: "Your own voice", href: "/#voice", what: "Lend it for ten seconds, and it performs every line you write.",
+    name: "Your own voice", href: "/#voice", size: "broad", what: "Lend it for ten seconds, and it performs every line you write.",
     show: <div className="f-voice"><Wave tone="you" /><Wave tone="new" /></div>,
   },
   {
-    name: "Captions in 23 languages", href: "/editor", what: "Timed to every word, in six styles, or in English letters.",
+    name: "Captions in 23 languages", href: "/editor", size: "wide", what: "Timed to every word, in six styles, or in English letters.",
     show: <p className="f-words"><span lang="te">చాయ్</span><span lang="hi">चाय</span><span lang="ta">டீ</span><strong>chai</strong><span lang="bn">চা</span><span lang="pa">ਚਾਹ</span><span lang="gu">ચા</span><span lang="kn">ಚಹಾ</span><span lang="ml">ചായ</span></p>,
   },
   {

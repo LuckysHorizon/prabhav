@@ -1,24 +1,23 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { arrange, mostStills, roomAt, slotsFor, toText, toVtt, type Described, type Plan } from "../../lib/describe.ts";
-import { batches, longest, type Said, type Word } from "../../lib/revoice.ts";
+import { toText, toVtt, type Plan } from "../../lib/describe.ts";
+import { batches, longest, type Word } from "../../lib/revoice.ts";
 import { languages, type Language } from "../../lib/types.ts";
 import { voices } from "../../lib/voices.ts";
 import { json, send } from "../editor/jobs.ts";
+import Link from "next/link";
 import { Pick, tongues } from "../pick.tsx";
 import { voiced } from "../revoice/recast.tsx";
-import { openVideo, soundOf, type Clip, type Source } from "../revoice/video.ts";
-import { shoot } from "../studio/film.ts";
+import { openVideo, type Source } from "../revoice/video.ts";
 import { Icon } from "../studio/icons.tsx";
 import { clock, quiet, takeOver, wavOf } from "../studio/record.ts";
 import { explain } from "../studio/stream.ts";
-import { described, sheetsOf, stillsAt, tidied } from "./film.ts";
+import { stillsAt } from "./film.ts";
+import { hearVideo, makeVideo, newId, recordCues, writeCues, type Cue, type Heard } from "./work.ts";
 
 const stages = { listening: "Listening for the pauses", looking: "Looking at the picture", voicing: "Recording the descriptions", making: "Putting it all together" };
 type Stage = keyof typeof stages;
-type Cue = { id: number; at: number; text: string; english: string; sure: boolean };
-type Heard = { words: Word[]; lines: Said[] };
 type Work = { cues: Cue[]; summary: string; language: Language };
 type Made = { url: string; file: File; plan: Plan; cues: Cue[] };
 type Answer = { id: number; at: number; question: string; text: string; language: Language };
@@ -28,7 +27,6 @@ const asks = ["Is my face in the frame?", "Is it too dark?", "What is behind me?
 const at = (t: number) => clock(Math.floor(t));
 /** "1 minute 5 seconds", since a screen reader says "1:05" as a time of day. */
 const aloud = (t: number) => { const s = Math.floor(t), m = Math.floor(s / 60), n = (c: number, w: string) => `${c} ${w}${c === 1 ? "" : "s"}`; return m ? `${n(m, "minute")} ${n(s % 60, "second")}` : n(s, "second"); };
-let count = 0;
 
 export function Describe() {
   const [source, setSource] = useState<Source | null>(null);
@@ -122,7 +120,7 @@ export function Describe() {
     quiet(); player.current?.pause(); setProblem(null); setAsking(wish);
     try {
       const { answer } = await send<{ answer: string }>("/api/describe/ask", json({ language, question: wish, about, stills: await stillsAt(source, moment) }, new AbortController().signal));
-      setAnswers((all) => [{ id: -++count, at: moment, question: wish, text: answer, language }, ...all].slice(0, 12));
+      setAnswers((all) => [{ id: -newId(), at: moment, question: wish, text: answer, language }, ...all].slice(0, 12));
       setQuestion("");
     } catch (error) { setProblem({ at: "ask", text: explain(error) }); }
     finally { setAsking(""); }
@@ -142,13 +140,7 @@ export function Describe() {
   async function listen(from: Source, signal: AbortSignal): Promise<Heard> {
     if (heard) return heard;
     setStage("listening");
-    const wav = await soundOf(from);
-    let found: Heard = { words: [], lines: [] };
-    if (wav) {
-      try { found = await send<Heard>("/api/revoice/hear", { body: wav, headers: { "Content-Type": "audio/wav" }, signal }); }
-      // Music and street sounds have no words, and that is a fine answer.
-      catch (error) { if ((error as { status?: number }).status !== 422) throw error; }
-    }
+    const found = await hearVideo(from, signal);
     setHeard(found);
     return found;
   }
@@ -157,13 +149,10 @@ export function Describe() {
   async function finish(next: Work, said: Heard, from: Source, signal: AbortSignal) {
     setStage("voicing");
     const cues = [...next.cues].sort((a, b) => a.at - b.at);
-    const clips: Clip[] = tidied((await Promise.all(batches(cues.map((c) => ({ text: c.text.trim(), emotion: "warm" as const }))).map((group) => voiced(group, next.language, speaker, voice)))).flat());
+    const clips = await recordCues(cues, { language: next.language, speaker, voice });
     if (signal.aborted) return;
     setStage("making"); setPart(0);
-    const plan = arrange(cues.map((c, i) => ({ at: c.at, room: roomAt(said.words, c.at, from.seconds), long: clips[i].sound.length / clips[i].hz })), from.seconds, holds === "wait");
-    const film = await described(from, clips, plan), screen = canvas.current!;
-    screen.width = film.width; screen.height = film.height;
-    const { blob, kind } = await shoot(film, screen, setPart, signal), name = `${from.name.replace(/\.\w+$/, "")} (described in ${languages[next.language].name}).${kind}`;
+    const { blob, kind, plan } = await makeVideo(from, said, cues, clips, holds === "wait", canvas.current!, setPart, signal), name = `${from.name.replace(/\.\w+$/, "")} (described in ${languages[next.language].name}).${kind}`;
     setMade({ url: URL.createObjectURL(blob), file: new File([blob], name, { type: blob.type }), plan, cues });
     setChanged(false);
     setNews("Your described video is ready.");
@@ -173,13 +162,12 @@ export function Describe() {
     if (!source) { setProblem({ at: "video", text: "Add a video first." }); document.getElementById("add-video")?.focus(); return; }
     run(async (signal) => {
       requestAnimationFrame(() => heading.current?.focus());
-      const said = await listen(source, signal), slots = slotsFor(said.words, said.lines, source.seconds, holds === "wait");
-      if (!slots.length) throw new Error("Nobody stops talking in this video, so there is no pause to describe it in. Choose “Picture waits” and try again.");
+      const said = await listen(source, signal);
       if (signal.aborted) return;
       setStage("looking");
-      const { sheets, times } = await sheetsOf(source, mostStills);
-      const reply = await send<{ summary: string; lines: Described[] }>("/api/describe", json({ language, seconds: source.seconds, sheets, times, slots, lines: said.lines.map(({ text, from, to }) => ({ text, from, to })), about }, signal));
-      const next: Work = { language, summary: reply.summary, cues: reply.lines.map((l) => ({ id: ++count, at: slots[l.slot].at, text: l.text, english: l.english, sure: l.sure })) };
+      const written = await writeCues(source, said, { language, about, waits: holds === "wait" }, signal);
+      if (!written) throw new Error("Nobody stops talking in this video, so there is no pause to describe it in. Choose “Picture waits” and try again.");
+      const next: Work = { language, ...written };
       setMade(null); setWork(next);
       await finish(next, said, source, signal);
     });
@@ -204,7 +192,7 @@ export function Describe() {
   }
   function insert() {
     if (!work) return;
-    const cue: Cue = { id: ++count, at: Math.round((player.current?.currentTime ?? 0) * 100) / 100, text: "", english: "", sure: true };
+    const cue: Cue = { id: newId(), at: Math.round((player.current?.currentTime ?? 0) * 100) / 100, text: "", english: "", sure: true };
     setWork({ ...work, cues: [...work.cues, cue].sort((a, b) => a.at - b.at) }); setChanged(true);
     requestAnimationFrame(() => document.getElementById(`cue${cue.id}`)?.focus());
   }
@@ -235,6 +223,7 @@ export function Describe() {
       <div className="opening">
         <h1>Hear what your video shows</h1>
         <p id="hint">A voice says what&rsquo;s on screen, in the pauses. For people who can&rsquo;t see it, and people who can&rsquo;t look right now.</p>
+        <Link className="button light to-saathi" href="/saathi"><Icon name="mic" />Do it by talking, with Saathi</Link>
       </div>
       <p className="hidden" role="status">{news}</p>
 

@@ -1,0 +1,42 @@
+/* One screen, one button. The colour says what a tap does, for people who see a little. */
+.studio.s-page { display: flex; flex-direction: column; min-height: 100svh; padding: 0; }
+.s-bar { padding: 0.6rem var(--gutter); }
+.s-bar .name { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); text-decoration: none; }
+.saathi { display: contents; }
+
+.s-stage { position: relative; display: grid; place-items: center; min-height: calc(100svh - 4.5rem); overflow: hidden; isolation: isolate; background: #fff1e6; transition: background-color 240ms ease; }
+.saathi[data-mode="listening"] .s-stage { background: var(--saffron); }
+.saathi:is([data-mode="working"], [data-mode="thinking"]) .s-stage { background: var(--indigo); color: var(--paper); }
+.saathi[data-mode="playing"] .s-stage { background: var(--ink); color: var(--paper); }
+
+.studio .s-tap { position: absolute; inset: 0; z-index: 3; display: flex; align-items: end; justify-content: center; width: 100%; padding: 0 1.25rem clamp(1.5rem, 5svh, 3rem); border: 0; border-radius: 0; background: none; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.s-tap span { padding: 0.7rem 1.75rem; border-radius: 99px; background: var(--ink); color: var(--paper); font-size: clamp(1.35rem, 5.5vw, 1.9rem); font-weight: 600; line-height: 1.3; }
+.saathi:is([data-mode="working"], [data-mode="thinking"], [data-mode="playing"]) .s-tap span { background: var(--paper); color: var(--ink); }
+.s-tap:focus-visible { outline: 6px solid var(--ink); outline-offset: -10px; border-radius: 0; }
+.saathi:is([data-mode="working"], [data-mode="thinking"], [data-mode="playing"]) .s-tap:focus-visible { outline-color: var(--paper); }
+
+/* The sun swells with the voice it hears, and fills as the video is made. */
+.s-sun { --level: 0; --part: 0; position: absolute; z-index: -1; left: 50%; top: 100%; width: max(120vw, 90svh); aspect-ratio: 1; translate: -50% -30svh; border-radius: 50%; background: #ffc08c; scale: calc(1 + var(--level) * 0.35); transition: scale 90ms linear, background-color 240ms ease; }
+.saathi[data-mode="listening"] .s-sun { background: #ff9d57; }
+.saathi:is([data-mode="working"], [data-mode="thinking"]) .s-sun { background: #5252de; scale: calc(1 + var(--part) * 0.8); transition-duration: 300ms; }
+.saathi[data-mode="playing"] .s-sun { background: none; }
+
+.s-words { position: relative; z-index: 1; align-self: start; width: 100%; max-width: 48rem; max-height: calc(100% - 7rem); overflow: hidden; padding: clamp(1.5rem, 7svh, 5rem) var(--gutter) 0; }
+.s-said { font-family: var(--any); font-size: clamp(1.75rem, 6.6vw, 3.1rem); font-weight: 600; line-height: 1.38; text-wrap: pretty; }
+.s-heard { margin-bottom: 0.9rem; font-family: var(--any); font-size: 1.25rem; font-weight: 500; }
+.saathi[data-mode="playing"] .s-words { display: none; }
+.s-stage video { max-width: 100%; height: 100%; max-height: calc(100svh - 11rem); align-self: start; margin-top: 1rem; border-radius: 18px; }
+
+.s-more { display: grid; justify-items: center; gap: 1.25rem; padding: 1.75rem var(--gutter) 3rem; }
+.s-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.75rem 1.25rem; }
+.s-more .tool:disabled { opacity: 0.6; cursor: default; }
+.s-type { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; width: min(100%, 38rem); }
+.s-type label { font-weight: 500; }
+.studio .s-type input { flex: 1 1 11rem; min-width: 0; min-height: 48px; padding: 0 1.1rem; border: 1px solid var(--edge); border-radius: 24px; background: var(--paper); }
+.s-type input:disabled { background: var(--mist); }
+.s-type .button:disabled { opacity: 0.6; cursor: default; }
+.s-more .aside { max-width: 42rem; text-align: center; }
+
+@media (prefers-reduced-motion: reduce) { .s-sun, .saathi[data-mode] .s-sun { scale: 1; transition: none; } }
+@media (prefers-contrast: more) { .s-stage { background: var(--paper); } .saathi:not([data-mode="working"], [data-mode="thinking"], [data-mode="playing"]) .s-sun { display: none; } }
+@media (forced-colors: active) { .s-sun { display: none; } .s-tap span { border: 2px solid ButtonText; } }

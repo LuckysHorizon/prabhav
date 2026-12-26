@@ -1,0 +1,22 @@
+{
+  "name": "Prabhav Saathi",
+  "short_name": "Saathi",
+  "description": "A voice guide that tells you what your video shows.",
+  "id": "/saathi",
+  "start_url": "/saathi",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    { "src": "/saathi/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/saathi/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/saathi/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "share_target": {
+    "action": "/saathi/share",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": { "files": [{ "name": "video", "accept": ["video/*", ".mp4", ".mov", ".webm"] }] }
+  }
+}

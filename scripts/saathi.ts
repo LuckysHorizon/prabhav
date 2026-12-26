@@ -1,0 +1,90 @@
+// Writes and records what Saathi, the voice guide, says, in every language. Run it with: node --env-file=.env.local scripts/saathi.ts
+// Only what is missing is made, so changing one phrase costs one phrase. It uses a little Sarvam credit.
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { z } from "zod";
+import { ask, call, Meter } from "../lib/sarvam.ts";
+import { languageCodes, languages, type Language } from "../lib/types.ts";
+import { voices } from "../lib/voices.ts";
+
+const english: Record<string, string> = {
+  welcome: "Hello. I am Saathi, an AI voice. I will tell you what your video shows. Tap anywhere on the screen to choose a video.",
+  cancelled: "No video was chosen. Tap anywhere to choose one.",
+  opening: "Opening your video. I am taking a look.",
+  cantOpen: "I can't open this video. It may be longer than ninety seconds. Tap anywhere to choose another one.",
+  chosen: "Tap once, and tell me what you want. For example: describe my video. Or, is my face in the frame?",
+  describing: "I am describing your video now. It takes less than a minute. I will tell you when it is ready.",
+  ready: "Your video is ready. Playing it now.",
+  unsure: "I am not sure about some of the lines. Please ask someone who can see to check them.",
+  after: "Tap, and tell me what to do next. You can change a line, hear it again, or save the video.",
+  help: "You can say: describe my video. Play it. Read the lines. Make line two shorter. Remove line one. Save it. Choose another video. Or ask anything about the picture.",
+  unclear: "I did not catch that. Tap, and say it again.",
+  nothingYet: "There are no descriptions yet. Tap, and say: describe my video.",
+  changed: "Done. I am making your video again.",
+  noUndo: "There is nothing to undo.",
+  removedLast: "That was the only line. To start again, tap and say: describe my video.",
+  saveTap: "Tap anywhere to save your video.",
+  saved: "Your video is saved.",
+  another: "Tap anywhere to choose another video. It will replace this one.",
+  language: "I will speak in this language from now on.",
+  micBlocked: "I can't hear you, because the microphone is blocked. Allow the microphone, then tap again.",
+  busy: "I am still working. I will tell you when it is ready.",
+  wrong: "Something went wrong. Tap, and try again.",
+  limit: "The free limit is used up for now. Please come back later.",
+  playTap: "Tap anywhere to play your video.",
+  stopped: "Stopped. Tap when you need me.",
+  line1: "Line one.", line2: "Line two.", line3: "Line three.", line4: "Line four.", line5: "Line five.", line6: "Line six.", line7: "Line seven.", line8: "Line eight.",
+};
+/** "Saathi" means companion. Spelled by hand, because in Tamil a near miss is a different and hurtful word. */
+const names: Record<Language, string> = { "te-IN": "సాథీ", "hi-IN": "साथी", "ta-IN": "சாத்தி", "en-IN": "Saathi", "bn-IN": "সাথী", "mr-IN": "साथी", "gu-IN": "સાથી", "kn-IN": "ಸಾಥಿ", "ml-IN": "സാഥി", "pa-IN": "ਸਾਥੀ", "od-IN": "ସାଥୀ" };
+/** The service limits how much is asked for in a minute. Waiting is enough. */
+async function patiently<T>(job: () => Promise<T>): Promise<T> {
+  for (let tries = 0; ; tries++) {
+    try { return await job(); }
+    catch (error) {
+      if ((error as { status?: number }).status !== 429 || tries > 5) throw error;
+      await new Promise((r) => setTimeout(r, 5000 * (tries + 1)));
+    }
+  }
+}
+const file = "app/saathi/phrases.json", meter = new Meter(), only = process.argv.slice(2);
+const said: Record<string, Record<string, string>> = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : {};
+const ids = Object.keys(english), voiced = !only.includes("--words");
+said["en-IN"] = english;
+
+await Promise.all(languageCodes.map(async (code) => {
+  const missing = ids.filter((id) => !said[code]?.[id]);
+  if (missing.length) {
+    const reply = await ask({
+      name: "phrases", model: "deepseekv4.1-flash-1017-interactive", meter, maxTokens: 5000, temperature: 0.2,
+      shape: z.object({ phrases: z.array(z.object({ id: z.string(), text: z.string() })) }),
+      system: `You translate what a voice guide says to blind people using a phone into ${languages[code].name}. Many of them know no English. Write what a kind person would say aloud: everyday words, not bookish, and always the respectful form of "you".
+- Everything is translated, above all the examples of what the listener can say ("describe my video", "is my face in the frame", "make line two shorter"). Write those as people would really ask for it in ${languages[code].name}.
+- Only a few English words people use every day may stay: video, line, save, tap, screen, microphone, AI. Spell them in ${languages[code].name} script, except AI. No other Latin letters.
+- The guide's name is ${names[code]}. Spell it exactly like that. It speaks about itself as a woman where the grammar needs it.
+- Keep every instruction exact and as short as the English.
+Reply with the JSON on a single line, one entry for each id.`,
+      user: missing.map((id) => `${id}: ${english[id]}`).join("\n"),
+    });
+    said[code] ??= {};
+    for (const { id, text } of reply.phrases) if (missing.includes(id)) said[code][id] = text.trim();
+  }
+}));
+writeFileSync(file, `${JSON.stringify(Object.fromEntries(languageCodes.map((c) => [c, Object.fromEntries(ids.map((id) => [id, said[c][id]]))])), null, 1)}\n`);
+
+if (voiced) {
+  const jobs = languageCodes.flatMap((code) => ids.map((id) => ({ code, id, to: `public/saathi/${code.slice(0, 2)}/${id}.mp3` }))).filter((j) => !existsSync(j.to));
+  for (const code of languageCodes) mkdirSync(`public/saathi/${code.slice(0, 2)}`, { recursive: true });
+  const work = async () => {
+    for (let job = jobs.shift(); job; job = jobs.shift()) {
+      const text = said[job.code][job.id];
+      const reply = await patiently(() => call("/text-to-speech", {
+        model: process.env.SARVAM_TTS_BACKUP_MODEL?.trim() || "bulbul:v4-flash", text, language_code: job.code, speaker: voices[job.code].woman[0].id,
+        speech_sample_rate: 24000, output_audio_codec: "mp3",
+      }, 60_000)) as { audios: string[] };
+      meter.add("say", 0, (text.length * 2) / 1000);
+      writeFileSync(job.to, Buffer.from(reply.audios[0], "base64"));
+    }
+  };
+  await Promise.all(Array.from({ length: 2 }, work));
+}
+console.log(`₹${meter.rupees.toFixed(2)}`);
