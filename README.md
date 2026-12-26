@@ -115,6 +115,10 @@ Pick a card to open that part of the app.
 <td colspan="2" valign="middle"><a href="https://prabhav-studio.vercel.app/access"><b>New: an agent that opens your video to everyone</b></a><br>Tell it who the video is for: "My grandmother can't hear. Add Telugu captions." It listens, looks, measures flashing, says plainly what is missing, and makes a new copy with captions, spoken descriptions or both. Your video stays on your device. The agent only sees words, numbers and what Prabhav tells it.</td>
 </tr>
 <tr>
+<td width="33%" valign="middle"><a href="#use-prabhav-from-cowork"><img src="docs/cards/16.jpg" alt="" width="100%"></a></td>
+<td colspan="2" valign="middle"><a href="#use-prabhav-from-cowork"><b>New: use Prabhav from Sarvam's Cowork</b></a><br>Add Prabhav as a connector, then ask in a Cowork chat. It finds captions that are too fast to read, fixes their timing, and translates them into any of 23 languages. It can also give you a link that opens your video in the Access agent.</td>
+</tr>
+<tr>
 <td width="33%" valign="top"><a href="https://prabhav-studio.vercel.app/saathi"><img src="docs/cards/14.jpg" alt="" width="100%"></a></td>
 <td colspan="2" valign="middle"><a href="https://prabhav-studio.vercel.app/saathi"><b>Do it all by talking, with Saathi</b></a><br>The whole screen is one button. Tap, choose a video, and say what you want in any of 11 languages: "Describe it", "Is my face in the frame?", "Make line two shorter", "Save it". Made for people who can't see the screen, and handy for anyone whose hands are busy. You can let your own screen reader speak instead, or type.</td>
 </tr>
