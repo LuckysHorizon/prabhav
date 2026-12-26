@@ -41,6 +41,10 @@ If a request depends on what is said, it listens first. When a clip moves or get
 - **From the video's voice.** Saaras v4, Sarvam's newest speech model, times every word. You can give it names to spell right, and "uh" and "um" are left out. Only the sound is sent.
 - **From a script,** for videos with no speech. Paste your own, or describe the video and have one written to its length. An AI voice can read it, and each caption follows the moment its words are really said. You can also just speak your script: Sarvam Dictate keeps what you meant ("we open at six, no sorry, five" becomes "We open at 5"), and your exact words are one tap away.
 
+**Lines that break where a reader would.** A caption doesn't split a word from the small word that belongs to it, such as "घर" and "में". It stays up for at least five sixths of a second, ends when the picture changes, and never flickers off for a moment between two lines. These follow the published subtitle guides of [Netflix](https://partnerhelp.netflixstudios.com/hc/en-us/articles/360051554394) and the [BBC](https://www.bbc.co.uk/accessibility/forproducts/guides/subtitles/).
+
+**Read and fix.** Every caption is in one list. Choose a time to see it on the video, correct a word, and its timing stays. A line that is too fast to read says so. **Download subtitles (.srt)** saves a file for YouTube or another editor.
+
 **Captions in the letters your viewers read.** Many people understand a language but can't read its script. Choose **English letters**, and Telugu, Hindi or Tamil speech gets captions the way people type in a chat: "okasari randi, taagi chudandi". The consonants of every word are checked against the original script, so a different word can't slip in, and each word keeps its moment.
 
 **Every choice is a picture of your own video.** Caption styles, looks, colours and transitions are drawn on your first clip, and transitions play when you point at one. Stock voices can be heard before you choose. The main button stays at the bottom of its panel, on a phone too.

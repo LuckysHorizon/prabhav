@@ -103,7 +103,7 @@ test("pauses leave a breath, and captions end where the voice does", () => {
   assert.equal(e.pauses(words.slice(0, 2).map((w) => ({ ...w, start: w.start - 1, end: w.end - 1 })), 0.7).length, 0);
   const rows = e.captionsFrom(words, "en-IN");
   assert.deepEqual(rows.map((r) => r.text), ["One two.", "Three"]);
-  near(rows[0].length, 0.95);
+  near(rows[0].length, 1.1);
   assert.equal(e.setCaptions(base(), rows).texts.length, 3);
 });
 
@@ -236,4 +236,23 @@ test("time is counted in frames, and every cut is a place to stop", () => {
   assert.equal(e.timecode(61.5), "00:01:01:15");
   assert.equal(e.timecode(3 + 1 / 30), "00:00:03:01");
   assert.deepEqual(e.cutsOf(base()), [0, 4, 8, 10]);
+});
+
+test("captions keep phrases whole, end on a change of picture, and never overlap or flicker", () => {
+  const say = (text: string, each = 0.32) => text.split(" ").map((t, i) => ({ text: t, start: i * each, end: i * each + each - 0.02 }));
+  const hindi = e.captionsFrom(say("लेकिन मुझे इनके प्याज़ के पकौड़े और भी ज़्यादा पसंद हैं।"), "hi-IN", 26).map((t) => t.text);
+  assert.ok(hindi.every((row) => !/^(के|भी|हैं)/.test(row) && !/(लेकिन|और)$/.test(row)), hindi.join(" | "));
+  const rows = e.captionsFrom(say("we are going to the oldest tea stall at the end of our street today with all of you"), "en-IN", 26);
+  assert.ok(rows.every((r) => r.text.length <= 26 && !/\b(the|to|at|of|our|with)$/.test(r.text)), rows.map((r) => r.text).join(" | "));
+  rows.slice(1).forEach((r, i) => near(rows[i].start + rows[i].length, r.start));
+  const [one] = e.captionsFrom([{ text: "Look", start: 0, end: 0.4 }, { text: "here.", start: 0.45, end: 1 }], "en-IN", 26, [1.2]);
+  near(one.length, 1.2);
+  assert.deepEqual(e.captionsFrom([], "en-IN"), []);
+});
+
+test("a caption that is only respelled keeps the time of every word", () => {
+  const [t] = e.captionsFrom([{ text: "Sarvum", start: 0, end: 0.2 }, { text: "hears", start: 0.6, end: 1 }], "en-IN", 26), p = e.setCaptions(e.empty(), [t]);
+  const words = (text: string) => e.change(p, t.id, { text }).texts[0].words;
+  assert.deepEqual(words("Sarvam hears").map((w) => [w.text, w.start]), [["Sarvam", 0], ["hears", 0.6]]);
+  assert.equal(words("Sarvam hears you").length, 3);
 });

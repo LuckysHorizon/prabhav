@@ -1,0 +1,48 @@
+.bench .intro { max-width: 46rem; }
+.bench-time { margin: clamp(2rem, 4vw, 3rem) 0 0; padding: clamp(1.5rem, 4vw, 3rem) clamp(0.5rem, 3vw, 2rem) 1.4rem; border-radius: 28px; background: linear-gradient(180deg, #e6eaff, #f6f7ff); }
+.bench-time svg { display: block; width: min(100%, 44rem); height: auto; margin-inline: auto; overflow: visible; }
+.bench-time rect { fill: var(--paper); }
+.bench-time line { stroke: var(--saffron); stroke-width: 2; }
+.bench-time circle { fill: var(--indigo); }
+.bench-time text { fill: var(--ink); font-size: 11px; font-weight: 500; text-anchor: middle; }
+.bench-time [data-side="start"] { text-anchor: start; }
+.bench-time [data-side="end"] { text-anchor: end; }
+.bench-time figcaption { margin-top: 0.9rem; text-align: center; text-wrap: balance; color: var(--slate); }
+
+.heard { display: grid; gap: 2rem; margin-top: clamp(2.5rem, 5vw, 4rem); }
+.heard fieldset { min-width: 0; border: 0; }
+.heard legend { margin-bottom: 0.8rem; font-size: 1.3rem; font-weight: 600; letter-spacing: -0.01em; }
+.heard label { position: relative; display: grid; grid-template-columns: 5.6rem minmax(0, 1fr) 4.4rem; align-items: center; gap: 0.9rem; min-height: 44px; padding: 0 0.75rem; border-radius: 10px; cursor: pointer; }
+.heard label:has(:checked) { background: #eef0ff; font-weight: 600; }
+.heard label:has(:focus-visible) { outline: 3px solid var(--indigo); outline-offset: 1px; }
+@media (hover: hover) { .heard label:not(:has(:checked)):hover { background: #f7f8ff; } }
+.heard input { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
+.heard label i { height: 8px; border-radius: 9px; background: #ffd9bd; overflow: hidden; }
+.heard label b { display: block; height: 100%; border-radius: 9px 0 0 9px; background: var(--periwinkle); transform-origin: left; }
+.heard label:has(:checked) b { background: var(--indigo); }
+.heard small { font-size: 0.9375rem; font-weight: 400; color: var(--slate); text-align: right; font-variant-numeric: tabular-nums; }
+.heard-rows { display: flex; flex-direction: column; min-width: 0; padding: clamp(1.25rem, 3vw, 2rem); border-radius: 28px; background: var(--ink); color: var(--paper); }
+.heard-rows > p { font-weight: 600; }
+/* Each caption is as tall as it is long, so the list reads like a timeline. */
+.heard-rows ol { flex: 1; display: flex; flex-direction: column; margin-top: 0.8rem; }
+.heard-rows li { flex: var(--long) 0 auto; display: grid; align-content: start; grid-template-columns: 3.6rem minmax(0, 1fr); align-items: baseline; padding: 0.42rem 0; font-size: 1.1875rem; line-height: 1.5; }
+.heard-rows time { font-family: var(--font-latin), sans-serif; font-size: 0.9375rem; color: #a9aecb; font-variant-numeric: tabular-nums; }
+.heard-rows mark { background: none; color: #ffb27a; text-decoration: underline; text-underline-offset: 0.25em; }
+
+.bench-jobs { margin-top: clamp(2.5rem, 5vw, 4rem); }
+.bench-jobs h3 { font-size: 1.3rem; letter-spacing: -0.01em; }
+.bench-jobs table { width: 100%; margin-top: 1rem; border-collapse: collapse; text-align: left; }
+.bench-jobs :is(th, td) { padding: 1rem 1.5rem 1rem 0; border-top: 1px solid var(--line); vertical-align: top; text-wrap: pretty; }
+.bench-jobs thead th { padding-block: 0.6rem; border: 0; font-weight: 500; color: var(--slate); }
+.bench-jobs tbody th { width: 17%; font-weight: 600; }
+.bench-jobs td { width: 26%; }
+.bench-jobs > p { max-width: 46rem; margin-top: 1.5rem; color: var(--slate); }
+@media (min-width: 60rem) { .heard { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(2rem, 5vw, 5rem); align-items: stretch; } .heard-rows { min-height: 42rem; } }
+@media (max-width: 47.99rem) {
+  .bench-time text { font-size: 17px; }
+  .bench-jobs table, .bench-jobs tbody, .bench-jobs tr, .bench-jobs tbody th, .bench-jobs td { display: block; width: auto; }
+  .bench-jobs thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .bench-jobs tr { padding: 1.1rem 0; border-top: 1px solid var(--line); }
+  .bench-jobs :is(th, td) { padding: 0.15rem 0; border: 0; }
+  .bench-jobs td::before { content: attr(data-label) ": "; color: var(--slate); }
+}

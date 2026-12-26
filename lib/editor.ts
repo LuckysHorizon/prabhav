@@ -1,3 +1,4 @@
+import { joined, roomOf } from "./phrases.ts";
 import { drawings, languages, type Delivery, type Drawn, type Emotion, type Language } from "./types.ts";
 import type { Word } from "./revoice.ts";
 
@@ -269,8 +270,9 @@ export function change(p: Project, id: string, next: Record<string, unknown>): P
   const apply = <T extends { id: string }>(x: T): T => x.id === id ? { ...x, ...next } : x;
   if (p.clips.some((c) => c.id === id)) return "speed" in next ? carry(p, p.clips.map(apply)) : { ...p, clips: p.clips.map(apply) };
   if ("text" in next) {
-    // New words have no times yet, so they share the old line's time.
-    return { ...p, texts: p.texts.map((t) => t.id === id ? { ...t, ...next, words: t.words.length ? evenly(String(next.text), t.length) : [] } : t) };
+    // A word that is only spelled differently keeps its time. When words are added or taken out, they share the line's time.
+    const now = String(next.text).split(/\s+/).filter(Boolean);
+    return { ...p, texts: p.texts.map((t) => t.id === id ? { ...t, ...next, words: !t.words.length ? [] : now.length === t.words.length ? t.words.map((w, i) => ({ ...w, text: now[i] })) : evenly(String(next.text), t.length) } : t) };
   }
   return { ...p, layers: p.layers.map(apply), texts: p.texts.map(apply), sounds: p.sounds.map(apply) };
 }
@@ -345,39 +347,50 @@ const sentenceEnd = /[.!?।॥۔؟᱾᱿꯫]["'”’]?$/u;
 const filler = /^(?:u+h+|u+m+|e+r+m*|h+m+|అహ్|ఆఁ|ఉమ్|अह+|अं|उम+|हम्म|ம்ம்|ஆஹ்)$/iu;
 export const readable = (words: Word[]): Word[] => words.filter((w) => !filler.test(w.text.replace(/[.,…!?-]+/gu, "")));
 
-/** Turns timed words into short captions that end where the voice pauses. */
-export function captionsFrom(words: Word[], language: Drawn, room = 22): Text[] {
-  const size = (row: Word[]) => row.reduce((s, x) => s + [...x.text].length + 1, -1), parts: Word[][] = [];
-  words.forEach((w, i) => {
-    const before = words[i - 1];
-    if (!before || w.start - before.end > 0.45 || sentenceEnd.test(before.text) || (size(parts.at(-1)!) > room * 0.6 && /[,;:،]$/u.test(before.text))) parts.push([w]);
-    else parts.at(-1)!.push(w);
-  });
-  // A word on its own joins the words before it, unless there was a real pause.
-  const joined: Word[][] = [];
-  for (const part of parts) {
-    const last = joined.at(-1);
-    if (last && (part.length === 1 || last.length === 1) && part[0].start - last.at(-1)!.end < 0.45 && size(last) + size(part) < room && !sentenceEnd.test(last.at(-1)!.text)) last.push(...part); else joined.push([...part]);
-  }
-  // A long part is shared evenly, so no caption is left with one lonely word.
-  const rows = joined.flatMap((part) => {
-    const out: Word[][] = [];
-    for (let left = part; left.length;) {
-      const many = Math.ceil(size(left) / room), aim = size(left) / many;
-      let n = 1;
-      while (n < left.length && size(left.slice(0, n + 1)) <= room && (many > 1 ? Math.abs(size(left.slice(0, n + 1)) - aim) <= Math.abs(size(left.slice(0, n)) - aim) : true)) n++;
-      out.push(left.slice(0, n)); left = left.slice(n);
+/** The shortest time a caption stays, the letters a second people can read, and how long it lingers after the voice. Netflix asks for the same three. */
+export const least = 0.84, readableSpeed = 20, linger = 0.5;
+
+/**
+ * Turns timed words into short captions. Of all the ways to cut a sentence, it takes the one that breaks at pauses and
+ * commas, keeps phrases whole, and gives every caption about the same length and enough time to be read.
+ * `cuts` are the moments the picture changes. A caption ends on one rather than just after it.
+ */
+export function captionsFrom(words: Word[], language: Drawn, room = 22, cuts: number[] = []): Text[] {
+  const sizes = words.map((w) => roomOf(w.text)), count = words.length, best = new Array<number>(count + 1).fill(Infinity), from = new Array<number>(count + 1).fill(0);
+  const quiet = (i: number) => (words[i] ? words[i].start - words[i - 1].end : Infinity);
+  best[0] = 0;
+  for (let i = 0; i < count; i++) {
+    // What a break in front of word `i` costs. A real pause always breaks.
+    const last = words[i - 1]?.text ?? "", gap = i ? quiet(i) : 0;
+    const cut = !i ? 0 : gap > 0.45 ? 0 : (sentenceEnd.test(last) ? -8 : /[,;:،]$/u.test(last) ? -3 : 0) - Math.min(4, gap * 12) + (joined(last, words[i].text) ? 7 : 0) + 1;
+    let size = -1;
+    for (let n = i + 1; n <= count; n++) {
+      if (n > i + 1 && quiet(n - 1) > 0.45) break;
+      size += sizes[n - 1] + 1;
+      if (size > room && n > i + 1) break;
+      // The time it can stay: until the next word, or a moment after the last one.
+      const time = Math.min(words[n]?.start ?? Infinity, words[n - 1].end + linger) - words[i].start, alone = n < count && quiet(n) > 0.45 && i > 0 && gap > 0.45;
+      const cost = best[i] + cut + ((room * 0.72 - Math.min(size, room)) / room) ** 2 * 7 + (n === i + 1 && !alone ? 5 : 0) + Math.max(0, least - time) * 14 + Math.max(0, size / Math.max(0.1, time) - readableSpeed) * 0.5;
+      if (cost < best[n]) { best[n] = cost; from[n] = i; }
     }
-    return out;
-  });
+  }
+  const rows: Word[][] = [];
+  for (let n = count; n > 0; n = from[n]) rows.unshift(words.slice(from[n], n));
   return rows.map((row, i) => {
-    const start = row[0].start, next = rows[i + 1]?.[0].start ?? Infinity, end = Math.min(next, row.at(-1)!.end + 0.35);
+    const start = row[0].start, said = row.at(-1)!.end, next = rows[i + 1]?.[0].start ?? Infinity, need = start + Math.max(least, row.reduce((sum, w) => sum + roomOf(w.text) + 1, -1) / readableSpeed);
+    let end = Math.max(said + linger, need);
+    const change = cuts.find((c) => c > said - 0.05 && c >= start + least && Math.abs(c - end) < 0.5);
+    if (change !== undefined) end = change;
+    // A short gap would only flicker, so the caption stays until the next one.
+    if (next - end < 0.5) end = next;
     return {
       id: newId("t"), role: "caption", language, text: row.map((w) => w.text).join(" "), start: round(start), length: round(Math.max(shortest, end - start)),
       words: row.map((w) => ({ text: w.text, start: round(w.start - start), end: round(w.end - start) })), place: still, keys: [],
     };
   });
 }
+/** The moments the picture changes, for captions to end on. */
+export const changes = (p: Project) => starts(p.clips).slice(1);
 export const setCaptions = (p: Project, texts: Text[]): Project => ({ ...p, texts: [...p.texts.filter((t) => t.role !== "caption"), ...texts] });
 
 /** A voice that stands in for the speaker, not one added on top. */

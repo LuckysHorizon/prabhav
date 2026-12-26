@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { lengthOf, toSrt } from "../../lib/captions.ts";
 import * as e from "../../lib/editor.ts";
 import { wordsFor } from "../../lib/templates.ts";
 import { captionOnly, languages, leftward, type CaptionOnly, type Drawn, type Language } from "../../lib/types.ts";
@@ -88,11 +89,40 @@ function Script({ project, language, onChange }: { project: e.Project; language:
   );
 }
 
-export function Captions({ project, silent, draft, voice, thumb, onDraft, onVoice, onSample, onChange, onHear, onWrite, onUse, onAdd }: {
+/** Every caption in one list, to read through and correct. The video follows along. */
+function Fix({ project, onChange, onSeek }: { project: e.Project; onChange: (next: e.Project, key?: string) => void; onSeek: (at: number) => void }) {
+  const rows = project.texts.filter((t) => t.role === "caption").sort((a, b) => a.start - b.start);
+  if (!rows.length) return null;
+  const save = () => {
+    const url = URL.createObjectURL(new Blob([toSrt(rows.map((t) => ({ from: t.start, to: t.start + t.length, text: t.text })))], { type: "application/x-subrip" })), link = Object.assign(document.createElement("a"), { href: url, download: "captions.srt" });
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  };
+  return (
+    <Section name={`Read and fix ${rows.length === 1 ? "1 caption" : `${rows.length} captions`}`} later>
+      <ol className="ed-fix">
+        {rows.map((t) => {
+          const at = `${Math.floor(t.start / 60)}:${String(Math.floor(t.start % 60)).padStart(2, "0")}`, fast = lengthOf(t.text) / t.length > 22, seen = t.start + Math.min(t.length / 2, 0.6); // Past its entrance, so it can be read.
+          return (
+            <li key={t.id}>
+              <button type="button" aria-label={`Go to ${at}`} onClick={() => onSeek(seen)}>{at}</button>
+              <textarea rows={1} value={t.text} dir="auto" lang={t.language} maxLength={300} aria-label={`Caption at ${at}`} aria-describedby={fast ? `${t.id}-fast` : undefined} onFocus={() => onSeek(seen)}
+                onChange={(event) => { const text = event.target.value.replace(/\n/g, " "); onChange(e.change(project, t.id, { text, language: e.drawnOf(text, t.language) }), `${t.id}text`); }} />
+              {fast && <small id={`${t.id}-fast`}>Too fast to read. Shorten it.</small>}
+            </li>
+          );
+        })}
+      </ol>
+      <button type="button" className="button light" onClick={save}>Download subtitles (.srt)</button>
+    </Section>
+  );
+}
+
+export function Captions({ project, silent, draft, voice, thumb, onDraft, onVoice, onSample, onSeek, onChange, onHear, onWrite, onUse, onAdd }: {
   project: e.Project; silent: boolean; draft: Draft; voice: Voice & { voice: string }; thumb: string;
   onDraft: (next: Partial<Draft>) => void; onVoice: (language: Language, speaker: "man" | "woman", voice?: string) => void; onChange: (next: e.Project, key?: string) => void;
   /** Plays one of the voices. */ onSample: (language: Language, speaker: "man" | "woman", voice: string) => Promise<void>;
-  onHear: () => void; onWrite: () => void; onUse: () => void; onAdd: (role: "title" | "caption") => void;
+  onSeek: (at: number) => void; onHear: () => void; onWrite: () => void; onUse: () => void; onAdd: (role: "title" | "caption") => void;
 }) {
   const none = !project.clips.length, words = draft.script.split(/\s+/).filter(Boolean).length, long = e.mainLength(project);
   const reading = Math.round(words / (wordsFor(60, voice.language) / 60)), done = project.texts.some((t) => t.role === "caption");
@@ -101,6 +131,7 @@ export function Captions({ project, silent, draft, voice, thumb, onDraft, onVoic
   return (
     <>
       <Switch label="Where do the words come from?" name="way" value={draft.way} onChange={(way) => onDraft({ way })} options={[{ value: "voice", name: "The video", icon: "mic", note: "Sarvam listens and writes down what is said." }, { value: "script", name: "A script", icon: "words", note: "For a silent video. Paste your words, or have them written." }]} />
+      <Fix project={project} onChange={onChange} onSeek={onSeek} />
       {draft.way === "voice" ? (
         <>
           {silent && !none && <p className="ed-note">This video has no sound. Choose &ldquo;A script&rdquo; to give it words and a voice.</p>}

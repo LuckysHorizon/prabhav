@@ -3,6 +3,7 @@ import { heroBeats, heroLanguages, heroLines, heroPace } from "../lib/hero.ts";
 import { sign } from "../lib/sign.ts";
 import { ready } from "../lib/store.ts";
 import { Bar } from "./bar.tsx";
+import { Bench } from "./bench.tsx";
 import { Compare } from "./compare.tsx";
 import { Alphabets } from "./alphabets.tsx";
 import { Cut } from "./cut.tsx";
@@ -153,6 +154,8 @@ export default function Home() {
             <li><Compare name="Kolam look" before="/samples/before-kolam.jpg" after="/samples/look-kolam.jpg" alt="Kolam look: a Telugu title inside a single line that loops around a grid of dots" /><p><strong>Kolam</strong> Dots and a single looping line, like the ones drawn at the door.</p></li>
           </ul>
         </section>
+
+        <Bench />
 
         <Pipeline open={open} />
 

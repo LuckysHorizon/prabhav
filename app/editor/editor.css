@@ -200,6 +200,15 @@
 .ed-rows button:focus-visible { outline: 2px solid var(--indigo); outline-offset: -2px; }
 @media (hover: hover) { .ed-rows button:not(:disabled):hover { background: var(--mist); } }
 
+/* Every caption, to read through and correct */
+.ed-fix { display: grid; gap: 2px; margin: 0; padding: 4px; list-style: none; border-radius: 10px; background: var(--well); box-shadow: var(--hair); }
+.ed-fix li { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; border-radius: 7px; }
+.ed-fix li:focus-within { background: var(--tint); }
+.ed-fix button { min-width: 44px; min-height: 40px; padding: 0 0.4rem; border: 0; border-radius: 7px; background: none; color: var(--slate); font: inherit; font-size: 0.875rem; font-variant-numeric: tabular-nums; cursor: pointer; }
+.ed-fix button:hover { color: var(--ink); }
+.studio .ed .ed-fix textarea, .ed .ed-fix textarea { display: block; field-sizing: content; width: 100%; height: auto; min-height: 40px; margin: 0; padding: 0.5rem 0.4rem; resize: none; line-height: 1.45; border: 0; border-radius: 7px; background: none; box-shadow: none; color: var(--ink); outline: none; }
+.ed-fix small { grid-column: 2; padding: 0 0.4rem 0.4rem; font-size: 0.8125rem; line-height: 1.3; color: #ffb27a; }
+
 /* The voices, each with its own play button */
 .ed-cast { display: grid; gap: 0.6rem; }
 .ed-cast ul { display: grid; gap: 2px; margin: 0; padding: 4px; list-style: none; border-radius: 11px; background: var(--well); box-shadow: var(--hair); }

@@ -161,12 +161,12 @@ async function captioned(lines: string[], wish: { do: "letters"; language: Langu
 }
 /** Timed words as captions, in the letters this project uses. Each word keeps its moment. */
 async function lettered(p: e.Project, words: Word[], language: Drawn, signal: AbortSignal): Promise<e.Text[]> {
-  if (!p.latin || language === "en-IN" || !(language in languages) || !words.length) return e.captionsFrom(words, language, roomFor(p));
+  if (!p.latin || language === "en-IN" || !(language in languages) || !words.length) return e.captionsFrom(words, language, roomFor(p), e.changes(p));
   const rows: Word[][] = [[]];
   for (const w of words) { const row = rows.at(-1)!; if (row.length >= 12 || (row.length > 3 && /[.!?।]$/u.test(row.at(-1)!.text))) rows.push([w]); else row.push(w); }
   const lines = await captioned(rows.map((r) => r.map((w) => w.text.trim().replace(/\s+/g, "").slice(0, 60)).join(" ").slice(0, 300)), { do: "letters", language: language as Language }, signal);
   const typed = rows.flatMap((r, i) => { const t = lines[i].split(" "); return r.map((w, k) => ({ ...w, text: t[k] ?? w.text })); });
-  return e.captionsFrom(typed, "en-IN", roomFor(p));
+  return e.captionsFrom(typed, "en-IN", roomFor(p), e.changes(p));
 }
 const roomFor = (p: e.Project) => (p.shape === "wide" ? 36 : 26);
 const timed = (text: string, from: number, to: number) => e.evenly(text, to - from).map((w) => ({ text: w.text, start: w.start + from, end: w.end + from }));
@@ -181,7 +181,7 @@ export async function caption(p: e.Project, ears: Ears, language: Language | Cap
     const groups = sentences(words), from = voiced ? now : heard;
     if (language in captionOnly) {
       const to = language as CaptionOnly, said = groups.flat(), lines = await captioned(said.map((s) => s.text.slice(0, 300)), { do: "translate", from: from ?? now, to }, signal);
-      return e.setCaptions(p, e.captionsFrom(lines.flatMap((l, i) => timed(l, said[i].from, said[i].to)), captionOnly[to].drawn, roomFor(p)));
+      return e.setCaptions(p, e.captionsFrom(lines.flatMap((l, i) => timed(l, said[i].from, said[i].to)), captionOnly[to].drawn, roomFor(p), e.changes(p)));
     }
     const lines = await rewrite(groups, from, language as Language, "man", signal), said = groups.flat();
     words = lines.flatMap((l, i) => timed(l.text, said[i].from, said[i].to));

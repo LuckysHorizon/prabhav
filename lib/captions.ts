@@ -50,4 +50,7 @@ export function mendCaptions(cues: Cue[]): Cue[] {
   });
   return parts.map((c, i) => ({ ...c, to: Math.max(c.to, Math.min(parts[i + 1]?.from ?? Infinity, c.from + Math.max(brief, lengthOf(c.text) / easy))) }));
 }
+const stamp = (t: number) => { const ms = Math.round(t * 1000), two = (n: number) => String(n).padStart(2, "0"); return `${two(Math.floor(ms / 3600000))}:${two(Math.floor(ms / 60000) % 60)}:${two(Math.floor(ms / 1000) % 60)},${String(ms % 1000).padStart(3, "0")}`; };
+/** The kind of caption file YouTube and most editors take. */
+export const toSrt = (cues: Cue[]) => cues.map((c, i) => `${i + 1}\n${stamp(c.from)} --> ${stamp(c.to)}\n${c.text.replace(/\s+/g, " ").trim()}\n`).join("\n");
 export const captionFile = (cues: Cue[]) => toVtt(cues);

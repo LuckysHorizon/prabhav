@@ -582,7 +582,7 @@ export function Editor() {
                 catch (error) { if (error instanceof Error && error.message === nobody) setDraft((d) => ({ ...d, way: "script" })); throw error; }
               })}
               onWrite={() => work("Writing a script", async (signal) => { const script = await write(latest.current, library, draft.idea.trim(), voice.language, draft.look, signal); signal.throwIfAborted(); setDraft((d) => ({ ...d, script })); })}
-              onSample={sample} onUse={() => byHand(draft.aloud ? "Recording the voice" : "Adding captions", draft.aloud ? "voice" : "caption", async (signal, make) => { const made = await useScript(latest.current, draft.script, voice.language, draft.aloud ? speaking : null, signal); signal.throwIfAborted(); addMedia(made.media); await make(made.project); })} />
+              onSample={sample} onSeek={seek} onUse={() => byHand(draft.aloud ? "Recording the voice" : "Adding captions", draft.aloud ? "voice" : "caption", async (signal, make) => { const made = await useScript(latest.current, draft.script, voice.language, draft.aloud ? speaking : null, signal); signal.throwIfAborted(); addMedia(made.media); await make(made.project); })} />
           )}
           {tool === "voice" && (
             <>

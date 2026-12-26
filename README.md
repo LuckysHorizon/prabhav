@@ -234,6 +234,16 @@ From our own test runs on a laptop. Your times will vary with the connection and
 | Speak a 12-second video in three languages, in one voice | About 7 seconds | Not measured |
 | Export a 27-second video | 6 seconds | Free, on your device |
 
+**How precise are the captions?** We wrote a script in 11 languages, had stock voices speak it (230 seconds in all), and compared what Saaras heard with the script.
+
+| Caption check | Result |
+|---|---|
+| Words right | 97.5% of 527 |
+| Letters right | 99.6% |
+| Starts less than one film frame from the sound | 49 of 51. The other two were 0.6 and 0.9 seconds off |
+
+This is clean speech from AI voices, so expect more mistakes with real footage and background noise. `node evals/captions.ts` scores the saved recordings again for free, and [the results for each language](https://prabhav-studio.vercel.app/#tested) are on the home page.
+
 ## Run it locally
 
 **You need:** [Node.js](https://nodejs.org) 22 or later, [pnpm](https://pnpm.io/installation), and a key from the [Sarvam dashboard](https://dashboard.sarvam.ai). A recent Chrome or Edge works best, because videos are made in the browser.
@@ -326,7 +336,7 @@ The server routes are listed in [the guide](docs/GUIDE.md#server-routes).
 
 ## Testing
 
-`pnpm test` runs 152 tests in a few seconds. They never call Sarvam, so they are free.
+`pnpm test` runs 157 tests in a few seconds. They never call Sarvam, so they are free.
 
 | What is covered | Tests |
 |---|---|
