@@ -78,6 +78,7 @@ flowchart LR
 | **Dictate** | Turns natural talking into a script, a scene or an editing request | `POST /v2/dictate` | [lib/dictate.ts](lib/dictate.ts) |
 | **Voice Agents** | Plays the other character in a live spoken rehearsal | Agents call over WebSocket | [lib/rehearse.ts](lib/rehearse.ts), [app/rehearse/line.ts](app/rehearse/line.ts) |
 | **Managed Agents** | Runs the Access agent, which checks a video for people who can't hear or see it and calls tools in your browser to fix it | `POST /v1/responses`, `/v1/conversations/{id}/tool-results` | [lib/agents.ts](lib/agents.ts), [lib/access.ts](lib/access.ts) |
+| **Cowork** | Uses Prabhav as a connector: ask in a chat, and it checks, mends and translates captions, or gives a link that opens your video in the Access agent | Cowork calls our MCP server at `/api/mcp` | [lib/connector.ts](lib/connector.ts), [app/api/mcp/route.ts](app/api/mcp/route.ts) |
 | **Mayura / Sarvam Translate** | Puts captions into 12 more languages, and checks captions in English letters | `POST /translate`, `/transliterate` | [lib/letters.ts](lib/letters.ts) |
 | **Content Studio** (voice cloning) | Speaks your video in your own voice, once you have given permission aloud | `POST /voices/clone` | [lib/voice.ts](lib/voice.ts) |
 
@@ -86,6 +87,14 @@ Requests to Sarvam's models go through one function, `call`, in [lib/sarvam.ts](
 ```bash
 git grep -nE '(call|talk)\(["`]/|path: "/v' lib
 ```
+
+### Use Prabhav from Cowork
+
+1. In Cowork, open **Connectors** and press **Add Custom MCP**.
+2. Name it Prabhav, enter `https://prabhav-studio.vercel.app/api/mcp`, and choose **No sign-in**.
+3. In a chat, ask *"Use Prabhav to check these captions for someone who is deaf, then translate them to Telugu"* and paste your captions. If Cowork offers Prabhav with a **Use** button, press it.
+
+If the form says it couldn't save, look under **Manage Connectors** before trying again. It showed that error in our test and had saved it anyway. Your video never goes to Cowork through Prabhav. [More about the connector](docs/GUIDE.md#connector-prabhav-inside-your-own-agent).
 
 ### How we push the latest TTS model
 
@@ -344,6 +353,7 @@ On the page, the lettering follows the delivery. A whisper is thin and narrow, a
 - Rehearsals were tested in Hindi, Telugu and Tamil with recorded AI voices as the actor. The other languages, and real actors, still need a check. The partner hangs up after a few quiet seconds.
 - Descriptions are written by a model from stills, so they can miss something quick or get a detail wrong. A second pass checks each line and marks the ones it doubts. No blind person has tried this part yet, and we would like to hear from anyone who does.
 - The Access agent checks captions, spoken descriptions and flashing, and nothing else. It isn't a certificate or a legal check. It was tested on short drawn videos, with requests in English and Hindi. It can't remove flashing, and it doesn't make sign language, which needs a Deaf signer. Its flash count covers brightness, not flashes of deep red. Nobody who is blind or Deaf has tried it yet.
+- The Cowork connector was tested in one chat, with two Hindi captions translated to Telugu. It works on caption text only, so it can't tell whether captions match the sound.
 - Saathi was tested with a recorded AI voice in Hindi and typed English requests. Its phrases were translated by a model and not yet checked by native speakers. It needs a try by blind people, with TalkBack and VoiceOver, and on real phones. Sharing a video to it from a gallery works on Android only, after adding Saathi to the home screen.
 - Long video to Shorts was tested on a drawn 2-minute talk. Its framing of real speakers, and videos longer than 15 minutes, still need a full check.
 - Titles in the editor aren't translated when you make another language. If you cut the video afterwards, make the other languages again.
@@ -361,6 +371,7 @@ On the page, the lettering follows the delivery. A whisper is thin and narrow, a
 - [x] **Scripts:** pasted, written for you, or spoken with Sarvam Dictate
 - [x] **Rehearsal partner:** a live scene with an AI partner, in the language you act in
 - [x] **Access agent:** checks who a video leaves out, and fixes it with your say
+- [x] **Cowork connector:** check, mend and translate captions from a Cowork chat
 - [x] **Saathi:** a voice guide for making a described video without looking
 - [x] **Describe:** what a video shows, spoken in its pauses, and answers about a shot
 - [x] **Long video to Shorts:** up to five moments, framed, captioned, and in another language if you like

@@ -215,7 +215,7 @@ The agent at `/access` checks one video of up to 90 seconds for three people: so
 
 ## Connector: Prabhav inside your own agent
 
-An agent that supports the Model Context Protocol (MCP) can use Prabhav at this address. It needs no sign-in.
+Sarvam's Cowork, or any agent that supports the Model Context Protocol (MCP), can use Prabhav at this address. It needs no sign-in. The [README](../README.md#use-prabhav-from-cowork) has the steps for Cowork.
 
 ```text
 https://prabhav-studio.vercel.app/api/mcp
