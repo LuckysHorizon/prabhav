@@ -122,7 +122,7 @@
 .ed-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
 .ed-pair:has(> :only-child) { grid-template-columns: 1fr; }
 .ed-pair .button { padding: 0 0.5rem; }
-.ed-adjust { display: grid; gap: 0; margin-top: -0.85rem; }
+.ed-adjust { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; margin-top: -0.85rem; }
 .ed-adjust > .tool { justify-self: start; margin-top: 0.9rem; }
 .ed-what { display: flex; align-items: center; gap: 0.55rem; min-height: 46px; border-bottom: 1px solid var(--line); }
 .ed-what .icon { color: var(--slate); }
@@ -498,19 +498,20 @@ li[data-state="done"] .ed-all i { animation: none; }
 .ed [data-emotion="sad"] { font-weight: 300; font-stretch: 94%; }
 .ed [data-emotion="afraid"] { font-weight: 340; font-stretch: 78%; }
 .ed [data-emotion="unsure"] { font-weight: 380; font-stretch: 86%; }
-.ed-direct { display: grid; gap: 0.85rem; padding-bottom: 1.1rem; border-bottom: 1px solid var(--line); }
+.ed-direct { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.85rem; padding-bottom: 1.1rem; border-bottom: 1px solid var(--line); }
 .ed-direct-top { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
 .ed .ed-direct h2, .ed .ed-lines h2 { margin: 0; }
 .ed .ed-direct fieldset { padding: 0; border: 0; gap: 0; }
 .ed .ed-direct legend { float: none; margin-bottom: 0.5rem; }
-.ed .ed-direct .ed-moods { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.4rem; }
-.ed-moods label { position: relative; display: grid; place-items: center; min-height: 48px; padding: 0.3rem 0.2rem; border-radius: 7px; background: var(--mist); text-align: center; cursor: pointer; transition: background-color 140ms ease-out; }
-.ed-moods label:hover { background: var(--tint); }
-.ed-moods input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
-.ed-moods label:has(:checked) { background: var(--ink); color: var(--paper); }
-.ed :is(.ed-moods, .ed-takes) label:has(:focus-visible) { outline: 2px solid var(--indigo); outline-offset: 2px; }
-.ed .ed-direct .ed-pace { grid-template-columns: repeat(3, 1fr); }
-.ed-pace label:nth-of-type(2) { border-right: 0; }
+.ed .ed-direct :is(.ed-moods, .ed-pace) { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.4rem; }
+.ed :is(.ed-moods, .ed-pace) label { position: relative; display: grid; place-items: center; min-height: 48px; padding: 0.3rem 0.2rem; border-radius: 7px; background: var(--mist); text-align: center; cursor: pointer; transition: background-color 140ms ease-out; }
+.ed :is(.ed-moods, .ed-pace) label:hover { background: var(--tint); }
+.ed :is(.ed-moods, .ed-pace) input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
+.ed :is(.ed-moods, .ed-pace) label:has(:checked) { background: var(--ink); color: var(--paper); }
+.ed :is(.ed-moods, .ed-pace, .ed-takes) label:has(:focus-visible) { outline: 2px solid var(--indigo); outline-offset: 2px; }
+.ed .ed-direct .ed-pace { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ed .ed-pace label { min-height: 40px; }
+.ed .ed-left .button { padding-inline: 0.4rem; }
 .ed .ed-direct .ed-takes { display: grid; gap: 0.3rem; }
 .ed-takes label { display: grid; grid-template-columns: 20px auto minmax(0, 1fr); gap: 0 0.6rem; align-items: center; min-height: 44px; padding: 0.3rem 0.7rem; border-radius: 7px; cursor: pointer; }
 .ed-takes label:has(:checked) { background: var(--warm); }

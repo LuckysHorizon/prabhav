@@ -148,7 +148,7 @@ Pick a card to open that part of the app.
 </tr>
 </table>
 
-<img src="docs/direct.jpg" alt="Directing a dub: four Telugu lines listed on the left, one of them shouted, with moods, pace and earlier takes to choose from on the right" width="820">
+<img src="docs/direct.jpg" alt="Directing a dub in the editor: one Telugu line picked on the timeline, with its words, eight moods and three speeds to choose from on the right" width="820">
 
 - **Read captions in English letters.** Telugu, Hindi or Tamil the way people type it in a chat: "okasari randi, taagi chudandi".
 - **Edit by hand, too.** Frame-by-frame timecode, trim to the playhead, snapping, a sound meter, tracks you can mute or hide, panels you can resize, and keyboard shortcuts. On a phone, the tools open under the picture.
