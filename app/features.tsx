@@ -20,7 +20,7 @@ export const features: Feature[] = [
   },
   {
     name: "Hear what your video shows", href: "/describe", size: "broad", what: "A voice describes the picture in the pauses, for people who can’t see it or can’t look right now.",
-    show: <div className="f-describe"><img src="/samples/talk.jpg" alt="" width={720} height={1280} loading="lazy" /><div><p>A man in a white cap stands behind his tea stall.</p><span><i /><b /><i /><b /><i /></span></div></div>,
+    show: <div className="f-describe"><img src="/samples/talk.jpg" alt="" width={720} height={1280} loading="lazy" /><div><p>A hand pours milky tea from a steel kettle into a row of small glasses.</p><span><i /><b /><i /><b /><i /></span></div></div>,
   },
   {
     name: "Do it all by talking", href: "/saathi", size: "wide", what: "Tap anywhere and say what you want. Saathi, a voice guide, opens your video, describes it, changes it and saves it.",
@@ -47,7 +47,7 @@ export const features: Feature[] = [
     show: <div className="f-voice"><Wave tone="you" /><Wave tone="new" /></div>,
   },
   {
-    name: "Captions in 23 languages", href: "/editor", size: "wide", what: "Timed to every word, in six styles, or in English letters.",
+    name: "Captions in 23 languages", href: "/editor", size: "wide", what: "Timed to every word, in six styles and 13 open-source fonts, or in English letters.",
     show: <p className="f-words"><span lang="te">చాయ్</span><span lang="hi">चाय</span><span lang="ta">டீ</span><strong>chai</strong><span lang="bn">চা</span><span lang="pa">ਚਾਹ</span><span lang="gu">ચા</span><span lang="kn">ಚಹಾ</span><span lang="ml">ചായ</span></p>,
   },
   {

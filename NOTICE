@@ -9,6 +9,8 @@ Libraries installed by pnpm keep their own licences, among them:
 - Mediabunny, Mozilla Public License 2.0, https://mediabunny.dev
 - GSAP by Webflow, GSAP Standard License, https://gsap.com/standard-license
 - MediaPipe Selfie Segmentation by Google, Apache License 2.0, https://github.com/google-ai-edge/mediapipe
+- The sample clips are stock footage from Pexels, used under the Pexels License, https://www.pexels.com/license/. Prabhav added the voices, captions and looks. The people in them have no connection to Prabhav, and the tea stall in the story is made up. Videos 8810918, 17797000, 20188099, 31271814, 34710410, 40764703 and 40764758.
+- Instrument Sans, Noto Sans, Poppins, Montserrat, Inter, Hind family, Mukta family, Tiro family, Teko, Bebas Neue, Anton, Manjari, SIL Open Font License 1.1, https://fonts.google.com
 - Next.js and React, MIT License
 - Zod and pdf-lib, MIT License
 - Animated Beam by Magic UI, MIT License, Copyright (c) Magic UI, https://magicui.design. The light between the tools on the home page is adapted from it

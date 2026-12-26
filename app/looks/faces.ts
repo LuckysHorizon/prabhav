@@ -33,7 +33,7 @@ const bookEn = Noto_Serif({ subsets: ["latin"], preload: false });
 
 /** Scripts with one good typeface use it for every style. */
 const same = { style: { fontFamily: "" } };
-const round: Record<Drawn, { style: { fontFamily: string } }> = {
+export const round: Record<Drawn, { style: { fontFamily: string } }> = {
   "te-IN": roundTe, "hi-IN": roundHi, "mr-IN": roundHi, "en-IN": roundHi, "ta-IN": roundTa, "bn-IN": roundBn, "gu-IN": roundGu, "pa-IN": roundPa, "kn-IN": roundKn, "ml-IN": roundMl, "od-IN": roundOd, "ur-IN": roundUr, "ks-IN": same, "mni-IN": same, "sat-IN": same,
 };
 const book: typeof round = {

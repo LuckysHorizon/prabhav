@@ -149,9 +149,9 @@ export default function Home() {
           </div>
           <Cut />
           <ul tabIndex={0} aria-label="Three looks for your video. Drag each one to compare it with the original">
-            <li><Compare name="Poster look" before="/samples/frame-kettle.jpg" after="/samples/look-poster.jpg" alt="Poster look: one giant Hindi word across a picture of a kettle" /><p><strong>Poster</strong> One giant word at a time, standing behind whoever is speaking.</p></li>
-            <li><Compare name="Signal look" before="/samples/before-signal.jpg" after="/samples/look-signal.jpg" alt="Signal look: thin lines, and a Hindi caption with the word being said lit up" /><p><strong>Signal</strong> Thin lines, and words that light up as they&rsquo;re said.</p></li>
-            <li><Compare name="Kolam look" before="/samples/before-kolam.jpg" after="/samples/look-kolam.jpg" alt="Kolam look: a Telugu title inside a single line that loops around a grid of dots" /><p><strong>Kolam</strong> Dots and a single looping line, like the ones drawn at the door.</p></li>
+            <li><Compare name="Poster look" before="/samples/before-poster.jpg" after="/samples/look-poster.jpg" alt="Poster look: the Hindi word for tea, giant, behind a man stirring a steaming pot" /><p><strong>Poster</strong> One giant word at a time, standing behind whoever is speaking.</p></li>
+            <li><Compare name="Signal look" before="/samples/before-signal.jpg" after="/samples/look-signal.jpg" alt="Signal look: tea poured from a kettle into glasses, with thin lines and a Hindi caption that lights up the word being said" /><p><strong>Signal</strong> Thin lines, and words that light up as they&rsquo;re said.</p></li>
+            <li><Compare name="Kolam look" before="/samples/before-kolam.jpg" after="/samples/look-kolam.jpg" alt="Kolam look: a cup of tea in a brass bowl, under a Telugu title inside a single line that loops around a grid of dots" /><p><strong>Kolam</strong> Dots and a single looping line, like the ones drawn at the door.</p></li>
           </ul>
         </section>
 
@@ -168,7 +168,7 @@ export default function Home() {
               writes the words, performs them and cuts the picture to the voice.
             </p>
             <p>
-              Prabhav wrote, voiced and cut this one from four animated clips and three sentences about a made-up tea stall.
+              Prabhav wrote, voiced and cut this one from four ordinary clips and three sentences about a made-up tea stall. Nobody typed the captions.
             </p>
             <p>Have one long video? Sarvam finds its best moments, and each becomes its own Short. {open && <Link href="/shorts#long">Start with a long video</Link>}</p>
             {open && <Link className="button" href="/shorts">Make a Short</Link>}

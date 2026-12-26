@@ -10,6 +10,7 @@ import {
   Anek_Odia,
   Anek_Tamil,
   Anek_Telugu,
+  Instrument_Sans,
   Noto_Nastaliq_Urdu,
   Noto_Sans_Arabic,
   Noto_Sans_Meetei_Mayek,
@@ -17,6 +18,8 @@ import {
 } from "next/font/google";
 import "./globals.css";
 
+/** English on every page. Anek keeps the Indian scripts, the logo and the lines that are performed, which need its many widths. */
+const ui = Instrument_Sans({ subsets: ["latin"], variable: "--font-ui" });
 const latin = Anek_Latin({
   subsets: ["latin"],
   axes: ["wdth"],
@@ -80,7 +83,7 @@ const arabic = Noto_Sans_Arabic({ subsets: ["arabic"], variable: "--font-arabic"
 const nastaliq = Noto_Nastaliq_Urdu({ subsets: ["arabic"], variable: "--font-nastaliq", preload: false, adjustFontFallback: false });
 const meetei = Noto_Sans_Meetei_Mayek({ subsets: ["meetei-mayek"], variable: "--font-meetei", preload: false, adjustFontFallback: false });
 const olchiki = Noto_Sans_Ol_Chiki({ subsets: ["ol-chiki"], variable: "--font-olchiki", preload: false, adjustFontFallback: false });
-const fonts = [latin, telugu, devanagari, tamil, bangla, gujarati, gurmukhi, kannada, malayalam, odia, arabic, nastaliq, meetei, olchiki];
+const fonts = [ui, latin, telugu, devanagari, tamil, bangla, gujarati, gurmukhi, kannada, malayalam, odia, arabic, nastaliq, meetei, olchiki];
 
 const title = "Prabhav: the creator studio that speaks your language";
 const description =

@@ -18,12 +18,12 @@ body, h1, h2, h3, p, ul, ol, dl, dd, fieldset { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
 
 /* For boxes where any language may be typed. */
-html { --any: var(--font-latin), var(--font-telugu), var(--font-devanagari), var(--font-tamil), var(--font-bangla), var(--font-gujarati), var(--font-kannada), var(--font-malayalam), var(--font-gurmukhi), var(--font-odia), var(--font-arabic), var(--font-meetei), var(--font-olchiki), var(--font-nastaliq), sans-serif; }
+html { --any: var(--font-ui), var(--font-latin), var(--font-telugu), var(--font-devanagari), var(--font-tamil), var(--font-bangla), var(--font-gujarati), var(--font-kannada), var(--font-malayalam), var(--font-gurmukhi), var(--font-odia), var(--font-arabic), var(--font-meetei), var(--font-olchiki), var(--font-nastaliq), sans-serif; }
 
 body {
   background: var(--paper);
   color: var(--ink);
-  font-family: var(--font-latin), var(--font-telugu), system-ui, sans-serif;
+  font-family: var(--font-ui), var(--font-telugu), system-ui, sans-serif;
   font-size: 1.125rem;
   line-height: 1.55;
   overflow-x: clip;
@@ -40,7 +40,10 @@ body {
 :lang(pa) { font-family: var(--font-gurmukhi), var(--font-latin), sans-serif; }
 :lang(or) { font-family: var(--font-odia), var(--font-latin), sans-serif; }
 
-h1, h2 { text-wrap: balance; font-weight: 600; letter-spacing: -0.02em; line-height: 1.08; }
+/* A performed line changes width and weight with the feeling, so English ones keep Anek. */
+:is(.spoken, .word, .option, .f-moods span, [data-emotion]):lang(en), .name, .brand { font-family: var(--font-latin), sans-serif; }
+
+h1, h2 { text-wrap: balance; font-weight: 600; letter-spacing: -0.03em; line-height: 1.08; }
 h2 { font-size: clamp(2rem, 4.2vw, 3.25rem); }
 h3 { font-size: 1.125rem; font-weight: 600; line-height: 1.4; }
 a { color: var(--indigo); text-underline-offset: 0.2em; }

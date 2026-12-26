@@ -2,6 +2,7 @@ import type { WrappedCanvas } from "mediabunny";
 import { clipAt, duration, lengthOf, placeAt, shown, sizes, starts, styleFor, type Clip, type Join, type Layer, type Place, type Project, type Text } from "../../lib/editor.ts";
 import { stretch } from "../../lib/revoice.ts";
 import { leftward } from "../../lib/types.ts";
+import { chosen } from "../looks/fonts.ts";
 import { fontOf, letters } from "../looks/letters.ts";
 import { person } from "../looks/person.ts";
 import { drawGrade, drawJoin, joinTime, styles, type Box } from "../looks/looks.ts";
@@ -148,7 +149,7 @@ export class Stage {
     p.setTransform(scale, 0, 0, scale, 0, 0);
     p.textBaseline = "middle";
     const write = (t: Text) => {
-      const at = placeAt(t, now - t.start), style = styleOf(t), line = { ...t, now: now - t.start, head: style.behind && above ? this.heads.get(t.id) : undefined };
+      const at = placeAt(t, now - t.start), style = styleOf(t), line = { ...t, font: t.font ?? project.font, now: now - t.start, head: style.behind && above ? this.heads.get(t.id) : undefined };
       const paint = () => t.role === "title" ? style.title(p, w, h, line) : style.caption(p, w, h, line);
       let box: Box = { x: 0, y: 0, width: w, height: h };
       p.save(); p.direction = leftward(t.language) ? "rtl" : "ltr";
@@ -263,10 +264,10 @@ export function schedule(context: BaseAudioContext, all: Project, library: Libra
 /** Canvas text falls back to a plain font until the right one has loaded. */
 export async function loadFonts(project: Project) {
   await Promise.all([document.fonts.load(`600 34px ${family("en-IN")}`), ...project.texts.flatMap((t) => {
-    const style = styleFor(project, t);
-    if (style.letters) return [document.fonts.load(fontOf(style.letters, t.language), t.text)];
+    const style = styleFor(project, t), font = t.font ?? project.font;
+    if (style.letters) return [document.fonts.load(fontOf(style.letters, t.language, font), t.text)];
     const weights = { plain: [660, 700], poster: [800], signal: [540, 330], kolam: [600, 640] }[style.look];
-    return weights.map((w) => document.fonts.load(`${w} 90px ${family(t.language)}`, t.text));
+    return weights.map((w) => document.fonts.load(`${w} 90px ${chosen(font, t.language)?.family ?? family(t.language)}`, t.text));
   })]);
 }
 

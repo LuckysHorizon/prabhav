@@ -1,6 +1,7 @@
 .compare { position: relative; overflow: clip; border-radius: clamp(14px, 2.4vw, 28px); isolation: isolate; }
 .edits .compare img { border-radius: 0; }
-.compare img:nth-of-type(2) { position: absolute; inset: 0; height: 100%; object-fit: cover; clip-path: inset(0 calc(100% - var(--at)) 0 0); }
+.compare img:nth-of-type(2) { position: absolute; inset: 0; height: 100%; object-fit: cover; clip-path: inset(0 0 0 var(--at)); }
+/* The finished picture is on the left, where words begin. */
 /* The slider itself is invisible. On a touch screen it's only a band around the handle, so the rest can still be swiped. */
 .compare input { position: absolute; z-index: 2; left: 0; bottom: 9%; width: 100%; height: 64px; margin: 0; opacity: 0; cursor: ew-resize; touch-action: none; }
 .compare > i { position: absolute; inset: 0 auto 0 var(--at); width: 2px; margin-left: -1px; background: #fff; box-shadow: 0 0 0 1px rgb(20 22 42 / 0.12); pointer-events: none; }

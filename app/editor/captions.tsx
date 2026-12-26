@@ -6,6 +6,7 @@ import { lengthOf, toSrt } from "../../lib/captions.ts";
 import * as e from "../../lib/editor.ts";
 import { wordsFor } from "../../lib/templates.ts";
 import { captionOnly, languages, leftward, type CaptionOnly, type Drawn, type Language } from "../../lib/types.ts";
+import { chosen, fontsFor } from "../looks/fonts.ts";
 import { fontOf, letters } from "../looks/letters.ts";
 import type { Line } from "../looks/looks.ts";
 import { splitNames } from "../../lib/revoice.ts";
@@ -26,15 +27,15 @@ const chat: Record<Language, string> = {
 const loop = 2.6;
 
 /** One style, drawn by the same code that draws the video. It plays once when pointed at or chosen. */
-function LetterPicture({ lettering, thumb, text, language, play }: { lettering: e.Lettering; thumb: string; text: string; language: Drawn; play: number }) {
+function LetterPicture({ lettering, font, thumb, text, language, play }: { lettering: e.Lettering; font?: e.Font; thumb: string; text: string; language: Drawn; play: number }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     let frame = 0, gone = false;
     const words = text.split(/\s+/).map((t, i, all) => ({ text: t, start: (i / all.length) * 2, end: ((i + 1) / all.length) * 2 }));
-    const line: Line = { text, language, role: "caption", words, now: 0, length: 9 };
+    const line: Line = { text, language, font, role: "caption", words, now: 0, length: 9 };
     (async () => {
       const picture = new Image();
-      await Promise.all([thumb ? new Promise<void>((done) => { picture.onload = picture.onerror = () => done(); picture.src = thumb; }) : null, document.fonts.load(fontOf(lettering, language), text)]);
+      await Promise.all([thumb ? new Promise<void>((done) => { picture.onload = picture.onerror = () => done(); picture.src = thumb; }) : null, document.fonts.load(fontOf(lettering, language, font), text)]);
       const c = canvas.current, p = c?.getContext("2d");
       if (gone || !c || !p) return;
       // The band of a tall video where captions sit.
@@ -54,7 +55,7 @@ function LetterPicture({ lettering, thumb, text, language, play }: { lettering: 
       frame = requestAnimationFrame(tick);
     })();
     return () => { gone = true; cancelAnimationFrame(frame); };
-  }, [lettering, thumb, text, language, play]);
+  }, [lettering, font, thumb, text, language, play]);
   return <canvas ref={canvas} width={432} height={224} aria-hidden="true" />;
 }
 
@@ -67,12 +68,28 @@ function Letters({ project, thumb, language, onChange }: { project: e.Project; t
       {e.letterings.map((id) => (
         <label key={id} onPointerEnter={(event) => { if (event.pointerType === "mouse") start(id); }}>
           <input type="radio" name="letters" checked={project.letters === id} onChange={() => { start(id); onChange({ ...project, letters: id }); }} />
-          <LetterPicture lettering={id} thumb={thumb} text={text} language={script} play={playing.id === id ? playing.n : 0} />
+          <LetterPicture lettering={id} font={project.font} thumb={thumb} text={text} language={script} play={playing.id === id ? playing.n : 0} />
           <strong>{letters[id].name}</strong>
         </label>
       ))}
       {project.letters && <p className="aside ed-about">{letters[project.letters].note}</p>}
       <label className="tick"><input type="radio" name="letters" checked={!project.letters} onChange={() => onChange({ ...project, letters: undefined })} /><span>Match the video&rsquo;s look</span></label>
+    </fieldset>
+  );
+}
+
+/** Each typeface writes its own name, in the language on the timeline, so people choose by eye. */
+function Fonts({ project, language, onChange }: { project: e.Project; language: Drawn; onChange: (next: e.Project) => void }) {
+  const first = project.texts.find((t) => t.role === "caption"), known = first?.language ?? language;
+  const script = first ? known : e.drawnOf(examples[known] ?? examples["en-IN"]!, known), all = fontsFor(script), word = Object.values(languages).find((l) => l.html === languages[script as Language]?.html)?.own;
+  return (
+    <fieldset className="ed-fonts"><legend>Font</legend>
+      <label><input type="radio" name="font" checked={!project.font || !all.some((f) => f.id === project.font)} onChange={() => onChange({ ...project, font: undefined })} /><span>The style&rsquo;s own</span></label>
+      {all.map(({ id, name }) => {
+        const face = chosen(id, script)!;
+        return <label key={id}><input type="radio" name="font" checked={project.font === id} onChange={() => onChange({ ...project, font: id })} /><span>{name}</span>{word && script !== "en-IN" ? <b lang={languages[script as Language].html} style={{ fontFamily: face.family, fontWeight: face.weight }}>{word}</b> : <b style={{ fontFamily: face.family, fontWeight: face.weight }}>Aa</b>}</label>;
+      })}
+      <p className="aside">Free, open-source typefaces. Your captions and titles both use the one you pick.</p>
     </fieldset>
   );
 }
@@ -129,7 +146,7 @@ export function Captions({ project, silent, draft, voice, thumb, onDraft, onVoic
 }) {
   const none = !project.clips.length, words = draft.script.split(/\s+/).filter(Boolean).length, long = e.mainLength(project);
   const reading = Math.round(words / (wordsFor(60, voice.language) / 60)), done = project.texts.some((t) => t.role === "caption");
-  const style = <Letters project={project} thumb={thumb} language={draft.way === "script" ? voice.language : draft.tongue in captionOnly ? captionOnly[draft.tongue as CaptionOnly].drawn : (draft.tongue as Language) || "te-IN"} onChange={onChange} />;
+  const style = <><Letters project={project} thumb={thumb} language={draft.way === "script" ? voice.language : draft.tongue in captionOnly ? captionOnly[draft.tongue as CaptionOnly].drawn : (draft.tongue as Language) || "te-IN"} onChange={onChange} /><Fonts project={project} language={draft.way === "script" ? voice.language : draft.tongue in captionOnly ? captionOnly[draft.tongue as CaptionOnly].drawn : (draft.tongue as Language) || "te-IN"} onChange={onChange} /></>;
   const byHand = <div className="ed-rows"><button type="button" onClick={() => onAdd("title")}><Icon name="title" />Add a title</button><button type="button" onClick={() => onAdd("caption")}><Icon name="caption" />Type a caption</button></div>;
   return (
     <>

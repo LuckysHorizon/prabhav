@@ -1,7 +1,8 @@
-import type { Lettering } from "../../lib/editor.ts";
+import type { Font, Lettering } from "../../lib/editor.ts";
 import type { Drawn } from "../../lib/types.ts";
 import { ease } from "../studio/film.ts";
 import { faceOf, type Face } from "./faces.ts";
+import { chosen } from "./fonts.ts";
 import type { Box, Line } from "./looks.ts";
 import { fromRight } from "./order.ts";
 
@@ -24,7 +25,7 @@ type Block = { rows: Row[]; size: number; up: number; down: number; box: Box };
 
 /** Breaks the words into even rows that fit, and centres them. `pad` and `gap` are shares of the letter size. */
 function block(p: Pen, w: number, h: number, line: Line, face: Face, { size, pad = 0, gap = 0.3, between = 1.1, room = 0.86 }: { size: number; pad?: number; gap?: number; between?: number; room?: number }): Block {
-  const { weight, family } = faceOf(face, line.language), words = line.text.split(/\s+/).filter(Boolean), tall = h > w, title = line.role === "title";
+  const { weight, family } = chosen(line.font, line.language) ?? faceOf(face, line.language), words = line.text.split(/\s+/).filter(Boolean), tall = h > w, title = line.role === "title";
   let big = size * (Math.min(w, h) / 1080) * (tall ? 1 : 0.8) * (title ? 1.3 : 1);
   const most = title ? 4 : 2, wide = w * room;
   let rows: { text: string; n: number; wide: number; x: number }[][] = [], space = 0;
@@ -185,4 +186,4 @@ const board: Style = {
 };
 
 export const letters: Record<Lettering, Style> = { highlight, label, pop, ribbon, cinema, board };
-export const fontOf = (lettering: Lettering, language: Drawn) => { const { weight, family } = faceOf(letters[lettering].face, language); return `${weight} 90px ${family}`; };
+export const fontOf = (lettering: Lettering, language: Drawn, font?: Font) => { const { weight, family } = chosen(font, language) ?? faceOf(letters[lettering].face, language); return `${weight} 90px ${family}`; };

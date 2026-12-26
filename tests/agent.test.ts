@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { applySteps, describe } from "../lib/agent.ts";
+import { applySteps, once, describe } from "../lib/agent.ts";
 import * as e from "../lib/editor.ts";
 
 const base = (): e.Project => ({ ...e.empty(), clips: ["a", "b"].map((id) => ({ ...e.newClip("m", 10, false), id })), texts: [{ id: "t", role: "title", text: "Hi", language: "en-IN", start: 12, length: 2, words: [], place: e.still, keys: [] }] });
@@ -37,4 +37,13 @@ test("a title asked for twice is added once, and captions can change their lette
   assert.equal(p.texts.filter((t) => t.text === title.text).length, 1);
   assert.equal(p.letters, "board");
   assert.equal(p.look, base().look);
+});
+
+test("a title made with a new look wears it, a step given twice runs once, and a font can be asked for", () => {
+  const title = { do: "title" as const, text: "चाय", from: 0, to: 4, look: "poster" as const, letters: "highlight" as const };
+  const p = applySteps(base(), once([{ do: "look", look: "poster" }, title, { ...title }]), "hi-IN"), made = p.texts.find((t) => t.text === "चाय")!;
+  assert.equal(once([title, { ...title }]).length, 1);
+  assert.deepEqual(e.styleFor(p, made), { look: "poster" });
+  assert.equal(applySteps(base(), [{ do: "look", font: "poppins" }], "en-IN").font, "poppins");
+  assert.equal(applySteps(base(), [{ do: "look", font: "poppins" }], "en-IN").look, base().look);
 });

@@ -5,6 +5,7 @@ import * as e from "../../lib/editor.ts";
 import { type Language } from "../../lib/types.ts";
 import { voices } from "../../lib/voices.ts";
 import { drawGrade, drawJoin, gradeNames, joinNames, styles, type Line } from "../looks/looks.ts";
+import { fontsFor } from "../looks/fonts.ts";
 import { fontOf, letters } from "../looks/letters.ts";
 import { family } from "../studio/film.ts";
 import { Pick, tongues } from "../pick.tsx";
@@ -75,6 +76,7 @@ export function Adjust({ project, picked, at, room, onChange, onSeek, onRemove, 
         <Section name="Words">
           <label className="field"><span>Words</span><textarea rows={2} maxLength={300} dir="auto" value={hit.item.text} onChange={(event) => set({ text: event.target.value, language: e.drawnOf(event.target.value, hit.item.language) })} /></label>
           <Choose label="Style" value={hit.item.look ?? "same"} options={[["same", "Same as the video"], ...e.letterings.map((l): [e.Lettering, string] => [l, letters[l].name]), ...e.looks.map((l): [e.Look, string] => [l, `${styles[l].name} look`])]} onChange={(look) => set({ look: look === "same" ? undefined : look })} />
+          <Choose label="Font" value={hit.item.font ?? "same"} options={[["same", "Same as the video"], ...fontsFor(hit.item.language).map((f): [e.Font, string] => [f.id, f.name])]} onChange={(font) => set({ font: font === "same" ? undefined : font })} />
           <Choose label="Shown as" value={hit.item.role} options={[["title", "Title"], ["caption", "Caption"]]} onChange={(role) => set({ role })} />
         </Section>
       )}

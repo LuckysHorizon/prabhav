@@ -206,7 +206,7 @@ export function Crew({ ref, project, boxes, onShow }: Props) {
         if (still()) { commit(); return; }
         // What was still being shown is finished first, so two changes are never mixed.
         await showing.current;
-        const gone = lost(before, next), styled = before.look !== next.look || before.letters !== next.letters || (["grade", "motion", "join", "whole", "speed"] as const).some((k) => next.clips.some((c) => { const was = before.clips.find((b) => b.id === c.id); return was && was[k] !== c[k]; }));
+        const gone = lost(before, next), styled = before.look !== next.look || before.letters !== next.letters || before.font !== next.font || (["grade", "motion", "join", "whole", "speed"] as const).some((k) => next.clips.some((c) => { const was = before.clips.find((b) => b.id === c.id); return was && was[k] !== c[k]; }));
         let old: HTMLCanvasElement | null = null;
         const live = root().querySelector<HTMLCanvasElement>(".ed-canvas canvas");
         if (styled && before.shape === next.shape && live?.width) { old = document.createElement("canvas"); old.width = live.width; old.height = live.height; old.getContext("2d")!.drawImage(live, 0, 0); }

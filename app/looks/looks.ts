@@ -2,13 +2,16 @@ import type { Grade, Join, Look } from "../../lib/editor.ts";
 import type { Word } from "../../lib/revoice.ts";
 import type { Drawn } from "../../lib/types.ts";
 import { ease, family } from "../studio/film.ts";
+import type { Font } from "../../lib/editor.ts";
+import { chosen } from "./fonts.ts";
 import { fromRight } from "./order.ts";
 
 /**
  * The looks a video can have. Each one is a small set of drawing functions, so the preview and the finished file always match,
  * and a new look is one more entry here.
  */
-export type Line = { text: string; language: Drawn; role: "title" | "caption"; words: Word[]; now: number; length: number; /** Where the speaker's hair starts, from the top, when words stand behind them. */ head?: number };
+export type Line = { text: string; language: Drawn; role: "title" | "caption"; font?: Font; words: Word[]; now: number; length: number; /** Where the speaker's hair starts, from the top, when words stand behind them. */ head?: number };
+const wearing = (line: Line) => chosen(line.font, line.language)?.family ?? family(line.language);
 export type Box = { x: number; y: number; width: number; height: number };
 type Pen = CanvasRenderingContext2D;
 type Style = {
@@ -67,14 +70,14 @@ const outlined = (p: Pen, text: string, x: number, y: number, thick: number) => 
 const plain: Style = {
   name: "Simple", note: "Clear outlined captions that suit anything", join: "fade",
   caption(p, w, h, line) {
-    const u = Math.min(w, h) / 1080, size = fit(p, line.text, 660, family(line.language), (h > w ? 88 : 66) * u, w * 0.88);
+    const u = Math.min(w, h) / 1080, size = fit(p, line.text, 660, wearing(line), (h > w ? 88 : 66) * u, w * 0.88);
     const y = h * (h > w ? 0.72 : 0.86), grow = 0.94 + 0.06 * ease(line.now / 0.12), wide = p.measureText(line.text).width;
     p.save(); p.translate(w / 2, y); p.scale(grow, grow); p.textAlign = "center"; outlined(p, line.text, 0, 0, size * 0.16); p.restore();
     return { x: (w - wide) / 2, y: y - size * 0.7, width: wide, height: size * 1.4 };
   },
   title(p, w, h, line) {
     const u = Math.min(w, h) / 1080, size = 88 * u, a = arrive(line);
-    p.font = `700 ${Math.round(size)}px ${family(line.language)}`;
+    p.font = `700 ${Math.round(size)}px ${wearing(line)}`;
     const { rows, wide } = rowsOf(p, wordsOf(line), w * 0.78), row = size * 1.55, top = h * 0.2, most = Math.max(...wide);
     p.globalAlpha *= a; p.textAlign = "left";
     rows.forEach((r, i) => {
@@ -96,7 +99,7 @@ const poster: Style = {
     p.globalAlpha = words ? 0.55 : 0.4; p.fillStyle = g; p.fillRect(0, 0, w, h); p.restore();
   },
   caption(p, w, h, line) {
-    const face = family(line.language), words = wordsOf(line), n = Math.max(0, line.words.length ? saying(line) : Math.floor((line.now / line.length) * words.length));
+    const face = wearing(line), words = wordsOf(line), n = Math.max(0, line.words.length ? saying(line) : Math.floor((line.now / line.length) * words.length));
     const word = (line.words[n]?.text ?? words[Math.min(n, words.length - 1)] ?? "").replace(/^["“'(]+|[.,!?;:।…"”')؟،۔᱾᱿꯫]+$/gu, "") || line.text;
     const since = line.now - (line.words[n]?.start ?? (n / words.length) * line.length);
     let size = fit(p, word, 800, face, h * (h > w ? 0.24 : 0.5), w * 0.94), y = h * (h > w ? 0.3 : 0.4), ink = inkOf(p, word);
@@ -112,7 +115,7 @@ const poster: Style = {
     return { x: (w - ink.wide) / 2, y: y - ink.up, width: ink.wide, height: ink.high };
   },
   title(p, w, h, line) {
-    const face = family(line.language), words = wordsOf(line), a = ease((line.length - line.now) / 0.12);
+    const face = wearing(line), words = wordsOf(line), a = ease((line.length - line.now) / 0.12);
     // Every row is stretched to the full width, like a film poster.
     const rows: string[] = [];
     const letters = Math.max(6, line.text.length / Math.min(4, Math.max(1, words.length)));
@@ -149,7 +152,7 @@ const signal: Style = {
   },
   caption(p, w, h, line) {
     const u = Math.min(w, h) / 1080, size = (h > w ? 74 : 56) * u, x = w * 0.085, words = wordsOf(line), now = line.words.length ? saying(line) : words.length;
-    fit(p, words.reduce((a, b) => a.length > b.length ? a : b, ""), 540, family(line.language), size, w * 0.8);
+    fit(p, words.reduce((a, b) => a.length > b.length ? a : b, ""), 540, wearing(line), size, w * 0.8);
     const { rows, wide } = rowsOf(p, words, w * 0.83), rtl = p.direction === "rtl", most = Math.max(...wide), left = (i: number) => rtl ? w - x - wide[i] : x, bar = Math.min(w * 0.83, 120 * u) * out(line.now / 0.3), high = size * 1.42, bottom = h * (h > w ? 0.86 : 0.88), top = bottom - rows.length * high;
     p.globalAlpha *= ease(line.now / 0.1); p.textAlign = "left";
     p.fillStyle = saffron; p.fillRect(rtl ? w - x - bar : x, top - 20 * u, bar, 4 * u);
@@ -158,7 +161,7 @@ const signal: Style = {
   },
   title(p, w, h, line) {
     const u = Math.min(w, h) / 1080, size = (h > w ? 118 : 110) * u, x = w * 0.085, a = ease((line.length - line.now) / 0.2);
-    fit(p, wordsOf(line).reduce((m, b) => m.length > b.length ? m : b, ""), 330, family(line.language), size, w * 0.8);
+    fit(p, wordsOf(line).reduce((m, b) => m.length > b.length ? m : b, ""), 330, wearing(line), size, w * 0.8);
     const { rows, wide } = rowsOf(p, wordsOf(line), w * 0.8), rtl = p.direction === "rtl", most = Math.max(...wide), left = (i: number) => rtl ? w - x - 34 * u - wide[i] : x + 34 * u, high = size * 1.24, top = h * 0.4 - (rows.length * high) / 2;
     p.fillStyle = `rgb(12 13 28 / ${0.42 * a * ease(line.now / 0.3)})`; p.fillRect(-w, -h, w * 3, h * 3);
     p.globalAlpha *= a; p.textAlign = "left";
@@ -196,7 +199,7 @@ const kolams: Style = {
   name: "Kolam", note: "Dots and a single looping line, like the ones drawn at the door", join: "dots",
   dress(p, w, h, _part, words) { if (words) shade(p, w, h, 0.48, 0.72); },
   caption(p, w, h, line) {
-    const u = Math.min(w, h) / 1080, size = fit(p, line.text, 600, family(line.language), (h > w ? 82 : 60) * u, w * 0.86), y = h * (h > w ? 0.74 : 0.84);
+    const u = Math.min(w, h) / 1080, size = fit(p, line.text, 600, wearing(line), (h > w ? 82 : 60) * u, w * 0.86), y = h * (h > w ? 0.74 : 0.84);
     const wide = p.measureText(line.text).width;
     p.globalAlpha *= ease(line.now / 0.14); p.textAlign = "center"; p.fillStyle = paper; p.fillText(line.text, w / 2, y);
     const dots = Math.max(5, Math.round(wide / (34 * u))), last = line.words.at(-1)?.end ?? line.length * 0.9, part = Math.min(1, line.now / Math.max(0.1, last)) * dots, under = y + size * 0.98;
@@ -213,7 +216,7 @@ const kolams: Style = {
     p.fillStyle = veil; p.fillRect(-w, -h, w * 3, h * 3);
     p.globalAlpha *= a;
     p.save(); p.globalAlpha *= 0.55; kolam(p, w / 2, y, across, ease(line.now / Math.min(1.6, line.length * 0.6)), 4, periwinkle); p.restore();
-    fit(p, wordsOf(line).reduce((m, b) => m.length > b.length ? m : b, ""), 640, family(line.language), size, w * 0.62);
+    fit(p, wordsOf(line).reduce((m, b) => m.length > b.length ? m : b, ""), 640, wearing(line), size, w * 0.62);
     const { rows, wide } = rowsOf(p, wordsOf(line), w * 0.64), high = size * 1.36, top = y - (rows.length * high) / 2;
     const back = p.createRadialGradient(w / 2, y, 0, w / 2, y, Math.max(...wide) * 0.75);
     back.addColorStop(0, "rgb(20 22 42 / 0.9)"); back.addColorStop(0.6, "rgb(20 22 42 / 0.75)"); back.addColorStop(1, "rgb(20 22 42 / 0)");

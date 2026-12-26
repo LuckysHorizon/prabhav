@@ -53,7 +53,7 @@ If a request depends on what is said, it listens first. When a clip moves or get
 
 Together that is every language Sarvam covers: Prabhav understands speech in 23, speaks 11 and writes captions in all 23.
 
-Then pick one of six caption styles, drawn with your own words on your own video: Highlight, Label, Pop, Ribbon, Cinema and Signboard. Telugu is set in Ramabhadra, Baloo Tammudu 2 and Noto Serif Telugu, and every style works in all 23 languages.
+You can also pick the font by eye. Each of 13 open-source typefaces, among them Poppins, Montserrat, Hind, Mukta, Baloo, Noto Sans and Tiro, shows its own name in your language, and only the ones that have your letters are listed. Then pick one of six caption styles, drawn with your own words on your own video: Highlight, Label, Pop, Ribbon, Cinema and Signboard. Telugu is set in Ramabhadra, Baloo Tammudu 2 and Noto Serif Telugu, and every style works in all 23 languages.
 
 </details>
 

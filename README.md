@@ -137,7 +137,7 @@ Pick a card to open that part of the app.
 <td width="33%" valign="top"><a href="https://prabhav-studio.vercel.app/#voice"><img src="docs/cards/06.jpg" alt="" width="100%"></a><br><a href="https://prabhav-studio.vercel.app/#voice"><b>Your own voice</b></a><br>Lend it for ten seconds, and it performs every line you write.</td>
 </tr>
 <tr>
-<td width="33%" valign="top"><a href="https://prabhav-studio.vercel.app/editor"><img src="docs/cards/07.jpg" alt="" width="100%"></a><br><a href="https://prabhav-studio.vercel.app/editor"><b>Captions in 23 languages</b></a><br>Timed to every word, in six styles, or in English letters.</td>
+<td width="33%" valign="top"><a href="https://prabhav-studio.vercel.app/editor"><img src="docs/cards/07.jpg" alt="" width="100%"></a><br><a href="https://prabhav-studio.vercel.app/editor"><b>Captions in 23 languages</b></a><br>Timed to every word, in six styles and 13 open-source fonts, or in English letters.</td>
 <td width="33%" valign="top"><a href="https://prabhav-studio.vercel.app/shorts"><img src="docs/cards/08.jpg" alt="" width="100%"></a><br><a href="https://prabhav-studio.vercel.app/shorts"><b>Clips into a Short</b></a><br>Drop in your clips. Prabhav writes the words, voices them and cuts to the voice.</td>
 <td width="33%" valign="top"><a href="https://prabhav-studio.vercel.app/editor"><img src="docs/cards/09.jpg" alt="" width="100%"></a><br><a href="https://prabhav-studio.vercel.app/editor"><b>Direct every line</b></a><br>Eight moods and three paces, one line at a time.</td>
 </tr>
@@ -379,7 +379,7 @@ On the page, the lettering follows the delivery. A whisper is thin and narrow, a
 
 **Done**
 
-- [x] **Editor:** timeline, keyframes, an agent, six caption styles and three looks
+- [x] **Editor:** timeline, keyframes, an agent, six caption styles, 13 fonts and three looks
 - [x] **Direct a line:** eight moods, three paces, new words, and takes to compare
 - [x] **Voices:** 11 languages, and your own voice with recorded permission
 - [x] **Captions:** English letters, and 12 languages the voices don't speak yet

@@ -12,6 +12,9 @@ export const grades = ["none", "warm", "cool", "mono", "dusk", "bold"] as const;
 export const letterings = ["highlight", "label", "pop", "ribbon", "cinema", "board"] as const;
 export type Look = (typeof looks)[number];
 export type Lettering = (typeof letterings)[number];
+/** Typefaces people can ask for by name. app/looks/fonts.ts says which languages each one has. */
+export const fonts = ["anek", "poppins", "montserrat", "inter", "hind", "mukta", "baloo", "noto", "tiro", "teko", "bebas", "anton", "manjari"] as const;
+export type Font = (typeof fonts)[number];
 export type Shape = (typeof shapes)[number];
 export type Motion = (typeof motions)[number];
 export type Join = (typeof joins)[number];
@@ -29,7 +32,7 @@ type Item = { id: string; place: Place; keys: Key[] };
 /** `from` and `to` are seconds inside the file. A picture has no time of its own, so there they are just a length. */
 export type Clip = Item & { media: string; from: number; to: number; speed: number; volume: number; motion: Motion; join: Join; grade: Grade; whole: boolean };
 export type Layer = Clip & { start: number };
-export type Text = Item & { text: string; language: Drawn; role: "title" | "caption"; look?: Look | Lettering; start: number; length: number; words: Word[] };
+export type Text = Item & { text: string; language: Drawn; role: "title" | "caption"; look?: Look | Lettering; font?: Font; start: number; length: number; words: Word[] };
 export type Sound = { id: string; media: string; role: "voice" | "music"; start: number; from: number; to: number; volume: number; speed: number; ai: boolean; said?: string; /** When each word is said, in seconds inside the file. */ words?: Word[]; before: number; after: number; /** Who says it. A lent voice itself is never kept. */ by?: Performer; /** Every recording of this line, the one in use included. */ takes?: Take[] } & Way;
 /** How a line is said. */
 export type Way = { emotion?: Emotion; delivery?: Delivery };
@@ -39,7 +42,7 @@ export type Take = Way & Pick<Sound, "media" | "from" | "to" | "speed" | "said" 
 export type Tongue = Language | "own";
 /** One language of the video: its voices and captions, and the cut they were made for. */
 export type Version = { sounds: Sound[]; captions: Text[]; cut: string };
-export type Project = { name: string; /** How the captions are lettered. Without it, the look decides. */ letters?: Lettering; /** Names and words the captions should spell right. */ names?: string; /** Captions in English letters, the way people type in a chat. */ latin?: boolean; /** Tracks that are hidden or muted, in the preview and in the finished video. */ off?: Partial<Record<Track, true>>; /** The language version on the timeline. "own" is the video's own voice. */ tongue?: Tongue; versions?: Partial<Record<Tongue, Version>>; shape: Shape; look: Look; clips: Clip[]; layers: Layer[]; texts: Text[]; sounds: Sound[] };
+export type Project = { name: string; /** How the captions are lettered. Without it, the look decides. */ letters?: Lettering; /** The typeface for words on the picture. Without it, each style has its own. */ font?: Font; /** Names and words the captions should spell right. */ names?: string; /** Captions in English letters, the way people type in a chat. */ latin?: boolean; /** Tracks that are hidden or muted, in the preview and in the finished video. */ off?: Partial<Record<Track, true>>; /** The language version on the timeline. "own" is the video's own voice. */ tongue?: Tongue; versions?: Partial<Record<Tongue, Version>>; shape: Shape; look: Look; clips: Clip[]; layers: Layer[]; texts: Text[]; sounds: Sound[] };
 
 export type Track = "title" | "caption" | "layer" | "clip" | "voice" | "music";
 /** The project as it is seen and heard, without the tracks that are switched off. The video's own track is muted, not hidden, so nothing moves. */

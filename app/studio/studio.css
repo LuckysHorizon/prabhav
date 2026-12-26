@@ -5,7 +5,8 @@
 .studio > .glow { height: 46rem; inset: -21rem -25% auto; }
 .studio main { padding: clamp(6.5rem, 15vh, 9.5rem) var(--gutter) 0; max-width: 76rem; margin-inline: auto; }
 .studio textarea, .studio select, .studio button, .studio input { font: inherit; color: inherit; }
-.studio :is(textarea, input[type="text"], .beat, .options span, .pill, .found, legend, select) { font-family: var(--any); }
+.studio .beat { font-family: var(--font-latin), var(--any); }
+.studio :is(textarea, input[type="text"], .options span, .pill, .found, legend, select) { font-family: var(--any); }
 .studio ::selection { background: #ffd9bd; }
 .studio fieldset { border: 0; min-width: 0; }
 .studio legend { padding: 0; font-weight: 600; }
