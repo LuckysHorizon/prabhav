@@ -3,7 +3,8 @@
 import { useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
 import * as e from "../../lib/editor.ts";
 import { type Language } from "../../lib/types.ts";
-import { drawJoin, gradeNames, joinNames, styles, type Line } from "../looks/looks.ts";
+import { voices } from "../../lib/voices.ts";
+import { drawGrade, drawJoin, gradeNames, joinNames, styles, type Line } from "../looks/looks.ts";
 import { fontOf, letters } from "../looks/letters.ts";
 import { family } from "../studio/film.ts";
 import { Pick, tongues } from "../pick.tsx";
@@ -43,7 +44,7 @@ export function Grip({ side, label, now, min, max, onSize }: { side: "left" | "r
   );
 }
 /** `later` is for what most videos never need. It starts closed. */
-function Section({ name, later, children }: { name: string; later?: boolean; children: ReactNode }) {
+export function Section({ name, later, children }: { name: string; later?: boolean; children: ReactNode }) {
   return <details className="ed-sec" open={!later}><summary><Icon name="open" />{name}</summary><div>{children}</div></details>;
 }
 export function Choose<T extends string>({ options, ...rest }: { label: string; value: T; options: [T, string][]; onChange: (v: T) => void }) {
@@ -140,33 +141,107 @@ function LookPicture({ look, thumb }: { look: e.Look; thumb: string }) {
   return <canvas ref={canvas} width={270} height={337} aria-hidden="true" />;
 }
 
-/** Halfway through the transition, so its shape can be seen. */
-function JoinPicture({ join }: { join: Exclude<e.Join, "look"> }) {
+/** Two frames of the person's own video, or two plain colours until there are any. */
+async function frames(sources: string[], w: number, h: number) {
+  const plain = [["#3c4279", "#6d76c4"], ["#ffd2ae", "#f0925a"]];
+  return Promise.all(plain.map(async ([from, to], i) => {
+    const c = Object.assign(document.createElement("canvas"), { width: w, height: h }), p = c.getContext("2d")!, g = p.createLinearGradient(0, 0, w, h);
+    g.addColorStop(0, from); g.addColorStop(1, to); p.fillStyle = g; p.fillRect(0, 0, w, h);
+    const picture = new Image();
+    if (sources[i]) { await new Promise<void>((done) => { picture.onload = picture.onerror = () => done(); picture.src = sources[i]; }); }
+    if (picture.naturalWidth) { const s = Math.max(w / picture.naturalWidth, h / picture.naturalHeight); p.drawImage(picture, (w - picture.naturalWidth * s) / 2, (h - picture.naturalHeight * s) * 0.4, picture.naturalWidth * s, picture.naturalHeight * s); }
+    // The second is tinted, so the two stay apart even when both clips show the same place.
+    if (i && picture.naturalWidth) { p.fillStyle = "rgb(40 44 170 / 0.62)"; p.fillRect(0, 0, w, h); }
+    return c;
+  }));
+}
+/** The transition between their own first two clips. It rests halfway, and plays when pointed at or chosen. */
+function JoinPicture({ join, from, to, play }: { join: Exclude<e.Join, "look">; from: string; to: string; play: number }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
-    const c = canvas.current!, p = c.getContext("2d")!, flat = (a: string, b: string) => { const x = Object.assign(document.createElement("canvas"), { width: 160, height: 90 }), q = x.getContext("2d")!, g = q.createLinearGradient(0, 0, 160, 90); g.addColorStop(0, a); g.addColorStop(1, b); q.fillStyle = g; q.fillRect(0, 0, 160, 90); return x; };
-    p.setTransform(1, 0, 0, 1, 0, 0);
-    drawJoin(p, join, flat("#3c4279", "#6d76c4"), flat("#ffd2ae", "#f0925a"), join === "cut" ? 1 : join === "slam" ? 0.1 : 0.5, 160, 90);
-  }, [join]);
-  return <canvas ref={canvas} width={160} height={90} aria-hidden="true" />;
+    let gone = false, frame = 0;
+    (async () => {
+      const [w, h] = [192, 120], [a, b] = await frames([from, to], w, h), c = canvas.current, p = c?.getContext("2d");
+      if (gone || !c || !p) return;
+      const draw = (t: number) => { p.setTransform(1, 0, 0, 1, 0, 0); p.clearRect(0, 0, w, h); drawJoin(p, join, a, b, t, w, h); };
+      const rest = () => {
+        // A straight cut has no halfway, so both sides of it are shown.
+        if (join === "cut") { p.drawImage(a, 0, 0); p.save(); p.beginPath(); p.rect(w / 2, 0, w / 2, h); p.clip(); p.drawImage(b, 0, 0); p.restore(); p.fillStyle = "#fff"; p.fillRect(w / 2 - 1, 0, 2, h); }
+        else draw({ slam: 0.1, dip: 0.36, line: 0.5, fade: 0.5, slide: 0.5, zoom: 0.42, dots: 0.45 }[join]);
+      };
+      rest();
+      if (!play || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const begin = performance.now(), tick = () => { const t = (performance.now() - begin) / 1000; if (t > 1.9) { rest(); return; } if (join === "cut") p.drawImage(t < 0.5 ? a : b, 0, 0); else if (t < 0.35) p.drawImage(a, 0, 0); else draw(Math.min(1, (t - 0.35) / 0.8)); frame = requestAnimationFrame(tick); };
+      frame = requestAnimationFrame(tick);
+    })();
+    return () => { gone = true; cancelAnimationFrame(frame); };
+  }, [join, from, to, play]);
+  return <canvas ref={canvas} width={192} height={120} aria-hidden="true" />;
+}
+function GradePicture({ grade, thumb }: { grade: e.Grade; thumb: string }) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    let gone = false;
+    frames([thumb], 192, 120).then(([a]) => { const p = canvas.current?.getContext("2d"); if (gone || !p) return; p.setTransform(1, 0, 0, 1, 0, 0); p.drawImage(a, 0, 0); if (grade !== "none") drawGrade(p, grade, 192, 120); });
+    return () => { gone = true; };
+  }, [grade, thumb]);
+  return <canvas ref={canvas} width={192} height={120} aria-hidden="true" />;
+}
+/** What the chosen one is like. The others keep only their names, so the pictures can speak. */
+const About = ({ children }: { children: ReactNode }) => <p className="aside ed-about">{children}</p>;
+
+/** Two ways to do the same thing, side by side. */
+export function Switch<T extends string>({ label, name, value, options, onChange }: { label: string; name: string; value: T; options: { value: T; name: string; icon: IconName; note: string }[]; onChange: (v: T) => void }) {
+  return (
+    <fieldset className="ed-switch"><legend className="hidden">{label}</legend>
+      <div>{options.map((o) => <label key={o.value}><input type="radio" name={name} checked={value === o.value} onChange={() => onChange(o.value)} /><Icon name={o.icon} /><span>{o.name}</span></label>)}</div>
+      <About>{options.find((o) => o.value === value)?.note}</About>
+    </fieldset>
+  );
 }
 
-export function Looks({ project, thumb, onChange }: { project: e.Project; thumb: string; onChange: Commit }) {
-  const every = project.clips.slice(1), join = every.length && every.every((c) => c.join === every[0].join) ? every[0].join : "";
+const manner: Record<string, string> = { narration: "Narrator", suspense: "Suspense", devotional: "Devotional", ads: "Adverts", latenight: "Late night", romantic: "Romantic", conversation: "Everyday", conversational: "Everyday", companion: "Friendly", stories: "Storyteller", banking: "Formal" };
+/** The voices that suit a language, each of which can be heard before it's chosen. */
+export function Performer({ voice, onVoice, onHear }: { voice: { language: Language; speaker: "man" | "woman"; voice: string }; onVoice: (speaker: "man" | "woman", voice?: string) => void; onHear: (voice: string) => Promise<void> }) {
+  const [busy, setBusy] = useState(""), [problem, setProblem] = useState("");
+  const hear = async (id: string) => { setBusy(id); setProblem(""); try { await onHear(id); } catch (error) { setProblem(error instanceof Error ? error.message : "The voice couldn't be played. Try again."); } finally { setBusy(""); } };
+  return (
+    <div className="ed-cast">
+      <Choose label="Voice" value={voice.speaker} options={[["woman", "Woman"], ["man", "Man"]]} onChange={(v) => onVoice(v)} />
+      <ul aria-label="Voices">
+        {voices[voice.language][voice.speaker].map((v) => (
+          <li key={v.id}>
+            <label><input type="radio" name="performer" checked={voice.voice === v.id} onChange={() => onVoice(voice.speaker, v.id)} /><i aria-hidden="true">{v.name[0]}</i><span><strong>{v.name}</strong><small>{manner[v.id.split("_")[2]] ?? "Everyday"}</small></span></label>
+            <button type="button" className="ed-act" aria-label={busy === v.id ? `Getting ${v.name}'s voice` : `Hear ${v.name}`} disabled={busy !== ""} onClick={() => hear(v.id)}>{busy === v.id ? <span className="ed-spin" aria-hidden="true" /> : <Icon name="play" solid />}</button>
+          </li>
+        ))}
+      </ul>
+      {problem && <p className="problem" role="alert">{problem}</p>}
+    </div>
+  );
+}
+
+export function Looks({ project, thumb, next, onChange }: { project: e.Project; /** A frame of the first clip, and of the second. */ thumb: string; next: string; onChange: Commit }) {
+  const [playing, setPlaying] = useState({ id: "", n: 0 }), start = (id: string) => setPlaying((p) => ({ id, n: p.n + 1 }));
+  const every = project.clips.slice(1), join = every.length && every.every((c) => c.join === every[0].join) ? every[0].join : "", grade = project.clips.length && project.clips.every((c) => c.grade === project.clips[0].grade) ? project.clips[0].grade : "";
   return (
     <>
-      <fieldset className="ed-looks"><legend>Look</legend>
-        {e.looks.map((look) => (
-          <label key={look}><input type="radio" name="look" checked={project.look === look} onChange={() => onChange({ ...project, look, letters: undefined })} /><LookPicture look={look} thumb={thumb} /><strong>{styles[look].name}</strong><span>{styles[look].note}</span></label>
-        ))}
+      <fieldset className="ed-looks"><legend>Style</legend>
+        {e.looks.map((look) => <label key={look}><input type="radio" name="look" checked={project.look === look} onChange={() => onChange({ ...project, look, letters: undefined })} /><LookPicture look={look} thumb={thumb} /><strong>{styles[look].name}</strong></label>)}
+        <About>{styles[project.look].note}</About>
       </fieldset>
-      <Choose label="Shape" value={project.shape} options={names(shapes)} onChange={(shape) => onChange({ ...project, shape })} />
-      <fieldset className="ed-joins"><legend>Transition between all clips</legend>
+      <fieldset className="ed-shapes"><legend>Shape</legend>
+        {(Object.keys(shapes) as e.Shape[]).map((shape) => <label key={shape}><input type="radio" name="shape" checked={project.shape === shape} onChange={() => onChange({ ...project, shape })} /><i data-shape={shape} aria-hidden="true" /><strong>{shapes[shape].split(",")[0]}</strong><small>{{ tall: "Reels", square: "Feed posts", wide: "YouTube" }[shape]}</small></label>)}
+      </fieldset>
+      <fieldset className="ed-joins"><legend>Colour</legend>
+        {e.grades.map((g) => <label key={g}><input type="radio" name="grade" disabled={!project.clips.length} checked={grade === g} onChange={() => onChange({ ...project, clips: project.clips.map((c) => ({ ...c, grade: g })) })} /><GradePicture grade={g} thumb={thumb} /><span>{g === "mono" ? "Mono" : gradeNames[g]}</span></label>)}
+      </fieldset>
+      <fieldset className="ed-joins"><legend>Transitions</legend>
         {e.joins.filter((j) => j !== "look").map((j) => (
-          <label key={j}><input type="radio" name="join" disabled={!every.length} checked={join === j} onChange={() => onChange({ ...project, clips: project.clips.map((c, i) => i ? { ...c, join: j } : c) })} /><JoinPicture join={j} /><span>{joinNames[j]}</span></label>
+          <label key={j} onPointerEnter={(event) => { if (event.pointerType === "mouse") start(j); }}><input type="radio" name="join" disabled={!every.length} checked={join === j} onChange={() => { start(j); onChange({ ...project, clips: project.clips.map((c, i) => i ? { ...c, join: j } : c) }); }} /><JoinPicture join={j} from={thumb} to={next || thumb} play={playing.id === j ? playing.n : 0} /><span>{joinNames[j]}</span></label>
         ))}
+        <About>{every.length ? "Used between all your clips. To change just one, pick the clip on the timeline." : "Add or split a clip to use transitions."}</About>
       </fieldset>
-      {!every.length && <p className="aside">Add or split a clip to use transitions.</p>}
     </>
   );
 }

@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import * as e from "../../lib/editor.ts";
 import { wordsFor } from "../../lib/templates.ts";
 import { captionOnly, languages, leftward, type CaptionOnly, type Drawn, type Language } from "../../lib/types.ts";
-import { voices } from "../../lib/voices.ts";
 import { fontOf, letters } from "../looks/letters.ts";
 import type { Line } from "../looks/looks.ts";
 import { splitNames } from "../../lib/revoice.ts";
@@ -12,7 +11,7 @@ import { Icon } from "../studio/icons.tsx";
 import { Speak } from "../studio/speak.tsx";
 import type { Voice } from "./jobs.ts";
 import { captionTongues, Pick } from "../pick.tsx";
-import { Choose, Tongues } from "./panels.tsx";
+import { Performer, Section, Switch, Tongues } from "./panels.tsx";
 
 /** What's typed in the captions panel. Kept by the editor, so it's still there after looking at another tab. */
 export type Draft = { way: "voice" | "script"; idea: string; script: string; aloud: boolean; look: boolean; tongue: Language | CaptionOnly | ""; /** What was really said, when the script was spoken and tidied. */ said?: { tidy: string; heard: string } };
@@ -67,9 +66,10 @@ function Letters({ project, thumb, language, onChange }: { project: e.Project; t
         <label key={id} onPointerEnter={(event) => { if (event.pointerType === "mouse") start(id); }}>
           <input type="radio" name="letters" checked={project.letters === id} onChange={() => { start(id); onChange({ ...project, letters: id }); }} />
           <LetterPicture lettering={id} thumb={thumb} text={text} language={script} play={playing.id === id ? playing.n : 0} />
-          <strong>{letters[id].name}</strong><span>{letters[id].note}</span>
+          <strong>{letters[id].name}</strong>
         </label>
       ))}
+      {project.letters && <p className="aside ed-about">{letters[project.letters].note}</p>}
       <label className="tick"><input type="radio" name="letters" checked={!project.letters} onChange={() => onChange({ ...project, letters: undefined })} /><span>Match the video&rsquo;s look</span></label>
     </fieldset>
   );
@@ -83,41 +83,37 @@ function Script({ project, language, onChange }: { project: e.Project; language:
   return (
     <div className="ed-script">
       <Pick label="Caption letters" value={project.latin ? "latin" : "own"} options={[{ value: "own", name: own, lang: tongue ? languages[tongue].html : undefined }, { value: "latin", name: "English letters" }]} onChange={(way) => onChange({ ...project, latin: way === "latin" || undefined })} />
-      <p className="aside">{project.latin ? <>Written the way people type in a chat, like &ldquo;{chat[tongue || "hi-IN"]}&rdquo;.</> : "English letters help people who understand the language but can’t read its script."}</p>
+      {project.latin && <p className="aside">The way people type in a chat, like &ldquo;{chat[tongue || "hi-IN"]}&rdquo;.</p>}
     </div>
   );
 }
 
-export function Captions({ project, silent, draft, voice, thumb, onDraft, onVoice, onChange, onHear, onWrite, onUse, onAdd }: {
+export function Captions({ project, silent, draft, voice, thumb, onDraft, onVoice, onSample, onChange, onHear, onWrite, onUse, onAdd }: {
   project: e.Project; silent: boolean; draft: Draft; voice: Voice & { voice: string }; thumb: string;
   onDraft: (next: Partial<Draft>) => void; onVoice: (language: Language, speaker: "man" | "woman", voice?: string) => void; onChange: (next: e.Project, key?: string) => void;
+  /** Plays one of the voices. */ onSample: (language: Language, speaker: "man" | "woman", voice: string) => Promise<void>;
   onHear: () => void; onWrite: () => void; onUse: () => void; onAdd: (role: "title" | "caption") => void;
 }) {
   const none = !project.clips.length, words = draft.script.split(/\s+/).filter(Boolean).length, long = e.mainLength(project);
   const reading = Math.round(words / (wordsFor(60, voice.language) / 60)), done = project.texts.some((t) => t.role === "caption");
+  const style = <Letters project={project} thumb={thumb} language={draft.way === "script" ? voice.language : draft.tongue in captionOnly ? captionOnly[draft.tongue as CaptionOnly].drawn : (draft.tongue as Language) || "te-IN"} onChange={onChange} />;
+  const byHand = <div className="ed-rows"><button type="button" onClick={() => onAdd("title")}><Icon name="title" />Add a title</button><button type="button" onClick={() => onAdd("caption")}><Icon name="caption" />Type a caption</button></div>;
   return (
     <>
-      <fieldset className="ed-ways"><legend>Where do the words come from?</legend>
-        <label><input type="radio" name="way" checked={draft.way === "voice"} onChange={() => onDraft({ way: "voice" })} /><Icon name="mic" /><strong>The video&rsquo;s voice</strong><span>Sarvam listens and writes them down</span></label>
-        <label><input type="radio" name="way" checked={draft.way === "script"} onChange={() => onDraft({ way: "script" })} /><Icon name="words" /><strong>A script</strong><span>Paste yours, or have one written</span></label>
-      </fieldset>
+      <Switch label="Where do the words come from?" name="way" value={draft.way} onChange={(way) => onDraft({ way })} options={[{ value: "voice", name: "The video", icon: "mic", note: "Sarvam listens and writes down what is said." }, { value: "script", name: "A script", icon: "words", note: "For a silent video. Paste your words, or have them written." }]} />
       {draft.way === "voice" ? (
         <>
           {silent && !none && <p className="ed-note">This video has no sound. Choose &ldquo;A script&rdquo; to give it words and a voice.</p>}
-          <Pick label="Caption language" value={draft.tongue} options={captionTongues} onChange={(tongue) => onDraft({ tongue })} />
+          {style}
+          <Pick label="Language" hint="Caption language" value={draft.tongue} options={captionTongues} onChange={(tongue) => onDraft({ tongue })} />
           <Script project={project} language={draft.tongue} onChange={onChange} />
-          <label className="field"><span>Names to spell right</span><input value={project.names ?? ""} maxLength={600} placeholder="Prabhav, Sarvam" onChange={(event) => onChange({ ...project, names: event.target.value }, "names")} /></label>
-          <button type="button" className="button" disabled={none || silent} onClick={onHear}>{done ? "Generate again" : "Generate captions"}</button>
-          <p className="aside">Only the sound is sent to Sarvam. Your picture stays here.</p>
+          <Section name="Names to spell right" later={!project.names}><label className="field"><span className="hidden">Names to spell right</span><input value={project.names ?? ""} maxLength={600} placeholder="Prabhav, Sarvam" onChange={(event) => onChange({ ...project, names: event.target.value }, "names")} /></label></Section>
+          {byHand}
+          <div className="ed-foot"><button type="button" className="button" disabled={none || silent} onClick={onHear}>{done ? "Generate again" : "Generate captions"}</button><p className="aside">Only the sound is sent, never the picture.</p></div>
         </>
       ) : (
         <>
           <Tongues label="Language" value={voice.language} onChange={(l) => onVoice(l || "te-IN", voice.speaker)} />
-          <details className="ed-help" open={!draft.script.trim() || undefined}><summary>Have Sarvam write it</summary>
-            <label className="field"><span>What should it say?</span><textarea rows={3} maxLength={800} value={draft.idea} onChange={(event) => onDraft({ idea: event.target.value })} placeholder="A monsoon walk through Araku valley. Calm, and a little funny at the end." /></label>
-            <label className="tick"><input type="checkbox" checked={draft.look} onChange={(event) => onDraft({ look: event.target.checked })} /><span>Let Sarvam look at nine small pictures from the video</span></label>
-            <button type="button" className="button light" disabled={none || draft.idea.trim().length < 4} onClick={onWrite}>Write a script</button>
-          </details>
           <label className="field"><span>Script</span><textarea rows={5} maxLength={4000} value={draft.script} placeholder="Paste or type it here, one sentence on a line"
             onChange={(event) => { const script = event.target.value; onDraft({ script }); const spoken = e.scriptOf(script, voice.language); if (script.trim() && !draft.script.trim() && spoken !== voice.language) onVoice(spoken, voice.speaker); }} /></label>
           <div className="ed-spoken">
@@ -129,21 +125,20 @@ export function Captions({ project, silent, draft, voice, thumb, onDraft, onVoic
             {draft.said && draft.script === draft.said.tidy ? <p className="aside">Tidied up for you. <button type="button" className="ed-link" onClick={() => onDraft({ script: draft.said!.heard, said: undefined })}>Use my exact words</button></p>
               : !draft.script.trim() && <p className="aside">Just talk. &ldquo;Um&rdquo;s, repeats and corrections are left out.</p>}
           </div>
-          <Script project={project} language={voice.language} onChange={onChange} />
+          <details className="ed-help"><summary><Icon name="look" />Have Sarvam write it</summary>
+            <label className="field"><span>What should it say?</span><textarea rows={3} maxLength={800} value={draft.idea} onChange={(event) => onDraft({ idea: event.target.value })} placeholder="A monsoon walk through Araku valley. Calm, and a little funny at the end." /></label>
+            <label className="tick"><input type="checkbox" checked={draft.look} onChange={(event) => onDraft({ look: event.target.checked })} /><span>Let Sarvam look at nine small pictures from the video</span></label>
+            <button type="button" className="button light" disabled={none || draft.idea.trim().length < 4} onClick={onWrite}>Write a script</button>
+          </details>
           {words > 0 && long > 0 && <p className="aside">Check names and facts before you use it. About {reading} {reading === 1 ? "second" : "seconds"} to read. Your video is {Math.round(long)}.{reading > long * 1.25 && " Shorten it, or the voice will run past the end."}</p>}
           <label className="tick"><input type="checkbox" checked={draft.aloud} onChange={(event) => onDraft({ aloud: event.target.checked })} /><span>{voice.own ? "Read it aloud in your voice" : "Read it aloud in an AI voice"}</span></label>
-          {draft.aloud && !voice.own && (
-            <div className="ed-pair">
-              <Choose label="Voice of" value={voice.speaker} options={[["woman", "Woman"], ["man", "Man"]]} onChange={(v) => onVoice(voice.language, v)} />
-              <Choose label="Performed by" value={voice.voice} options={voices[voice.language][voice.speaker].map((v): [string, string] => [v.id, v.name])} onChange={(id) => onVoice(voice.language, voice.speaker, id)} />
-            </div>
-          )}
-          <button type="button" className="button" disabled={none || !words} onClick={onUse}>{draft.aloud ? "Add voice and captions" : "Add captions"}</button>
-          {draft.aloud && !silent && !none && <p className="aside">The video&rsquo;s own sound is turned down for the voice.</p>}
+          {draft.aloud && !voice.own && <Performer voice={voice} onVoice={(speaker, id) => onVoice(voice.language, speaker, id)} onHear={(id) => onSample(voice.language, voice.speaker, id)} />}
+          {style}
+          <Script project={project} language={voice.language} onChange={onChange} />
+          {byHand}
+          <div className="ed-foot"><button type="button" className="button" disabled={none || !words} onClick={onUse}>{draft.aloud ? "Add voice and captions" : "Add captions"}</button>{draft.aloud && !silent && !none && <p className="aside">The video&rsquo;s own sound is turned down for the voice.</p>}</div>
         </>
       )}
-      <Letters project={project} thumb={thumb} language={draft.way === "script" ? voice.language : draft.tongue in captionOnly ? captionOnly[draft.tongue as CaptionOnly].drawn : (draft.tongue as Language) || "te-IN"} onChange={onChange} />
-      <div className="ed-pair"><button type="button" className="button light" onClick={() => onAdd("title")}>Add a title</button><button type="button" className="button light" onClick={() => onAdd("caption")}>Add a caption</button></div>
     </>
   );
 }

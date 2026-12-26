@@ -146,30 +146,77 @@
 .ed .tool[data-on] { background: var(--warm); }
 .ed .tool[data-on] .icon { color: var(--saffron); }
 
-/* Looks are shown by drawing them */
-.ed-looks, .ed-joins { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem 0.6rem; }
-.ed-joins { grid-template-columns: repeat(3, 1fr); }
-.ed :is(.ed-looks, .ed-joins) legend { margin-bottom: 0.5rem; }
-:is(.ed-looks, .ed-joins) label { position: relative; display: grid; align-content: start; cursor: pointer; }
-:is(.ed-looks, .ed-joins) input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
-:is(.ed-looks, .ed-joins) canvas { width: 100%; height: auto; border-radius: 6px; margin-bottom: 0.35rem; }
-.ed-joins canvas { border-radius: 9px; }
-:is(.ed-looks, .ed-joins) input:checked ~ canvas { outline: 2px solid var(--saffron); outline-offset: 2px; }
-:is(.ed-looks, .ed-joins) input:focus-visible ~ canvas { outline: 2px solid var(--indigo); outline-offset: 2px; }
-.ed-looks strong { font-weight: 600; }
-.ed-looks span { font-size: 0.875rem; line-height: 1.35; color: var(--slate); }
-.ed-joins span { font-size: 0.875rem; line-height: 1.25; }
-.ed-joins input:disabled ~ * { opacity: 0.5; }
+/* Choices are shown by drawing them. The picture is the button, and its name sits under it. */
+.ed-looks, .ed-letters { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem 0.6rem; }
+.ed-joins, .ed-shapes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem 0.5rem; }
+.ed :is(.ed-looks, .ed-letters, .ed-joins, .ed-shapes) legend { margin-bottom: 0.5rem; }
+:is(.ed-looks, .ed-letters, .ed-joins, .ed-shapes) label:not(.tick) { position: relative; display: grid; align-content: start; justify-items: center; gap: 0.35rem; min-width: 0; text-align: center; cursor: pointer; }
+:is(.ed-looks, .ed-letters, .ed-joins, .ed-shapes) label:not(.tick) input { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
+:is(.ed-looks, .ed-letters, .ed-joins) canvas { width: 100%; height: auto; border-radius: 9px; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.08); transition: transform 180ms cubic-bezier(0.23, 1, 0.32, 1); }
+:is(.ed-looks, .ed-letters, .ed-joins) label:active canvas { transform: scale(0.97); }
+:is(.ed-looks, .ed-letters, .ed-joins) input:checked ~ canvas { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--saffron); }
+:is(.ed-looks, .ed-letters, .ed-joins, .ed-shapes) input:focus-visible ~ :is(canvas, i) { outline: 2px solid var(--indigo); outline-offset: 5px; }
+:is(.ed-looks, .ed-letters, .ed-shapes) strong, .ed-joins span { font-size: 0.875rem; font-weight: 500; line-height: 1.25; color: var(--slate); }
+:is(.ed-looks, .ed-letters, .ed-joins, .ed-shapes) input:checked ~ :is(strong, span) { color: var(--ink); }
+@media (hover: hover) { :is(.ed-looks, .ed-letters, .ed-joins, .ed-shapes) label:hover :is(strong, span) { color: var(--ink); } }
+.ed-joins input:disabled ~ * { opacity: 0.45; }
+.ed-about { margin: 0; line-height: 1.4; }
+:is(.ed-looks, .ed-letters, .ed-joins) > :is(.ed-about, .tick) { grid-column: 1 / -1; }
+.ed-shapes label { padding: 0.75rem 0.25rem 0.6rem; border-radius: 10px; background: var(--well); box-shadow: var(--hair); }
+.ed-shapes i { display: grid; place-items: center; height: 34px; }
+.ed-shapes i::before { content: ""; height: 32px; aspect-ratio: 9 / 16; border: 2px solid var(--slate); border-radius: 4px; }
+.ed-shapes [data-shape="square"]::before { height: 25px; aspect-ratio: 1; }
+.ed-shapes [data-shape="wide"]::before { height: 21px; aspect-ratio: 16 / 9; }
+.ed-shapes small { font-size: 0.8125rem; line-height: 1.2; color: var(--slate); }
+.ed-shapes label:has(:checked) { background: var(--tint); box-shadow: inset 0 0 0 2px var(--saffron); }
+.ed-shapes :checked ~ i::before { border-color: var(--saffron); background: rgb(255 122 26 / 0.18); }
 
-/* Where the words come from, and how they're lettered */
-.ed-ways, .ed-letters { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
-.ed :is(.ed-ways, .ed-letters) legend { margin-bottom: 0.5rem; }
-.ed-ways label { position: relative; display: grid; align-content: start; gap: 0.15rem; padding: 0.75rem 0.8rem 0.8rem; border: 1px solid var(--edge); border-radius: 8px; cursor: pointer; }
-.ed-ways .icon { color: var(--indigo); margin-bottom: 0.25rem; }
-.ed-ways strong, .ed-letters strong { font-weight: 600; line-height: 1.25; }
-.ed-ways span, .ed-letters span { font-size: 0.875rem; line-height: 1.3; color: var(--slate); }
-.ed-ways label:has(:checked) { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); background: var(--tint); }
-.ed-ways label:has(:focus-visible) { outline: 2px solid var(--indigo); outline-offset: 2px; }
+/* Two ways to do one thing */
+.ed-switch > div { position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 3px; border-radius: 11px; background: var(--well); box-shadow: var(--hair); }
+.ed-switch > div::before { content: ""; position: absolute; inset: 3px 50% 3px 3px; border-radius: 8px; background: var(--tint); box-shadow: var(--hair); transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1); }
+.ed-switch > div:has(label:last-child :checked)::before { transform: translateX(100%); }
+.ed-switch label { position: relative; display: flex; align-items: center; justify-content: center; gap: 0.45rem; min-height: 40px; color: var(--slate); font-weight: 500; white-space: nowrap; cursor: pointer; }
+.ed-switch label:has(:checked) { color: var(--ink); }
+.ed-switch label:has(:checked) .icon { color: var(--saffron); }
+.ed-switch input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
+.ed-switch label:has(:focus-visible) { outline: 2px solid var(--indigo); outline-offset: 1px; border-radius: 9px; }
+.ed-switch .ed-about { margin-top: 0.55rem; }
+
+/* The main button never leaves the bottom of its panel */
+.ed-body:has(.ed-foot) { padding-bottom: 0; -webkit-mask: none; mask: none; align-content: stretch; grid-auto-rows: max-content; }
+.ed-foot { position: sticky; bottom: 0; z-index: 2; align-self: end; display: grid; gap: 0.45rem; margin: 0.25rem -0.85rem 0; padding: 0.8rem 0.85rem 0.85rem; background: var(--paper); box-shadow: 0 -1px 0 var(--line); }
+.ed-foot::before { content: ""; position: absolute; inset: -25px 0 auto; height: 24px; background: linear-gradient(transparent, var(--paper)); pointer-events: none; }
+.ed-body > .ed-foot:last-child { margin-bottom: 0; }
+.ed-foot .button { width: 100%; }
+.ed-foot .aside { margin: 0; text-align: center; text-wrap: balance; font-size: 0.875rem; line-height: 1.35; }
+
+/* Quieter things to do, one under another */
+.ed-rows { display: grid; border-radius: 10px; background: var(--well); box-shadow: var(--hair); overflow: clip; }
+.ed-rows button { display: flex; align-items: center; gap: 0.65rem; min-height: 44px; padding: 0 0.8rem; border: 0; background: none; color: var(--ink); font: inherit; font-weight: 500; text-align: left; cursor: pointer; }
+.ed-rows button + button { box-shadow: 0 -1px 0 var(--line); }
+.ed-rows .icon { color: var(--slate); }
+.ed-rows button[data-live] .icon { color: var(--saffron); }
+.ed-rows button:disabled { opacity: 0.5; cursor: default; }
+.ed-rows button:focus-visible { outline: 2px solid var(--indigo); outline-offset: -2px; }
+@media (hover: hover) { .ed-rows button:not(:disabled):hover { background: var(--mist); } }
+
+/* The voices, each with its own play button */
+.ed-cast { display: grid; gap: 0.6rem; }
+.ed-cast ul { display: grid; gap: 2px; margin: 0; padding: 4px; list-style: none; border-radius: 11px; background: var(--well); box-shadow: var(--hair); }
+.ed-cast li { display: flex; align-items: center; gap: 0.25rem; padding-right: 0.25rem; border-radius: 8px; }
+.ed-cast li:has(:checked) { background: var(--tint); }
+.ed-cast li label { position: relative; flex: 1; min-width: 0; display: flex; align-items: center; gap: 0.65rem; min-height: 48px; padding: 0 0.5rem; cursor: pointer; }
+.ed-cast li label input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
+.ed-cast li:has(input:focus-visible) { outline: 2px solid var(--indigo); outline-offset: -1px; }
+.ed-cast i { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--raise); box-shadow: var(--hair); color: var(--slate); font-style: normal; font-weight: 600; line-height: 1; }
+.ed-cast li :checked ~ i { background: var(--saffron); color: #1a1007; }
+.ed-cast li label > span { display: grid; min-width: 0; }
+.ed-cast strong { font-weight: 500; line-height: 1.25; }
+.ed-cast small { font-size: 0.8125rem; line-height: 1.25; color: var(--slate); }
+.ed-spin { width: 16px; height: 16px; border: 2px solid var(--edge); border-top-color: var(--saffron); border-radius: 50%; animation: ed-spin 700ms linear infinite; }
+@keyframes ed-spin { to { rotate: 1turn; } }
+@media (prefers-reduced-motion: reduce) { .ed-spin { animation-duration: 3s; } .ed-switch > div::before, :is(.ed-looks, .ed-letters, .ed-joins) canvas { transition: none; } }
+
 .ed-lend { display: grid; gap: 0.8rem; padding: 1.1rem 1rem; border-radius: 10px; background: var(--raise); outline: none; }
 .ed .ed-lend h2 { margin: 0; font-size: 1.2rem; line-height: 1.25; }
 .ed-lend p { line-height: 1.45; }
@@ -191,9 +238,9 @@
 .ed-mine .tool { margin-left: auto; white-space: nowrap; }
 .ed-tongues { display: flex; flex-wrap: wrap; gap: 0.45rem; }
 .ed :is(.ed-tongues, .ed-versions) legend { margin-bottom: 0.5rem; }
-.ed-tongues label { position: relative; display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.875rem; border: 1px solid var(--edge); border-radius: 7px; line-height: 1.5; cursor: pointer; }
+.ed-tongues label { position: relative; display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.875rem; border-radius: 9px; background: var(--well); box-shadow: var(--hair); line-height: 1.5; cursor: pointer; }
 .ed-tongues input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
-.ed-tongues label:has(:checked) { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+.ed-tongues label:has(:checked) { background: var(--ink); color: var(--paper); }
 .ed-tongues label:has(:focus-visible) { outline: 2px solid var(--indigo); outline-offset: 2px; }
 .ed-versions { display: grid; gap: 0.1rem; }
 .ed-versions label { display: flex; align-items: center; gap: 0.65rem; min-height: 44px; cursor: pointer; }
@@ -210,14 +257,10 @@
 .ed-help[open] { padding-bottom: 0.85rem; }
 .ed-help > :not(summary) + * { margin-top: 0.7rem; }
 .ed-help .button { width: 100%; background: var(--paper); }
-.ed-letters { gap: 0.9rem 0.6rem; margin-top: 0.4rem; }
-.ed-letters .tick, .ed-letters legend { grid-column: 1 / -1; }
-.ed-letters label:not(.tick) { position: relative; display: grid; align-content: start; cursor: pointer; }
-.ed-letters label:not(.tick) input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
-.ed-letters canvas { width: 100%; height: auto; border-radius: 6px; margin-bottom: 0.4rem; }
-.ed-letters input:checked ~ canvas { outline: 2px solid var(--saffron); outline-offset: 2px; }
-.ed-letters input:focus-visible ~ canvas { outline: 2px solid var(--indigo); outline-offset: 2px; }
-.ed-letters .tick span { font-size: 1rem; color: var(--ink); }
+.ed-help summary .icon { margin-right: 0.5rem; }
+.ed-bars { display: flex; align-items: center; justify-content: space-between; height: 28px; }
+.ed-bars b { width: 3px; border-radius: 3px; background: var(--saffron); }
+.ed-bars b:nth-child(3n) { background: var(--indigo); }
 
 /* The picture */
 .ed-stage { background: #101113; }
@@ -402,7 +445,6 @@ li[data-state="done"] .ed-all i { animation: none; }
 
 .ed .tick { display: flex; align-items: flex-start; gap: 0.6rem; min-height: 44px; padding: 0.6rem 0; line-height: 1.4; cursor: pointer; }
 .ed .tick input { flex: none; width: 20px; height: 20px; margin: 0.1rem 0 0; accent-color: var(--indigo); }
-.ed-ways label input { position: absolute; top: 0.8rem; right: 0.8rem; width: 18px; height: 18px; margin: 0; accent-color: var(--ink); }
 
 /* Which letters the captions use, and speaking a script. */
 .ed-script .aside { margin-top: 0.5rem; }

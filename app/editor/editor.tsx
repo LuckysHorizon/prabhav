@@ -15,11 +15,11 @@ import { CommandMenu, type Command, type CommandHandle } from "./command.tsx";
 import { Crew, type CrewHandle, type Role } from "./crew.tsx";
 import { filmOf, loadFonts, schedule, Stage, type Boxes, type Library } from "./engine.ts";
 import { Captions, blankDraft, type Draft } from "./captions.tsx";
-import { caption, clipFrom, direct, hear, narrate, nobody, partsToCopy, revoice, tighten, tryOut, useScript, versions, write, type Ears, type Voice } from "./jobs.ts";
+import { caption, clipFrom, direct, hear, narrate, nobody, partsToCopy, revoice, sampleOf, tighten, tryOut, useScript, versions, write, type Ears, type Voice } from "./jobs.ts";
 import { openMedia, type Media } from "./media.ts";
 import { meter } from "./meter.ts";
 import type { Mine } from "./own.tsx";
-import { Act, Adjust, Grip, Looks, Tabs } from "./panels.tsx";
+import { Act, Adjust, Grip, Looks, Section, Tabs } from "./panels.tsx";
 import { clearWork, readFile, readWork, saveFile, saveWork } from "./store.ts";
 import { mediaType, startOf, Timeline } from "./timeline.tsx";
 import { Direct, Lines, type How } from "./direct.tsx";
@@ -504,6 +504,13 @@ export function Editor() {
   const sheetTop = <div className="ed-sheet"><strong>{dock.find(([id]) => id === sheet)?.[1]}</strong><button type="button" className="ed-act" aria-label="Close" onClick={() => setSheet("")}><Icon name="close" /></button></div>;
   const sizes = Object.fromEntries(Object.entries(panes).filter(([, n]) => n).map(([side, n]) => [`--${side}`, `${n}px`]));
 
+  const sample = async (language: Language, speaker: "man" | "woman", id: string) => {
+    const url = URL.createObjectURL(await sampleOf({ language, speaker, voice: id }, new AbortController().signal)), sound = new Audio(url), stop = () => { sound.pause(); URL.revokeObjectURL(url); };
+    if (run.current) pause();
+    takeOver(stop);
+    sound.onended = stop;
+    await sound.play();
+  };
   const askCrew = (wish: string) => { setSide("agent"); if (small()) setSheet("agent"); asker.current?.(wish); };
   const show_ = (id: Tool) => { setTool(id); if (small()) setSheet(id); }, shapeTo = (shape: e.Shape) => commit({ ...latest.current, shape });
   const no = blank || isBusy, commands: Command[] = [
@@ -575,7 +582,7 @@ export function Editor() {
                 catch (error) { if (error instanceof Error && error.message === nobody) setDraft((d) => ({ ...d, way: "script" })); throw error; }
               })}
               onWrite={() => work("Writing a script", async (signal) => { const script = await write(latest.current, library, draft.idea.trim(), voice.language, draft.look, signal); signal.throwIfAborted(); setDraft((d) => ({ ...d, script })); })}
-              onUse={() => byHand(draft.aloud ? "Recording the voice" : "Adding captions", draft.aloud ? "voice" : "caption", async (signal, make) => { const made = await useScript(latest.current, draft.script, voice.language, draft.aloud ? speaking : null, signal); signal.throwIfAborted(); addMedia(made.media); await make(made.project); })} />
+              onSample={sample} onUse={() => byHand(draft.aloud ? "Recording the voice" : "Adding captions", draft.aloud ? "voice" : "caption", async (signal, make) => { const made = await useScript(latest.current, draft.script, voice.language, draft.aloud ? speaking : null, signal); signal.throwIfAborted(); addMedia(made.media); await make(made.project); })} />
           )}
           {tool === "voice" && (
             <>
@@ -583,19 +590,21 @@ export function Editor() {
                 onVoice={(speaker, id) => id ? setVoice({ ...voice, speaker, voice: id }) : setSpeaker(voice.language, speaker)}
                 onFind={async () => { let parts; await work("Finding where you talk", async (signal) => { parts = partsToCopy(latest.current, library, await listened(signal)); }); return parts; }}
                 clipOf={(part) => clipFrom(part, library)} hear={(language) => tryOut(mine!, language, new AbortController().signal)}
-                onMake={makeVersions} onShow={(tongue) => commit(e.showVersion(latest.current, tongue))} onExport={finish} />
+                onMake={makeVersions} onShow={(tongue) => commit(e.showVersion(latest.current, tongue))} onExport={finish} onSample={(id) => sample(voice.language, voice.speaker, id)}>
               <Lines project={project} picked={picked} onOpen={openLine} />
-              <label className="field"><span>Say something new</span><textarea rows={2} maxLength={300} value={say} onChange={(event) => setSay(event.target.value)} placeholder="Type it in the language it&rsquo;s spoken in" /></label>
-              <button type="button" className="button light" disabled={!say.trim()} onClick={() => byHand("Recording the voice", "voice", async (signal, make) => { const made = await narrate(latest.current, say.trim(), at.current, inTongue(e.scriptOf(say, voice.language)), "warm", signal); signal.throwIfAborted(); addMedia(made.media); await make(made.project); setSay(""); })}>Add it at the playhead</button>
-              <h2>Your own sound</h2>
-              <div className="controls">
-                <button type="button" className="tool" data-live={recorder.recording || undefined} onClick={() => { if (recorder.recording) recorder.stop(); else recorder.start(); }}><Icon name={recorder.recording ? "stop" : "mic"} solid={recorder.recording} />{recorder.recording ? `Finish, ${recorder.seconds}s` : "Record yourself"}</button>
-                <button type="button" className="tool" disabled={!project.clips.length} onClick={() => byHand("Finding the pauses", "cut", async (signal, make) => { const heard = await listened(signal); await make(tighten(latest.current, heard)); })}>Cut long pauses</button>
+              <div className="ed-rows">
+                <button type="button" data-live={recorder.recording || undefined} onClick={() => { if (recorder.recording) recorder.stop(); else recorder.start(); }}><Icon name={recorder.recording ? "stop" : "mic"} solid={recorder.recording} />{recorder.recording ? `Finish, ${recorder.seconds}s` : "Record yourself"}</button>
+                <button type="button" disabled={!project.clips.length} onClick={() => byHand("Finding the pauses", "cut", async (signal, make) => { const heard = await listened(signal); await make(tighten(latest.current, heard)); })}><Icon name="split" />Cut long pauses</button>
               </div>
               {recorder.error && <p className="problem" role="alert">{recorder.error}</p>}
+              <Section name="Add a spoken line" later>
+              <label className="field"><span>What should it say?</span><textarea rows={2} maxLength={300} value={say} onChange={(event) => setSay(event.target.value)} placeholder="Type it in the language it&rsquo;s spoken in" /></label>
+              <button type="button" className="button light" disabled={!say.trim()} onClick={() => byHand("Recording the voice", "voice", async (signal, make) => { const made = await narrate(latest.current, say.trim(), at.current, inTongue(e.scriptOf(say, voice.language)), "warm", signal); signal.throwIfAborted(); addMedia(made.media); await make(made.project); setSay(""); })}>Add it at the playhead</button>
+              </Section>
+              </VoicePanel>
             </>
           )}
-          {tool === "look" && <Looks project={project} thumb={thumb} onChange={commit} />}
+          {tool === "look" && <Looks project={project} thumb={thumb} next={media.find((m) => m.id === project.clips.find((c) => c.media !== project.clips[0].media)?.media)?.still ?? ""} onChange={commit} />}
         </Tabs>
       </section>
 

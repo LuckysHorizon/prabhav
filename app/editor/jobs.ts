@@ -312,6 +312,12 @@ export async function tryOut(own: Own, language: Language, signal: AbortSignal):
   return wavOf(clip.sound, clip.hz);
 }
 
+/** A stock voice saying one short line, to choose it by ear. */
+export async function sampleOf(voice: Voice, signal: AbortSignal): Promise<Blob> {
+  const [clip] = await voiced([{ text: hello[voice.language].match(/^[^!]+!\s*[^.।!]+[.।]/)?.[0] ?? hello[voice.language], emotion: "warm" }], voice, signal);
+  return wavOf(clip.sound, clip.hz);
+}
+
 /** The same video in several languages, two at a time. What worked is kept even when one language fails. */
 export async function versions(p: e.Project, make: (language: Language) => Promise<Made>, list: Language[], onStep: (done: number) => void): Promise<Made & { failed: { language: Language; why: unknown }[] }> {
   const media: Media[] = [], failed: { language: Language; why: unknown }[] = [], left = [...list];

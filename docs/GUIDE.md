@@ -43,6 +43,8 @@ If a request depends on what is said, it listens first. When a clip moves or get
 
 **Captions in the letters your viewers read.** Many people understand a language but can't read its script. Choose **English letters**, and Telugu, Hindi or Tamil speech gets captions the way people type in a chat: "okasari randi, taagi chudandi". The consonants of every word are checked against the original script, so a different word can't slip in, and each word keeps its moment.
 
+**Every choice is a picture of your own video.** Caption styles, looks, colours and transitions are drawn on your first clip, and transitions play when you point at one. Stock voices can be heard before you choose. The main button stays at the bottom of its panel, on a phone too.
+
 **Twelve more caption languages:** Assamese, Bodo, Dogri, Kashmiri, Konkani, Maithili, Manipuri, Nepali, Sanskrit, Santali, Sindhi and Urdu, by Sarvam Translate. Urdu and Kashmiri are laid out from right to left, Santali is written in Ol Chiki and Manipuri in Meetei Mayek. Sindhi is written in Devanagari. Native speakers have checked these.
 
 Together that is every language Sarvam covers: Prabhav understands speech in 23, speaks 11 and writes captions in all 23.
