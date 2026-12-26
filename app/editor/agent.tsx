@@ -7,18 +7,27 @@ import { languages, type Language } from "../../lib/types.ts";
 import { Icon } from "../studio/icons.tsx";
 import { Speak } from "../studio/speak.tsx";
 import { explain } from "../studio/stream.ts";
+import { Tick } from "./tick.tsx";
 import { Badge, crew, roleOf, roles, type CrewHandle, type Role } from "./crew.tsx";
 import type { Library } from "./engine.ts";
 import { caption, direct, hear, heardOf, json, narrate, revoice, speakerOf, send, spokenIn, tighten, type Ears, type Own, type Voice } from "./jobs.ts";
 import type { Media } from "./media.ts";
 
-type Row = { who?: Role; label: string; state: "wait" | "now" | "done" | "failed" };
+type Row = { who?: Role; label: string; state: "wait" | "now" | "done" | "failed"; /** When it began, and the seconds it took. */ at?: number; took?: number };
 type Turn = { ask: string; say: string; rows: Row[]; error?: string; before?: e.Project; after?: e.Project };
 export type Desk = {
   project: () => e.Project; library: Library; ears: () => Ears; setEars: (e: Ears) => void; /** The visitor's own voice, once they have lent it and said it sounds right. */ own: () => Own | undefined; /** Who said this line, or null when that voice isn't here now. */ voiceOf: (s: e.Sound) => Voice | null; now: () => number; picked: () => string;
   /** The agents seen moving over the timeline as they work. */ crew: () => CrewHandle | null;
   commit: (p: e.Project, key?: string) => void; addMedia: (m: Media[]) => void;
 };
+
+/** How long a step is taking, then how long it took. Quick steps show nothing. The idea is the timer on Tool Call Card by affectUI (MIT). */
+function Took({ row }: { row: Row }) {
+  const [now, setNow] = useState(0), live = row.state === "now";
+  useEffect(() => { if (!live) return; const tick = () => setNow(performance.now()), id = setInterval(tick, 250); tick(); return () => clearInterval(id); }, [live]);
+  const gone = live ? Math.floor((now - (row.at ?? now)) / 1000) : row.took ?? 0;
+  return <span className="ed-took" aria-hidden="true">{gone >= 1 && `${live ? gone : gone.toFixed(1)}s`}</span>;
+}
 
 /** Ask for a change in your own words. Every step is shown, and all of it can be undone at once. */
 export function Agent({ desk, project, busy, run, onStop, asker }: { desk: Desk; /** Lets the rest of the editor ask too. */ asker: Ref<(wish: string) => void>; project: e.Project; busy: boolean; onStop: () => void; run: (job: (signal: AbortSignal) => Promise<void>) => Promise<void> }) {
@@ -41,8 +50,8 @@ export function Agent({ desk, project, busy, run, onStop, asker }: { desk: Desk;
     setText("");
     const n = turns.length, before = turns.slice(-3).filter((t) => t.say).map((t) => ({ ask: t.ask.slice(0, 1000), say: t.say.slice(0, 600) }));
     const show = (next: Partial<Turn>) => setTurns((all) => all.map((t, i) => i === n ? { ...t, ...next } : t));
-    let rows: Row[] = [{ label: "Reading your timeline", state: "now" }];
-    const mark = (i: number, state: Row["state"]) => { rows = rows.map((r, k) => k === i ? { ...r, state } : r); show({ rows }); };
+    let rows: Row[] = [{ label: "Reading your timeline", state: "now", at: performance.now() }];
+    const mark = (i: number, state: Row["state"]) => { rows = rows.map((r, k) => k === i ? { ...r, state, ...state === "now" ? { at: performance.now() } : { took: (performance.now() - (r.at ?? performance.now())) / 1000 } } : r); show({ rows }); };
     setTurns((all) => [...all, { ask: wish, say: "", rows }]);
     run(async (signal) => {
       const start = desk.project(), key = `drag-agent${Date.now()}`, crew = desk.crew();
@@ -57,12 +66,12 @@ export function Agent({ desk, project, busy, run, onStop, asker }: { desk: Desk;
         const listen = async () => desk.setEars(await hear(desk.project(), desk.library, desk.ears(), signal));
         let reply = await plan(false);
         if (reply.steps.some((s) => s.do === "listen")) {
-          rows = [{ label: "Listening to the video", state: "now" }];
+          rows = [{ label: "Listening to the video", state: "now", at: performance.now() }];
           show({ rows });
           crew?.begin("voice", "Listening");
           await listen();
           crew?.gather(form.current);
-          rows = [{ label: "Listened to the video", state: "done" }, { label: "Choosing the edits", state: "now" }];
+          rows = [{ label: "Listened to the video", state: "done", took: (performance.now() - (rows[0].at ?? 0)) / 1000 }, { label: "Choosing the edits", state: "now", at: performance.now() }];
           show({ rows });
           reply = await plan(true);
         }
@@ -139,7 +148,8 @@ export function Agent({ desk, project, busy, run, onStop, asker }: { desk: Desk;
                     <li key={k} data-state={r.state}>
                       {r.who ? <Badge who={r.who} /> : <span className="ed-all" aria-hidden="true">{roles.map((who) => <i key={who} data-by={who} />)}</span>}
                       <span>{r.who && <b>{crew[r.who].name}</b>}<span className={r.state === "now" ? "ed-shimmer" : undefined}>{r.label}</span>{r.state === "failed" && <span className="hidden"> (didn&rsquo;t finish)</span>}</span>
-                      {r.state === "done" ? <Icon name="done" /> : r.state === "failed" ? <Icon name="close" /> : r.state === "now" ? <i className="ed-spin" aria-hidden="true" /> : null}
+                      <Took row={r} />
+                      {r.state === "done" ? <Tick /> : r.state === "failed" ? <Icon name="close" /> : r.state === "now" ? <i className="ed-spin" aria-hidden="true" /> : null}
                     </li>
                   ))}
                 </ul>

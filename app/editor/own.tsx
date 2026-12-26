@@ -1,5 +1,6 @@
 "use client";
 
+import { Orb } from "../studio/orb.tsx";
 import { useEffect, useRef, useState } from "react";
 import { languages, type Language } from "../../lib/types.ts";
 import { Icon } from "../studio/icons.tsx";
@@ -87,7 +88,7 @@ export function Lend({ parts, clipOf, onReady, onSample, onClose }: { parts: Par
         <Tongues label="Read in" value={language} onChange={(l) => { if (!live && !checking) { setError(""); setLanguage(l || "te-IN"); } }} />
       </div>
       <blockquote lang={languages[language].html} aria-busy={!passage}>{passage?.text ?? "Getting the words…"}</blockquote>
-      <div className="controls"><button type="button" className="button" disabled={checking || !passage || ending} onClick={() => {
+      <div className="controls">{live && <Orb loud={recorder.loud} size={52} />}<button type="button" className="button" disabled={checking || !passage || ending} onClick={() => {
         setError("");
         // People press Finish on the last word, so it keeps listening for a moment.
         if (live) { setEnding(true); setTimeout(recorder.stop, 450); } else recorder.start();

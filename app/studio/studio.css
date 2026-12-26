@@ -75,6 +75,10 @@
 .composer textarea[aria-invalid="true"] { outline: 2px solid var(--bad); outline-offset: -2px; }
 .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; padding: 0.75rem; }
 .go { margin-left: auto !important; }
+.orb { flex: none; vertical-align: middle; }
+.orb-note:empty { display: none; }
+.orb-note { font-size: 0.9375rem; line-height: 1.35; font-weight: 500; }
+.speak:has(.orb) { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
 .speak .problem { flex-basis: 100%; }
 
 .message { margin-top: 1.1rem; font-weight: 500; }

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Icon } from "./icons.tsx";
+import { Orb } from "./orb.tsx";
 import { clock, useRecorder } from "./record.ts";
 import { explain } from "./stream.ts";
 
@@ -35,6 +36,7 @@ export function Speak({ label, limit = 120, script = false, names = [], onText }
         <Icon name={recorder.recording ? "stop" : "mic"} solid={recorder.recording} />
         {busy ? "Writing it down…" : recorder.recording ? <>Finish<span aria-hidden="true" className="clock">{clock(recorder.seconds)}</span></> : label}
       </button>
+      {recorder.recording && <Orb loud={recorder.loud} />}
       <span className="hidden" role="status">{recorder.recording ? "Recording. Press Finish when you're done." : busy ? "Writing it down" : ""}</span>
       {problem && <p className="problem" role="alert">{problem}</p>}
     </div>

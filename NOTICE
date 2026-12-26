@@ -14,6 +14,10 @@ Libraries installed by pnpm keep their own licences, among them:
 - Animated Beam by Magic UI, MIT License, Copyright (c) Magic UI, https://magicui.design. The light between the tools on the home page is adapted from it
 - Border Beam and Marquee by Magic UI, MIT License, Copyright (c) Magic UI, https://magicui.design. The light round the agent's box and the moving languages are adapted from them
 - Text Shimmer and Image Comparison by Motion Primitives, MIT License, https://github.com/ibelick/motion-primitives. The agent's current step and the before and after sliders are adapted from them
+- Context Menu, Segmented Control and Tool Call Card by affectUI, MIT License, https://www.affectui.com. The menu on a right-click, the sliding tabs and the time on the agent's steps are adapted from them
+- Task Check and Download Button by beUI, MIT License, https://github.com/starc007/ui-components. The ticks that draw themselves and the download buttons are adapted from them
+- Voice Orb by OrbUI, MIT License, https://github.com/designeraashish/orbui. The sun that moves with your voice while you record is adapted from it
+- The languages that grow heavier under the pointer follow the idea of Weight Hover by Originkit, https://www.originkit.dev
 - Baloo 2 family by Ek Type, SIL Open Font License 1.1, https://github.com/EkType/Baloo2
 - Ramabhadra by Purushoth Kumar Guttula, SIL Open Font License 1.1, https://fonts.google.com/specimen/Ramabhadra
 - Noto Serif by Google, SIL Open Font License 1.1, https://github.com/notofonts

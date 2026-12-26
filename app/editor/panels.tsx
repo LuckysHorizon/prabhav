@@ -254,7 +254,7 @@ export function Tabs<T extends string>({ label, tabs, icons, value, onChange, ch
   const list = useRef<HTMLDivElement>(null);
   return (
     <>
-      <div className="ed-tabs" role="tablist" aria-label={label} aria-orientation={icons ? "vertical" : undefined} data-rail={icons ? true : undefined} ref={list} onKeyDown={(event) => {
+      <div className="ed-tabs" role="tablist" aria-label={label} aria-orientation={icons ? "vertical" : undefined} data-rail={icons ? true : undefined} ref={list} style={{ ["--n" as string]: tabs.findIndex(([id]) => id === value), ["--of" as string]: tabs.length }} onKeyDown={(event) => {
         const by = event.key === (icons ? "ArrowDown" : "ArrowRight") ? 1 : event.key === (icons ? "ArrowUp" : "ArrowLeft") ? -1 : 0;
         if (!by) return;
         event.preventDefault();

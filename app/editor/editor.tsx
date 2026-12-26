@@ -11,6 +11,9 @@ import { Icon, type IconName } from "../studio/icons.tsx";
 import { quiet, takeOver, useRecorder } from "../studio/record.ts";
 import { explain } from "../studio/stream.ts";
 import { Agent, type Desk } from "./agent.tsx";
+import { ClipMenu, type Choice } from "./clipmenu.tsx";
+import { SaveLink } from "./tick.tsx";
+import { Orb } from "../studio/orb.tsx";
 import { CommandMenu, type Command, type CommandHandle } from "./command.tsx";
 import { Crew, type CrewHandle, type Role } from "./crew.tsx";
 import { filmOf, loadFonts, schedule, Stage, type Boxes, type Library } from "./engine.ts";
@@ -44,7 +47,7 @@ export function Editor() {
   const [ears, setEarsNow] = useState<Ears>({ parts: {}, spoken: {} });
   const [picked, setPicked] = useState("");
   const [tool, setTool] = useState<Tool>("media");
-  const [side, setSide] = useState<"agent" | "adjust">("agent");
+  const [side, setSide] = useState<"agent" | "adjust">("agent"), [asked, setAsked] = useState<{ id: string; x: number; y: number } | null>(null);
   const [zoom, setZoom] = useState(40);
   const [sheet, setSheet] = useState<(typeof dock)[number][0] | "">(""), [panes, setPanes] = useState<Panes>({}), [snaps, setSnaps] = useState(true), [guides, setGuides] = useState(false);
   const [playing, setPlaying] = useState(false);
@@ -513,6 +516,25 @@ export function Editor() {
   };
   const askCrew = (wish: string) => { setSide("agent"); if (small()) setSheet("agent"); asker.current?.(wish); };
   const show_ = (id: Tool) => { setTool(id); if (small()) setSheet(id); }, shapeTo = (shape: e.Shape) => commit({ ...latest.current, shape });
+  /** What a right-click offers. */
+  const choicesFor = (id: string): Choice[] => {
+    const hit = id ? e.find(project, id) : undefined;
+    if (!hit) return [
+      { icon: "add", name: "Import files", run: () => picker.current?.click() },
+      { icon: "undo", name: "Undo", keys: "Ctrl Z", off: !steps.back, run: () => travel(past, future) },
+      { icon: "fit", name: "Fit everything", keys: "Shift Z", off: blank, run: fitZoom },
+      { icon: "magnet", name: snaps ? "Turn snapping off" : "Turn snapping on", keys: "N", run: () => setSnaps((on) => !on) },
+    ];
+    const off = !(at.current > hit.start + 0.001 && at.current < hit.start + hit.length - 0.001), loud = hit.kind !== "text" && library.get(hit.item.media)?.peaks.length ? hit.item.volume : undefined;
+    return [
+      { icon: "split", name: "Split at the playhead", keys: "S", off, run: split },
+      { icon: "trimstart", name: "Trim start to the playhead", keys: "Q", off, run: () => trimHere("start") },
+      { icon: "trimend", name: "Trim end to the playhead", keys: "W", off, run: () => trimHere("end") },
+      { icon: "copy", name: "Duplicate", keys: "Ctrl D", run: again_ },
+      ...loud === undefined ? [] : [{ icon: "sound" as const, name: loud ? "Mute" : "Unmute", run: () => commit(e.change(latest.current, id, { volume: loud ? 0 : 1 })) }],
+      { icon: "bin", name: "Delete", keys: "Del", bad: true, run: () => remove(id) },
+    ];
+  };
   const no = blank || isBusy, commands: Command[] = [
     { group: "Ask the crew", who: "caption", name: "Add captions", also: "subtitles words text", off: no, run: () => askCrew("Add captions in the language I speak") },
     { group: "Ask the crew", who: "cut", name: "Cut pauses and mistakes", also: "silence shorten remove", off: no, run: () => askCrew("Take out the pauses and mistakes") },
@@ -593,7 +615,7 @@ export function Editor() {
                 onMake={makeVersions} onShow={(tongue) => commit(e.showVersion(latest.current, tongue))} onExport={finish} onSample={(id) => sample(voice.language, voice.speaker, id)}>
               <Lines project={project} picked={picked} onOpen={openLine} />
               <div className="ed-rows">
-                <button type="button" data-live={recorder.recording || undefined} onClick={() => { if (recorder.recording) recorder.stop(); else recorder.start(); }}><Icon name={recorder.recording ? "stop" : "mic"} solid={recorder.recording} />{recorder.recording ? `Finish, ${recorder.seconds}s` : "Record yourself"}</button>
+                <button type="button" className="ed-mine" data-live={recorder.recording || undefined} onClick={() => { if (recorder.recording) recorder.stop(); else recorder.start(); }}><Icon name={recorder.recording ? "stop" : "mic"} solid={recorder.recording} />{recorder.recording ? `Finish, ${recorder.seconds}s` : "Record yourself"}{recorder.recording && <Orb loud={recorder.loud} note={false} />}</button>
                 <button type="button" disabled={!project.clips.length} onClick={() => byHand("Finding the pauses", "cut", async (signal, make) => { const heard = await listened(signal); await make(tighten(latest.current, heard)); })}><Icon name="split" />Cut long pauses</button>
               </div>
               {recorder.error && <p className="problem" role="alert">{recorder.error}</p>}
@@ -685,7 +707,7 @@ export function Editor() {
           </span>
         </div>
         {problem && <p className="problem" role="alert">{problem}</p>}
-        <div inert={isBusy} className="ed-hold"><Timeline project={project} library={library} zoom={zoom} picked={picked} scroller={scroller} now={() => at.current} onSeek={seek} onPick={pick} onChange={commit} onRemove={remove} snaps={snaps} onDrop={dropMedia} />
+        <div inert={isBusy} className="ed-hold"><Timeline project={project} library={library} zoom={zoom} picked={picked} scroller={scroller} now={() => at.current} onSeek={seek} onPick={pick} onChange={commit} onRemove={remove} snaps={snaps} onDrop={dropMedia} onMenu={(id, x, y) => { pause(); pick(id); setAsked({ id, x, y }); }} />
           <div className="ed-meter" ref={bars} aria-hidden="true"><i /><i /></div>
         </div>
       </section>
@@ -698,6 +720,10 @@ export function Editor() {
 
       <nav className="ed-dock" aria-label="Panels">{dock.map(([id, name, icon]) => <button key={id} type="button" aria-expanded={sheet === id} disabled={isBusy && id !== "agent"} onClick={() => open(id)}><Icon name={icon} />{name}</button>)}</nav>
 
+      {asked && !isBusy && <ClipMenu key={`${asked.id}${asked.x}${asked.y}`} label={asked.id ? "This item" : "Timeline"} x={asked.x} y={asked.y} choices={choicesFor(asked.id)} onClose={(back) => {
+        setAsked(null);
+        if (back && asked.id) scroller.current?.querySelector<HTMLElement>(`[data-id="${asked.id}"] button`)?.focus({ preventScroll: true });
+      }} />}
       <CommandMenu ref={menu} commands={commands} onAsk={blank || isBusy ? undefined : askCrew} />
 
       <dialog ref={help} className="ed-help-keys" aria-labelledby="keys-title" onClick={(event) => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
@@ -709,9 +735,9 @@ export function Editor() {
         <h2 id="export-title">{!made ? "Making your video" : made.length > 1 ? "Your videos are ready" : "Your video is ready"}</h2>
         <p className="aside">{!made ? <>{making && `${making}. `}This happens on your device. Keep this page open.</> : made.length > 1 ? "One for each language." : made[0].file.name}</p>
         <canvas ref={film} hidden={Boolean(made)} role="img" aria-label="Your video, being made" />
-        {made ? made.length > 1 ? <ul className="ed-files">{made.map((m) => <li key={m.url}><video src={m.url} controls playsInline aria-label={`Your video in ${m.name}`} /><a className="button light" href={m.url} download={m.file.name}>Download {m.name}</a></li>)}</ul> : <video src={made[0].url} controls playsInline aria-label="Your finished video" /> : <progress max={1} value={Math.max(0, part)} aria-label="Progress" />}
+        {made ? made.length > 1 ? <ul className="ed-files">{made.map((m) => <li key={m.url}><video src={m.url} controls playsInline aria-label={`Your video in ${m.name}`} /><SaveLink className="button light" href={m.url} file={m.file.name}>Download {m.name}</SaveLink></li>)}</ul> : <video src={made[0].url} controls playsInline aria-label="Your finished video" /> : <progress max={1} value={Math.max(0, part)} aria-label="Progress" />}
         <div className="controls">
-          {made ? <>{made.length === 1 && <a className="button" href={made[0].url} download={made[0].file.name}>Download</a>}{canShare && <button type="button" className="button light" onClick={() => navigator.share({ files: made.map((m) => m.file) }).catch(() => {})}>Share</button>}<button type="button" className="button light" onClick={() => dialog.current?.close()}>Keep editing</button></> : <button type="button" className="button light" onClick={() => control.current?.abort()}>Stop</button>}
+          {made ? <>{made.length === 1 && <SaveLink className="button" href={made[0].url} file={made[0].file.name}>Download</SaveLink>}{canShare && <button type="button" className="button light" onClick={() => navigator.share({ files: made.map((m) => m.file) }).catch(() => {})}>Share</button>}<button type="button" className="button light" onClick={() => dialog.current?.close()}>Keep editing</button></> : <button type="button" className="button light" onClick={() => control.current?.abort()}>Stop</button>}
         </div>
       </dialog>
     </div>

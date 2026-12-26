@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { SaveFace, useSaved } from "./tick.tsx";
 import { lengthOf, toSrt } from "../../lib/captions.ts";
 import * as e from "../../lib/editor.ts";
 import { wordsFor } from "../../lib/templates.ts";
@@ -92,10 +93,12 @@ function Script({ project, language, onChange }: { project: e.Project; language:
 /** Every caption in one list, to read through and correct. The video follows along. */
 function Fix({ project, onChange, onSeek }: { project: e.Project; onChange: (next: e.Project, key?: string) => void; onSeek: (at: number) => void }) {
   const rows = project.texts.filter((t) => t.role === "caption").sort((a, b) => a.start - b.start);
+  const [saved, mark] = useSaved();
   if (!rows.length) return null;
   const save = () => {
     const url = URL.createObjectURL(new Blob([toSrt(rows.map((t) => ({ from: t.start, to: t.start + t.length, text: t.text })))], { type: "application/x-subrip" })), link = Object.assign(document.createElement("a"), { href: url, download: "captions.srt" });
     link.click();
+    mark();
     setTimeout(() => URL.revokeObjectURL(url), 10_000);
   };
   return (
@@ -113,7 +116,7 @@ function Fix({ project, onChange, onSeek }: { project: e.Project; onChange: (nex
           );
         })}
       </ol>
-      <button type="button" className="button light" onClick={save}>Download subtitles (.srt)</button>
+      <button type="button" className="button light" onClick={save}><SaveFace saved={saved}>Download subtitles (.srt)</SaveFace></button>
     </Section>
   );
 }

@@ -17,7 +17,7 @@ export function Alphabets() {
       </div>
       {rows.map((row, i) => (
         <div className="alphabets-row" key={i}>
-          {[0, 1].map((copy) => <ul key={copy} aria-hidden={copy > 0 || undefined}>{row.map((l) => <li key={l.html}><span lang={l.html}>{l.own}</span> <small>{l.name}</small></li>)}</ul>)}
+          {[0, 1].map((copy) => <ul key={copy} aria-hidden={copy > 0 || undefined}>{row.map((l) => <li key={l.html}><span lang={l.html} data-own={l.own}>{l.own}</span> <small>{l.name}</small></li>)}</ul>)}
         </div>
       ))}
     </section>

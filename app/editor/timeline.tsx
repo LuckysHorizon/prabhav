@@ -12,6 +12,7 @@ type Props = {
   now: () => number; onSeek: (at: number) => void; onPick: (id: string) => void; onChange: Commit; onRemove: (id: string) => void;
   /** Whether things line up with each other as they are moved. */ snaps: boolean;
   onDrop: (media: string, at: number, kind: string) => void;
+  /** Asked for on an item, or on empty space when `id` is empty. */ onMenu: (id: string, x: number, y: number) => void;
 };
 type Row = { name: string; kind: e.Track; items: { id: string; start: number; length: number }[] };
 /** What a card from the media panel carries while it's dragged. */
@@ -58,7 +59,7 @@ function shownRows(p: e.Project): Row[] {
 const steps = [0.5, 1, 2, 5, 10, 15, 30, 60, 120];
 const stamp = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}${s % 1 ? ".5" : ""}`;
 
-export function Timeline({ project, library, zoom, picked, scroller, now, onSeek, onPick, onChange, onRemove, snaps, onDrop }: Props) {
+export function Timeline({ project, library, zoom, picked, scroller, now, onSeek, onPick, onChange, onRemove, snaps, onDrop, onMenu }: Props) {
   const long = e.duration(project), rows = shownRows(project), step = steps.find((s) => s * zoom >= 68) ?? 300;
   const drag = useRef<{ id: string; base: e.Project; x: number; side: "body" | "start" | "end"; key: string; moved: boolean; to: number } | null>(null);
   const [ghost, setGhost] = useState<{ id: string; dx: number; mark: number } | null>(null);
@@ -147,7 +148,13 @@ export function Timeline({ project, library, zoom, picked, scroller, now, onSeek
       <div className="ed-field" ref={field} style={{ width: `${long * zoom + 60}px`, ["--z" as string]: zoom, ["--tick" as string]: `${(step * zoom) / 5}px` }}
         onDragOver={(event) => { if (carries(event)) { event.preventDefault(); event.dataTransfer.dropEffect = "copy"; setGuide(timeAt(event.clientX)); } }} onDragLeave={() => setGuide(-1)}
         onDrop={(event) => { if (!carries(event)) return; event.preventDefault(); event.stopPropagation(); setGuide(-1); onDrop(event.dataTransfer.getData(mediaType), timeAt(event.clientX), (event.target as HTMLElement).closest<HTMLElement>(".ed-row")?.dataset.kind ?? ""); }}
-        onPointerDown={(event) => { if (event.target === event.currentTarget || (event.target as HTMLElement).classList.contains("ed-row")) { onPick(""); scrub(event); } }}>
+        onContextMenu={(event) => {
+          const item = (event.target as HTMLElement).closest<HTMLElement>(".ed-item"), at = (item ?? event.currentTarget).getBoundingClientRect();
+          event.preventDefault();
+          drag.current = null; setGhost(null); setGuide(-1);
+          onMenu(item?.dataset.id ?? "", event.clientX || at.left + 12, event.clientY || at.bottom);
+        }}
+        onPointerDown={(event) => { if (event.button) return; if (event.target === event.currentTarget || (event.target as HTMLElement).classList.contains("ed-row")) { onPick(""); scrub(event); } }}>
         <div className="ed-ruler" role="slider" tabIndex={0} aria-label="Playhead" aria-valuemin={0} aria-valuemax={Math.round(long * 10) / 10} aria-valuenow={Math.round(now() * 10) / 10} aria-valuetext={`${now().toFixed(1)} seconds`}
           onPointerDown={(event) => { if (event.button) return; event.currentTarget.setPointerCapture(event.pointerId); scrub(event); }}
           onPointerMove={(event) => { if (event.currentTarget.hasPointerCapture(event.pointerId)) scrub(event); }}

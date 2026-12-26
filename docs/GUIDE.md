@@ -21,7 +21,7 @@ How each part works, in detail. For the short version, start with the [README](.
 
 Add videos, photos and sound, and edit them on a timeline: cut, trim, split, reorder, change speed, layer pictures, and animate anything with keyframes. Or tell the agent what you want, by voice or text, in any language.
 
-Not sure where something is? Press **Ctrl K** and type it, such as "split" or "wide". Anything that isn't an action can be sent to the agent from the same box. Press **?** for the keyboard shortcuts. The common ones: **Space** plays, **S** splits, **Q** and **W** trim the start or end to the playhead, **N** turns snapping on or off, and the arrow keys move by a frame or to the next cut. Drag a file from the media panel to the timeline to place it. Hold Ctrl and scroll to zoom.
+Right-click anything on the timeline to split, trim, duplicate, mute or delete it. On a phone, press and hold. Not sure where something is? Press **Ctrl K** and type it, such as "split" or "wide". Anything that isn't an action can be sent to the agent from the same box. Press **?** for the keyboard shortcuts. The common ones: **Space** plays, **S** splits, **Q** and **W** trim the start or end to the playhead, **N** turns snapping on or off, and the arrow keys move by a frame or to the next cut. Drag a file from the media panel to the timeline to place it. Hold Ctrl and scroll to zoom.
 
 **The agent works on the same timeline you do.** For "cut the pauses, voice it in Telugu and make it punchy":
 
@@ -39,7 +39,7 @@ If a request depends on what is said, it listens first. When a clip moves or get
 **Captions start one of two ways:**
 
 - **From the video's voice.** Saaras v4, Sarvam's newest speech model, times every word. You can give it names to spell right, and "uh" and "um" are left out. Only the sound is sent.
-- **From a script,** for videos with no speech. Paste your own, or describe the video and have one written to its length. An AI voice can read it, and each caption follows the moment its words are really said. You can also just speak your script: Sarvam Dictate keeps what you meant ("we open at six, no sorry, five" becomes "We open at 5"), and your exact words are one tap away.
+- **From a script,** for videos with no speech. Paste your own, or describe the video and have one written to its length. An AI voice can read it, and each caption follows the moment its words are really said. While you speak, a small sun moves with your voice, and it tells you if nothing is being heard. You can also just speak your script: Sarvam Dictate keeps what you meant ("we open at six, no sorry, five" becomes "We open at 5"), and your exact words are one tap away.
 
 **Lines that break where a reader would.** A caption doesn't split a word from the small word that belongs to it, such as "घर" and "में". It stays up for at least five sixths of a second, ends when the picture changes, and never flickers off for a moment between two lines. These follow the published subtitle guides of [Netflix](https://partnerhelp.netflixstudios.com/hc/en-us/articles/360051554394) and the [BBC](https://www.bbc.co.uk/accessibility/forproducts/guides/subtitles/).
 

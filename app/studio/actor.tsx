@@ -1,5 +1,6 @@
 "use client";
 
+import { Orb } from "./orb.tsx";
 import { useEffect, useState } from "react";
 import { languages, type Language } from "../../lib/types.ts";
 import { Icon } from "./icons.tsx";
@@ -53,6 +54,7 @@ export function ActorVoice({ start, onReady, onClose }: { start: Language; onRea
       <p>Read this aloud the way you want the lines to feel. The copy picks up your mood as well as your sound. An actor can lend their voice here too, by reading it themselves.</p>
       <blockquote lang={languages[language].html} aria-busy={!passage}>{passage?.text ?? "Getting the words…"}</blockquote>
       <div className="actor-controls">
+        {live && <Orb loud={recorder.loud} size={52} />}
         <button type="button" className="button" aria-disabled={checking || !passage} onClick={() => {
           if (checking || !passage) return;
           setError("");

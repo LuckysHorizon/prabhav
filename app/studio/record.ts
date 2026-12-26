@@ -39,6 +39,17 @@ export async function toWav(recording: Blob, hz: number, limit: number): Promise
   }
 }
 
+/** How loud the microphone is right now, from 0 to 1. Only for showing: the recording doesn't pass through it. */
+function listenTo(microphone: MediaStream, loud: { current: number }) {
+  try {
+    const context = new AudioContext(), ear = context.createAnalyser(), data = new Float32Array(1024);
+    ear.fftSize = 1024;
+    context.createMediaStreamSource(microphone).connect(ear);
+    const id = setInterval(() => { ear.getFloatTimeDomainData(data); loud.current = Math.min(1, Math.sqrt(data.reduce((sum, v) => sum + v * v, 0) / data.length) * 7); }, 50);
+    return () => { clearInterval(id); loud.current = 0; context.close().catch(() => {}); };
+  } catch { return () => {}; }
+}
+
 type Options = { hz: number; limit: number; natural?: boolean; onDone: (wav: Blob) => void };
 
 /** Records from the microphone up to `limit` seconds. `natural` leaves the voice untouched, for copying it. */
@@ -48,6 +59,7 @@ export function useRecorder({ hz, limit, natural = false, onDone }: Options) {
   const [error, setError] = useState("");
   const active = useRef<{ stop: (keep: boolean) => void } | null>(null);
   const starting = useRef(false);
+  const loud = useRef(0);
   const gone = useRef(false);
   const done = useRef(onDone);
   done.current = onDone;
@@ -69,7 +81,7 @@ export function useRecorder({ hz, limit, natural = false, onDone }: Options) {
       });
       if (gone.current) { microphone.getTracks().forEach((t) => t.stop()); return; }
       const recorder = new MediaRecorder(microphone);
-      const parts: Blob[] = [];
+      const parts: Blob[] = [], deaf = listenTo(microphone, loud);
       let keep = true;
       const began = performance.now();
       const clock = setInterval(() => {
@@ -85,6 +97,7 @@ export function useRecorder({ hz, limit, natural = false, onDone }: Options) {
       recorder.ondataavailable = (e) => { if (e.data.size) parts.push(e.data); };
       recorder.onstop = async () => {
         clearInterval(clock);
+        deaf();
         microphone.getTracks().forEach((t) => t.stop());
         active.current = null;
         if (gone.current) return;
@@ -112,7 +125,7 @@ export function useRecorder({ hz, limit, natural = false, onDone }: Options) {
     }
   }
 
-  return { recording, seconds, error, start, stop: () => active.current?.stop(true), cancel: () => active.current?.stop(false) };
+  return { recording, seconds, error, /** For the Orb. */ loud, start, stop: () => active.current?.stop(true), cancel: () => active.current?.stop(false) };
 }
 
 export const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
