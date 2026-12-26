@@ -1,35 +1,61 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
 import * as e from "../../lib/editor.ts";
 import { type Language } from "../../lib/types.ts";
 import { drawJoin, gradeNames, joinNames, styles, type Line } from "../looks/looks.ts";
 import { fontOf, letters } from "../looks/letters.ts";
 import { family } from "../studio/film.ts";
 import { Pick, tongues } from "../pick.tsx";
-import { Icon } from "../studio/icons.tsx";
+import { Icon, type IconName } from "../studio/icons.tsx";
 
 type Commit = (next: e.Project, key?: string) => void;
 
-export function Slide({ label, value, min, max, step, show, onChange }: { label: string; value: number; min: number; max: number; step: number; show: (n: number) => string; onChange: (n: number) => void }) {
+/** A slider with its number beside it, which can be typed. `rest` is the value that changes nothing. */
+export function Slide({ label, value, min, max, step, unit, by = 1, rest = min, onChange }: { label: string; value: number; min: number; max: number; step: number; unit: string; /** How many of the unit make one. */ by?: number; rest?: number; onChange: (n: number) => void }) {
+  const [typed, setTyped] = useState<string | null>(null), id = useId();
+  const part = (n: number) => ((Math.min(max, Math.max(min, n)) - min) / (max - min)) * 100, tidy = String(Math.round(value * by * 100) / 100);
   return (
-    <label className="ed-slide"><span>{label}</span><output>{show(value)}</output>
-      <input type="range" min={min} max={max} step={step} value={value} aria-valuetext={show(value)} onChange={(event) => onChange(Number(event.target.value))} />
-    </label>
+    <div className="ed-slide" role="group" aria-labelledby={id}>
+      <span id={id}>{label}</span>
+      <span className="ed-number"><input type="text" inputMode="decimal" aria-label={`${label}, typed`} value={typed ?? tidy} style={{ width: `${Math.max(2, (typed ?? tidy).length) + 0.6}ch` }}
+        onFocus={(event) => event.target.select()} onBlur={() => setTyped(null)} onKeyDown={(event) => { if (event.key === "Enter") event.currentTarget.blur(); }}
+        onChange={(event) => { setTyped(event.target.value); const n = Number(event.target.value.replace(",", ".")); if (event.target.value.trim() && Number.isFinite(n)) onChange(Math.min(max, Math.max(min, n / by))); }} />{unit}</span>
+      <input type="range" aria-labelledby={id} min={min} max={max} step={step} value={value} aria-valuetext={`${tidy}${unit}`} style={{ ["--a" as string]: `${Math.min(part(rest), part(value))}%`, ["--b" as string]: `${Math.max(part(rest), part(value))}%` }}
+        onChange={(event) => onChange(Number(event.target.value))} onDoubleClick={() => onChange(rest === min ? max > 1 ? 1 : max : rest)} />
+    </div>
   );
+}
+/** A button that is only an icon. Its name, and its key, show when it's pointed at. */
+export function Act({ icon, label, keys, solid, ...rest }: { icon: IconName; label: string; keys?: string; solid?: boolean } & ButtonHTMLAttributes<HTMLButtonElement>) {
+  return <button type="button" className="ed-act" aria-label={label} data-tip={label} data-keys={keys} {...rest}><Icon name={icon} solid={solid} /></button>;
+}
+/** A line between two panels. Drag it, or use the arrow keys. Double-click puts it back. */
+export function Grip({ side, label, now, min, max, onSize }: { side: "left" | "right" | "time"; label: string; now: number; min: number; max: number; onSize: (n: number | undefined) => void }) {
+  const from = useRef<{ x: number; y: number; size: number } | null>(null), fit = (n: number) => Math.round(Math.min(max, Math.max(min, n)));
+  const size = (event: { currentTarget: HTMLElement }) => { const r = event.currentTarget.parentElement!.querySelector(`.ed-${side}`)!.getBoundingClientRect(); return side === "time" ? r.height : r.width; };
+  return (
+    <div className="ed-pull" data-side={side} role="separator" tabIndex={0} aria-label={label} aria-orientation={side === "time" ? "horizontal" : "vertical"} aria-valuenow={Math.round(now)} aria-valuemin={min} aria-valuemax={Math.round(max)}
+      onPointerDown={(event) => { event.currentTarget.setPointerCapture(event.pointerId); from.current = { x: event.clientX, y: event.clientY, size: size(event) }; }}
+      onPointerMove={(event) => { const f = from.current; if (f) onSize(fit(f.size + (side === "left" ? event.clientX - f.x : side === "right" ? f.x - event.clientX : f.y - event.clientY))); }}
+      onPointerUp={() => { from.current = null; }} onPointerCancel={() => { from.current = null; }} onDoubleClick={() => onSize(undefined)}
+      onKeyDown={(event) => { const by = { ArrowLeft: side === "right" ? 16 : -16, ArrowRight: side === "right" ? -16 : 16, ArrowUp: 16, ArrowDown: -16 }[event.key]; if (!by || (side === "time") !== /Up|Down/.test(event.key)) return; event.preventDefault(); event.stopPropagation(); onSize(fit(size(event) + by)); }} />
+  );
+}
+function Section({ name, children }: { name: string; children: ReactNode }) {
+  return <details className="ed-sec" open><summary><Icon name="open" />{name}</summary><div>{children}</div></details>;
 }
 export function Choose<T extends string>({ options, ...rest }: { label: string; value: T; options: [T, string][]; onChange: (v: T) => void }) {
   return <Pick {...rest} options={options.map(([value, name]) => ({ value, name }))} />;
 }
-const percent = (n: number) => `${Math.round(n * 100)}%`;
 const names = <T extends string>(of: Record<T, string>) => Object.entries(of) as [T, string][];
 const motions: Record<e.Motion, string> = { none: "Still", push: "Push in", pull: "Pull out", drift: "Drift", punch: "Punch in", shake: "Shake" };
 const shapes: Record<e.Shape, string> = { tall: "Tall, for Reels", square: "Square", wide: "Wide, for YouTube" };
 
 /** Everything that can be changed about the picked item. */
-export function Adjust({ project, picked, at, room, onChange, onSeek, onRemove, children }: { /** What comes first, such as directing a spoken line. */ children?: ReactNode; project: e.Project; picked: string; at: number; room: (id: string) => number; onChange: Commit; onSeek: (at: number) => void; onRemove: () => void }) {
+export function Adjust({ project, picked, at, room, onChange, onSeek, onRemove, name, children }: { /** The file it comes from. */ name?: string; /** What comes first, such as directing a spoken line. */ children?: ReactNode; project: e.Project; picked: string; at: number; room: (id: string) => number; onChange: Commit; onSeek: (at: number) => void; onRemove: () => void }) {
   const hit = e.find(project, picked);
-  if (!hit) return <p className="aside">Pick a clip, words or a sound on the timeline to change it here.</p>;
+  if (!hit) return <div className="ed-none"><Icon name="adjust" /><p>Pick something on the timeline to change it here</p></div>;
   const { item, start, length } = hit, set = (next: Record<string, unknown>) => onChange(e.change(project, item.id, next), `${item.id}${Object.keys(next)}`);
   const place = "place" in item ? e.placeAt(item, at - start) : null;
   const put = (next: Partial<e.Place>, key = false) => onChange(e.place(project, item.id, next, at, key), key ? "" : `${item.id}${Object.keys(next)}`);
@@ -41,42 +67,45 @@ export function Adjust({ project, picked, at, room, onChange, onSeek, onRemove, 
   );
   return (
     <div className="ed-adjust">
+      <p className="ed-what"><Icon name={hit.kind === "text" ? hit.item.role : hit.kind === "sound" ? hit.item.role === "voice" ? "mic" : "music" : hit.kind === "clip" ? "film" : "layer"} /><strong dir="auto">{hit.kind === "text" ? hit.item.text : (hit.kind === "sound" && hit.item.said) || name || "Clip"}</strong><span>{length.toFixed(1)}s</span></p>
       {children}
       {hit.kind === "text" && (
-        <>
+        <Section name="Words">
           <label className="field"><span>Words</span><textarea rows={2} maxLength={300} dir="auto" value={hit.item.text} onChange={(event) => set({ text: event.target.value, language: e.drawnOf(event.target.value, hit.item.language) })} /></label>
           <Choose label="Style" value={hit.item.look ?? "same"} options={[["same", "Same as the video"], ...e.letterings.map((l): [e.Lettering, string] => [l, letters[l].name]), ...e.looks.map((l): [e.Look, string] => [l, `${styles[l].name} look`])]} onChange={(look) => set({ look: look === "same" ? undefined : look })} />
           <Choose label="Shown as" value={hit.item.role} options={[["title", "Title"], ["caption", "Caption"]]} onChange={(role) => set({ role })} />
-        </>
+        </Section>
       )}
       {(hit.kind === "clip" || hit.kind === "layer") && (
-        <>
+        <Section name="Picture">
           <Choose label="Movement" value={hit.item.motion} options={names(motions)} onChange={(motion) => set({ motion })} />
           {hit.kind === "clip" && project.clips[0].id !== item.id && <Choose label="Transition in" value={hit.item.join} options={names(joinNames)} onChange={(join) => set({ join })} />}
           {hit.kind === "clip" && <Choose label="Colour" value={hit.item.grade} options={names(gradeNames)} onChange={(grade) => set({ grade })} />}
-        </>
+          {hit.kind === "clip" && <label className="tick"><input type="checkbox" checked={hit.item.whole} onChange={(event) => set({ whole: event.target.checked })} /><span>Show the whole picture</span></label>}
+        </Section>
       )}
-      {!children && "speed" in item && <Slide label="Speed" value={item.speed} min={0.25} max={4} step={0.05} show={(n) => `${n.toFixed(2).replace(/0$/, "")}×`} onChange={(speed) => set({ speed })} />}
-      {"volume" in item && <Slide label="Volume" value={item.volume} min={0} max={2} step={0.05} show={percent} onChange={(volume) => set({ volume })} />}
+      {"speed" in item && (
+        <Section name="Speed and sound">
+          <Slide label="Speed" value={item.speed} min={0.25} max={4} step={0.05} unit="×" rest={1} onChange={(speed) => set({ speed })} />
+          <Slide label="Volume" value={item.volume} min={0} max={2} step={0.05} unit="%" by={100} onChange={(volume) => set({ volume })} />
+        </Section>
+      )}
       {place && (
-        <fieldset>
-          <legend>Position and keyframes</legend>
-          <Slide label="Size" value={place.scale} min={0.1} max={4} step={0.01} show={percent} onChange={(scale) => put({ scale })} />
-          <Slide label="Across" value={place.x} min={-1} max={1} step={0.005} show={percent} onChange={(x) => put({ x })} />
-          <Slide label="Down" value={place.y} min={-1} max={1} step={0.005} show={percent} onChange={(y) => put({ y })} />
-          <Slide label="Turn" value={place.turn} min={-180} max={180} step={1} show={(n) => `${Math.round(n)}°`} onChange={(turn) => put({ turn })} />
-          <Slide label="Solid" value={place.fade} min={0} max={1} step={0.01} show={percent} onChange={(fade) => put({ fade })} />
+        <Section name="Position and keyframes">
+          <Slide label="Size" value={place.scale} min={0.1} max={4} step={0.01} unit="%" by={100} rest={1} onChange={(scale) => put({ scale })} />
+          <Slide label="Across" value={place.x} min={-1} max={1} step={0.005} unit="%" by={100} rest={0} onChange={(x) => put({ x })} />
+          <Slide label="Down" value={place.y} min={-1} max={1} step={0.005} unit="%" by={100} rest={0} onChange={(y) => put({ y })} />
+          <Slide label="Turn" value={place.turn} min={-180} max={180} step={1} unit="°" rest={0} onChange={(turn) => put({ turn })} />
+          <Slide label="Solid" value={place.fade} min={0} max={1} step={0.01} unit="%" by={100} onChange={(fade) => put({ fade })} />
           <div className="controls">
             <button type="button" className="tool" data-on={here ? true : undefined} disabled={!inside} onClick={() => here ? setKeys(keys.filter((k) => k !== here)) : put({}, true)}><Icon name="key" solid={Boolean(here)} />{here ? "Remove keyframe" : "Add keyframe"}</button>
             {keys.length > 1 && <button type="button" className="tool" onClick={() => { const next = keys.find((k) => k.at + start > at + 0.045) ?? keys[0]; onSeek(start + next.at); }}>Next keyframe</button>}
             {(keys.length > 0 || Object.entries(e.still).some(([k, v]) => place[k as keyof e.Place] !== v)) && <button type="button" className="tool" onClick={() => set({ keys: [], place: e.still })}>Reset</button>}
           </div>
           <p className="aside">{keys.length ? "Move the playhead and change something. It animates between the diamonds." : "Add a keyframe, move the playhead, then change something to animate it."}</p>
-        </fieldset>
+        </Section>
       )}
-      {hit.kind === "clip" && <label className="tick"><input type="checkbox" checked={hit.item.whole} onChange={(event) => set({ whole: event.target.checked })} /><span>Show the whole picture</span></label>}
-      {children && "speed" in item && <Slide label="Speed" value={item.speed} min={0.25} max={4} step={0.05} show={(n) => `${n.toFixed(2).replace(/0$/, "")}×`} onChange={(speed) => set({ speed })} />}
-      <div className="ed-pair">{hit.kind !== "clip" && time("Starts", "start", start)}{time("Ends", "end", start + length)}</div>
+      <Section name="Timing"><div className="ed-pair">{hit.kind !== "clip" && time("Starts", "start", start)}{time("Ends", "end", start + length)}</div></Section>
       <button type="button" className="tool" onClick={onRemove}><Icon name="bin" />Delete</button>
     </div>
   );
@@ -145,12 +174,12 @@ export function Tongues({ label, value, any, onChange }: { label: string; value:
   return <Pick<Language | ""> label={label} value={value} options={any ? [{ value: "", name: any }, ...tongues] : tongues} onChange={onChange} />;
 }
 
-export function Tabs<T extends string>({ label, tabs, value, onChange, children }: { label: string; tabs: [T, string][]; value: T; onChange: (v: T) => void; children: ReactNode }) {
+export function Tabs<T extends string>({ label, tabs, icons, value, onChange, children }: { label: string; tabs: [T, string][]; /** With icons, the tabs stand in a column. */ icons?: Record<T, IconName>; value: T; onChange: (v: T) => void; children: ReactNode }) {
   const list = useRef<HTMLDivElement>(null);
   return (
     <>
-      <div className="ed-tabs" role="tablist" aria-label={label} ref={list} onKeyDown={(event) => {
-        const by = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
+      <div className="ed-tabs" role="tablist" aria-label={label} aria-orientation={icons ? "vertical" : undefined} data-rail={icons ? true : undefined} ref={list} onKeyDown={(event) => {
+        const by = event.key === (icons ? "ArrowDown" : "ArrowRight") ? 1 : event.key === (icons ? "ArrowUp" : "ArrowLeft") ? -1 : 0;
         if (!by) return;
         event.preventDefault();
         event.stopPropagation();
@@ -158,7 +187,7 @@ export function Tabs<T extends string>({ label, tabs, value, onChange, children 
         onChange(tabs[n][0]);
         (list.current!.children[n] as HTMLElement).focus();
       }}>
-        {tabs.map(([id, name]) => <button key={id} type="button" role="tab" id={`tab-${id}`} aria-selected={value === id} aria-controls={`panel-${label.replace(/ /g, "-")}`} tabIndex={value === id ? 0 : -1} onClick={() => onChange(id)}>{name}</button>)}
+        {tabs.map(([id, name]) => <button key={id} type="button" role="tab" id={`tab-${id}`} aria-selected={value === id} aria-controls={`panel-${label.replace(/ /g, "-")}`} tabIndex={value === id ? 0 : -1} onClick={() => onChange(id)}>{icons && <Icon name={icons[id]} />}{name}</button>)}
       </div>
       <div className="ed-body" role="tabpanel" id={`panel-${label.replace(/ /g, "-")}`} aria-labelledby={`tab-${value}`} tabIndex={0}>{children}</div>
     </>

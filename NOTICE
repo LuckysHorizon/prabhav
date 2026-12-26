@@ -7,6 +7,7 @@ The icons in public/tools and the Sarvam name belong to Sarvam AI. They are used
 
 Libraries installed by pnpm keep their own licences, among them:
 - Mediabunny, Mozilla Public License 2.0, https://mediabunny.dev
+- GSAP by Webflow, GSAP Standard License, https://gsap.com/standard-license
 - MediaPipe Selfie Segmentation by Google, Apache License 2.0, https://github.com/google-ai-edge/mediapipe
 - Next.js and React, MIT License
 - Zod and pdf-lib, MIT License

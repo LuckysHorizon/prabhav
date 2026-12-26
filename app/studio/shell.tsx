@@ -1,24 +1,26 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ready } from "../../lib/store.ts";
+import { Icon } from "./icons.tsx";
 import "./studio.css";
 
-/** The page around both studios. */
+const places = [["studio", "Dialogue"], ["shorts", "Shorts"], ["revoice", "Re-voice"], ["describe", "Describe"], ["access", "Access"], ["editor", "Editor"]] as const;
+
+/** The page around each studio. The editor needs the room, so there the others are in a menu. */
 export function Shell({ here, children }: { here: "studio" | "shorts" | "revoice" | "describe" | "access" | "editor"; children: ReactNode }) {
+  const links = places.map(([to, name]) => <Link key={to} href={`/${to}`} aria-current={here === to ? "page" : undefined}>{name}</Link>);
   return (
     <div className="studio">
       <a className="skip" href="#main">Skip to content</a>
       <div className="glow" aria-hidden="true" />
       <header className="bar">
         <Link className="name" href="/" aria-label="Prabhav, home">Prabhav</Link>
-        <nav aria-label="Studios">
-          <Link href="/studio" aria-current={here === "studio" ? "page" : undefined}>Dialogue</Link>
-          <Link href="/shorts" aria-current={here === "shorts" ? "page" : undefined}>Shorts</Link>
-          <Link href="/revoice" aria-current={here === "revoice" ? "page" : undefined}>Re-voice</Link>
-          <Link href="/describe" aria-current={here === "describe" ? "page" : undefined}>Describe</Link>
-          <Link href="/access" aria-current={here === "access" ? "page" : undefined}>Access</Link>
-          <Link href="/editor" aria-current={here === "editor" ? "page" : undefined}>Editor</Link>
-        </nav>
+        {here === "editor" ? (
+          <>
+            <button type="button" className="ed-menu" popoverTarget="studios">Editor<Icon name="open" /></button>
+            <nav id="studios" className="ed-studios" popover="auto" aria-label="Studios">{links}</nav>
+          </>
+        ) : <nav aria-label="Studios">{links}</nav>}
       </header>
       <main id="main" tabIndex={-1}>
         {ready() ? children : (

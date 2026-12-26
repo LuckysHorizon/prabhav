@@ -151,6 +151,7 @@ Pick a card to open that part of the app.
 <img src="docs/direct.jpg" alt="Directing a dub: four Telugu lines listed on the left, one of them shouted, with moods, pace and earlier takes to choose from on the right" width="820">
 
 - **Read captions in English letters.** Telugu, Hindi or Tamil the way people type it in a chat: "okasari randi, taagi chudandi".
+- **Edit by hand, too.** Frame-by-frame timecode, trim to the playhead, snapping, a sound meter, tracks you can mute or hide, panels you can resize, and keyboard shortcuts. On a phone, the tools open under the picture.
 - **Pick a style.** Six caption styles, three looks, keyframes and transitions, all on a timeline you can edit by hand.
 
 <img src="docs/short.png" alt="The Shorts studio's storyboard: a finished tea stall Short beside its shots, lines and captions" width="820">
@@ -300,7 +301,7 @@ Open http://localhost:3000. The home page works without a key; the studios need 
 
 ## Inside the code
 
-Next.js, React and TypeScript, hosted on Vercel. Videos are made in the browser with [Mediabunny](https://mediabunny.dev), and [MediaPipe](https://github.com/google-ai-edge/mediapipe) finds the person for the Poster look, served from our own site. Type is set in [Anek](https://github.com/EkType/Anek), an open-source family that covers all ten scripts used here.
+Next.js, React and TypeScript, hosted on Vercel. Videos are made in the browser with [Mediabunny](https://mediabunny.dev), and [MediaPipe](https://github.com/google-ai-edge/mediapipe) finds the person for the Poster look, served from our own site. The home page moves with [GSAP](https://gsap.com), and holds still for people who ask for less motion. Type is set in [Anek](https://github.com/EkType/Anek), an open-source family that covers all ten scripts used here.
 
 ```text
 app/
@@ -325,7 +326,7 @@ The server routes are listed in [the guide](docs/GUIDE.md#server-routes).
 
 ## Testing
 
-`pnpm test` runs 149 tests in a few seconds. They never call Sarvam, so they are free.
+`pnpm test` runs 152 tests in a few seconds. They never call Sarvam, so they are free.
 
 | What is covered | Tests |
 |---|---|

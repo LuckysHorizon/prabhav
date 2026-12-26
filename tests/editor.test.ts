@@ -211,3 +211,29 @@ test("a longer take's caption stops where the next line's caption begins", () =>
   const t = e.putTake(p, "v1", second).texts.find((x) => x.id === "t1")!;
   assert.equal(e.round(t.start + t.length), 3.5);
 });
+
+test("a track that is switched off is neither seen nor heard, and nothing moves", () => {
+  const p = base(), muted = e.switchTrack(e.switchTrack(p, "clip"), "voice"), seen = e.shown(muted);
+  assert.ok(seen.clips.every((c) => c.volume === 0));
+  assert.deepEqual(seen.sounds.map((s) => s.id), ["m"]);
+  near(e.mainLength(seen), e.mainLength(p));
+  assert.equal(e.shown(e.switchTrack(p, "title")).texts.length, 0);
+  assert.deepEqual(e.shown(e.switchTrack(e.switchTrack(muted, "clip"), "voice")), { ...p, off: {} });
+  assert.equal(e.shown(p), p);
+});
+
+test("a duplicate follows the original, and what comes later makes room", () => {
+  const p = base(), two = e.duplicate(p, "a");
+  assert.deepEqual(two.project.clips.map((c) => c.id), ["a", two.id, "b", "c"]);
+  near(two.project.texts[0].start, 9);
+  const text = e.duplicate(p, "t");
+  near(text.project.texts.find((t) => t.id === text.id)!.start, 6);
+  assert.equal(e.duplicate(p, "nothing").project, p);
+});
+
+test("time is counted in frames, and every cut is a place to stop", () => {
+  assert.equal(e.timecode(0), "00:00:00:00");
+  assert.equal(e.timecode(61.5), "00:01:01:15");
+  assert.equal(e.timecode(3 + 1 / 30), "00:00:03:01");
+  assert.deepEqual(e.cutsOf(base()), [0, 4, 8, 10]);
+});

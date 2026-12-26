@@ -38,7 +38,22 @@ export type Take = Way & Pick<Sound, "media" | "from" | "to" | "speed" | "said" 
 export type Tongue = Language | "own";
 /** One language of the video: its voices and captions, and the cut they were made for. */
 export type Version = { sounds: Sound[]; captions: Text[]; cut: string };
-export type Project = { name: string; /** How the captions are lettered. Without it, the look decides. */ letters?: Lettering; /** Names and words the captions should spell right. */ names?: string; /** Captions in English letters, the way people type in a chat. */ latin?: boolean; /** The language version on the timeline. "own" is the video's own voice. */ tongue?: Tongue; versions?: Partial<Record<Tongue, Version>>; shape: Shape; look: Look; clips: Clip[]; layers: Layer[]; texts: Text[]; sounds: Sound[] };
+export type Project = { name: string; /** How the captions are lettered. Without it, the look decides. */ letters?: Lettering; /** Names and words the captions should spell right. */ names?: string; /** Captions in English letters, the way people type in a chat. */ latin?: boolean; /** Tracks that are hidden or muted, in the preview and in the finished video. */ off?: Partial<Record<Track, true>>; /** The language version on the timeline. "own" is the video's own voice. */ tongue?: Tongue; versions?: Partial<Record<Tongue, Version>>; shape: Shape; look: Look; clips: Clip[]; layers: Layer[]; texts: Text[]; sounds: Sound[] };
+
+export type Track = "title" | "caption" | "layer" | "clip" | "voice" | "music";
+/** The project as it is seen and heard, without the tracks that are switched off. The video's own track is muted, not hidden, so nothing moves. */
+export function shown(p: Project): Project {
+  const { off } = p;
+  if (!off || !Object.keys(off).length) return p;
+  return {
+    ...p, texts: p.texts.filter((t) => !off[t.role]), sounds: p.sounds.filter((s) => !off[s.role]), layers: off.layer ? [] : p.layers,
+    clips: off.clip ? p.clips.map((c) => ({ ...c, volume: 0 })) : p.clips,
+  };
+}
+export function switchTrack(p: Project, track: Track): Project {
+  const { [track]: was, ...rest } = p.off ?? {};
+  return { ...p, off: was ? rest : { ...rest, [track]: true } };
+}
 
 export const empty = (): Project => ({ name: "Untitled", letters: "highlight", shape: "tall", look: "plain", clips: [], layers: [], texts: [], sounds: [] });
 let count = 0;
@@ -195,6 +210,26 @@ export function remove(p: Project, id: string): Project {
     return { ...p, clips: [] };
   }
   return { ...p, layers: p.layers.filter((x) => x.id !== id), texts: p.texts.filter((x) => x.id !== id), sounds: p.sounds.filter((x) => x.id !== id) };
+}
+
+/** A second one, right after the first. */
+export function duplicate(p: Project, id: string): { project: Project; id: string } {
+  const hit = find(p, id);
+  if (!hit) return { project: p, id };
+  const next = newId(id[0]), start = round(hit.start + hit.length);
+  if (hit.kind === "clip") return { id: next, project: insert(p, { ...hit.item, id: next, join: "cut" }, p.clips.findIndex((c) => c.id === id) + 1) };
+  if (hit.kind === "layer") return { id: next, project: { ...p, layers: [...p.layers, { ...hit.item, id: next, start }] } };
+  if (hit.kind === "text") return { id: next, project: { ...p, texts: [...p.texts, { ...hit.item, id: next, start }] } };
+  return { id: next, project: { ...p, sounds: [...p.sounds, { ...hit.item, id: next, start, before: 0, after: 0 }] } };
+}
+
+/** Every place a cut, or the edge of the project, falls. */
+export const cutsOf = (p: Project): number[] => [...new Set([0, ...starts(p.clips), mainLength(p), duration(p)].map(round))].sort((a, b) => a - b);
+
+/** Hours, minutes, seconds and frames, the way editors count. */
+export function timecode(seconds: number, rate = 30): string {
+  const frames = Math.floor(seconds * rate + 0.01), two = (n: number) => String(n).padStart(2, "0");
+  return [frames / rate / 3600, (frames / rate / 60) % 60, (frames / rate) % 60, frames % rate].map((n) => two(Math.floor(n))).join(":");
 }
 
 /** Puts a clip somewhere else in the order. */

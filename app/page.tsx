@@ -3,8 +3,10 @@ import { heroBeats, heroLanguages, heroLines, heroPace } from "../lib/hero.ts";
 import { sign } from "../lib/sign.ts";
 import { ready } from "../lib/store.ts";
 import { Bar } from "./bar.tsx";
+import { Cut } from "./cut.tsx";
 import { Features } from "./features.tsx";
 import { Film } from "./film/player.tsx";
+import { Motion } from "./motion.tsx";
 import { OwnVoice } from "./own";
 import { Revoiced } from "./revoiced.tsx";
 import { Pipeline } from "./pipeline.tsx";
@@ -137,11 +139,12 @@ export default function Home() {
           <div className="intro">
             <h2 id="edits-title">Edit by asking</h2>
             <p>
-              &ldquo;Cut the pauses, voice it in Telugu, and make it punchy.&rdquo; Say it in any language, and the agent makes the
+              Say what you want in any language, and the agent makes the
               cuts, captions and voices on a real timeline. Change anything by hand, or undo all of it at once. Have any line whispered, shouted or slowed down. Lend your voice, and it speaks every language you pick.
             </p>
             {open && <Link className="button" href="/editor">Open the editor</Link>}
           </div>
+          <Cut />
           <ul tabIndex={0} aria-label="Three looks for your video">
             <li><img src="/samples/look-poster.jpg" width={720} height={1280} loading="lazy" alt="Poster look: one giant Hindi word across a picture of a kettle" /><p><strong>Poster</strong> One giant word at a time, standing behind whoever is speaking.</p></li>
             <li><img src="/samples/look-signal.jpg" width={720} height={1280} loading="lazy" alt="Signal look: thin lines, and a Hindi caption with the word being said lit up" /><p><strong>Signal</strong> Thin lines, and words that light up as they&rsquo;re said.</p></li>
@@ -291,6 +294,7 @@ export default function Home() {
             </ul>
           </div>
         </section>
+        <Motion />
       </main>
 
       <footer>

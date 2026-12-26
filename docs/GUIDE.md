@@ -17,9 +17,11 @@ How each part works, in detail. For the short version, start with the [README](.
 
 ## The editor: a timeline, and an agent that edits it
 
-<img src="editor.jpg" alt="The video editor: a tea stall video with Telugu captions and voices on a timeline, and the agent's finished steps beside it" width="820">
+<img src="editor.jpg" alt="The video editor: files on the left, a tea stall video in the middle, settings for the picked clip on the right, and the timeline below" width="820">
 
 Add videos, photos and sound, and edit them on a timeline: cut, trim, split, reorder, change speed, layer pictures, and animate anything with keyframes. Or tell the agent what you want, by voice or text, in any language.
+
+Press **?** for the keyboard shortcuts. The common ones: **Space** plays, **S** splits, **Q** and **W** trim the start or end to the playhead, **N** turns snapping on or off, and the arrow keys move by a frame or to the next cut. Drag a file from the media panel to the timeline to place it. Hold Ctrl and scroll to zoom.
 
 **The agent works on the same timeline you do.** For "cut the pauses, voice it in Telugu and make it punchy":
 

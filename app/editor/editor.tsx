@@ -1,13 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import * as e from "../../lib/editor.ts";
 import type { Language } from "../../lib/types.ts";
 import { voices } from "../../lib/voices.ts";
 import { loadPerson } from "../looks/person.ts";
 import { styles } from "../looks/looks.ts";
 import { shoot } from "../studio/film.ts";
-import { Icon } from "../studio/icons.tsx";
+import { Icon, type IconName } from "../studio/icons.tsx";
 import { quiet, takeOver, useRecorder } from "../studio/record.ts";
 import { explain } from "../studio/stream.ts";
 import { Agent, type Desk } from "./agent.tsx";
@@ -15,15 +15,23 @@ import { filmOf, loadFonts, schedule, Stage, type Boxes, type Library } from "./
 import { Captions, blankDraft, type Draft } from "./captions.tsx";
 import { caption, clipFrom, direct, hear, narrate, nobody, partsToCopy, revoice, tighten, tryOut, useScript, versions, write, type Ears, type Voice } from "./jobs.ts";
 import { openMedia, type Media } from "./media.ts";
+import { meter } from "./meter.ts";
 import type { Mine } from "./own.tsx";
-import { Adjust, Looks, Tabs } from "./panels.tsx";
+import { Act, Adjust, Grip, Looks, Tabs } from "./panels.tsx";
 import { clearWork, readFile, readWork, saveFile, saveWork } from "./store.ts";
-import { Timeline } from "./timeline.tsx";
+import { mediaType, startOf, Timeline } from "./timeline.tsx";
 import { Direct, Lines, type How } from "./direct.tsx";
 import { tongueName, VoicePanel } from "./voice.tsx";
 
 type Tool = "media" | "text" | "voice" | "look";
-const clockOf = (s: number) => `${Math.floor(s / 60)}:${(Math.floor((s % 60) * 10) / 10).toFixed(1).padStart(4, "0")}`;
+const tools: [Tool, string][] = [["media", "Media"], ["text", "Captions"], ["voice", "Voice"], ["look", "Look"]];
+const icons: Record<Tool, IconName> = { media: "film", text: "caption", voice: "mic", look: "look" };
+/** On a small screen one panel opens at a time, from a row of buttons under the timeline. */
+const dock: [Tool | "agent" | "adjust", string, IconName][] = [["media", "Media", "film"], ["text", "Captions", "caption"], ["voice", "Voice", "mic"], ["look", "Look", "look"], ["agent", "Agent", "agent"], ["adjust", "Adjust", "adjust"]];
+const small = () => matchMedia("(max-width: 62rem)").matches;
+const least = 4, most = 300;
+type Panes = { left?: number; right?: number; time?: number };
+const shortcuts: [string, string][] = [["Space or K", "Play or pause"], ["J, L", "Back a second, play"], ["Left, Right", "One frame. Hold Shift for a second"], ["Up, Down", "Previous or next cut"], ["Home, End", "Start or end"], ["S", "Split at the playhead"], ["Q, W", "Trim the start or end to the playhead"], ["Delete", "Delete what’s picked"], ["Ctrl D", "Duplicate"], ["N", "Snapping on or off"], ["Ctrl Z, Ctrl Y", "Undo, redo"], ["Ctrl and scroll", "Zoom the timeline"], ["Shift Z", "Fit everything"], ["?", "These shortcuts"]];
 /** True when no clip has any sound that could be a voice. */
 const isSilent = (p: e.Project, library: Library) => p.clips.every((c) => c.volume === 0 || !library.get(c.media)?.peaks.some((v) => v > 0.01));
 const samples = [["talk", "Tea stall, AI voice"], ["street", "Street"], ["night", "Night"]];
@@ -36,6 +44,7 @@ export function Editor() {
   const [tool, setTool] = useState<Tool>("media");
   const [side, setSide] = useState<"agent" | "adjust">("agent");
   const [zoom, setZoom] = useState(40);
+  const [sheet, setSheet] = useState<(typeof dock)[number][0] | "">(""), [panes, setPanes] = useState<Panes>({}), [snaps, setSnaps] = useState(true), [guides, setGuides] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [boxes, setBoxes] = useState<Boxes>({});
   const [still, setStill] = useState(0);
@@ -54,20 +63,21 @@ export function Editor() {
 
   const latest = useRef(project), past = useRef<e.Project[]>([]), future = useRef<e.Project[]>([]), mark = useRef({ key: "", at: 0 });
   const library = useRef<Library>(new Map()).current, hears = useRef(ears), at = useRef(0), chosen = useRef("");
-  const root = useRef<HTMLDivElement>(null), screen = useRef<HTMLCanvasElement>(null), scroller = useRef<HTMLDivElement>(null), clock = useRef<HTMLOutputElement>(null);
+  const root = useRef<HTMLDivElement>(null), screen = useRef<HTMLCanvasElement>(null), scroller = useRef<HTMLDivElement>(null), clock = useRef<HTMLOutputElement>(null), bars = useRef<HTMLDivElement>(null), help = useRef<HTMLDialogElement>(null);
   const picker = useRef<HTMLInputElement>(null), dialog = useRef<HTMLDialogElement>(null), film = useRef<HTMLCanvasElement>(null);
   const stage = useRef<Stage | null>(null), painting = useRef(false), again = useRef(false), halted = useRef(false);
-  const context = useRef<AudioContext | null>(null), run = useRef<{ stop: () => void } | null>(null), control = useRef<AbortController | null>(null);
+  const context = useRef<AudioContext | null>(null), ears_ = useRef<ReturnType<typeof meter> | null>(null), held = useRef<{ at: number; x: number } | null>(null), run = useRef<{ stop: () => void } | null>(null), control = useRef<AbortController | null>(null);
   chosen.current = picked;
 
   const show = useCallback((follow = false) => {
     root.current?.style.setProperty("--at", String(at.current));
-    if (clock.current) clock.current.textContent = `${clockOf(at.current)} / ${clockOf(e.duration(latest.current))}`;
+    if (clock.current) clock.current.textContent = e.timecode(at.current);
     const box = scroller.current;
     if (!follow || !box) return;
-    const x = at.current * Number(root.current!.dataset.zoom);
-    if (x < box.scrollLeft || x > box.scrollLeft + box.clientWidth - 60) box.scrollLeft = Math.max(0, x - 80);
+    const x = at.current * Number(root.current!.dataset.zoom), wide = box.clientWidth - startOf(box);
+    if (x < box.scrollLeft || x > box.scrollLeft + wide - 40) box.scrollLeft = Math.max(0, x - 80);
   }, []);
+  const level = (sides: number[]) => { bars.current?.style.setProperty("--l", sides[0].toFixed(3)); bars.current?.style.setProperty("--r", sides[1].toFixed(3)); };
 
   /** Draws the frame under the playhead. Asked again while it draws, it draws once more at the end. */
   const paint = useCallback(async () => {
@@ -94,6 +104,7 @@ export function Editor() {
     run.current.stop();
     run.current = null;
     setPlaying(false);
+    level([0, 0]);
     setStill(at.current);
     show();
     paint();
@@ -109,7 +120,7 @@ export function Editor() {
     await loadFonts(latest.current);
     run.current?.stop();
     if (from >= end - 0.05) from = 0;
-    const begin = sound.currentTime + 0.08, nodes = schedule(sound, latest.current, library, from, begin);
+    const begin = sound.currentTime + 0.08, loud = ears_.current ??= meter(sound), nodes = schedule(sound, latest.current, library, from, begin, loud.input);
     let frame = 0;
     const tick = () => {
       const now = from + Math.max(0, sound.currentTime - begin);
@@ -118,6 +129,7 @@ export function Editor() {
       if (now >= end) { at.current = end; pause(); return; }
       at.current = now;
       show(true);
+      level(loud.read());
       paint();
       frame = requestAnimationFrame(tick);
     };
@@ -154,7 +166,29 @@ export function Editor() {
   const setEars = useCallback((next: Ears) => { hears.current = next; setEarsNow(next); }, []);
   const pick = useCallback((id: string) => { setPicked(id); chosen.current = id; if (id) setSide("adjust"); paint(); }, [paint]);
 
-  const fitZoom = useCallback(() => { const wide = scroller.current?.clientWidth ?? 800; setZoom(Math.min(160, Math.max(6, (wide - 48) / Math.max(4, e.duration(latest.current))))); if (scroller.current) scroller.current.scrollLeft = 0; }, []);
+  const fitZoom = useCallback(() => { const box = scroller.current; held.current = null; setZoom(Math.min(160, Math.max(least, ((box?.clientWidth ?? 800) - (box ? startOf(box) : 0) - 40) / Math.max(4, e.duration(latest.current))))); if (box) box.scrollLeft = 0; }, []);
+  /** Zooms around a point in the timeline, or around the playhead, so what's being looked at stays put. */
+  const zoomTo = useCallback((next: (z: number) => number, x?: number) => {
+    const box = scroller.current, now = Number(root.current!.dataset.zoom);
+    if (box) {
+      const edge = startOf(box), head = edge + at.current * now - box.scrollLeft, seen = head >= edge && head <= box.clientWidth;
+      const px = x ?? (seen ? head : box.clientWidth / 2);
+      held.current = { at: (box.scrollLeft + px - edge) / now, x: px };
+    }
+    setZoom(Math.min(most, Math.max(least, next(now))));
+  }, []);
+  useLayoutEffect(() => { const box = scroller.current, h = held.current; held.current = null; if (box && h) box.scrollLeft = startOf(box) + h.at * zoom - h.x; }, [zoom]);
+  useEffect(() => {
+    const box = scroller.current;
+    if (!box) return;
+    const wheel = (event: WheelEvent) => { if (!event.ctrlKey && !event.metaKey) return; event.preventDefault(); zoomTo((z) => z * Math.exp(-event.deltaY * 0.0022), event.clientX - box.getBoundingClientRect().left); };
+    box.addEventListener("wheel", wheel, { passive: false });
+    return () => box.removeEventListener("wheel", wheel);
+  }, [zoomTo]);
+
+  // The sizes of the panels are kept in this browser.
+  useEffect(() => { try { setPanes(JSON.parse(localStorage.getItem("prabhav-editor-panes") ?? "{}")); } catch { /* They stay as they were made. */ } }, []);
+  const resize = (side: keyof Panes) => (size: number | undefined) => setPanes((p) => { const next = { ...p, [side]: size }; try { localStorage.setItem("prabhav-editor-panes", JSON.stringify(next)); } catch { /* Private windows may refuse. */ } return next; });
 
   // What was being worked on comes back when the page opens.
   useEffect(() => {
@@ -194,7 +228,7 @@ export function Editor() {
     else loadFonts(project).then(paint, paint);
     if (picked && !e.find(project, picked)) setPicked("");
   }, [project, media, paint, play, show, picked]);
-  useEffect(() => () => { run.current?.stop(); run.current = null; control.current?.abort(); stage.current?.close(); stage.current = null; context.current?.close(); context.current = null; }, []);
+  useEffect(() => () => { run.current?.stop(); run.current = null; control.current?.abort(); stage.current?.close(); stage.current = null; context.current?.close(); context.current = null; ears_.current = null; }, []);
   useEffect(() => () => { for (const m of made ?? []) URL.revokeObjectURL(m.url); }, [made]);
 
   /** Runs one slow job. The timeline waits, so nothing is changed under it. */
@@ -250,25 +284,47 @@ export function Editor() {
     const next = e.split(p, at.current, on ? chosen.current : undefined);
     if (next === p) setProblem("Move the playhead away from the edge of the clip, then split it."); else commit(next);
    }, [commit]);
+  /** Moves an edge of what's picked, or of the clip under the playhead, to the playhead. */
+  const trimHere = useCallback((side: "start" | "end") => {
+    const p = latest.current, now = at.current, inside = (hit: ReturnType<typeof e.find>) => hit && now > hit.start + 0.001 && now < hit.start + hit.length - 0.001 ? hit : null;
+    const hit = inside(e.find(p, chosen.current)) ?? (p.clips.length ? inside(e.find(p, p.clips[e.clipAt(p, now)].id)) : null);
+    if (!hit) { setProblem("Move the playhead inside a clip, then trim it."); return; }
+    commit(e.trim(p, hit.item.id, side, now, hit.kind === "text" ? Infinity : library.get(hit.item.media)?.seconds || Infinity));
+    if (side === "start" && hit.kind === "clip") seek(hit.start);
+  }, [commit, library, seek]);
+  const again_ = useCallback(() => { const { project: next, id } = e.duplicate(latest.current, chosen.current); if (next === latest.current) return; commit(next); setPicked(id); chosen.current = id; }, [commit]);
+  const toCut = useCallback((way: 1 | -1) => { const cuts = e.cutsOf(latest.current), now = at.current; seek((way > 0 ? cuts.find((c) => c > now + 0.01) : cuts.findLast((c) => c < now - 0.01)) ?? now); }, [seek]);
   const remove = useCallback((id = chosen.current) => { if (!id) return; commit(e.remove(latest.current, id)); setPicked(""); }, [commit]);
 
   useEffect(() => {
     const keys = (event: globalThis.KeyboardEvent) => {
       const el = event.target as HTMLElement, typing = el.matches("input:not([type=range],[type=radio],[type=checkbox]), textarea, select, [contenteditable]");
-      if (typing || dialog.current?.open || control.current || event.altKey) return;
+      if (typing || dialog.current?.open || help.current?.open || control.current || event.altKey) return;
       const main = event.ctrlKey || event.metaKey, key = event.key.toLowerCase();
       if (main && key === "z") { event.preventDefault(); if (event.shiftKey) travel(future, past); else travel(past, future); return; }
       if (main && key === "y") { event.preventDefault(); travel(future, past); return; }
+      if (main && key === "d" && chosen.current) { event.preventDefault(); again_(); return; }
       if (main) return;
+      const free = el === document.body || !el.closest("[role=tab], [role=slider], [role=separator], [role=listbox], [aria-haspopup], input, .ed-item");
       if (key === " " && !el.closest("button, a, label, summary, [role=tab]")) { event.preventDefault(); if (run.current) pause(); else play(); }
+      else if (key === "k") { if (run.current) pause(); else play(); }
+      else if (key === "l") { if (!run.current) play(); }
+      else if (key === "j") seek(at.current - 1);
       else if (key === "s") split();
+      else if (key === "q") trimHere("start");
+      else if (key === "w") trimHere("end");
+      else if (key === "n") setSnaps((on) => !on);
+      else if (key === "z" && event.shiftKey) fitZoom();
+      else if (key === "?") help.current?.showModal();
+      else if ((key === "arrowup" || key === "arrowdown") && free && !el.closest(".ed-body")) { event.preventDefault(); toCut(key === "arrowdown" ? 1 : -1); }
+      else if ((key === "home" || key === "end") && free && !el.closest(".ed-body")) { event.preventDefault(); seek(key === "home" ? 0 : e.duration(latest.current)); }
       else if (key === "delete" || key === "backspace") remove();
       else if (key === "escape") { setPicked(""); chosen.current = ""; paint(); }
-      else if ((key === "arrowleft" || key === "arrowright") && el === document.body) seek(Math.min(e.duration(latest.current), at.current + (key === "arrowleft" ? -1 : 1) * (event.shiftKey ? 1 : 1 / 30)));
+      else if ((key === "arrowleft" || key === "arrowright") && free) seek(Math.min(e.duration(latest.current), at.current + (key === "arrowleft" ? -1 : 1) * (event.shiftKey ? 1 : 1 / 30)));
     };
     addEventListener("keydown", keys);
     return () => removeEventListener("keydown", keys);
-  }, [paint, pause, play, remove, seek, split, travel]);
+  }, [again_, fitZoom, paint, pause, play, remove, seek, split, toCut, travel, trimHere]);
 
   function addText(role: "title" | "caption") {
     const start = Math.min(at.current, Math.max(0, e.duration(project) - 1)), id = e.newId("t");
@@ -276,12 +332,24 @@ export function Editor() {
     pick(id);
     seek(start + 0.8);
   }
-  function addAgain(m: Media, top: boolean) {
+  /** Puts a file on the timeline again: in the main track, or on top of it. */
+  function addAgain(m: Media, top: boolean, when = at.current, order = project.clips.length) {
+    const start = e.round(when);
+    if (m.kind === "sound") {
+      const id = e.newId("s");
+      commit({ ...project, sounds: [...project.sounds, { id, media: m.id, role: "music", start, from: 0, to: e.round(m.seconds), volume: 0.5, speed: 1, ai: false, before: 0, after: 0 }] });
+      pick(id);
+      return;
+    }
     const clip = { ...e.newClip(m.id, m.seconds, m.kind === "image"), id: e.newId(top ? "l" : "c") };
-    if (m.kind === "sound") commit({ ...project, sounds: [...project.sounds, { id: e.newId("s"), media: m.id, role: "music", start: e.round(at.current), from: 0, to: e.round(m.seconds), volume: 0.5, speed: 1, ai: false, before: 0, after: 0 }] });
-    else if (top) commit({ ...project, layers: [...project.layers, { ...clip, volume: 0, start: e.round(at.current), place: { ...e.still, x: 0.22, y: -0.28 } }] });
-    else commit(e.insert(project, clip));
+    if (top) commit({ ...project, layers: [...project.layers, { ...clip, volume: 0, start, place: { ...e.still, x: 0.22, y: -0.28 } }] });
+    else commit(e.insert(project, clip, order));
     pick(clip.id);
+  }
+  /** A card let go over the timeline. Above the video it goes on top, and anywhere else between the clips. */
+  function dropMedia(id: string, when: number, kind: string) {
+    const m = library.get(id), begins = e.starts(project.clips);
+    if (m) addAgain(m, ["title", "caption", "layer"].includes(kind) && project.clips.length > 0, when, project.clips.filter((c, i) => begins[i] + e.lengthOf(c) / 2 < when).length);
   }
 
   const recorder = useRecorder({
@@ -414,27 +482,42 @@ export function Editor() {
     if (fine) setTimeout(() => { hearLine(id); focusOn(".ed-direct > .button"); }, 80);
   };
   const line = project.sounds.find((s) => s.id === picked && s.ai && s.said);
-  const openLine = (s: e.Sound) => { pick(s.id); seek(s.start); if (matchMedia("(max-width: 62rem)").matches) requestAnimationFrame(() => root.current?.querySelector(".ed-right")?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })); };
+  const openLine = (s: e.Sound) => { pick(s.id); seek(s.start); if (small()) setSheet("adjust"); };
   const setSpeaker = (language: Language, speaker: "man" | "woman") => setVoice({ language, speaker, voice: voices[language][speaker][0].id });
 
+  const pickedItem = picked ? e.find(project, picked) : null;
+  const open = (id: (typeof dock)[number][0]) => { if (id === "agent" || id === "adjust") setSide(id); else setTool(id); setSheet(sheet === id ? "" : id); };
+  const sheetTop = <div className="ed-sheet"><strong>{dock.find(([id]) => id === sheet)?.[1]}</strong><button type="button" className="ed-act" aria-label="Close" onClick={() => setSheet("")}><Icon name="close" /></button></div>;
+  const sizes = Object.fromEntries(Object.entries(panes).filter(([, n]) => n).map(([side, n]) => [`--${side}`, `${n}px`]));
+
   return (
-    <div className="ed" ref={root} data-zoom={zoom} data-over={over || undefined}
+    <div className="ed" ref={root} style={sizes} data-zoom={zoom} data-over={over || undefined} data-sheet={sheet ? sheet === "agent" || sheet === "adjust" ? "right" : "left" : undefined}
       onDragOver={(event) => { if (event.dataTransfer.types.includes("Files")) { event.preventDefault(); setOver(true); } }} onDragLeave={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node)) setOver(false); }}
       onDrop={(event) => { event.preventDefault(); setOver(false); fromList(event.dataTransfer.files); }}>
       <h1 className="hidden">Video editor</h1>
       <input ref={picker} type="file" multiple accept="video/*,image/*,audio/*" hidden onChange={(event) => { fromList(event.target.files); event.target.value = ""; }} />
 
+      <div className="ed-top">
+        <input className="ed-name" aria-label="Project name" value={project.name} maxLength={80} disabled={isBusy} onChange={(event) => commit({ ...project, name: event.target.value }, "name")} />
+        <div>
+          <Act icon="keys" label="Keyboard shortcuts" keys="?" onClick={() => help.current?.showModal()} />
+          <button type="button" className="button ed-export-go" disabled={isBusy || !e.duration(project)} onClick={() => finish()}>Export</button>
+        </div>
+      </div>
+
       <section className="ed-panel ed-left" aria-label="Add and style" inert={isBusy}>
-        <Tabs label="Tools" tabs={[["media", "Media"], ["text", "Captions"], ["voice", "Voice"], ["look", "Look"]]} value={tool} onChange={setTool}>
+        {sheetTop}
+        <Tabs label="Tools" tabs={tools} icons={icons} value={tool} onChange={setTool}>
           {tool === "media" && (
             <>
-              <button type="button" className="button light" disabled={!ready} onClick={() => picker.current?.click()}><Icon name="add" />Add files</button>
-              <p className="aside">Videos, photos and sound. They stay on this device.</p>
+              <button type="button" className="button light ed-import" disabled={!ready} onClick={() => picker.current?.click()}><Icon name="add" />Import files</button>
+              <p className="aside">Videos, photos and sound. They stay on this device.{media.length > 0 && <span className="ed-mouse"> Drag one to the timeline to use it.</span>}</p>
               <ul className="ed-media">
                 {media.filter((m) => !m.name.startsWith("AI voice: ")).map((m) => (
-                  <li key={m.id}>
-                    {m.thumbs[0] ? <img src={m.thumbs[Math.floor(m.thumbs.length / 3)]} alt="" /> : <span className="ed-noise"><Icon name="sound" /></span>}
-                    <div><p title={m.name}>{m.name}</p><div className="controls"><button type="button" className="tool" aria-label={`Add ${m.name} again`} onClick={() => addAgain(m, false)}>Add</button>{m.kind !== "sound" && <button type="button" className="tool" aria-label={`Put ${m.name} on top at the playhead`} onClick={() => addAgain(m, true)}>On top</button>}</div></div>
+                  <li key={m.id} draggable onDragStart={(event) => { event.dataTransfer.setData(mediaType, m.id); event.dataTransfer.effectAllowed = "copy"; }}>
+                    <div className="ed-thumb">{m.thumbs[0] ? <img src={m.thumbs[Math.floor(m.thumbs.length / 3)]} alt="" draggable={false} /> : <span className="ed-noise"><Icon name="music" /></span>}{m.seconds > 0 && <span>{e.timecode(m.seconds).slice(3, 8)}</span>}</div>
+                    <p title={m.name}>{m.name}</p>
+                    <div className="controls"><button type="button" className="tool" aria-label={`Add ${m.name} again`} onClick={() => addAgain(m, false)}>Add</button>{m.kind !== "sound" && <button type="button" className="tool" aria-label={`Put ${m.name} on top at the playhead`} onClick={() => addAgain(m, true)}>On top</button>}</div>
                   </li>
                 ))}
               </ul>
@@ -474,11 +557,7 @@ export function Editor() {
         </Tabs>
       </section>
 
-      <section className="ed-stage" aria-label="Preview">
-        <div className="ed-top">
-          <input className="ed-name" aria-label="Project name" value={project.name} maxLength={80} disabled={isBusy} onChange={(event) => commit({ ...project, name: event.target.value }, "name")} />
-          <button type="button" className="button" disabled={isBusy || !e.duration(project)} onClick={() => finish()}>Export</button>
-        </div>
+      <section className="ed-panel ed-stage" aria-label="Preview">
         <div className="ed-screen">
           <div className="ed-canvas" style={{ ["--ratio" as string]: ratio, aspectRatio: `${w} / ${h}` }} hidden={blank || !ready}>
             <canvas ref={screen} role="img" aria-label={`Your video at ${still.toFixed(1)} seconds`} />
@@ -489,6 +568,7 @@ export function Editor() {
                 </div>
               )}
             </div>
+            {guides && <div className="ed-guides" data-shape={project.shape} aria-hidden="true" />}
           </div>
           {!ready && <p role="status" className="ed-wait">Opening your project<span className="working" aria-hidden="true" /></p>}
           {blank && (
@@ -500,35 +580,69 @@ export function Editor() {
           )}
         </div>
         <div className="ed-play">
-          <button type="button" className="tool" aria-label="Back to the start" onClick={() => seek(0)}><Icon name="back" /></button>
-          <button type="button" className="ed-go" aria-label={playing ? "Pause" : "Play"} disabled={blank || !ready} onClick={() => { if (playing) pause(); else play(); }}><Icon name={playing ? "pause" : "play"} solid={!playing} /></button>
-          <output ref={clock} aria-live="off">0:00.0 / 0:00.0</output>
+          <p className="ed-clock"><output ref={clock} aria-label="Playhead" aria-live="off">00:00:00:00</output><span aria-label={`Length ${e.duration(project).toFixed(1)} seconds`}>{e.timecode(e.duration(project))}</span></p>
+          <div className="ed-moves">
+            <Act icon="start" label="Previous cut" keys="Up" disabled={blank} onClick={() => toCut(-1)} />
+            <Act icon="before" label="Back one frame" keys="Left" disabled={blank} onClick={() => seek(at.current - 1 / 30)} />
+            <button type="button" className="ed-go" aria-label={playing ? "Pause" : "Play"} data-tip={playing ? "Pause" : "Play"} data-keys="Space" disabled={blank || !ready} onClick={() => { if (playing) pause(); else play(); }}><Icon name={playing ? "pause" : "play"} solid={!playing} /></button>
+            <Act icon="after" label="Forward one frame" keys="Right" disabled={blank} onClick={() => seek(Math.min(e.duration(project), at.current + 1 / 30))} />
+            <Act icon="end" label="Next cut" keys="Down" disabled={blank} onClick={() => toCut(1)} />
+          </div>
+          <div className="ed-views">
+            <Act icon="guides" label="Safe area" aria-pressed={guides} disabled={blank} onClick={() => setGuides((on) => !on)} />
+            <Act icon="whole" label="Full screen" className="ed-act ed-whole" disabled={blank} onClick={() => { if (document.fullscreenElement) document.exitFullscreen(); else root.current?.querySelector(".ed-stage")?.requestFullscreen?.().catch(() => {}); }} />
+          </div>
         </div>
       </section>
 
       <section className="ed-panel ed-right" aria-label="Agent and adjustments">
+        {sheetTop}
         <Tabs label="Editing" tabs={[["agent", "Agent"], ["adjust", "Adjust"]]} value={side} onChange={setSide}>
           <div hidden={side !== "agent"} className="ed-fill"><Agent desk={desk} project={project} busy={isBusy} run={(job) => work("The agent is editing", job)} /></div>
-          {side === "adjust" && <div inert={isBusy}><Adjust project={project} picked={picked} at={still} room={(id) => { const hit = e.find(project, id); return hit && hit.kind !== "text" ? library.get(hit.item.media)?.seconds || Infinity : Infinity; }} onChange={commit} onSeek={seek} onRemove={() => remove()}>
+          {side === "adjust" && <div inert={isBusy}><Adjust name={pickedItem && pickedItem.kind !== "text" ? library.get(pickedItem.item.media)?.name : undefined} project={project} picked={picked} at={still} room={(id) => { const hit = e.find(project, id); return hit && hit.kind !== "text" ? library.get(hit.item.media)?.seconds || Infinity : Infinity; }} onChange={commit} onSeek={seek} onRemove={() => remove()}>
             {line && <Direct key={`${line.id}${line.media}`} line={line} busy={busy === "Performing the line"} lost={Boolean(line.by?.own && !lent.current)} onPerform={(how) => perform(line.id, how)} onHear={() => hearLine(line.id)}
-              onTake={(n) => { commit(e.putTake(latest.current, line.id, e.takesOf(line)[n])); setTimeout(() => { hearLine(line.id); focusOn(".ed-takes :checked"); }, 80); }} onLend={() => { setTool("voice"); setOwn(true); }} />}
+              onTake={(n) => { commit(e.putTake(latest.current, line.id, e.takesOf(line)[n])); setTimeout(() => { hearLine(line.id); focusOn(".ed-takes :checked"); }, 80); }} onLend={() => { setTool("voice"); setOwn(true); if (small()) setSheet("voice"); }} />}
           </Adjust></div>}
         </Tabs>
       </section>
 
       <section className="ed-panel ed-time" aria-label="Timeline">
         <div className="ed-tools">
-          <button type="button" className="tool" disabled={!steps.back || isBusy} onClick={() => travel(past, future)}><Icon name="undo" /><span>Undo</span></button>
-          <button type="button" className="tool" disabled={!steps.on || isBusy} onClick={() => travel(future, past)}><Icon name="redo" /><span>Redo</span></button>
-          <button type="button" className="tool" disabled={blank || isBusy} onClick={split}><Icon name="split" /><span>Split</span></button>
-          <button type="button" className="tool" disabled={!picked || isBusy} onClick={() => remove()}><Icon name="bin" /><span>Delete</span></button>
+          <Act icon="undo" label="Undo" keys="Ctrl Z" disabled={!steps.back || isBusy} onClick={() => travel(past, future)} />
+          <Act icon="redo" label="Redo" keys="Ctrl Y" disabled={!steps.on || isBusy} onClick={() => travel(future, past)} />
+          <i aria-hidden="true" />
+          <Act icon="split" label="Split" keys="S" disabled={blank || isBusy} onClick={split} />
+          <Act icon="trimstart" label="Trim start to the playhead" keys="Q" disabled={blank || isBusy} onClick={() => trimHere("start")} />
+          <Act icon="trimend" label="Trim end to the playhead" keys="W" disabled={blank || isBusy} onClick={() => trimHere("end")} />
+          <Act icon="copy" label="Duplicate" keys="Ctrl D" disabled={!picked || isBusy} onClick={again_} />
+          <Act icon="bin" label="Delete" keys="Del" disabled={!picked || isBusy} onClick={() => remove()} />
+          <i aria-hidden="true" />
+          <Act icon="magnet" label="Snapping" keys="N" aria-pressed={snaps} onClick={() => setSnaps((on) => !on)} />
           <p role="status" className="ed-busy">{busy && <><span className="working" aria-hidden="true" />{busy}</>}</p>
           {isBusy && <button type="button" className="tool" onClick={() => control.current?.abort()}><Icon name="stop" solid />Stop</button>}
-          <span className="ed-zoom"><button type="button" className="tool" aria-label="Zoom out" onClick={() => setZoom((z) => Math.max(4, z / 1.5))}><Icon name="less" /></button><button type="button" className="tool" onClick={fitZoom}>Fit</button><button type="button" className="tool" aria-label="Zoom in" onClick={() => setZoom((z) => Math.min(300, z * 1.5))}><Icon name="add" /></button></span>
+          <span className="ed-zoom">
+            <Act icon="less" label="Zoom out" onClick={() => zoomTo((z) => z / 1.5)} />
+            <input type="range" aria-label="Zoom" min={Math.log2(least)} max={Math.log2(most)} step={0.05} value={Math.log2(zoom)} aria-valuetext={`${Math.round(zoom)} pixels a second`} onChange={(event) => { const z = 2 ** Number(event.target.value); zoomTo(() => z); }} />
+            <Act icon="add" label="Zoom in" onClick={() => zoomTo((z) => z * 1.5)} />
+            <Act icon="fit" label="Fit everything" keys="Shift Z" onClick={fitZoom} />
+          </span>
         </div>
         {problem && <p className="problem" role="alert">{problem}</p>}
-        <div inert={isBusy} className="ed-hold"><Timeline project={project} library={library} zoom={zoom} picked={picked} scroller={scroller} now={() => at.current} onSeek={seek} onPick={pick} onChange={commit} onRemove={remove} /></div>
+        <div inert={isBusy} className="ed-hold"><Timeline project={project} library={library} zoom={zoom} picked={picked} scroller={scroller} now={() => at.current} onSeek={seek} onPick={pick} onChange={commit} onRemove={remove} snaps={snaps} onDrop={dropMedia} />
+          <div className="ed-meter" ref={bars} aria-hidden="true"><i /><i /></div>
+        </div>
       </section>
+
+      <Grip side="left" label="Width of the tools" now={panes.left ?? 330} min={280} max={520} onSize={resize("left")} />
+      <Grip side="right" label="Width of the agent and adjustments" now={panes.right ?? 330} min={280} max={520} onSize={resize("right")} />
+      <Grip side="time" label="Height of the timeline" now={panes.time ?? 320} min={190} max={560} onSize={resize("time")} />
+
+      <nav className="ed-dock" aria-label="Panels">{dock.map(([id, name, icon]) => <button key={id} type="button" aria-expanded={sheet === id} disabled={isBusy && id !== "agent"} onClick={() => open(id)}><Icon name={icon} />{name}</button>)}</nav>
+
+      <dialog ref={help} className="ed-help-keys" aria-labelledby="keys-title" onClick={(event) => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
+        <div><h2 id="keys-title">Keyboard shortcuts</h2><button type="button" className="ed-act" aria-label="Close" onClick={() => help.current?.close()}><Icon name="close" /></button></div>
+        <dl>{shortcuts.map(([key, does]) => <div key={key}><dt>{key}</dt><dd>{does}</dd></div>)}</dl>
+      </dialog>
 
       <dialog ref={dialog} className="ed-export" aria-labelledby="export-title" onCancel={(event) => { if (part >= 0) { event.preventDefault(); control.current?.abort(); } }}>
         <h2 id="export-title">{!made ? "Making your video" : made.length > 1 ? "Your videos are ready" : "Your video is ready"}</h2>

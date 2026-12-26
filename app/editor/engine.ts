@@ -1,5 +1,5 @@
 import type { WrappedCanvas } from "mediabunny";
-import { clipAt, duration, lengthOf, placeAt, sizes, starts, styleFor, type Clip, type Join, type Layer, type Place, type Project, type Text } from "../../lib/editor.ts";
+import { clipAt, duration, lengthOf, placeAt, shown, sizes, starts, styleFor, type Clip, type Join, type Layer, type Place, type Project, type Text } from "../../lib/editor.ts";
 import { stretch } from "../../lib/revoice.ts";
 import { leftward } from "../../lib/types.ts";
 import { fontOf, letters } from "../looks/letters.ts";
@@ -109,9 +109,9 @@ export class Stage {
     if (clip.grade !== "none") drawGrade(p, clip.grade, w, h);
   }
 
-  async draw(screen: HTMLCanvasElement, project: Project, now: number, picked?: string): Promise<Boxes> {
-    const [w, h] = sizes[project.shape], scale = screen.width / w, boxes: Boxes = {};
-    const { clips } = project, begins = starts(clips), end = duration(project);
+  async draw(screen: HTMLCanvasElement, all: Project, now: number, picked?: string): Promise<Boxes> {
+    const project = shown(all), [w, h] = sizes[project.shape], scale = screen.width / w, boxes: Boxes = {};
+    const { clips } = project, begins = starts(clips), end = duration(all);
     let base = this.a;
     if (clips.length) {
       const n = clipAt(project, now), clip = clips[n], inside = Math.max(0, now - begins[n]);
@@ -227,11 +227,12 @@ function sped(media: Media, from: number, to: number, speed: number) {
 }
 
 /** Puts every sound in place, starting from `from`. Used for playing and for the finished file. */
-export function schedule(context: BaseAudioContext, project: Project, library: Library, from = 0, begin = 0): AudioScheduledSourceNode[] {
+export function schedule(context: BaseAudioContext, all: Project, library: Library, from = 0, begin = 0, to: AudioNode = context.destination): AudioScheduledSourceNode[] {
+  const project = shown(all);
   const out = context.createDynamicsCompressor();
   out.threshold.value = -4; out.knee.value = 3; out.ratio.value = 16; out.attack.value = 0.003; out.release.value = 0.12;
-  out.connect(context.destination);
-  const voices = project.sounds.filter((s) => s.role === "voice"), soft = 0.14, end = duration(project), playing: AudioScheduledSourceNode[] = [];
+  out.connect(to);
+  const voices = project.sounds.filter((s) => s.role === "voice"), soft = 0.14, end = duration(all), playing: AudioScheduledSourceNode[] = [];
   const hush = voices.filter((s) => s.before || s.after).map((s) => ({ from: s.start - s.before, to: s.start + lengthOf(s) + s.after }));
   const talk = voices.map((s) => ({ from: s.start, to: s.start + lengthOf(s) }));
   const dip = (ranges: { from: number; to: number }[], low: number) => ({
