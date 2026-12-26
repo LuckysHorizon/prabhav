@@ -312,7 +312,7 @@ The server routes are listed in [the guide](docs/GUIDE.md#server-routes).
 
 ## Testing
 
-`pnpm test` runs 145 tests in a few seconds. They never call Sarvam, so they are free.
+`pnpm test` runs 149 tests in a few seconds. They never call Sarvam, so they are free.
 
 | What is covered | Tests |
 |---|---|
@@ -321,6 +321,7 @@ The server routes are listed in [the guide](docs/GUIDE.md#server-routes).
 | Fitting speech to a video, scripts and captions in English letters | [revoice](tests/revoice.test.ts), [script](tests/script.test.ts), [letters](tests/letters.test.ts) |
 | Finding pauses, placing descriptions and holding the picture | [describe](tests/describe.test.ts) |
 | What the Access agent may claim, counting flashes, and caption times when the picture waits | [access](tests/access.test.ts) |
+| Reading and mending caption files, and the connector for other agents | [connector](tests/connector.test.ts) |
 | What Saathi may do with a request, and its phrases in 11 languages | [saathi](tests/saathi.test.ts) |
 | Shorts, moments in a long video, rehearsals, regional speech and the home page | [shorts](tests/shorts.test.ts), [moments](tests/moments.test.ts), [rehearse](tests/rehearse.test.ts), [places](tests/places.test.ts), [hero](tests/hero.test.ts) |
 | Spending limits, with many requests at the same moment | [limits](tests/limits.test.ts) |

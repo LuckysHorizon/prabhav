@@ -54,6 +54,9 @@ export function Access() {
     session.current = "";
   }
   useEffect(() => {
+    // A link from someone's own agent can fill in the request. It is only sent when the person presses Send.
+    const asked = new URLSearchParams(location.hash.slice(1)).get("ask")?.trim().slice(0, 500);
+    if (asked) { setWish(asked); history.replaceState(null, "", location.pathname); }
     addEventListener("pagehide", forget);
     return () => {
       removeEventListener("pagehide", forget); forget();

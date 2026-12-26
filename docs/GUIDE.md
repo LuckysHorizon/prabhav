@@ -10,6 +10,7 @@ How each part works, in detail. For the short version, start with the [README](.
 - [Describe: hear what a video shows](#describe-hear-what-a-video-shows)
 - [Saathi: the same, by talking](#saathi-the-same-by-talking)
 - [Access agent: open a video to everyone](#access-agent-open-a-video-to-everyone)
+- [Connector: Prabhav inside your own agent](#connector-prabhav-inside-your-own-agent)
 - [Dialogue: describe a scene, hear it performed](#dialogue-describe-a-scene-hear-it-performed)
 - [Safety, privacy and cost](#safety-privacy-and-cost)
 - [Server routes](#server-routes)
@@ -212,6 +213,22 @@ The agent at `/access` checks one video of up to 90 seconds for three people: so
 
 **If you host it yourself,** run `pnpm access-agent` once. It creates the agent on your Sarvam account, named with a fingerprint of its instructions, so each version of the app finds the agent written for it.
 
+## Connector: Prabhav inside your own agent
+
+An agent that supports the Model Context Protocol (MCP) can use Prabhav at this address. It needs no sign-in.
+
+```text
+https://prabhav-studio.vercel.app/api/mcp
+```
+
+| Tool | What it does | Cost |
+|---|---|---|
+| `check_captions` | Finds captions that are too fast, too short, too long or overlapping, and returns a mended file. It changes times and splits, never words | Free |
+| `translate_captions` | Puts a caption file into any of 23 languages and keeps every time. Up to 120 captions in one go | Uses Sarvam credit, with a small daily limit shared by everyone who uses the connector |
+| `open_video_check` | Makes a link that opens the Access agent with your request filled in. You add the video and press Send yourself | Free |
+
+The connector works on text and never receives a video. It can't tell whether captions match what is said, so a person should still watch the video with them. Translated captions go to Sarvam, and Prabhav doesn't keep them.
+
 ## Dialogue: describe a scene, hear it performed
 
 A line can look strong on paper and fall flat when spoken. Writers usually find that out late, once an actor is in the room.
@@ -362,6 +379,7 @@ The page ends a scene after 80 seconds, and its whole price is set aside before 
 | `/api/describe`, `/api/describe/ask` | Write what a video shows, and answer a question about one moment |
 | `/api/saathi` | Works out what a spoken or typed request asks for |
 | `/api/access` | Runs one step of the Access agent, and stops or deletes its conversation |
+| `/api/mcp` | Offers Prabhav's caption tools to other people's agents |
 | `/api/revoice/script` | Writes a script for a video with no speech |
 | `/api/voice` | Gives the permission passage, and checks the recording |
 | `/api/voice/speak`, `/api/revoice/own` | Perform lines in a lent voice |
