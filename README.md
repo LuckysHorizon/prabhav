@@ -27,7 +27,7 @@ It's open to everyone. No account, key or files needed.
 4. In **Captions**, choose **Urdu** and press **Generate again**.
 5. Press **Export**. The MP4 is made on your own device.
 
-**Then try:** do it all by talking with [Saathi](https://prabhav-studio.vercel.app/saathi), hear a video described aloud in [Describe](https://prabhav-studio.vercel.app/describe), a film scene in [Dialogue](https://prabhav-studio.vercel.app/studio), or your own clips in [Shorts](https://prabhav-studio.vercel.app/shorts).
+**Then try:** let the [Access agent](https://prabhav-studio.vercel.app/access) open a video to people who can't hear or see it, do it all by talking with [Saathi](https://prabhav-studio.vercel.app/saathi), hear a video described aloud in [Describe](https://prabhav-studio.vercel.app/describe), a film scene in [Dialogue](https://prabhav-studio.vercel.app/studio), or your own clips in [Shorts](https://prabhav-studio.vercel.app/shorts).
 
 <p align="center">
 <img src="docs/home-desktop.png" alt="Prabhav's home page on a computer: the Prabhav logo and headline over a sunset valley, a film line you can hear whispered, cold or shouted, and a row of the Sarvam tools it's made with" width="72%"> <img src="docs/home-mobile.png" alt="The same page on a phone, with the Sarvam tools in an arc under the logo" width="24%">
@@ -77,13 +77,14 @@ flowchart LR
 | **Document AI** | Reads a script page from a photo or PDF | `POST /doc-ai/v1/job/parse` | [lib/scan.ts](lib/scan.ts) |
 | **Dictate** | Turns natural talking into a script, a scene or an editing request | `POST /v2/dictate` | [lib/dictate.ts](lib/dictate.ts) |
 | **Voice Agents** | Plays the other character in a live spoken rehearsal | Agents call over WebSocket | [lib/rehearse.ts](lib/rehearse.ts), [app/rehearse/line.ts](app/rehearse/line.ts) |
+| **Managed Agents** | Runs the Access agent, which checks a video for people who can't hear or see it and calls tools in your browser to fix it | `POST /v1/responses`, `/v1/conversations/{id}/tool-results` | [lib/agents.ts](lib/agents.ts), [lib/access.ts](lib/access.ts) |
 | **Mayura / Sarvam Translate** | Puts captions into 12 more languages, and checks captions in English letters | `POST /translate`, `/transliterate` | [lib/letters.ts](lib/letters.ts) |
 | **Content Studio** (voice cloning) | Speaks your video in your own voice, once you have given permission aloud | `POST /voices/clone` | [lib/voice.ts](lib/voice.ts) |
 
-Every request goes through one function, `call`, in [lib/sarvam.ts](lib/sarvam.ts). To see them all:
+Requests to Sarvam's models go through one function, `call`, in [lib/sarvam.ts](lib/sarvam.ts). Managed Agents has its own address and its own small client, [lib/agents.ts](lib/agents.ts). To see them all:
 
 ```bash
-git grep -nE 'call\(["`]/|path: "/v' lib
+git grep -nE '(call|talk)\(["`]/|path: "/v' lib
 ```
 
 ### How we push the latest TTS model
@@ -101,8 +102,12 @@ Pick a card to open that part of the app.
 
 <table>
 <tr>
+<td width="33%" valign="middle"><a href="https://prabhav-studio.vercel.app/access"><img src="docs/cards/15.jpg" alt="" width="100%"></a></td>
+<td colspan="2" valign="middle"><a href="https://prabhav-studio.vercel.app/access"><b>New: an agent that opens your video to everyone</b></a><br>Tell it who the video is for: "My grandmother can't hear. Add Telugu captions." It listens, looks, measures flashing, says plainly what is missing, and makes a new copy with captions, spoken descriptions or both. Your video stays on your device. The agent only sees words, numbers and what Prabhav tells it.</td>
+</tr>
+<tr>
 <td width="33%" valign="top"><a href="https://prabhav-studio.vercel.app/saathi"><img src="docs/cards/14.jpg" alt="" width="100%"></a></td>
-<td colspan="2" valign="middle"><a href="https://prabhav-studio.vercel.app/saathi"><b>New: Saathi, do it all by talking</b></a><br>The whole screen is one button. Tap, choose a video, and say what you want in any of 11 languages: "Describe it", "Is my face in the frame?", "Make line two shorter", "Save it". Made for people who can't see the screen, and handy for anyone whose hands are busy. You can let your own screen reader speak instead, or type.</td>
+<td colspan="2" valign="middle"><a href="https://prabhav-studio.vercel.app/saathi"><b>Do it all by talking, with Saathi</b></a><br>The whole screen is one button. Tap, choose a video, and say what you want in any of 11 languages: "Describe it", "Is my face in the frame?", "Make line two shorter", "Save it". Made for people who can't see the screen, and handy for anyone whose hands are busy. You can let your own screen reader speak instead, or type.</td>
 </tr>
 <tr>
 <td width="33%" valign="top"><a href="https://prabhav-studio.vercel.app/describe"><img src="docs/cards/13.jpg" alt="" width="100%"></a></td>
@@ -208,6 +213,7 @@ From our own test runs on a laptop. Your times will vary with the connection and
 | Re-voice a 13-second video | About 6 seconds | ₹0.45 to ₹0.55 |
 | Describe a 13-second video | About 11 to 15 seconds | About ₹0.56 |
 | From the first tap in Saathi to a described 13-second video | About 20 seconds, with speaking | Not measured |
+| Check a 13-second video with the Access agent and add Telugu captions | About 20 seconds | About ₹0.50 |
 | Ask one question about a shot | About 1 second | About ₹0.04 |
 | An agent request with five changes | About 3 seconds | Not measured |
 | Check a voice before copying it | About 7 seconds | Not measured |
@@ -257,6 +263,7 @@ Open http://localhost:3000. The home page works without a key; the studios need 
 | Command | What it does |
 |---|---|
 | `pnpm test` | Checks the core logic. Free, and doesn't call Sarvam |
+| `pnpm access-agent` | Puts the Access agent on your Sarvam account. Run it once, and again after changing `lib/access.ts` |
 | `pnpm typecheck` | Checks the types |
 | `pnpm build` | Makes the production build |
 | `pnpm eval` | Writes lines for 15 test scenes, and uses a little credit |
@@ -290,6 +297,7 @@ app/
   film/, demo/          the launch film, the demo and their player
   revoice/              a new voice for a finished video
   describe/             a voice that says what a video shows, and questions about a shot
+  access/               the agent that checks a video, and its tools in the browser
   saathi/               the voice guide: one button, spoken requests and its phrases
   studio/               dialogue: scene, questions, takes, pitch video
   looks/                titles, captions and transitions, drawn in the browser
@@ -304,7 +312,7 @@ The server routes are listed in [the guide](docs/GUIDE.md#server-routes).
 
 ## Testing
 
-`pnpm test` runs 139 tests in a few seconds. They never call Sarvam, so they are free.
+`pnpm test` runs 145 tests in a few seconds. They never call Sarvam, so they are free.
 
 | What is covered | Tests |
 |---|---|
@@ -312,6 +320,7 @@ The server routes are listed in [the guide](docs/GUIDE.md#server-routes).
 | Timeline edits, versions, takes and the agent's steps | [editor](tests/editor.test.ts), [agent](tests/agent.test.ts) |
 | Fitting speech to a video, scripts and captions in English letters | [revoice](tests/revoice.test.ts), [script](tests/script.test.ts), [letters](tests/letters.test.ts) |
 | Finding pauses, placing descriptions and holding the picture | [describe](tests/describe.test.ts) |
+| What the Access agent may claim, counting flashes, and caption times when the picture waits | [access](tests/access.test.ts) |
 | What Saathi may do with a request, and its phrases in 11 languages | [saathi](tests/saathi.test.ts) |
 | Shorts, moments in a long video, rehearsals, regional speech and the home page | [shorts](tests/shorts.test.ts), [moments](tests/moments.test.ts), [rehearse](tests/rehearse.test.ts), [places](tests/places.test.ts), [hero](tests/hero.test.ts) |
 | Spending limits, with many requests at the same moment | [limits](tests/limits.test.ts) |
@@ -333,6 +342,7 @@ On the page, the lettering follows the delivery. A whisper is thin and narrow, a
 - Everything was tested with Sarvam's own voices. A copied voice hasn't been tried with a real person's recording yet.
 - Rehearsals were tested in Hindi, Telugu and Tamil with recorded AI voices as the actor. The other languages, and real actors, still need a check. The partner hangs up after a few quiet seconds.
 - Descriptions are written by a model from stills, so they can miss something quick or get a detail wrong. A second pass checks each line and marks the ones it doubts. No blind person has tried this part yet, and we would like to hear from anyone who does.
+- The Access agent checks captions, spoken descriptions and flashing, and nothing else. It isn't a certificate or a legal check. It was tested on short drawn videos, with requests in English and Hindi. It can't remove flashing, and it doesn't make sign language, which needs a Deaf signer. Its flash count covers brightness, not flashes of deep red. Nobody who is blind or Deaf has tried it yet.
 - Saathi was tested with a recorded AI voice in Hindi and typed English requests. Its phrases were translated by a model and not yet checked by native speakers. It needs a try by blind people, with TalkBack and VoiceOver, and on real phones. Sharing a video to it from a gallery works on Android only, after adding Saathi to the home screen.
 - Long video to Shorts was tested on a drawn 2-minute talk. Its framing of real speakers, and videos longer than 15 minutes, still need a full check.
 - Titles in the editor aren't translated when you make another language. If you cut the video afterwards, make the other languages again.
@@ -349,6 +359,7 @@ On the page, the lettering follows the delivery. A whisper is thin and narrow, a
 - [x] **Languages:** all 23 checked by native speakers
 - [x] **Scripts:** pasted, written for you, or spoken with Sarvam Dictate
 - [x] **Rehearsal partner:** a live scene with an AI partner, in the language you act in
+- [x] **Access agent:** checks who a video leaves out, and fixes it with your say
 - [x] **Saathi:** a voice guide for making a described video without looking
 - [x] **Describe:** what a video shows, spoken in its pauses, and answers about a shot
 - [x] **Long video to Shorts:** up to five moments, framed, captioned, and in another language if you like

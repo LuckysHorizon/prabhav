@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { Icon } from "./studio/icons.tsx";
 import "./features.css";
 
-type Feature = { name: string; what: string; href: string; size?: "wide" | "broad"; show: ReactNode };
+type Feature = { name: string; what: string; href: string; size?: "wide" | "broad" | "full"; show: ReactNode };
 
 const wave = [5, 9, 16, 24, 14, 30, 20, 36, 26, 14, 32, 22, 38, 18, 28, 12, 22, 32, 16, 26, 10, 18, 8];
 const Wave = ({ tone }: { tone: string }) => <span className="f-wave" data-tone={tone}>{wave.map((h, i) => <i key={i} style={{ height: `${tone === "new" ? wave[(i + 6) % wave.length] : h}px` }} />)}</span>;
@@ -25,6 +25,10 @@ export const features: Feature[] = [
   {
     name: "Do it all by talking", href: "/saathi", size: "wide", what: "Tap anywhere and say what you want. Saathi, a voice guide, opens your video, describes it, changes it and saves it.",
     show: <div className="f-saathi"><p lang="hi">मेरा चेहरा फ्रेम में है क्या?</p><span>Tap to talk</span></div>,
+  },
+  {
+    name: "An agent that opens your video to everyone", href: "/access", size: "full", what: "It checks a video for people who can’t hear it, can’t see it or are harmed by flashing. Then it adds the captions and descriptions that are missing.",
+    show: <div className="f-access"><img src="/samples/talk.jpg" alt="" width={720} height={1280} loading="lazy" /><div><p>My grandmother can’t hear. Add Telugu captions</p><dl><div><dt>Someone who can’t hear it</dt><dd><Icon name="done" />Fixed</dd></div><div><dt>Someone who can’t see it</dt><dd data-open><Icon name="add" />Needs something</dd></div><div><dt>Someone harmed by flashing</dt><dd><Icon name="done" />Works</dd></div></dl></div></div>,
   },
   {
     name: "Film dialogue, performed", href: "/studio", size: "wide", what: "Describe a scene and hear three original takes. Push them until one lands.",

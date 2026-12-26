@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /**
- * Every call Prabhav makes to Sarvam goes through `call` in this file.
+ * Every call Prabhav makes to Sarvam's models goes through `call` in this file.
  *
  *   Sarvam's latest TTS model, and Bulbul as its backup
  *                  POST /text-to-speech         lib/voice.ts
@@ -14,6 +14,8 @@ import { z } from "zod";
  *   Sarvam Prism   POST /v2/systemone           lib/writing.ts
  *   Document AI    POST /doc-ai/v1/job/parse    lib/scan.ts
  *   Voice cloning  POST /voices/clone           lib/voice.ts
+ *
+ * Managed Agents has an address of its own, so lib/agents.ts calls it.
  */
 const base = "https://api.sarvam.ai";
 

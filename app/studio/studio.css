@@ -194,6 +194,7 @@
 
 /* Four studios don't fit beside the name on a phone. */
 @media (max-width: 27rem) { .studio > .bar { flex-wrap: wrap; row-gap: 0; } .studio main { padding-top: 8.5rem; } }
+@media (max-width: 23.5rem) { .studio main { padding-top: 11rem; } }
 
 /* Speech, film and place */
 .field input, .field textarea { font-weight: 400; }
@@ -264,4 +265,4 @@
 .studio :is(.button, .tool):disabled, .studio :is(input, textarea):disabled { opacity: 0.6; cursor: default; }
 .bar a[aria-current] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.4em; }
 /* Five studios fit in one row on a phone. */
-@media (max-width: 27rem) { .studio > .bar nav { gap: clamp(0.5rem, 3.2vw, 1rem); font-size: 1rem; } }
+@media (max-width: 27rem) { .studio > .bar nav { flex-wrap: wrap; gap: 0 0.6rem; font-size: 0.9375rem; } }

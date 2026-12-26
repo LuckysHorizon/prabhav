@@ -9,6 +9,7 @@ How each part works, in detail. For the short version, start with the [README](.
 - [Re-voice: the same video, another language](#re-voice-the-same-video-another-language)
 - [Describe: hear what a video shows](#describe-hear-what-a-video-shows)
 - [Saathi: the same, by talking](#saathi-the-same-by-talking)
+- [Access agent: open a video to everyone](#access-agent-open-a-video-to-everyone)
 - [Dialogue: describe a scene, hear it performed](#dialogue-describe-a-scene-hear-it-performed)
 - [Safety, privacy and cost](#safety-privacy-and-cost)
 - [Server routes](#server-routes)
@@ -197,6 +198,20 @@ Saathi means companion. It is a voice guide at `/saathi` for people who can't se
 
 Its fixed phrases were recorded once with Bulbul in 11 languages by [scripts/saathi.ts](../scripts/saathi.ts), so hearing them costs nothing.
 
+## Access agent: open a video to everyone
+
+The agent at `/access` checks one video of up to 90 seconds for three people: someone who can't hear it, someone who can't see it, and someone harmed by flashing. Then it fixes what you agree to.
+
+**Say it your way, in any language.** "Check it and tell me what's missing" gives you a report first, and then one question about what to add. "My mother can't see. Make it for her" goes straight to spoken descriptions. You can answer a question with a button or in your own words, stop at any time, and ask for something else afterwards.
+
+**What you get.** A new copy of the video with captions on a dark strip, a voice that describes the picture, or both. A caption file and a text version come with it. Your original isn't changed.
+
+**How it works.** The agent runs on Sarvam's Managed Agents. It has nine tools, and each one runs in your browser, where your video already is: listen, look, look closer, count flashes, update the report, ask you, write captions, record descriptions and make the video. Sarvam's agent decides what to do next and never receives the video. The web, files and code are turned off for it.
+
+**What keeps it honest.** Code checks every request from the agent before a tool runs. The report can't say "Fixed" unless a finished video really has the captions or the descriptions, and it can never say that about flashing. Flashes are counted the way the web's accessibility rules describe: more than three in a second, over at least a quarter of the picture, is a risk.
+
+**If you host it yourself,** run `pnpm access-agent` once. It creates the agent on your Sarvam account, named with a fingerprint of its instructions, so each version of the app finds the agent written for it.
+
 ## Dialogue: describe a scene, hear it performed
 
 A line can look strong on paper and fall flat when spoken. Writers usually find that out late, once an actor is in the room.
@@ -326,7 +341,7 @@ The page ends a scene after 80 seconds, and its whole price is set aside before 
 
 ### Privacy
 
-- **Little is kept.** Scenes and takes stay in your browser, and an actor's voice is gone when you close the page. Videos are made on your device and always say that the voice is AI. For a Short or a described video, small stills go to Sarvam. What you say to Saathi goes there too, and we don't keep the recording. For a re-voiced, described or edited video, its sound and words do. The clips and videos themselves don't leave your device. The counters hold amounts against scrambled IDs, never words, sound or IP addresses.
+- **Little is kept.** Scenes and takes stay in your browser, and an actor's voice is gone when you close the page. Videos are made on your device and always say that the voice is AI. For a Short or a described video, small stills go to Sarvam. What you say to Saathi goes there too, and we don't keep the recording. The Access agent's conversation, with the words heard in the video, is held by Sarvam while you work. Prabhav deletes it when you leave the page or open another video. If the browser closes suddenly, it may stay in the Sarvam account that runs the site. For a re-voiced, described or edited video, its sound and words do. The clips and videos themselves don't leave your device. The counters hold amounts against scrambled IDs, never words, sound or IP addresses.
 
 ## Server routes
 
@@ -346,6 +361,7 @@ The page ends a scene after 80 seconds, and its whole price is set aside before 
 | `/api/revoice/hear`, `/words`, `/voice` | Time the words of a video, carry them to another language, and voice them |
 | `/api/describe`, `/api/describe/ask` | Write what a video shows, and answer a question about one moment |
 | `/api/saathi` | Works out what a spoken or typed request asks for |
+| `/api/access` | Runs one step of the Access agent, and stops or deletes its conversation |
 | `/api/revoice/script` | Writes a script for a video with no speech |
 | `/api/voice` | Gives the permission passage, and checks the recording |
 | `/api/voice/speak`, `/api/revoice/own` | Perform lines in a lent voice |

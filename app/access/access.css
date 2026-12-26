@@ -1,0 +1,61 @@
+/* The video on one side, the agent on the other */
+.checkup { display: grid; }
+.checkup h2 { font-size: 1.5rem; font-weight: 550; letter-spacing: -0.01em; }
+.studio .checkup > section { max-width: none; min-width: 0; margin: 0; padding: clamp(1.25rem, 3vw, 2rem); scroll-margin-top: 0; }
+.access-video { border-radius: 24px 24px 0 0; transition: background-color 160ms; }
+.access-video[data-over] { background: var(--tint); }
+.access-talk { display: flex; flex-direction: column; gap: 1.25rem; border-top: 1px solid var(--line); }
+.access-video h2 + .aside { margin-top: 0.4rem; }
+.access-screen { display: grid; gap: 0.9rem; margin-top: 1rem; }
+.access-screen :is(video, canvas:not([hidden])) { display: block; width: 100%; max-width: 21rem; height: auto; border-radius: 20px; background: #14162a; }
+.access-video[data-wide] .access-screen > * { max-width: none; }
+.access-screen progress { width: 100%; max-width: 21rem; height: 8px; appearance: none; border: 0; border-radius: 9px; overflow: hidden; background: var(--periwinkle); }
+.access-screen progress::-webkit-progress-bar { background: var(--periwinkle); }
+.access-screen progress::-webkit-progress-value { background: var(--saffron); }
+.access-screen progress::-moz-progress-bar { background: var(--saffron); }
+.access-video .controls { margin-top: 1rem; }
+.access-video a.button { text-decoration: none; }
+.access-files > .aside { margin-top: 0.9rem; }
+.access-note { max-width: 62rem; margin: 1.25rem auto 0; }
+
+/* Who the video works for. The word and the mark say it, the colour only helps. */
+.verdict { margin: 0; }
+.verdict > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 0.25rem 1.25rem; padding: 0.9rem 0; border-top: 1px solid var(--line); }
+.verdict > div:first-child { padding-top: 0; border-top: 0; }
+.verdict dt { font-weight: 500; text-wrap: balance; }
+.verdict dd { display: grid; gap: 0.15rem; margin: 0; font-family: var(--any); }
+.verdict strong { display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 600; }
+.verdict span { color: var(--slate); font-size: 1rem; line-height: 1.45; text-wrap: pretty; }
+.verdict [data-state="none"] strong { font-weight: 400; color: var(--slate); }
+.verdict [data-state="missing"] strong { color: #8a3b00; }
+.verdict :is([data-state="good"], [data-state="fixed"]) strong { color: #1c6b3c; }
+
+.chat { display: grid; gap: 0.8rem; align-content: start; font-family: var(--any); }
+.verdict + .chat { padding-top: 1.25rem; border-top: 1px solid var(--line); }
+.chat-you { justify-self: end; max-width: 85%; padding: 0.6rem 1.1rem; border-radius: 20px 20px 6px 20px; background: var(--ink); color: var(--paper); overflow-wrap: anywhere; }
+.chat-agent { max-width: 36rem; font-size: 1.125rem; line-height: 1.55; text-wrap: pretty; white-space: pre-line; overflow-wrap: anywhere; }
+.chat-job { display: flex; align-items: center; gap: 0.6rem; font-family: inherit; color: var(--slate); }
+.chat-job[data-state="done"] .icon { color: #1c6b3c; }
+:is(.chat-job, .chat-wait) i { flex: none; width: 10px; height: 10px; margin: 0 5px; border-radius: 50%; background: var(--saffron); animation: at-work 700ms ease-in-out infinite alternate; }
+@keyframes at-work { from { opacity: 0.35; transform: scale(0.8); } }
+.chat-ask { display: grid; gap: 0.8rem; }
+.chat-ask > p:first-child { font-size: 1.25rem; font-weight: 550; line-height: 1.4; text-wrap: pretty; }
+.chat-ask > p:focus { outline: none; }
+.chat-ask .controls { margin: 0; }
+.studio .chat-ask .button { height: auto; min-height: 48px; padding-block: 0.6rem; text-align: left; }
+
+.chat-form { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: end; margin-top: auto; }
+.studio .chat-form textarea { flex: 1 1 14rem; min-width: 0; min-height: 48px; padding: 0.65rem 1.1rem; border: 1px solid var(--edge); border-radius: 24px; background: var(--paper); resize: none; field-sizing: content; max-height: 9rem; font-size: 1.0625rem; line-height: 1.5; }
+.studio .chat-form textarea:focus-visible { outline-offset: 0; }
+.checkup .asks { margin: 0; }
+.checkup .asks .tool { text-align: left; }
+
+@media (min-width: 60rem) {
+  .checkup { grid-template-columns: minmax(0, 20rem) minmax(0, 1fr); }
+  .checkup:has([data-wide]) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .access-talk { border-top: 0; border-left: 1px solid var(--line); min-height: 24rem; }
+  .access-video { border-radius: 24px 0 0 24px; }
+}
+@media (max-width: 30rem) { .verdict > div { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { :is(.chat-job, .chat-wait) i { animation: none; } }
+@media (forced-colors: active) { :is(.chat-job, .chat-wait) i { background: Highlight; forced-color-adjust: none; } .chat-you { border: 1px solid; } }

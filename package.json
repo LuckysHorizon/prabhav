@@ -11,6 +11,7 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "node --test tests/*.test.ts",
+    "access-agent": "node --env-file=.env.local scripts/access-agent.ts",
     "judge-link": "node --env-file=.env.local scripts/judge-link.ts",
     "eval": "node --env-file=.env.local evals/writing.ts"
   },
