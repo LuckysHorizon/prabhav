@@ -29,6 +29,7 @@ const english: Record<string, string> = {
   micBlocked: "I can't hear you, because the microphone is blocked. Allow the microphone, then tap again.",
   busy: "I am still working. I will tell you when it is ready.",
   wrong: "Something went wrong. Tap, and try again.",
+  crowded: "Sarvam is very busy right now. Your video is safe. Wait a minute, then tap and say it again.",
   limit: "The free limit is used up for now. Please come back later.",
   playTap: "Tap anywhere to play your video.",
   stopped: "Stopped. Tap when you need me.",

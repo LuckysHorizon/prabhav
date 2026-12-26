@@ -40,6 +40,8 @@ const taps: Record<Mode, { name: string; shown: string }> = {
 };
 const wordsFor = (id: Phrase, language: Language) => phrases[language][id];
 const isLimit = (error: unknown) => (error as { status?: number }).status === 429 || (error instanceof Error && error.message.startsWith("Rate limit hit"));
+/** What to say about a failure. 503 means that Sarvam has too much to do, so trying again later helps. */
+const trouble = (error: unknown): Phrase => isLimit(error) ? "limit" : (error as { status?: number }).status === 503 ? "crowded" : "wrong";
 /** Pieces short enough for one recording, cut at the ends of sentences. */
 const pieces = (text: string) => batches((text.match(/[^.!?।॥]+[.!?।॥]*/gu) ?? [text]).map((t) => ({ text: t.trim().slice(0, 300) })).filter((t) => /[\p{L}\p{N}]/u.test(t.text)));
 
@@ -112,7 +114,9 @@ export function Saathi() {
   }
 
   /** Runs something slow. Its end, its failure and its being stopped are all said aloud. */
-  async function during(job: (signal: AbortSignal) => Promise<void>, after: Mode = "talk") {
+  async function during(job: (signal: AbortSignal) => Promise<void>) {
+    // Once a video is open, a failure never sends anyone back to choosing it.
+    const after = (): Mode => now.current.source ? "talk" : "pick";
     control.current?.abort();
     const mine = new AbortController();
     control.current = mine;
@@ -123,12 +127,12 @@ export function Saathi() {
     catch (error) {
       if (mine.signal.aborted) return;
       console.error(error);
-      go(after);
-      say({ id: isLimit(error) ? "limit" : "wrong" });
+      go(after());
+      say({ id: trouble(error) });
       setHeard(explain(error));
     } finally {
       awake?.release();
-      if (control.current === mine) { control.current = null; sounds.current?.rest(); if (now.current.mode === "working") go(after); }
+      if (control.current === mine) { control.current = null; sounds.current?.rest(); if (now.current.mode === "working") go(after()); }
     }
   }
 
@@ -146,11 +150,12 @@ export function Saathi() {
       Object.assign(s, { source: next, sound: null, work: null, made: null, past: [], at: next.seconds / 2 });
       setFilm(null);
       // Says what was picked, because a list of file names in a phone doesn't.
-      const answer = await look(`Say that the video is ${Math.round(next.seconds)} seconds long. Then say in one short sentence what it shows, so I know that I picked the right one.`, signal);
+      // It is only a help: without it the video can still be described.
+      const answer = await look(`Say that the video is ${Math.round(next.seconds)} seconds long. Then say in one short sentence what it shows, so I know that I picked the right one.`, signal).catch((error) => { if (isLimit(error)) throw error; return ""; });
       if (signal.aborted) return;
       go("talk"); sounds.current!.rest();
-      await say({ text: answer }, { id: "chosen" });
-    }, s.source ? "talk" : "pick");
+      await say(...answer ? [{ text: answer }] : [], { id: "chosen" });
+    });
   }
   const look = async (question: string, signal: AbortSignal) => {
     const s = now.current;
@@ -263,7 +268,7 @@ export function Saathi() {
     } catch (error) {
       if (mine.signal.aborted) return;
       go("talk"); setHeard(explain(error));
-      say({ id: isLimit(error) ? "limit" : "wrong" });
+      say({ id: trouble(error) });
     } finally { if (control.current === mine) control.current = null; }
   }
 

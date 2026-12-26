@@ -40,8 +40,8 @@ export class Meter {
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-/** Sends a POST, or a GET when there is no body. */
-export async function call(path: string, body?: unknown, timeout = 60_000): Promise<unknown> {
+/** Sends a POST, or a GET when there is no body. `retries` is how often a busy service is asked again. */
+export async function call(path: string, body?: unknown, timeout = 60_000, retries = 2): Promise<unknown> {
   const key = process.env.SARVAM_API_KEY?.trim();
   if (!key) throw new SarvamError("setup");
   const form = body instanceof FormData;
@@ -65,7 +65,7 @@ export async function call(path: string, body?: unknown, timeout = 60_000): Prom
     if (response) {
       const { status } = response;
       const temporary = status === 429 || status >= 500;
-      if (!temporary || attempt >= 2) {
+      if (!temporary || attempt >= retries) {
         await response.body?.cancel();
         const kind =
           status === 402 ? "credits"
@@ -100,11 +100,21 @@ const models = {
   "sarvam-105b-conversations": { path: "/v1/chat/completions", price: [10, 0.25, 25], extra: {} },
   // Hosted in Sarvam's Token Factory. Thinking is off: in our tests the lines stayed as good, ten times sooner.
   "deepseekv4.1-flash-1017-interactive": { path: "/v2/chat/completions", price: [25, 0.5, 105], extra: { reasoning_effort: "none" } },
+  // The same model without the fast lane, and a newer one. They take over when the fast lane is full.
+  "deepseekv4.1-flash-1017": { path: "/v2/chat/completions", price: [14, 0.25, 55], extra: { reasoning_effort: "none" } },
+  "deepseekv4.1-flash-1214": { path: "/v2/chat/completions", price: [14, 0.25, 55], extra: { reasoning_effort: "none" } },
 } as const;
+type Model = keyof typeof models;
+const next: Partial<Record<Model, Model>> = {
+  "deepseekv4.1-flash-1017-interactive": "deepseekv4.1-flash-1017",
+  "deepseekv4.1-flash-1017": "deepseekv4.1-flash-1214",
+};
+/** Models that were just overloaded, and until when they are passed over. */
+const full = new Map<Model, number>();
 
 type Ask = {
   name: string;
-  model: keyof typeof models;
+  model: Model;
   system: string;
   user: string;
   /** Pictures to look at, as data: addresses. */
@@ -114,7 +124,23 @@ type Ask = {
   meter: Meter;
 };
 
+/** Asks a model, and its stand-ins when it is overloaded. */
 export async function chat(options: Ask, format?: object): Promise<string> {
+  for (let model = options.model; ; ) {
+    const backup = next[model];
+    if (backup && (full.get(model) ?? 0) > Date.now()) { model = backup; continue; }
+    try { return await chatWith({ ...options, model }, format, backup ? 0 : 2); }
+    catch (error) {
+      // Only when the service itself said so. After a timeout there is no time left for another model.
+      if (!backup || !(error instanceof SarvamError) || error.kind !== "busy" || !error.status) throw error;
+      full.set(model, Date.now() + 30_000);
+      console.log(JSON.stringify({ event: "stand-in", from: model, to: backup, status: error.status }));
+      model = backup;
+    }
+  }
+}
+
+async function chatWith(options: Ask, format: object | undefined, retries: number): Promise<string> {
   const { path, price, extra } = models[options.model];
   const start = Date.now();
   const result = reply.parse(await call(path, {
@@ -130,7 +156,7 @@ export async function chat(options: Ask, format?: object): Promise<string> {
     max_tokens: options.maxTokens,
     ...extra,
     ...(format ? { response_format: format } : {}),
-  }, 40_000));
+  }, 40_000, retries));
   const { prompt_tokens, completion_tokens, prompt_tokens_details } = result.usage;
   const cached = prompt_tokens_details?.cached_tokens ?? 0;
   options.meter.add(options.name, Date.now() - start,

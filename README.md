@@ -186,10 +186,11 @@ flowchart TB
 - **The server is thin.** It holds the key, checks each request, calls Sarvam and checks what comes back.
 - **Models suggest and code checks.** The agent can only answer with steps from a fixed list, lines in the wrong script are removed, and lines quoted from a script page must really be on it.
 
-## Four rules it follows
+## Five rules it follows
 
 - **Your video stays with you.** It is edited and exported in your browser. Only its sound and words go to Sarvam, and small stills when you make a Short or have a video described.
 - **A voice needs its owner.** Permission is read aloud and checked by Saaras. A voice taken from a video must match the person giving it, and every finished video says the voice is AI.
+- **One busy model stops nothing.** When the writing model is overloaded, the same model without its fast lane takes over at once, then a newer one.
 - **Models suggest, code checks.** The agent can only pick from a fixed list of steps, and one press undoes them all.
 - **Nothing is spent by surprise.** Each request reserves its cost first, and stops at the limits for a device, a network and the whole app.
 
@@ -303,7 +304,7 @@ The server routes are listed in [the guide](docs/GUIDE.md#server-routes).
 
 ## Testing
 
-`pnpm test` runs 136 tests in a few seconds. They never call Sarvam, so they are free.
+`pnpm test` runs 139 tests in a few seconds. They never call Sarvam, so they are free.
 
 | What is covered | Tests |
 |---|---|
@@ -314,6 +315,7 @@ The server routes are listed in [the guide](docs/GUIDE.md#server-routes).
 | What Saathi may do with a request, and its phrases in 11 languages | [saathi](tests/saathi.test.ts) |
 | Shorts, moments in a long video, rehearsals, regional speech and the home page | [shorts](tests/shorts.test.ts), [moments](tests/moments.test.ts), [rehearse](tests/rehearse.test.ts), [places](tests/places.test.ts), [hero](tests/hero.test.ts) |
 | Spending limits, with many requests at the same moment | [limits](tests/limits.test.ts) |
+| Moving to a stand-in model when one is overloaded | [busy](tests/busy.test.ts) |
 
 We also run new editor features in a real browser, at computer and phone sizes. That run looks for errors, sideways scrolling and accessibility problems with [axe](https://github.com/dequelabs/axe-core). `pnpm eval` writes lines for 15 test scenes, so a change to the writing can be compared.
 
