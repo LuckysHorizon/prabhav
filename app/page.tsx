@@ -3,6 +3,8 @@ import { heroBeats, heroLanguages, heroLines, heroPace } from "../lib/hero.ts";
 import { sign } from "../lib/sign.ts";
 import { ready } from "../lib/store.ts";
 import { Bar } from "./bar.tsx";
+import { Compare } from "./compare.tsx";
+import { Alphabets } from "./alphabets.tsx";
 import { Cut } from "./cut.tsx";
 import { Features } from "./features.tsx";
 import { Film } from "./film/player.tsx";
@@ -145,10 +147,10 @@ export default function Home() {
             {open && <Link className="button" href="/editor">Open the editor</Link>}
           </div>
           <Cut />
-          <ul tabIndex={0} aria-label="Three looks for your video">
-            <li><img src="/samples/look-poster.jpg" width={720} height={1280} loading="lazy" alt="Poster look: one giant Hindi word across a picture of a kettle" /><p><strong>Poster</strong> One giant word at a time, standing behind whoever is speaking.</p></li>
-            <li><img src="/samples/look-signal.jpg" width={720} height={1280} loading="lazy" alt="Signal look: thin lines, and a Hindi caption with the word being said lit up" /><p><strong>Signal</strong> Thin lines, and words that light up as they&rsquo;re said.</p></li>
-            <li><img src="/samples/look-kolam.jpg" width={720} height={1280} loading="lazy" alt="Kolam look: a Telugu title inside a single line that loops around a grid of dots" /><p><strong>Kolam</strong> Dots and a single looping line, like the ones drawn at the door.</p></li>
+          <ul tabIndex={0} aria-label="Three looks for your video. Drag each one to compare it with the original">
+            <li><Compare name="Poster look" before="/samples/frame-kettle.jpg" after="/samples/look-poster.jpg" alt="Poster look: one giant Hindi word across a picture of a kettle" /><p><strong>Poster</strong> One giant word at a time, standing behind whoever is speaking.</p></li>
+            <li><Compare name="Signal look" before="/samples/before-signal.jpg" after="/samples/look-signal.jpg" alt="Signal look: thin lines, and a Hindi caption with the word being said lit up" /><p><strong>Signal</strong> Thin lines, and words that light up as they&rsquo;re said.</p></li>
+            <li><Compare name="Kolam look" before="/samples/before-kolam.jpg" after="/samples/look-kolam.jpg" alt="Kolam look: a Telugu title inside a single line that loops around a grid of dots" /><p><strong>Kolam</strong> Dots and a single looping line, like the ones drawn at the door.</p></li>
           </ul>
         </section>
 
@@ -261,6 +263,8 @@ export default function Home() {
             ))}
           </dl>
         </section>
+
+        <Alphabets />
 
         <section className="access" aria-labelledby="access-title">
           <h2 id="access-title">You don&rsquo;t need a voice to direct one</h2>

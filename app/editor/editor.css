@@ -298,6 +298,16 @@ li[data-state="done"] .ed-all i { animation: none; }
 .ed .ed-agent form textarea, .ed .ed-agent form textarea:hover:not(:focus) { display: block; width: 100%; min-height: 3.6rem; max-height: 9rem; padding: 0.8rem 0.9rem 0; border: 0; background: none; box-shadow: none; outline: none; resize: none; field-sizing: content; }
 .ed-send { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 6px; }
 .ed-send .tool { background: none; }
+/* Light that travels round the box while the crew works. Adapted from Border Beam by Magic UI (MIT), found on 21st.dev. */
+.ed-agent form { position: relative; }
+.ed-agent form[data-busy]::after { content: ""; position: absolute; inset: 0; padding: 1.5px; border-radius: inherit; background: conic-gradient(from var(--beam), transparent 62%, #ffd166 74%, #ff8a3d 86%, transparent 97%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); animation: ed-beam 2.6s linear infinite; pointer-events: none; }
+@property --beam { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@keyframes ed-beam { to { --beam: 360deg; } }
+/* The step being worked on. Adapted from Text Shimmer by Motion Primitives (MIT), found on 21st.dev. */
+.ed-shimmer { background: linear-gradient(90deg, #a9abb6 40%, #fff 50%, #a9abb6 60%) 100% 0 / 260% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: ed-shimmer 1.8s linear infinite; }
+@keyframes ed-shimmer { to { background-position: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .ed-shimmer { animation: none; background: none; color: inherit; } .ed-agent form[data-busy]::after { animation: none; } }
+@media (forced-colors: active) { .ed-shimmer { background: none; color: inherit; } }
 .ed-send .button { min-width: 4.5rem; justify-content: center; }
 
 /* Time */

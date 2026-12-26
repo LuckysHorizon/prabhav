@@ -1,0 +1,21 @@
+.studio .ed-find { display: flex; align-items: center; gap: 0.5rem; min-height: 32px; padding: 0 6px 0 9px; border: 0; border-radius: 8px; background: var(--well); box-shadow: var(--hair); color: var(--slate); font-size: 0.9375rem; cursor: pointer; }
+.studio .ed-find:hover:not(:disabled) { background: var(--raise); color: var(--ink); }
+.ed-find .icon { width: 17px; height: 17px; }
+.ed kbd { flex: none; padding: 0.1rem 0.4rem; border-radius: 5px; background: var(--tint); color: #d2d3da; font: inherit; font-size: 0.8125rem; white-space: nowrap; }
+/* It opens at once. People press this many times a day. */
+.ed-command { width: min(36rem, calc(100vw - 2rem)); margin: 12vh auto auto; padding: 0; border: 0; border-radius: 16px; background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1), 0 40px 90px -20px #000; overflow: hidden; }
+.ed-command::backdrop { background: rgb(0 0 0 / 0.55); }
+.ed-command-ask { display: flex; align-items: center; gap: 0.7rem; padding: 0 1rem; border-bottom: 1px solid var(--line); }
+.ed-command-ask > .icon { flex: none; color: var(--slate); }
+.ed .ed-command .ed-command-ask input[role="combobox"], .ed .ed-command .ed-command-ask input[role="combobox"]:hover:not(:focus) { flex: 1; min-width: 0; height: 56px; padding: 0; border: 0; background: none; box-shadow: none; outline: none; font-size: 1.1rem; }
+.ed-command ul { max-height: min(24rem, 56vh); margin: 0; padding: 6px 8px 10px; overflow-y: auto; list-style: none; }
+.ed-command li > p { margin: 0; padding: 0.7rem 0.6rem 0.3rem; color: var(--slate); font-size: 0.875rem; }
+.ed-command [role="option"] { display: flex; align-items: center; gap: 0.7rem; min-height: 42px; padding: 0 0.6rem; border-radius: 10px; cursor: pointer; }
+.ed-command [role="option"] > span:nth-child(2) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ed-command [aria-selected="true"] { background: var(--tint); }
+.ed-command [aria-selected="true"] kbd { background: #41444e; }
+.ed-command-icon { flex: none; display: grid; place-items: center; width: 28px; height: 28px; color: var(--slate); }
+.ed-command [aria-selected="true"] .ed-command-icon { color: var(--ink); }
+.ed-command > p { margin: 0; padding: 1rem 1.2rem 1.4rem; }
+@media (max-width: 62rem) { .ed-find { display: none !important; } }
+@media (pointer: coarse) { .studio .ed-find { min-height: 44px; } }

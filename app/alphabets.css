@@ -1,0 +1,19 @@
+.alphabets { overflow-x: clip; }
+.alphabets > div:first-child { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem 2rem; margin-bottom: clamp(1.75rem, 4vw, 3rem); }
+.alphabets-still { min-height: 44px; padding: 0 1rem; border: 1px solid #70748c; border-radius: 10px; background: var(--paper); color: var(--ink); font: inherit; font-weight: 550; cursor: pointer; }
+.alphabets-still:hover { background: #f3f4fa; }
+.alphabets-still[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+/* Two of the same list, one after the other, so the row never ends. */
+.alphabets-row { --gap: clamp(1.75rem, 4vw, 3.5rem); display: flex; gap: var(--gap); margin-inline: calc(var(--gutter) * -1); padding: 0.35rem 0; }
+.alphabets-row ul { flex: none; display: flex; gap: var(--gap); margin: 0; padding: 0; list-style: none; animation: alphabets 70s linear infinite; }
+.alphabets-row:nth-child(3) ul { animation-direction: reverse; }
+.alphabets:is([data-still], :focus-within) ul, .alphabets-row:hover ul { animation-play-state: paused; }
+.alphabets li { display: flex; align-items: baseline; gap: 0.6rem; white-space: nowrap; }
+.alphabets li span { font-family: var(--any); font-size: clamp(1.7rem, 3.4vw, 2.9rem); font-weight: 550; line-height: 1.5; }
+.alphabets li small { color: var(--slate); font-size: 1rem; }
+@keyframes alphabets { to { transform: translateX(calc(-100% - var(--gap))); } }
+@media (prefers-reduced-motion: reduce) {
+  .alphabets-still, .alphabets ul[aria-hidden] { display: none; }
+  .alphabets-row { margin-inline: 0; }
+  .alphabets-row ul { flex: 1; flex-wrap: wrap; animation: none; }
+}

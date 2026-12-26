@@ -1,0 +1,9 @@
+.compare { position: relative; overflow: clip; border-radius: clamp(14px, 2.4vw, 28px); isolation: isolate; }
+.edits .compare img { border-radius: 0; }
+.compare img:nth-of-type(2) { position: absolute; inset: 0; height: 100%; object-fit: cover; clip-path: inset(0 calc(100% - var(--at)) 0 0); }
+/* The slider itself is invisible. On a touch screen it's only a band around the handle, so the rest can still be swiped. */
+.compare input { position: absolute; z-index: 2; left: 0; bottom: 9%; width: 100%; height: 64px; margin: 0; opacity: 0; cursor: ew-resize; touch-action: none; }
+.compare > i { position: absolute; inset: 0 auto 0 var(--at); width: 2px; margin-left: -1px; background: #fff; box-shadow: 0 0 0 1px rgb(20 22 42 / 0.12); pointer-events: none; }
+.compare > i svg { position: absolute; left: 50%; bottom: 9%; translate: -50% -10px; width: 44px; height: 44px; padding: 10px; border-radius: 50%; background: #fff; fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; box-shadow: 0 8px 20px -6px rgb(20 22 42 / 0.5); }
+.compare input:focus-visible + i svg { outline: 3px solid var(--indigo); outline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) { .compare input { bottom: 0; height: 100%; } }

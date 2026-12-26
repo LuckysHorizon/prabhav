@@ -11,6 +11,7 @@ import { Icon, type IconName } from "../studio/icons.tsx";
 import { quiet, takeOver, useRecorder } from "../studio/record.ts";
 import { explain } from "../studio/stream.ts";
 import { Agent, type Desk } from "./agent.tsx";
+import { CommandMenu, type Command, type CommandHandle } from "./command.tsx";
 import { Crew, type CrewHandle, type Role } from "./crew.tsx";
 import { filmOf, loadFonts, schedule, Stage, type Boxes, type Library } from "./engine.ts";
 import { Captions, blankDraft, type Draft } from "./captions.tsx";
@@ -32,7 +33,7 @@ const dock: [Tool | "agent" | "adjust", string, IconName][] = [["media", "Media"
 const small = () => matchMedia("(max-width: 62rem)").matches;
 const least = 4, most = 300;
 type Panes = { left?: number; right?: number; time?: number };
-const shortcuts: [string, string][] = [["Space or K", "Play or pause"], ["J, L", "Back a second, play"], ["Left, Right", "One frame. Hold Shift for a second"], ["Up, Down", "Previous or next cut"], ["Home, End", "Start or end"], ["S", "Split at the playhead"], ["Q, W", "Trim the start or end to the playhead"], ["Delete", "Delete what’s picked"], ["Ctrl D", "Duplicate"], ["N", "Snapping on or off"], ["Ctrl Z, Ctrl Y", "Undo, redo"], ["Ctrl and scroll", "Zoom the timeline"], ["Shift Z", "Fit everything"], ["?", "These shortcuts"]];
+const shortcuts: [string, string][] = [["Ctrl K", "Search every action"], ["Space or K", "Play or pause"], ["J, L", "Back a second, play"], ["Left, Right", "One frame. Hold Shift for a second"], ["Up, Down", "Previous or next cut"], ["Home, End", "Start or end"], ["S", "Split at the playhead"], ["Q, W", "Trim the start or end to the playhead"], ["Delete", "Delete what’s picked"], ["Ctrl D", "Duplicate"], ["N", "Snapping on or off"], ["Ctrl Z, Ctrl Y", "Undo, redo"], ["Ctrl and scroll", "Zoom the timeline"], ["Shift Z", "Fit everything"], ["?", "These shortcuts"]];
 /** True when no clip has any sound that could be a voice. */
 const isSilent = (p: e.Project, library: Library) => p.clips.every((c) => c.volume === 0 || !library.get(c.media)?.peaks.some((v) => v > 0.01));
 const samples = [["talk", "Tea stall, AI voice"], ["street", "Street"], ["night", "Night"]];
@@ -68,7 +69,7 @@ export function Editor() {
   const picker = useRef<HTMLInputElement>(null), dialog = useRef<HTMLDialogElement>(null), film = useRef<HTMLCanvasElement>(null);
   const stage = useRef<Stage | null>(null), painting = useRef(false), again = useRef(false), halted = useRef(false);
   const context = useRef<AudioContext | null>(null), ears_ = useRef<ReturnType<typeof meter> | null>(null), held = useRef<{ at: number; x: number } | null>(null), run = useRef<{ stop: () => void } | null>(null), control = useRef<AbortController | null>(null);
-  const hands = useRef<CrewHandle>(null), framed = useRef(boxes);
+  const menu = useRef<CommandHandle>(null), asker = useRef<(wish: string) => void>(null), hands = useRef<CrewHandle>(null), framed = useRef(boxes);
   chosen.current = picked;
   framed.current = boxes;
 
@@ -302,7 +303,8 @@ export function Editor() {
   useEffect(() => {
     const keys = (event: globalThis.KeyboardEvent) => {
       const el = event.target as HTMLElement, typing = el.matches("input:not([type=range],[type=radio],[type=checkbox]), textarea, select, [contenteditable]");
-      if (typing || dialog.current?.open || help.current?.open || control.current || event.altKey) return;
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k" && !event.altKey && !dialog.current?.open && !help.current?.open) { event.preventDefault(); if (!menu.current?.isOpen()) menu.current?.open(); return; }
+      if (typing || menu.current?.isOpen() || dialog.current?.open || help.current?.open || control.current || event.altKey) return;
       const main = event.ctrlKey || event.metaKey, key = event.key.toLowerCase();
       if (main && key === "z") { event.preventDefault(); if (event.shiftKey) travel(future, past); else travel(past, future); return; }
       if (main && key === "y") { event.preventDefault(); travel(future, past); return; }
@@ -502,6 +504,33 @@ export function Editor() {
   const sheetTop = <div className="ed-sheet"><strong>{dock.find(([id]) => id === sheet)?.[1]}</strong><button type="button" className="ed-act" aria-label="Close" onClick={() => setSheet("")}><Icon name="close" /></button></div>;
   const sizes = Object.fromEntries(Object.entries(panes).filter(([, n]) => n).map(([side, n]) => [`--${side}`, `${n}px`]));
 
+  const askCrew = (wish: string) => { setSide("agent"); if (small()) setSheet("agent"); asker.current?.(wish); };
+  const show_ = (id: Tool) => { setTool(id); if (small()) setSheet(id); }, shapeTo = (shape: e.Shape) => commit({ ...latest.current, shape });
+  const no = blank || isBusy, commands: Command[] = [
+    { group: "Ask the crew", who: "caption", name: "Add captions", also: "subtitles words text", off: no, run: () => askCrew("Add captions in the language I speak") },
+    { group: "Ask the crew", who: "cut", name: "Cut pauses and mistakes", also: "silence shorten remove", off: no, run: () => askCrew("Take out the pauses and mistakes") },
+    { group: "Ask the crew", who: "voice", name: "New voice in Hindi", also: "dub translate speak", off: no, run: () => askCrew("Give it a Hindi voice") },
+    { group: "Ask the crew", who: "look", name: "Make it a punchy reel", also: "style title", off: no, run: () => askCrew("Make it a punchy reel with a title") },
+    { group: "Edit", icon: "split", name: "Split here", also: "cut", keys: "S", off: no, run: split },
+    { group: "Edit", icon: "trimstart", name: "Trim start to the playhead", also: "cut", keys: "Q", off: no, run: () => trimHere("start") },
+    { group: "Edit", icon: "trimend", name: "Trim end to the playhead", also: "cut", keys: "W", off: no, run: () => trimHere("end") },
+    { group: "Edit", icon: "copy", name: "Duplicate", also: "copy", keys: "Ctrl D", off: !picked || isBusy, run: again_ },
+    { group: "Edit", icon: "bin", name: "Delete", also: "remove", keys: "Del", off: !picked || isBusy, run: () => remove() },
+    { group: "Edit", icon: "undo", name: "Undo", keys: "Ctrl Z", off: !steps.back || isBusy, run: () => travel(past, future) },
+    { group: "Edit", icon: "redo", name: "Redo", keys: "Ctrl Y", off: !steps.on || isBusy, run: () => travel(future, past) },
+    { group: "Add", icon: "add", name: "Import files", also: "upload video photo sound music open", off: isBusy, run: () => picker.current?.click() },
+    { group: "Add", icon: "caption", name: "Captions and titles", also: "text subtitles script", off: isBusy, run: () => show_("text") },
+    { group: "Add", icon: "mic", name: "Voices", also: "speak dub narration", off: isBusy, run: () => show_("voice") },
+    { group: "Add", icon: "look", name: "Looks", also: "style poster signal kolam", off: isBusy, run: () => show_("look") },
+    { group: "Video", icon: "film", name: "Tall, for Reels", also: "shape size vertical 9:16 shorts instagram", off: no || project.shape === "tall", run: () => shapeTo("tall") },
+    { group: "Video", icon: "film", name: "Square", also: "shape size 1:1", off: no || project.shape === "square", run: () => shapeTo("square") },
+    { group: "Video", icon: "film", name: "Wide, for YouTube", also: "shape size horizontal 16:9 landscape", off: no || project.shape === "wide", run: () => shapeTo("wide") },
+    { group: "Video", icon: "open", name: "Export", also: "download save finish mp4", off: isBusy || !e.duration(project), run: () => finish() },
+    { group: "View", icon: "fit", name: "Fit everything", also: "zoom timeline", keys: "Shift Z", run: fitZoom },
+    { group: "View", icon: "magnet", name: snaps ? "Turn snapping off" : "Turn snapping on", keys: "N", run: () => setSnaps((on) => !on) },
+    { group: "View", icon: "guides", name: guides ? "Hide the safe area" : "Show the safe area", also: "guides", off: blank, run: () => setGuides((on) => !on) },
+    { group: "View", icon: "keys", name: "Keyboard shortcuts", also: "help", keys: "?", run: () => help.current?.showModal() },
+  ];
   return (
     <div className="ed" ref={root} style={sizes} data-zoom={zoom} data-over={over || undefined} data-sheet={sheet ? sheet === "agent" || sheet === "adjust" ? "right" : "left" : undefined}
       onDragOver={(event) => { if (event.dataTransfer.types.includes("Files")) { event.preventDefault(); setOver(true); } }} onDragLeave={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node)) setOver(false); }}
@@ -512,6 +541,7 @@ export function Editor() {
       <div className="ed-top">
         <input className="ed-name" aria-label="Project name" value={project.name} maxLength={80} disabled={isBusy} onChange={(event) => commit({ ...project, name: event.target.value }, "name")} />
         <div>
+          <button type="button" className="ed-find" aria-keyshortcuts="Control+K" onClick={() => menu.current?.open()}><Icon name="search" />Search actions<kbd aria-hidden="true">Ctrl K</kbd></button>
           <Act icon="keys" label="Keyboard shortcuts" keys="?" onClick={() => help.current?.showModal()} />
           <button type="button" className="button ed-export-go" disabled={isBusy || !e.duration(project)} onClick={() => finish()}>Export</button>
         </div>
@@ -611,7 +641,7 @@ export function Editor() {
       <section className="ed-panel ed-right" aria-label="Agent and adjustments">
         {sheetTop}
         <Tabs label="Editing" tabs={[["agent", "Agent"], ["adjust", "Adjust"]]} value={side} onChange={setSide}>
-          <div hidden={side !== "agent"} className="ed-fill"><Agent desk={desk} project={project} busy={isBusy} onStop={() => control.current?.abort()} run={async (job) => {
+          <div hidden={side !== "agent"} className="ed-fill"><Agent asker={asker} desk={desk} project={project} busy={isBusy} onStop={() => control.current?.abort()} run={async (job) => {
             // On a small screen the panel makes way for the timeline, so the work can be seen, then comes back with the answer.
             const seen = small() && sheet === "agent";
             await work("Your crew is editing", (signal) => { if (seen) setSheet(""); return job(signal); });
@@ -658,6 +688,8 @@ export function Editor() {
       <Crew ref={hands} project={projectNow} boxes={boxesNow} onShow={seek} />
 
       <nav className="ed-dock" aria-label="Panels">{dock.map(([id, name, icon]) => <button key={id} type="button" aria-expanded={sheet === id} disabled={isBusy && id !== "agent"} onClick={() => open(id)}><Icon name={icon} />{name}</button>)}</nav>
+
+      <CommandMenu ref={menu} commands={commands} onAsk={blank || isBusy ? undefined : askCrew} />
 
       <dialog ref={help} className="ed-help-keys" aria-labelledby="keys-title" onClick={(event) => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
         <div><h2 id="keys-title">Keyboard shortcuts</h2><button type="button" className="ed-act" aria-label="Close" onClick={() => help.current?.close()}><Icon name="close" /></button></div>

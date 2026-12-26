@@ -12,6 +12,8 @@ Libraries installed by pnpm keep their own licences, among them:
 - Next.js and React, MIT License
 - Zod and pdf-lib, MIT License
 - Animated Beam by Magic UI, MIT License, Copyright (c) Magic UI, https://magicui.design. The light between the tools on the home page is adapted from it
+- Border Beam and Marquee by Magic UI, MIT License, Copyright (c) Magic UI, https://magicui.design. The light round the agent's box and the moving languages are adapted from them
+- Text Shimmer and Image Comparison by Motion Primitives, MIT License, https://github.com/ibelick/motion-primitives. The agent's current step and the before and after sliders are adapted from them
 - Baloo 2 family by Ek Type, SIL Open Font License 1.1, https://github.com/EkType/Baloo2
 - Ramabhadra by Purushoth Kumar Guttula, SIL Open Font License 1.1, https://fonts.google.com/specimen/Ramabhadra
 - Noto Serif by Google, SIL Open Font License 1.1, https://github.com/notofonts

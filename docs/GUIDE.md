@@ -21,7 +21,7 @@ How each part works, in detail. For the short version, start with the [README](.
 
 Add videos, photos and sound, and edit them on a timeline: cut, trim, split, reorder, change speed, layer pictures, and animate anything with keyframes. Or tell the agent what you want, by voice or text, in any language.
 
-Press **?** for the keyboard shortcuts. The common ones: **Space** plays, **S** splits, **Q** and **W** trim the start or end to the playhead, **N** turns snapping on or off, and the arrow keys move by a frame or to the next cut. Drag a file from the media panel to the timeline to place it. Hold Ctrl and scroll to zoom.
+Not sure where something is? Press **Ctrl K** and type it, such as "split" or "wide". Anything that isn't an action can be sent to the agent from the same box. Press **?** for the keyboard shortcuts. The common ones: **Space** plays, **S** splits, **Q** and **W** trim the start or end to the playhead, **N** turns snapping on or off, and the arrow keys move by a frame or to the next cut. Drag a file from the media panel to the timeline to place it. Hold Ctrl and scroll to zoom.
 
 **The agent works on the same timeline you do.** For "cut the pauses, voice it in Telugu and make it punchy":
 

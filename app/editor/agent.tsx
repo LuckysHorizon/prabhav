@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
 import { applySteps, describe, name, type Answer, type Step } from "../../lib/agent.ts";
 import * as e from "../../lib/editor.ts";
 import { languages, type Language } from "../../lib/types.ts";
@@ -21,7 +21,7 @@ export type Desk = {
 };
 
 /** Ask for a change in your own words. Every step is shown, and all of it can be undone at once. */
-export function Agent({ desk, project, busy, run, onStop }: { desk: Desk; project: e.Project; busy: boolean; onStop: () => void; run: (job: (signal: AbortSignal) => Promise<void>) => Promise<void> }) {
+export function Agent({ desk, project, busy, run, onStop, asker }: { desk: Desk; /** Lets the rest of the editor ask too. */ asker: Ref<(wish: string) => void>; project: e.Project; busy: boolean; onStop: () => void; run: (job: (signal: AbortSignal) => Promise<void>) => Promise<void> }) {
   const [text, setText] = useState("");
   const [turns, setTurns] = useState<Turn[]>([]);
   const log = useRef<HTMLOListElement>(null), form = useRef<HTMLFormElement>(null);
@@ -116,6 +116,7 @@ export function Agent({ desk, project, busy, run, onStop }: { desk: Desk; projec
     });
   }
 
+  useImperativeHandle(asker, () => ask);
   const captions = project.texts.find((t) => t.role === "caption"), empty = !project.clips.length, last = turns.at(-1);
   const ideas: [Role, string, string][] = [
     captions ? ["caption", `Captions in ${captions.language === "te-IN" ? "Hindi" : "Telugu"}`, `Translate the captions into ${captions.language === "te-IN" ? "Hindi" : "Telugu"}`] : ["caption", "Add captions", "Add captions in the language I speak"],
@@ -137,7 +138,7 @@ export function Agent({ desk, project, busy, run, onStop }: { desk: Desk; projec
                   {t.rows.map((r, k) => (
                     <li key={k} data-state={r.state}>
                       {r.who ? <Badge who={r.who} /> : <span className="ed-all" aria-hidden="true">{roles.map((who) => <i key={who} data-by={who} />)}</span>}
-                      <span>{r.who && <b>{crew[r.who].name}</b>}{r.label}{r.state === "failed" && <span className="hidden"> (didn&rsquo;t finish)</span>}</span>
+                      <span>{r.who && <b>{crew[r.who].name}</b>}<span className={r.state === "now" ? "ed-shimmer" : undefined}>{r.label}</span>{r.state === "failed" && <span className="hidden"> (didn&rsquo;t finish)</span>}</span>
                       {r.state === "done" ? <Icon name="done" /> : r.state === "failed" ? <Icon name="close" /> : r.state === "now" ? <i className="ed-spin" aria-hidden="true" /> : null}
                     </li>
                   ))}
@@ -151,7 +152,7 @@ export function Agent({ desk, project, busy, run, onStop }: { desk: Desk; projec
         </ol>
       </div>
       {!busy && last && (last.say || last.error) && chips}
-      <form ref={form} onSubmit={(event) => { event.preventDefault(); ask(text); }}>
+      <form ref={form} data-busy={busy || undefined} onSubmit={(event) => { event.preventDefault(); ask(text); }}>
         <textarea rows={2} maxLength={1000} value={text} aria-label="What should change?" placeholder={project.clips.length ? "Cut the part where I repeat myself" : "Add a video first, then ask here"} onChange={(event) => setText(event.target.value)}
           onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); ask(text); } }} />
         <div className="ed-send"><Speak label="Speak" limit={60} onText={(said) => setText((now) => (now ? `${now} ${said}` : said).slice(0, 1000))} />{busy ? <button type="button" className="button light" onClick={onStop}><Icon name="stop" solid />Stop</button> : <button type="submit" className="button" disabled={empty || !text.trim()}>Edit</button>}</div>
