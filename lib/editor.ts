@@ -42,7 +42,7 @@ export type Take = Way & Pick<Sound, "media" | "from" | "to" | "speed" | "said" 
 export type Tongue = Language | "own";
 /** One language of the video: its voices and captions, and the cut they were made for. */
 export type Version = { sounds: Sound[]; captions: Text[]; cut: string };
-export type Project = { name: string; /** How the captions are lettered. Without it, the look decides. */ letters?: Lettering; /** The typeface for words on the picture. Without it, each style has its own. */ font?: Font; /** Names and words the captions should spell right. */ names?: string; /** Captions in English letters, the way people type in a chat. */ latin?: boolean; /** Tracks that are hidden or muted, in the preview and in the finished video. */ off?: Partial<Record<Track, true>>; /** The language version on the timeline. "own" is the video's own voice. */ tongue?: Tongue; versions?: Partial<Record<Tongue, Version>>; shape: Shape; look: Look; clips: Clip[]; layers: Layer[]; texts: Text[]; sounds: Sound[] };
+export type Project = { name: string; /** Imported files that were deleted. Kept here so that deleting one can be undone. */ bin?: string[]; /** How the captions are lettered. Without it, the look decides. */ letters?: Lettering; /** The typeface for words on the picture. Without it, each style has its own. */ font?: Font; /** Names and words the captions should spell right. */ names?: string; /** Captions in English letters, the way people type in a chat. */ latin?: boolean; /** Tracks that are hidden or muted, in the preview and in the finished video. */ off?: Partial<Record<Track, true>>; /** The language version on the timeline. "own" is the video's own voice. */ tongue?: Tongue; versions?: Partial<Record<Tongue, Version>>; shape: Shape; look: Look; clips: Clip[]; layers: Layer[]; texts: Text[]; sounds: Sound[] };
 
 export type Track = "title" | "caption" | "layer" | "clip" | "voice" | "music";
 /** The project as it is seen and heard, without the tracks that are switched off. The video's own track is muted, not hidden, so nothing moves. */
@@ -214,6 +214,15 @@ export function remove(p: Project, id: string): Project {
     return { ...p, clips: [] };
   }
   return { ...p, layers: p.layers.filter((x) => x.id !== id), texts: p.texts.filter((x) => x.id !== id), sounds: p.sounds.filter((x) => x.id !== id) };
+}
+
+/** Deletes an imported file, wherever it is used. Captions and new voices made for a video go with it, and titles, music and other files stay. */
+export function removeMedia(p: Project, media: string): Project {
+  const left: Project = { ...p, layers: p.layers.filter((l) => l.media !== media), sounds: p.sounds.filter((s) => s.media !== media), bin: [...new Set([...p.bin ?? [], media])] };
+  const gone = p.clips.filter((c) => c.media === media);
+  if (gone.length < p.clips.length) return gone.reduce((now, c) => remove(now, c.id), left);
+  if (!gone.length) return left;
+  return { ...left, clips: [], texts: p.texts.filter((t) => t.role !== "caption"), sounds: left.sounds.filter((s) => !stands(s)), versions: undefined, tongue: undefined };
 }
 
 /** A second one, right after the first. */

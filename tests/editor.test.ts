@@ -256,3 +256,20 @@ test("a caption that is only respelled keeps the time of every word", () => {
   assert.deepEqual(words("Sarvam hears").map((w) => [w.text, w.start]), [["Sarvam", 0], ["hears", 0.6]]);
   assert.equal(words("Sarvam hears you").length, 3);
 });
+
+test("deleting an imported file takes it off every track, and leaves the rest in place", () => {
+  const p: e.Project = { ...base(), clips: [clip("a", 0, 4), clip("b", 0, 4, { media: "other" }), clip("c", 2, 4)], layers: [{ ...clip("l", 0, 2), start: 1 }], texts: [text("t", 5, 1)] };
+  const left = e.removeMedia(p, "m");
+  assert.deepEqual(left.clips.map((c) => c.id), ["b"]);
+  assert.equal(left.layers.length, 0);
+  near(left.texts[0].start, 1);
+  assert.deepEqual(left.bin, ["m"]);
+  assert.equal(p.bin, undefined);
+  assert.equal(e.removeMedia(p, "v").sounds.length, 0);
+});
+
+test("deleting the only video takes its captions and new voice, and keeps titles, music and recordings", () => {
+  const p: e.Project = { ...base(), clips: [clip("a", 0, 4)], texts: [text("t", 0, 1), { ...text("cap", 1, 1), role: "caption" }], sounds: [{ ...sound("dub", "voice", 0, 2), ai: true, before: 0.1 }, sound("mine", "voice", 2, 1), sound("song", "music", 0, 4)], tongue: "hi-IN" };
+  const left = e.removeMedia(p, "m");
+  assert.deepEqual([left.clips.length, left.texts.map((t) => t.id), left.sounds.map((s) => s.id), left.tongue], [0, ["t"], ["mine", "song"], undefined]);
+});

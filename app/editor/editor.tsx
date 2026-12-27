@@ -27,7 +27,7 @@ import { openMedia, type Media } from "./media.ts";
 import { meter } from "./meter.ts";
 import type { Mine } from "./own.tsx";
 import { Act, Adjust, Grip, Looks, Section, Tabs } from "./panels.tsx";
-import { clearWork, readFile, readWork, saveFile, saveWork } from "./store.ts";
+import { clearWork, dropFile, readFile, readWork, saveFile, saveWork } from "./store.ts";
 import { mediaType, startOf, Timeline } from "./timeline.tsx";
 import { Direct, Lines, type How } from "./direct.tsx";
 import { tongueName, VoicePanel } from "./voice.tsx";
@@ -222,6 +222,15 @@ export function Editor() {
   useEffect(() => { try { setPanes(JSON.parse(localStorage.getItem("prabhav-editor-panes") ?? "{}")); } catch { /* They stay as they were made. */ } }, []);
   const resize = (side: keyof Panes) => (size: number | undefined) => setPanes((p) => { const next = { ...p, [side]: size }; try { localStorage.setItem("prabhav-editor-panes", JSON.stringify(next)); } catch { /* Private windows may refuse. */ } return next; });
 
+  // A deleted file leaves this browser's storage at once. Undo puts it back from memory.
+  const binned = useRef<string[]>([]);
+  useEffect(() => {
+    const now = project.bin ?? [], was = binned.current;
+    binned.current = now;
+    for (const id of now) if (!was.includes(id)) dropFile(id).catch(() => {});
+    for (const id of was) { const m = library.get(id); if (m && !now.includes(id)) saveFile(m).catch(() => {}); }
+  }, [project.bin, library]);
+
   // What was being worked on comes back when the page opens.
   useEffect(() => {
     let gone = false;
@@ -237,7 +246,8 @@ export function Editor() {
           const has = (x: { media: string }) => library.has(x.media);
           setMedia([...library.values()]);
           setEars({ parts: kept.heard, spoken: kept.spoken, names: kept.names });
-          put({ ...kept.project, clips: kept.project.clips.filter(has), layers: kept.project.layers.filter(has), sounds: kept.project.sounds.filter(has) });
+          for (const id of kept.project.bin ?? []) dropFile(id).catch(() => {});
+          put({ ...kept.project, bin: undefined, clips: kept.project.clips.filter(has), layers: kept.project.layers.filter(has), sounds: kept.project.sounds.filter(has) });
         }
       } catch (error) { console.warn("The last project couldn't be opened", error); }
       if (!gone) { setReady(true); requestAnimationFrame(() => { if (latest.current.clips.length) fitZoom(); }); }
@@ -246,7 +256,8 @@ export function Editor() {
   }, [fitZoom, library, put, setEars]);
   useEffect(() => {
     if (!ready) return;
-    const timer = setTimeout(() => saveWork({ project, heard: ears.parts, spoken: ears.spoken, names: ears.names, media: media.map(({ id, name }) => ({ id, name })) }).catch(() => {}), 500);
+    const bin = new Set(project.bin), here = <T,>(all: Record<string, T>) => Object.fromEntries(Object.entries(all).filter(([id]) => !bin.has(id)));
+    const timer = setTimeout(() => saveWork({ project, heard: here(ears.parts), spoken: here(ears.spoken), names: ears.names, media: media.filter((m) => !bin.has(m.id)).map(({ id, name }) => ({ id, name })) }).catch(() => {}), 500);
     return () => clearTimeout(timer);
   }, [project, ears, media, ready]);
 
@@ -334,6 +345,16 @@ export function Editor() {
   const again_ = useCallback(() => { const { project: next, id } = e.duplicate(latest.current, chosen.current); if (next === latest.current) return; commit(next); setPicked(id); chosen.current = id; }, [commit]);
   const toCut = useCallback((way: 1 | -1) => { const cuts = e.cutsOf(latest.current), now = at.current; seek((way > 0 ? cuts.find((c) => c > now + 0.01) : cuts.findLast((c) => c < now - 0.01)) ?? now); }, [seek]);
   const remove = useCallback((id = chosen.current) => { if (!id) return; commit(e.remove(latest.current, id)); setPicked(""); }, [commit]);
+
+  /** The last imported file that was deleted. Its note stays until something else changes. */
+  const [thrown, setThrown] = useState<{ name: string; used: boolean; left: e.Project } | null>(null), putBack = useRef<HTMLButtonElement>(null);
+  const throwOut = useCallback((m: Media) => {
+    const p = latest.current, left = e.removeMedia(p, m.id);
+    commit(left);
+    setPicked(""); chosen.current = "";
+    setThrown({ name: m.name, used: [...p.clips, ...p.layers, ...p.sounds].some((x) => x.media === m.id), left });
+    requestAnimationFrame(() => putBack.current?.focus());
+  }, [commit]);
 
   useEffect(() => {
     const keys = (event: globalThis.KeyboardEvent) => {
@@ -617,10 +638,12 @@ export function Editor() {
             <>
               <button type="button" className="button light ed-import" disabled={!ready} onClick={() => picker.current?.click()}><Icon name="add" />Import files</button>
               <p className="aside">Videos, photos and sound. They stay on this device.{media.length > 0 && <span className="ed-mouse"> Drag one to the timeline to use it.</span>}</p>
+              <div role="status">{thrown?.left === project && <p className="ed-thrown"><span>Deleted {thrown.name}{thrown.used ? " and took it off the timeline" : ""}.</span><button type="button" ref={putBack} className="tool" onClick={() => travel(past, future)}>Undo</button></p>}</div>
               <ul className="ed-media">
-                {media.filter((m) => !m.name.startsWith("AI voice: ")).map((m) => (
+                {media.filter((m) => !m.name.startsWith("AI voice: ") && !project.bin?.includes(m.id)).map((m) => (
                   <li key={m.id} draggable onDragStart={(event) => { event.dataTransfer.setData(mediaType, m.id); event.dataTransfer.effectAllowed = "copy"; }}>
                     <div className="ed-thumb">{m.thumbs[0] ? <img src={m.thumbs[Math.floor(m.thumbs.length / 3)]} alt="" draggable={false} /> : <span className="ed-noise"><Icon name="music" /></span>}{m.seconds > 0 && <span>{e.timecode(m.seconds).slice(3, 8)}</span>}</div>
+                    <button type="button" className="ed-bin" aria-label={`Delete ${m.name}`} title="Delete" onClick={() => throwOut(m)}><Icon name="bin" /></button>
                     <p title={m.name}>{m.name}</p>
                     <div className="controls"><button type="button" className="tool" aria-label={`Add ${m.name} again`} onClick={() => addAgain(m, false)}>Add</button>{m.kind !== "sound" && <button type="button" className="tool" aria-label={`Put ${m.name} on top at the playhead`} onClick={() => addAgain(m, true)}>On top</button>}</div>
                   </li>
