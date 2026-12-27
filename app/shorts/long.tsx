@@ -6,7 +6,7 @@ import { lengthOf, longest, longestListen, shortest, type Moment } from "../../l
 import { captionOnly, languages, type CaptionOnly, type Language } from "../../lib/types.ts";
 import { filmOf } from "../editor/engine.ts";
 import { json, send } from "../editor/jobs.ts";
-import { Captions, leave, useLeave } from "../finish.tsx";
+import { Captions, leave, useLeave, WhatNext } from "../finish.tsx";
 import { readWork } from "../editor/store.ts";
 import { letters } from "../looks/letters.ts";
 import { captionTongues, Pick, tongues } from "../pick.tsx";
@@ -173,7 +173,7 @@ export function Long() {
             <div className="controls">
               {video && <button type="button" className="button" aria-disabled={busy} onClick={find}>{stage ? "Working…" : cards.length ? "Look again" : "Find the moments"}</button>}
               <button type="button" className={video ? "tool" : "button light"} disabled={busy || opening} onClick={() => picker.current?.click()}>{video ? "Choose another" : <><Icon name="add" />Choose a video</>}</button>
-              {!video && <button type="button" className="tool" disabled={busy || opening} onClick={sample}>Try our sample talk</button>}
+              {!video && <button type="button" className="tool" data-sample disabled={busy || opening} onClick={sample}>Try our sample talk</button>}
             </div>
             <p className="message" role="status">
               {opening ? "Opening your video…" : stage === "listening" ? `Listening. ${clock(done)} of ${clock(to - from)} heard.` : stage === "finding" ? "Reading every sentence and picking the best parts…" : stage === "framing" ? "Finding who is speaking in each one…"
@@ -247,6 +247,7 @@ export function Long() {
                         </>
                       )}
                     </div>
+                    {fresh && !busy && asking !== c.id && <WhatNext file={result.file} here="shorts" edits={false} />}
                     {says(c.id)}
                   </div>
                 </li>

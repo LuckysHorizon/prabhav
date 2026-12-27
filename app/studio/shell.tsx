@@ -1,27 +1,22 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ready } from "../../lib/store.ts";
-import { Icon } from "./icons.tsx";
+import { places, type Here } from "../places.ts";
+import { HelpButton, ToolsButton, Ways } from "../ways.tsx";
 import "./studio.css";
 
-const places = [["studio", "Dialogue"], ["rehearse", "Rehearse"], ["shorts", "Shorts"], ["revoice", "Re-voice"], ["describe", "Describe"], ["access", "Access"], ["editor", "Editor"]] as const;
-
-/** The page around each studio. The editor needs the room, so there the others are in a menu. */
-export function Shell({ here, children }: { here: "studio" | "rehearse" | "shorts" | "revoice" | "describe" | "access" | "editor"; children: ReactNode }) {
-  const links = places.map(([to, name]) => <Link key={to} href={`/${to}`} aria-current={here === to ? "page" : undefined}>{name}</Link>);
+/** The page around each tool. With room, every tool is a link. On small screens and in the editor, they are in one menu. Help is always last. */
+export function Shell({ here, children }: { here: Exclude<Here, "home">; children: ReactNode }) {
   return (
     <div className="studio">
       <a className="skip" href="#main">Skip to content</a>
       <div className="glow" aria-hidden="true" />
       <header className="bar">
         <Link className="name" href="/" aria-label="Prabhav, home">Prabhav</Link>
-        {here === "editor" ? (
-          <>
-            <button type="button" className="ed-menu" popoverTarget="studios">Editor<Icon name="open" /></button>
-            <nav id="studios" className="ed-studios" popover="auto" aria-label="Studios">{links}</nav>
-          </>
-        ) : <nav aria-label="Studios">{links}</nav>}
+        {here !== "editor" && <nav aria-label="Tools">{places.map((p) => <Link key={p.id} href={`/${p.id}`} aria-current={here === p.id ? "page" : undefined}>{p.name}</Link>)}</nav>}
+        <div className="ways-end"><ToolsButton here={here} /><HelpButton /></div>
       </header>
+      <Ways here={here} />
       <main id="main" tabIndex={-1}>
         {ready() ? children : (
           <div className="opening">

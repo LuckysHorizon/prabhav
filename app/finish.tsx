@@ -4,7 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import { toSrt, type Cue } from "../lib/captions.ts";
 import { empty, newClip } from "../lib/editor.ts";
 import { SaveFace, useSaved } from "./editor/tick.tsx";
-import { readWork, saveFile, saveWork } from "./editor/store.ts";
+import { dropFile, readFile, readWork, saveFile, saveWork } from "./editor/store.ts";
+import type { Here } from "./places.ts";
+import { Icon } from "./studio/icons.tsx";
 
 /** What every finished video can do next, wherever it was made. */
 
@@ -76,4 +78,50 @@ export function ToEditor({ file }: { file: File }) {
       {state === "failed" && <p className="problem" role="alert">This browser couldn&rsquo;t pass the video on. Download it and add it in the editor.</p>}
     </>
   );
+}
+
+const onward = [
+  { to: "revoice", name: "Give it another language", icon: "sound" },
+  { to: "describe", name: "Describe it aloud", icon: "eye" },
+  { to: "access", name: "Check who it leaves out", icon: "person" },
+] as const;
+const parcel = "carried";
+
+/** The same choices after every finished video. The file is handed over inside this browser, so nobody downloads it and adds it again. */
+export function WhatNext({ file, here, edits = here !== "editor" }: { file: File; here: Here; /** Off when the editor is offered another way. */ edits?: boolean }) {
+  const [state, setState] = useState<"" | "going" | "failed">(""), [seconds, setSeconds] = useState(0);
+  useEffect(() => {
+    const video = document.createElement("video"), url = URL.createObjectURL(file);
+    video.preload = "metadata"; video.onloadedmetadata = () => setSeconds(video.duration); video.src = url;
+    return () => { video.onloadedmetadata = null; video.removeAttribute("src"); URL.revokeObjectURL(url); };
+  }, [file]);
+  async function go(to: string) {
+    setState("going");
+    try { await saveFile({ id: parcel, file }); leave(`/${to}#${parcel}`); } catch (error) { console.error(error); setState("failed"); }
+  }
+  // The other tools take 90 seconds at most, so a longer video isn't sent somewhere it can't be used.
+  const others = seconds > 0 && seconds <= 90.5 ? onward.filter((o) => o.to !== here) : [];
+  if (!edits && !others.length) return null;
+  return (
+    <section className="onward" aria-label="What next?">
+      <h3>What next?</h3>
+      <div>
+        {edits && <ToEditor file={file} />}
+        {others.map((o) => <button key={o.to} type="button" className="tool" disabled={state === "going"} onClick={() => go(o.to)}><Icon name={o.icon} />{o.name}</button>)}
+      </div>
+      {state === "failed" && <p className="problem" role="alert">This browser couldn&rsquo;t pass the video on. Download it and add it there.</p>}
+    </section>
+  );
+}
+
+/** Opens a video handed over by another tool, once. */
+export function useCarried(add: (file: File) => void) {
+  const open = useRef(add), taken = useRef(false);
+  open.current = add;
+  useEffect(() => {
+    if (location.hash !== `#${parcel}` || taken.current) return;
+    taken.current = true;
+    history.replaceState(null, "", location.pathname);
+    readFile(parcel).then((file) => { if (file) open.current(file instanceof File ? file : new File([file], "Your video.mp4", { type: "video/mp4" })); return dropFile(parcel); }).catch((error) => console.warn("The video couldn't be handed over", error));
+  }, []);
 }

@@ -23,6 +23,7 @@ export type CrewHandle = {
   /** One starts on something that takes a while. */ begin: (who: Role, doing: string) => void;
   /** Makes a change, with the ones it belongs to seen making it. */ change: (next: e.Project, commit: () => void) => Promise<void>;
   /** They finish what they're showing, then go. */ leave: (to?: Element | null) => void;
+  /** Once everything has been shown and they have gone. */ gone: () => Promise<unknown>;
 };
 type Props = { ref: Ref<CrewHandle>; project: () => e.Project; boxes: () => Boxes; onShow: (at: number) => void };
 type Rect = { left: number; top: number; width: number; height: number };
@@ -220,6 +221,8 @@ export function Crew({ ref, project, boxes, onShow }: Props) {
         rest();
         showing.current.then(() => wait(250)).then(() => { if (turn.current === mine) { const s = rect(to); roles.forEach((r) => off(r, s)); marks.current?.replaceChildren(); } });
       }),
+      // Leaving takes a moment after the last thing shown. Even with nothing to show, the result gets a look first.
+      gone: () => Promise.all([showing.current.then(() => wait(850)), wait(1600)]),
     };
   }, [boxes, onShow, project]);
 

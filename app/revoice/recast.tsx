@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { Cue } from "../../lib/captions.ts";
-import { Captions, ToEditor, useLeave } from "../finish.tsx";
+import { Captions, useCarried, useLeave, WhatNext } from "../finish.tsx";
 import { batches, fastest, heardCodes, heardIn, longest, spread, type Heard, type Placed, type Said, type Spoken, type Who } from "../../lib/revoice.ts";
 import { emotions, languages, type Emotion, type Language } from "../../lib/types.ts";
 import { voices } from "../../lib/voices.ts";
@@ -97,6 +97,7 @@ export function Recast() {
     }
   }
 
+  useCarried(add);
   async function trySample() {
     setProblem(null);
     setOpening(true);
@@ -252,7 +253,7 @@ export function Recast() {
             <input ref={picker} type="file" accept="video/*" hidden onChange={(e) => { add(e.target.files?.[0]); e.target.value = ""; }} />
             <div className="controls">
               <button type="button" id="add-video" className="button light" disabled={busy || opening} onClick={() => picker.current?.click()}><Icon name="add" />{source ? "Use another video" : "Add a video"}</button>
-              {!source && <button type="button" className="tool" disabled={busy || opening} onClick={trySample}>Try it with our sample</button>}
+              {!source && <button type="button" className="tool" data-sample disabled={busy || opening} onClick={trySample}>Try it with our sample</button>}
             </div>
             <p className="message" role="status">{opening ? "Opening your video…" : ""}</p>
             {says("video")}
@@ -332,10 +333,10 @@ export function Recast() {
                   {video && <a className={changed ? "button light" : "button"} href={video.url} download={video.file.name}>Download</a>}
                   {canShare && <button type="button" className="button light" onClick={share}>Share</button>}
                   {video && !changed && <Captions cues={video.cues} video={video.file.name} />}
-                  {video && !changed && <ToEditor file={video.file} />}
                 </>
               )}
             </div>
+            {video && !changed && !busy && <WhatNext file={video.file} here="revoice" />}
           </div>
 
           {work && (

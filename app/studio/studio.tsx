@@ -61,6 +61,7 @@ export function Studio() {
   const [speaker, setSpeaker] = useState<"man" | "woman">("man");
   const [place, setPlace] = useState<PlaceId>("everyday");
   const [mood, setMood] = useState<Mood>("any");
+  const [choosing, setChoosing] = useState(false);
   const [step, setStep] = useState<keyof typeof steps | null>(null);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
@@ -224,15 +225,6 @@ export function Studio() {
         <h1><label htmlFor="scene">What&rsquo;s happening in your scene?</label></h1>
         <p id="hint">Who is there, what just happened, and what should the audience feel? Mix languages freely.</p>
 
-        <div className="setup">
-          <Pick label="Lines in" wide value={language} options={tongues} onChange={speakIn} />
-          <Pick label="Spoken by" wide value={speaker} onChange={setSpeaker} options={[{ value: "man", name: "A man" }, { value: "woman", name: "A woman" }]} />
-          {placesIn[language].length > 0 && (
-            <Pick<PlaceId> label="Speech" wide value={place} onChange={setPlace} options={[{ value: "everyday", name: `Everyday ${languages[language].name}` }, ...placesIn[language].map((value) => ({ value, name: places[value].name }))]} />
-          )}
-          <Pick label="Kind of film" value={mood} onChange={setMood} options={moodIds.map((value) => ({ value, name: moods[value].name }))} />
-        </div>
-
         <div className="frame">
           <div
             className="composer" data-over={over || undefined}
@@ -259,6 +251,17 @@ export function Studio() {
             </div>
           </div>
         </div>
+        {/* On a phone the four choices are one line until they're wanted. */}
+        <button type="button" className="setup-open" aria-expanded={choosing} aria-controls="setup" onClick={() => setChoosing(!choosing)}><Icon name="adjust" /><span><span className="hidden">Change the settings: </span>{[languages[language].name, speaker === "man" ? "a man" : "a woman", place === "everyday" ? "everyday speech" : places[place].name, moods[mood].name.toLowerCase()].join(", ")}</span><Icon name="open" /></button>
+        <div className="setup" id="setup" data-open={choosing || undefined}>
+          <Pick label="Lines in" wide value={language} options={tongues} onChange={speakIn} />
+          <Pick label="Spoken by" wide value={speaker} onChange={setSpeaker} options={[{ value: "man", name: "A man" }, { value: "woman", name: "A woman" }]} />
+          {placesIn[language].length > 0 && (
+            <Pick<PlaceId> label="Speech" wide value={place} onChange={setPlace} options={[{ value: "everyday", name: `Everyday ${languages[language].name}` }, ...placesIn[language].map((value) => ({ value, name: places[value].name }))]} />
+          )}
+          <Pick label="Kind of film" value={mood} onChange={setMood} options={moodIds.map((value) => ({ value, name: moods[value].name }))} />
+        </div>
+
         {heard && !step && !questions.length && (
           <p className="hint-place">Your scene is set in {places[heard].name}. <button type="button" className="tool" onClick={() => { setPlace(heard); setMessage(`The lines will sound like ${places[heard].name}.`); field.current?.focus(); }}>Write it in that speech</button></p>
         )}

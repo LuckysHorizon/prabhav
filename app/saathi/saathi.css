@@ -1,6 +1,6 @@
 /* One screen, one button. The colour says what a tap does, for people who see a little. */
 .studio.s-page { display: flex; flex-direction: column; min-height: 100svh; padding: 0; }
-.s-bar { padding: 0.6rem var(--gutter); }
+.s-bar { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.6rem var(--gutter); }
 .s-bar .name { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); text-decoration: none; }
 .saathi { display: contents; }
 

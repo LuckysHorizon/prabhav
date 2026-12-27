@@ -10,12 +10,15 @@ import { shoot } from "../studio/film.ts";
 import { Icon, type IconName } from "../studio/icons.tsx";
 import { quiet, takeOver, useRecorder } from "../studio/record.ts";
 import { explain } from "../studio/stream.ts";
-import { Agent, type Desk } from "./agent.tsx";
+import { Agent, ideasFor, type Desk } from "./agent.tsx";
 import { ClipMenu, type Choice } from "./clipmenu.tsx";
 import { SaveLink } from "./tick.tsx";
+import { WhatNext } from "../finish.tsx";
+import { Tip, useTip } from "../ways.tsx";
+import { Speak } from "../studio/speak.tsx";
 import { Orb } from "../studio/orb.tsx";
 import { CommandMenu, type Command, type CommandHandle } from "./command.tsx";
-import { Crew, type CrewHandle, type Role } from "./crew.tsx";
+import { Badge, Crew, type CrewHandle, type Role } from "./crew.tsx";
 import { filmOf, loadFonts, schedule, Stage, type Boxes, type Library } from "./engine.ts";
 import { Captions, blankDraft, type Draft } from "./captions.tsx";
 import { caption, clipFrom, direct, hear, narrate, nobody, partsToCopy, revoice, sampleOf, tighten, tryOut, useScript, versions, write, type Ears, type Voice } from "./jobs.ts";
@@ -32,14 +35,13 @@ type Tool = "media" | "text" | "voice" | "look";
 const tools: [Tool, string][] = [["media", "Media"], ["text", "Captions"], ["voice", "Voice"], ["look", "Look"]];
 const icons: Record<Tool, IconName> = { media: "film", text: "caption", voice: "mic", look: "look" };
 /** On a small screen one panel opens at a time, from a row of buttons under the timeline. */
-const dock: [Tool | "agent" | "adjust", string, IconName][] = [["media", "Media", "film"], ["text", "Captions", "caption"], ["voice", "Voice", "mic"], ["look", "Look", "look"], ["agent", "Agent", "agent"], ["adjust", "Adjust", "adjust"]];
+const dock: [Tool | "agent" | "adjust", string, IconName][] = [["agent", "Agent", "agent"], ["media", "Media", "film"], ["text", "Captions", "caption"], ["voice", "Voice", "mic"], ["look", "Look", "look"], ["adjust", "Adjust", "adjust"]];
 const small = () => matchMedia("(max-width: 62rem)").matches;
 const least = 4, most = 300;
 type Panes = { left?: number; right?: number; time?: number };
 const shortcuts: [string, string][] = [["Ctrl K", "Search every action"], ["Space or K", "Play or pause"], ["J, L", "Back a second, play"], ["Left, Right", "One frame. Hold Shift for a second"], ["Up, Down", "Previous or next cut"], ["Home, End", "Start or end"], ["S", "Split at the playhead"], ["Q, W", "Trim the start or end to the playhead"], ["Delete", "Delete what’s picked"], ["Ctrl D", "Duplicate"], ["N", "Snapping on or off"], ["Ctrl Z, Ctrl Y", "Undo, redo"], ["Ctrl and scroll", "Zoom the timeline"], ["Shift Z", "Fit everything"], ["?", "These shortcuts"]];
 /** True when no clip has any sound that could be a voice. */
 const isSilent = (p: e.Project, library: Library) => p.clips.every((c) => c.volume === 0 || !library.get(c.media)?.peaks.some((v) => v > 0.01));
-const samples = [["talk", "Tea stall, AI voice"], ["street", "Street"], ["night", "Night"]];
 
 export function Editor() {
   const [project, setProject] = useState<e.Project>(e.empty);
@@ -193,6 +195,25 @@ export function Editor() {
     return () => box.removeEventListener("wheel", wheel);
   }, [zoomTo]);
 
+  // Links that say "Try our sample" open it here, unless there's a project to keep.
+  const [starting, started] = useTip("start"), [extra, saved] = useTip("export"), [quickly, setQuickly] = useState("");
+  const trial = useRef(() => {});
+  useEffect(() => {
+    const read = () => {
+      if (!ready || location.hash !== "#sample") return;
+      history.replaceState(null, "", location.pathname);
+      if (latest.current.clips.length || latest.current.texts.length || latest.current.sounds.length) setProblem("You already have a project here, so the sample wasn’t opened. To try it, open Media and start a new project.");
+      else trial.current();
+    };
+    read();
+    addEventListener("hashchange", read);
+    return () => removeEventListener("hashchange", read);
+  }, [ready]);
+
+  // On a phone the timeline only appears with the first video, so it's measured then.
+  const begun = project.clips.length > 0;
+  useEffect(() => { if (!ready || !begun || !small()) return; const id = requestAnimationFrame(fitZoom); return () => cancelAnimationFrame(id); }, [ready, begun, fitZoom]);
+
   // The sizes of the panels are kept in this browser.
   useEffect(() => { try { setPanes(JSON.parse(localStorage.getItem("prabhav-editor-panes") ?? "{}")); } catch { /* They stay as they were made. */ } }, []);
   const resize = (side: keyof Panes) => (size: number | undefined) => setPanes((p) => { const next = { ...p, [side]: size }; try { localStorage.setItem("prabhav-editor-panes", JSON.stringify(next)); } catch { /* Private windows may refuse. */ } return next; });
@@ -284,10 +305,13 @@ export function Editor() {
   const fromList = (list: FileList | null) => add([...list ?? []].map((file) => ({ file, name: file.name })));
   const trySample = async () => {
     try {
-      const files = await Promise.all(samples.map(async ([id, name]) => { const r = await fetch(`/samples/${id}.mp4`); if (!r.ok) throw new Error("The sample didn't load. Check your connection and try again."); return { file: new Blob([await r.arrayBuffer()], { type: "video/mp4" }), name: `${name}.mp4` }; }));
-      await add(files);
+      const r = await fetch("/samples/talk.mp4");
+      if (!r.ok) throw new Error("The sample didn't load. Check your connection and try again.");
+      await add([{ file: new Blob([await r.arrayBuffer()], { type: "video/mp4" }), name: "Tea stall, AI voice.mp4" }]);
     } catch (error) { setProblem(explain(error)); }
   };
+
+  trial.current = trySample;
 
   const split = useCallback(() => { 
     // What's picked is split when the playhead is on it. Otherwise it's the clip under the playhead.
@@ -375,7 +399,7 @@ export function Editor() {
     const mine = new AbortController();
     control.current = mine;
     halted.current = true;
-    setMade(null); setPart(0); setProblem("");
+    setMade(null); setPart(0); setProblem(""); saved();
     dialog.current?.showModal();
     try {
       while (painting.current) await new Promise((r) => setTimeout(r, 20));
@@ -518,7 +542,8 @@ export function Editor() {
     sound.onended = stop;
     await sound.play();
   };
-  const askCrew = (wish: string) => { setSide("agent"); if (small()) setSheet("agent"); asker.current?.(wish); };
+  const saving = extra && project.clips.length > 0 && (project.look !== "plain" || project.texts.length + project.sounds.length > 0);
+  const askCrew = (wish: string) => { setSide("agent"); asker.current?.(wish); };
   const show_ = (id: Tool) => { setTool(id); if (small()) setSheet(id); }, shapeTo = (shape: e.Shape) => commit({ ...latest.current, shape });
   /** What a right-click offers. */
   const choicesFor = (id: string): Choice[] => {
@@ -565,7 +590,7 @@ export function Editor() {
     { group: "View", icon: "keys", name: "Keyboard shortcuts", also: "help", keys: "?", run: () => help.current?.showModal() },
   ];
   return (
-    <div className="ed" ref={root} style={sizes} data-zoom={zoom} data-over={over || undefined} data-sheet={sheet ? sheet === "agent" || sheet === "adjust" ? "right" : "left" : undefined}
+    <div className="ed" ref={root} style={sizes} data-blank={blank || !ready || undefined} data-zoom={zoom} data-over={over || undefined} data-sheet={sheet ? sheet === "agent" || sheet === "adjust" ? "right" : "left" : undefined}
       onDragOver={(event) => { if (event.dataTransfer.types.includes("Files")) { event.preventDefault(); setOver(true); } }} onDragLeave={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node)) setOver(false); }}
       onDrop={(event) => { event.preventDefault(); setOver(false); fromList(event.dataTransfer.files); }}>
       <h1 className="hidden">Video editor</h1>
@@ -577,6 +602,7 @@ export function Editor() {
           <button type="button" className="ed-find" aria-keyshortcuts="Control+K" onClick={() => menu.current?.open()}><Icon name="search" />Search actions<kbd aria-hidden="true">Ctrl K</kbd></button>
           <Act icon="keys" label="Keyboard shortcuts" keys="?" onClick={() => help.current?.showModal()} />
           <button type="button" className="button ed-export-go" disabled={isBusy || !e.duration(project)} onClick={() => finish()}>Export</button>
+          {saving && !isBusy && <div className="ed-tip"><Tip onDone={saved}>Happy with it? Export saves the video to your device.</Tip></div>}
         </div>
       </div>
 
@@ -651,9 +677,9 @@ export function Editor() {
           {blank && (
             <div className="ed-blank">
               <div className="ed-fan" aria-hidden="true">{["kettle", "street", "night"].map((name) => <img key={name} src={`/samples/frame-${name}.jpg`} width={540} height={960} alt="" />)}</div>
-              <p className="ed-big">Drop your video here</p>
+              <p className="ed-big"><span className="ed-drop">Drop your video here</span><span className="ed-tap">Add your video</span></p>
               <p className="aside">Cut it, caption it and give it a new voice. Or just tell the agent what you want.</p>
-              <div className="controls"><button type="button" className="button" disabled={isBusy} onClick={() => picker.current?.click()}><Icon name="add" />Choose files</button><button type="button" className="button light" disabled={isBusy} onClick={trySample}>Try our sample</button></div>
+              <div className="controls"><button type="button" className="button" disabled={isBusy} onClick={() => picker.current?.click()}><Icon name="add" />Choose files</button><button type="button" className="button light" disabled={isBusy} data-sample onClick={trySample}>Try our sample</button></div>
             </div>
           )}
         </div>
@@ -676,11 +702,12 @@ export function Editor() {
       <section className="ed-panel ed-right" aria-label="Agent and adjustments">
         {sheetTop}
         <Tabs label="Editing" tabs={[["agent", "Agent"], ["adjust", "Adjust"]]} value={side} onChange={setSide}>
-          <div hidden={side !== "agent"} className="ed-fill"><Agent asker={asker} desk={desk} project={project} busy={isBusy} onStop={() => control.current?.abort()} run={async (job) => {
-            // On a small screen the panel makes way for the timeline, so the work can be seen, then comes back with the answer.
-            const seen = small() && sheet === "agent";
+          <div hidden={side !== "agent"} className="ed-fill"><Agent tip={starting && project.clips.length > 0 && <Tip onDone={started}>Start here. Choose one and watch it happen. Undo takes it back.</Tip>} asker={asker} desk={desk} project={project} busy={isBusy} onStop={() => control.current?.abort()} run={async (job) => {
+            // On a small screen the panel makes way for the timeline, so the work can be seen, then opens with the answer.
+            const seen = small();
+            started(); setQuickly("");
             await work("Your crew is editing", (signal) => { if (seen) setSheet(""); return job(signal); });
-            if (seen) setTimeout(() => setSheet("agent"), 2600);
+            if (seen) (hands.current?.gone() ?? Promise.resolve()).then(() => setSheet((now) => now || "agent"));
           }} /></div>
           {side === "adjust" && <div inert={isBusy}><Adjust name={pickedItem && pickedItem.kind !== "text" ? library.get(pickedItem.item.media)?.name : undefined} project={project} picked={picked} at={still} room={(id) => { const hit = e.find(project, id); return hit && hit.kind !== "text" ? library.get(hit.item.media)?.seconds || Infinity : Infinity; }} onChange={commit} onSeek={seek} onRemove={() => remove()}>
             {line && <Direct key={`${line.id}${line.media}`} line={line} busy={busy === "Performing the line"} lost={Boolean(line.by?.own && !lent.current)} onPerform={(how) => perform(line.id, how)} onHear={() => hearLine(line.id)}
@@ -722,6 +749,17 @@ export function Editor() {
 
       <Crew ref={hands} project={projectNow} boxes={boxesNow} onShow={seek} />
 
+      {!blank && ready && project.clips.length > 0 && (
+        <section className="ed-quick" aria-label="Ask for a change" inert={isBusy}>
+          {starting && <Tip onDone={started}>Start here. Choose one and watch it happen. Undo takes it back.</Tip>}
+          <ul className="ed-ideas" data-small="true" aria-label="Ideas">{ideasFor(project).map(([who, short, wish]) => <li key={who}><button type="button" onClick={() => askCrew(wish)}><Badge who={who} />{short}</button></li>)}</ul>
+          <form onSubmit={(event) => { event.preventDefault(); if (quickly.trim()) askCrew(quickly.trim()); }}>
+            <input type="text" enterKeyHint="go" value={quickly} maxLength={1000} aria-label="Ask for a change" placeholder="Or ask in your own words" onChange={(event) => setQuickly(event.target.value)} />
+            {quickly.trim() ? <button type="submit" className="button">Edit</button> : <Speak label="Speak" limit={60} onText={(said) => setQuickly(said.slice(0, 1000))} />}
+          </form>
+        </section>
+      )}
+
       <nav className="ed-dock" aria-label="Panels">{dock.map(([id, name, icon]) => <button key={id} type="button" aria-expanded={sheet === id} disabled={isBusy && id !== "agent"} onClick={() => open(id)}><Icon name={icon} />{name}</button>)}</nav>
 
       {asked && !isBusy && <ClipMenu key={`${asked.id}${asked.x}${asked.y}`} label={asked.id ? "This item" : "Timeline"} x={asked.x} y={asked.y} choices={choicesFor(asked.id)} onClose={(back) => {
@@ -743,6 +781,7 @@ export function Editor() {
         <div className="controls">
           {made ? <>{made.length === 1 && <SaveLink className="button" href={made[0].url} file={made[0].file.name}>Download</SaveLink>}{canShare && <button type="button" className="button light" onClick={() => navigator.share({ files: made.map((m) => m.file) }).catch(() => {})}>Share</button>}<button type="button" className="button light" onClick={() => dialog.current?.close()}>Keep editing</button></> : <button type="button" className="button light" onClick={() => control.current?.abort()}>Stop</button>}
         </div>
+        {made?.length === 1 && <WhatNext file={made[0].file} here="editor" />}
       </dialog>
     </div>
   );

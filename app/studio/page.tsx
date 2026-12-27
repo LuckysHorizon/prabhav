@@ -3,7 +3,7 @@ import { Shell } from "./shell";
 import { Studio } from "./studio";
 
 export const metadata: Metadata = {
-  title: "Studio | Prabhav",
+  title: "Dialogue | Prabhav",
   description: "Describe a scene and hear three original lines, performed.",
 };
 

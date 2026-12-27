@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { languages, type Take } from "../../lib/types.ts";
 import { plan, shoot, type Film, type Shape } from "./film.ts";
+import { WhatNext } from "../finish.tsx";
 import { Icon } from "./icons.tsx";
 import { quiet } from "./record.ts";
 import { getSound, type Voice } from "./sound.ts";
@@ -155,6 +156,7 @@ export function Pitch({ main, others, onClose }: { main: Part; others: Part[]; o
           )}
           <button type="button" className="tool" onClick={onClose}>Close</button>
         </div>
+        {made && <WhatNext file={made.file} here="studio" />}
         <p className="message" role="status">{making ? "Making your video. Keep this page open." : made ? `Your video is ready. It's ${Math.round(film?.seconds ?? 0)} seconds long.` : ""}</p>
         {error && <p className="problem" role="alert">{error}</p>}
       </div>

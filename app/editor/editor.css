@@ -9,13 +9,10 @@
 .studio:has(.ed) main { max-width: none; padding: 0 6px 6px; }
 .studio:has(.ed) > .bar { right: auto; justify-content: start; gap: 0.35rem; height: 48px; padding: 0 0 0 14px; }
 .studio:has(.ed) > .bar .name { font-size: 1.2rem; }
-.studio .ed-menu { display: inline-flex; align-items: center; gap: 0.15rem; min-height: 32px; padding: 0 0.4rem 0 0.6rem; border: 0; border-radius: 7px; background: none; color: var(--slate); cursor: pointer; font-size: 0.9375rem; anchor-name: --studios; }
-.studio .ed-menu:hover { background: var(--mist); color: var(--ink); }
-.studio .bar .ed-studios { display: none; position: fixed; inset: auto; top: 46px; left: 92px; width: 11rem; margin: 0; padding: 5px; border: 1px solid var(--line); border-radius: 10px; background: var(--raise); box-shadow: 0 18px 40px -10px rgb(0 0 0 / 0.7); color: var(--ink); }
-.studio .bar .ed-studios:popover-open { display: grid; gap: 1px; }
-.studio .bar .ed-studios a { min-height: 36px; padding: 0 0.7rem; border-radius: 6px; font-size: 0.9375rem; }
-.studio .bar .ed-studios a:hover { background: var(--tint); text-decoration: none; }
-.studio .bar .ed-studios a[aria-current] { color: var(--saffron); text-decoration: none; }
+.studio:has(.ed) > .bar .ways-end { gap: 0; }
+.studio:has(.ed) > .bar :is(.ways-open, .ways-help) { display: inline-flex; min-height: 36px; padding: 0 0.5rem; border-radius: 8px; background: none; color: var(--slate); font-size: 0.9375rem; }
+.studio:has(.ed) > .bar :is(.ways-open, .ways-help):hover { background: var(--mist); color: var(--ink); }
+.studio:has(.ed) .ways-menu { inset: 46px auto auto 12px; translate: 0 0; width: min(54rem, 100vw - 1.5rem); max-height: calc(100dvh - 60px); border-radius: 14px; animation-name: none; box-shadow: 0 18px 40px -10px rgb(0 0 0 / 0.7); }
 
 .ed { --z: 1; --at: 0; --heads: 8.75rem; position: relative; display: grid; gap: 6px; height: calc(100dvh - 6px); min-height: 38rem; font-size: 0.9375rem; line-height: 1.4;
   grid-template: "top top top" 42px "left stage right" minmax(0, 1fr) "time time time" minmax(190px, var(--time, 36%)) / var(--left, 20.5rem) minmax(0, 1fr) var(--right, 20.5rem); }
@@ -552,18 +549,37 @@ li[data-state="done"] .ed-all i { animation: none; }
 @media (max-width: 80rem) { .ed-clock span { display: none; } }
 @media (max-width: 70rem) { .ed-tools .ed-act > span { display: none; } .studio .ed-tools .ed-act:has(> span) { width: 32px; padding: 0; justify-content: center; } }
 @media (max-width: 70rem) and (pointer: coarse) { .studio .ed-tools .ed-act:has(> span) { width: 44px; } }
+.ed-quick, .ed-tap { display: none; }
+.ed-top > div { position: relative; }
+.ed-tip { position: absolute; top: calc(100% + 10px); right: 0; z-index: 6; width: min(20rem, 100vw - 20px); }
+.ed-tip::before { content: ""; position: absolute; top: -5px; right: 2.2rem; width: 12px; height: 12px; rotate: 45deg; background: #ffd9bd; }
+.ed-hello .tip { margin: 0.2rem 0 0.6rem; }
 /* A phone shows the picture, the timeline and a row of tools. What a tool opens takes the timeline's place, so the picture stays in view. */
 @media (max-width: 62rem) {
   .studio:has(.ed) main { padding: 0; }
-  .ed { --heads: 46px; height: 100dvh; min-height: 32rem; gap: 0; grid-template: "top" 50px "stage" minmax(0, 1fr) "time" 15.5rem "dock" auto / minmax(0, 1fr); }
+  .ed { --heads: 46px; height: 100dvh; min-height: 32rem; gap: 0; grid-template: "top" 50px "stage" minmax(0, 1fr) "time" 13rem "quick" auto "dock" auto / minmax(0, 1fr); }
   .ed-panel { border-radius: 0; }
-  .ed-top { grid-template-columns: minmax(0, 1fr) auto; padding: 0 10px 0 10.5rem; }
+  .ed-top { grid-template-columns: minmax(0, 1fr) auto; padding: 0 10px 0 13.5rem; }
   .studio .ed-name { grid-column: 1; text-align: left; }
   .ed-top > div { grid-column: 2; }
   .ed-top .ed-act, .ed-pull, .ed-left > .ed-tabs, .ed-right > .ed-tabs { display: none; }
   .ed-screen { margin: 8px 10px 2px; }
   .ed-left, .ed-right, .ed[data-sheet] .ed-time { display: none; }
-  .ed[data-sheet] { grid-template-rows: 50px minmax(0, 1fr) min(54dvh, 30rem) auto; }
+  .ed[data-sheet] { grid-template-rows: 50px minmax(0, 1fr) min(54dvh, 30rem) auto auto; }
+  .ed[data-sheet] .ed-quick { display: none; }
+  .ed-quick { grid-area: quick; display: grid; min-width: 0; gap: 2px; padding: 8px 0; border-top: 1px solid var(--line); background: var(--paper); }
+  .ed-quick .tip { margin: 0 10px 6px; }
+  .studio .ed-quick .ed-ideas { padding: 0 10px 6px; margin: 0; }
+  .studio .ed-quick .ed-ideas button { white-space: nowrap; }
+  .ed-quick form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 0 10px; }
+  .ed-quick input { flex: 1; min-width: 9rem; min-height: 46px; padding: 0 0.9rem; border: 1px solid var(--edge); border-radius: 12px; background: var(--well); font-size: 1rem; }
+  .ed-quick input::placeholder { color: var(--slate); opacity: 1; }
+  .studio .ed-quick form .button { min-height: 46px; padding: 0 1.1rem; }
+  .ed-quick form .tool { min-height: 46px; }
+  /* Before there's a video, there's one thing to do. */
+  .ed[data-blank]:not([data-sheet]) { grid-template: "top" 50px "stage" minmax(0, 1fr) / minmax(0, 1fr); }
+  .ed[data-blank]:not([data-sheet]) :is(.ed-time, .ed-dock, .ed-play, .ed-export-go, .ed-name) { display: none; }
+  .ed-drop { display: none; } .ed-tap { display: inline; }
   .ed[data-sheet="left"] .ed-left, .ed[data-sheet="right"] .ed-right { grid-area: time; display: flex; border-top: 1px solid var(--line); }
   .ed-sheet { flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0.15rem 0.35rem 0.15rem 0.9rem; border-bottom: 1px solid var(--line); }
   .ed-sheet strong { font-weight: 600; }
@@ -582,6 +598,13 @@ li[data-state="done"] .ed-all i { animation: none; }
   :is(.ed-looks, .ed-letters) { grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); }
 }
 @media (max-width: 30rem) {
+  .ed-top { padding-left: 11.4rem; }
+  .studio:has(.ed) > .bar { gap: 0; padding-left: 10px; }
+  .studio:has(.ed) > .bar .name { font-size: 1.05rem; }
+  .studio:has(.ed) > .bar .ways-help span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .studio:has(.ed) > .bar :is(.ways-open, .ways-help) { min-height: 44px; }
+  .studio:has(.ed) > .bar .ways-help { min-width: 44px; justify-content: center; }
+  .studio:has(.ed) > .bar .ways-open { padding: 0 0.1rem 0 0.4rem; }
   .ed-moves .ed-act:is(:first-child, :last-child), .ed-whole { display: none; }
   .ed-play { padding-inline: 10px; }
 }

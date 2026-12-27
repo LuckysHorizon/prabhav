@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Cue } from "../../lib/captions.ts";
-import { Captions, ToEditor, useLeave } from "../finish.tsx";
+import { Captions, useLeave, WhatNext } from "../finish.tsx";
 import { places, placesIn, type PlaceId } from "../../lib/places.ts";
 import type { Script } from "../../lib/short.ts";
 import { fromCuts, fromLines, templateIds, templates, type Pick as Shot, type Slot, type TemplateId } from "../../lib/templates.ts";
@@ -245,7 +245,7 @@ export function Maker() {
             <input ref={picker} type="file" accept="video/*,image/*" multiple hidden onChange={(e) => { add([...e.target.files ?? []]); e.target.value = ""; }} />
             <div className="controls">
               {clips.length < mostClips && <button type="button" id="add-clips" className="button light" disabled={busy} onClick={() => picker.current?.click()}><Icon name="add" />{clips.length ? "Add more" : "Add clips"}</button>}
-              {!clips.length && !reading && <button type="button" className="tool" disabled={busy} onClick={trySample}>Try it with our sample clips</button>}
+              {!clips.length && !reading && <button type="button" className="tool" data-sample disabled={busy} onClick={trySample}>Try it with our sample clips</button>}
             </div>
             <p className="message" role="status">{reading ? "Looking through your video…" : ""}</p>
             {says("clips")}
@@ -347,10 +347,10 @@ export function Maker() {
                   {video && <a className={changed ? "button light" : "button"} href={video.url} download={video.file.name}>Download</a>}
                   {canShare && <button type="button" className="button light" onClick={send}>Share</button>}
                   {video && !changed && <Captions cues={video.cues} video={video.file.name} />}
-                  {video && !changed && <ToEditor file={video.file} />}
                 </>
               )}
             </div>
+            {video && !changed && !busy && <WhatNext file={video.file} here="shorts" />}
           </div>
 
           {work && (

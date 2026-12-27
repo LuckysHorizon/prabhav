@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { ready } from "../../lib/store.ts";
 import "../studio/studio.css";
+import { HelpButton, ToolsButton, Ways } from "../ways";
 import { Saathi } from "./saathi";
 import "./saathi.css";
 
@@ -15,7 +16,8 @@ export const viewport: Viewport = { themeColor: "#ffffff" };
 export default function Page() {
   return (
     <main className="studio s-page">
-      <header className="s-bar"><Link className="name" href="/" aria-label="Prabhav, home">Prabhav</Link></header>
+      <header className="s-bar"><Link className="name" href="/" aria-label="Prabhav, home">Prabhav</Link><div className="ways-end"><ToolsButton here="saathi" /><HelpButton /></div></header>
+      <Ways here="saathi" />
       {ready() ? <Saathi /> : <p className="opening">Saathi opens soon.</p>}
     </main>
   );

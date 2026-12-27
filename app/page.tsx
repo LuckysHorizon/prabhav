@@ -122,10 +122,16 @@ export default function Home() {
               voice.{open ? "" : " We’re building it this week."}
             </p>
             {open && (
-              <div className="start">
-                <Link className="button" href="/editor">Edit a video</Link>
-                <Link className="button light" href="/studio">Write a dialogue</Link>
-              </div>
+              <nav className="choose" aria-labelledby="choose">
+                <p id="choose">What do you want to make?</p>
+                <div className="start">
+                  <Link className="button" href="/editor">Edit a video</Link>
+                  <Link className="button light" href="/shorts">Make a Short</Link>
+                  <Link className="button light" href="/revoice">Change language</Link>
+                  <Link className="button light" href="/studio">Write a dialogue</Link>
+                </div>
+                <p className="also">No video with you? <Link href="/editor#sample">Try our sample</Link> <button type="button" popoverTarget="tools">See every tool</button></p>
+              </nav>
             )}
           </div>
         </Stage>

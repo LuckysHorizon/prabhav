@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
+import { useEffect, useImperativeHandle, useRef, useState, type ReactNode, type Ref } from "react";
 import { applySteps, describe, name, type Answer, type Step } from "../../lib/agent.ts";
 import * as e from "../../lib/editor.ts";
 import { languages, type Language } from "../../lib/types.ts";
@@ -29,8 +29,19 @@ function Took({ row }: { row: Row }) {
   return <span className="ed-took" aria-hidden="true">{gone >= 1 && `${live ? gone : gone.toFixed(1)}s`}</span>;
 }
 
+/** Four things worth asking for next, given what the video already has: who does it, its short name and the request itself. */
+export function ideasFor(project: e.Project): [Role, string, string][] {
+  const captions = project.texts.find((t) => t.role === "caption");
+  return [
+    captions ? ["caption", `Captions in ${captions.language === "te-IN" ? "Hindi" : "Telugu"}`, `Translate the captions into ${captions.language === "te-IN" ? "Hindi" : "Telugu"}`] : ["caption", "Add captions", "Add captions in the language I speak"],
+    ["cut", "Cut pauses and mistakes", "Take out the pauses and mistakes"],
+    project.sounds.some((s) => s.ai) ? ["voice", "Whisper the first line", "Whisper the first line"] : ["voice", "New voice in Hindi", "Give it a Hindi voice"],
+    project.look === "plain" ? ["look", "Make it a punchy reel", "Make it a punchy reel with a title"] : ["look", "Make it calmer", "Make it calmer"],
+  ];
+}
+
 /** Ask for a change in your own words. Every step is shown, and all of it can be undone at once. */
-export function Agent({ desk, project, busy, run, onStop, asker }: { desk: Desk; /** Lets the rest of the editor ask too. */ asker: Ref<(wish: string) => void>; project: e.Project; busy: boolean; onStop: () => void; run: (job: (signal: AbortSignal) => Promise<void>) => Promise<void> }) {
+export function Agent({ desk, tip, project, busy, run, onStop, asker }: { desk: Desk; /** Shown over the ideas. */ tip?: ReactNode; /** Lets the rest of the editor ask too. */ asker: Ref<(wish: string) => void>; project: e.Project; busy: boolean; onStop: () => void; run: (job: (signal: AbortSignal) => Promise<void>) => Promise<void> }) {
   const [text, setText] = useState("");
   const [turns, setTurns] = useState<Turn[]>([]);
   const log = useRef<HTMLOListElement>(null), form = useRef<HTMLFormElement>(null);
@@ -44,6 +55,9 @@ export function Agent({ desk, project, busy, run, onStop, asker }: { desk: Desk;
     return () => back.disconnect();
   }, [turns]);
 
+  // On a phone the panel is usually closed, so the crew starts from the bar under the timeline.
+  const desk_ = () => form.current?.checkVisibility() ? form.current : document.querySelector(".ed-quick");
+
   function ask(words: string) {
     const wish = words.trim();
     if (!wish || busy) return;
@@ -56,7 +70,7 @@ export function Agent({ desk, project, busy, run, onStop, asker }: { desk: Desk;
     run(async (signal) => {
       const start = desk.project(), key = `drag-agent${Date.now()}`, crew = desk.crew();
       const make = (next: e.Project) => crew ? crew.change(next, () => desk.commit(next, key)) : desk.commit(next, key);
-      crew?.gather(form.current);
+      crew?.gather(desk_());
       try {
         const names = Object.fromEntries([...desk.library.values()].map((m) => [m.id, m.name]));
         const plan = (listened: boolean) => {
@@ -70,7 +84,7 @@ export function Agent({ desk, project, busy, run, onStop, asker }: { desk: Desk;
           show({ rows });
           crew?.begin("voice", "Listening");
           await listen();
-          crew?.gather(form.current);
+          crew?.gather(desk_());
           rows = [{ label: "Listened to the video", state: "done", took: (performance.now() - (rows[0].at ?? 0)) / 1000 }, { label: "Choosing the edits", state: "now", at: performance.now() }];
           show({ rows });
           reply = await plan(true);
@@ -121,23 +135,17 @@ export function Agent({ desk, project, busy, run, onStop, asker }: { desk: Desk;
         rows = rows.map((r): Row => r.state === "now" ? { ...r, state: "failed" } : r).filter((r) => r.state !== "wait");
         const after = desk.project();
         show({ rows, error: signal.aborted ? "Stopped." : explain(error), ...after !== start ? { before: start, after } : {} });
-      } finally { crew?.leave(form.current); }
+      } finally { crew?.leave(desk_()); }
     });
   }
 
   useImperativeHandle(asker, () => ask);
-  const captions = project.texts.find((t) => t.role === "caption"), empty = !project.clips.length, last = turns.at(-1);
-  const ideas: [Role, string, string][] = [
-    captions ? ["caption", `Captions in ${captions.language === "te-IN" ? "Hindi" : "Telugu"}`, `Translate the captions into ${captions.language === "te-IN" ? "Hindi" : "Telugu"}`] : ["caption", "Add captions", "Add captions in the language I speak"],
-    ["cut", "Cut pauses and mistakes", "Take out the pauses and mistakes"],
-    project.sounds.some((s) => s.ai) ? ["voice", "Whisper the first line", "Whisper the first line"] : ["voice", "New voice in Hindi", "Give it a Hindi voice"],
-    project.look === "plain" ? ["look", "Make it a punchy reel", "Make it a punchy reel with a title"] : ["look", "Make it calmer", "Make it calmer"],
-  ];
+  const empty = !project.clips.length, last = turns.at(-1), ideas = ideasFor(project);
   const chips = <ul className="ed-ideas" aria-label="Ideas" data-small={turns.length > 0 || undefined}>{ideas.map(([who, short, wish]) => <li key={who}><button type="button" onClick={() => { if (empty) { setText(wish); form.current?.querySelector("textarea")?.focus(); } else ask(wish); }}><Badge who={who} />{short}</button></li>)}</ul>;
   return (
     <div className="ed-agent">
       <div className="ed-log">
-        {!turns.length && <div className="ed-hello"><h2>What should we change?</h2><p className="aside">Ask in any language. Your crew makes the edits in front of you, and you can undo them all.</p>{chips}</div>}
+        {!turns.length && <div className="ed-hello"><h2>What should we change?</h2>{tip || <p className="aside">Ask in any language. Your crew makes the edits in front of you, and you can undo them all.</p>}{chips}</div>}
         <ol ref={log} aria-live="polite">
           {turns.map((t, i) => (
             <li key={i}>

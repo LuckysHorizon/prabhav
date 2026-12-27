@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { HelpButton, ToolsButton, Ways } from "../ways";
 import { ready } from "../../lib/store.ts";
 import { Film } from "./player.tsx";
 
@@ -24,7 +25,8 @@ export default function Page() {
   return (
     <>
       <a className="skip" href="#main">Skip to content</a>
-      <header className="bar"><Link className="name" href="/" aria-label="Prabhav, home page">Prabhav</Link></header>
+      <header className="bar"><Link className="name" href="/" aria-label="Prabhav, home page">Prabhav</Link><div className="ways-end"><ToolsButton here="home" /><HelpButton /></div></header>
+      <Ways here="home" />
       <main id="main" tabIndex={-1} className="cinema">
         <h1>{title}</h1>
         <Film />

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { needs, type AccessEvent, type AccessInput, type Call, type Need, type Report, type State, type Tool } from "../../lib/access.ts";
-import { useLeave } from "../finish.tsx";
+import { useCarried, useLeave, WhatNext } from "../finish.tsx";
 import { longest } from "../../lib/revoice.ts";
 import { openVideo, type Source } from "../revoice/video.ts";
 import { Icon } from "../studio/icons.tsx";
@@ -81,6 +81,7 @@ export function Access() {
     } catch (error) { setProblem({ at: "video", text: explain(error) }); }
     finally { setOpening(false); }
   }
+  useCarried(add);
   async function trySample() {
     setProblem(null); setOpening(true);
     let file: File | undefined;
@@ -221,11 +222,12 @@ export function Access() {
                   {made.captions && <button type="button" className="tool" onClick={() => save(made.captions!)}>Caption file (.vtt)</button>}
                   <button type="button" className="tool" onClick={() => save(made.text)}>Everything as text</button>
                 </div>
+                {!busy && <WhatNext file={made.video} here="access" />}
               </div>
             )}
             <div className="controls">
               <button type="button" id="add-video" className={source ? "tool" : "button light"} disabled={busy || opening} onClick={() => picker.current?.click()}><Icon name="add" />{source ? "Use another video" : "Add a video"}</button>
-              {!source && <button type="button" className="tool" disabled={busy || opening} onClick={trySample}>Try it with our sample</button>}
+              {!source && <button type="button" className="tool" data-sample disabled={busy || opening} onClick={trySample}>Try it with our sample</button>}
             </div>
             <p className="message" role="status">{opening ? "Opening your video…" : ""}</p>
             {problem?.at === "video" && <p className="problem" role="alert">{problem.text}</p>}

@@ -5,7 +5,7 @@ import { toText, toVtt, type Plan } from "../../lib/describe.ts";
 import { batches, longest, type Word } from "../../lib/revoice.ts";
 import { languages, type Language } from "../../lib/types.ts";
 import { voices } from "../../lib/voices.ts";
-import { ToEditor, useLeave } from "../finish.tsx";
+import { useCarried, useLeave, WhatNext } from "../finish.tsx";
 import { json, send } from "../editor/jobs.ts";
 import Link from "next/link";
 import { Pick, tongues } from "../pick.tsx";
@@ -74,6 +74,7 @@ export function Describe() {
     } catch (error) { setProblem({ at: "video", text: explain(error) }); }
     finally { setOpening(false); }
   }
+  useCarried(add);
   async function trySample() {
     setProblem(null); setOpening(true);
     let file: File | undefined;
@@ -256,7 +257,7 @@ export function Describe() {
             <input ref={picker} type="file" accept="video/*" hidden onChange={(e) => { add(e.target.files?.[0]); e.target.value = ""; }} />
             <div className="controls">
               <button type="button" id="add-video" className="button light" disabled={busy || opening} onClick={() => picker.current?.click()}><Icon name="add" />{source ? "Use another video" : "Add a video"}</button>
-              {!source && <button type="button" className="tool" disabled={busy || opening} onClick={trySample}>Try it with our sample</button>}
+              {!source && <button type="button" className="tool" data-sample disabled={busy || opening} onClick={trySample}>Try it with our sample</button>}
             </div>
             <p className="message" role="status">{opening ? "Opening your video…" : ""}</p>
             {says("video")}
@@ -317,10 +318,10 @@ export function Describe() {
                   {work && (changed || !made) && <button type="button" className="button" onClick={update}>{made ? "Update the video" : "Finish the video"}</button>}
                   {made && <a className={changed ? "button light" : "button"} href={made.url} download={made.file.name}>Download</a>}
                   {canShare && <button type="button" className="button light" onClick={share}>Share</button>}
-                  {made && !changed && <ToEditor file={made.file} />}
                 </>
               )}
             </div>
+            {made && !changed && !busy && <WhatNext file={made.file} here="describe" />}
           </div>
 
           {work && (
