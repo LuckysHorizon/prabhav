@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Cue } from "../../lib/captions.ts";
 import { Captions, useLeave, WhatNext } from "../finish.tsx";
+import { enough, ideasFor } from "../../lib/ideas.ts";
 import { places, placesIn, type PlaceId } from "../../lib/places.ts";
 import type { Script } from "../../lib/short.ts";
 import { fromCuts, fromLines, templateIds, templates, type Pick as Shot, type Slot, type TemplateId } from "../../lib/templates.ts";
@@ -164,7 +165,12 @@ export function Maker() {
     if (busy || reading) return;
     if (!clips.length) { setProblem({ at: "clips", text: "Add at least one clip or picture first." }); document.getElementById("add-clips")?.focus(); return; }
     if (!slots.length) { setProblem({ at: "template", text: choice === "video" ? "Choose the video whose timing you want to copy." : "Write at least one part for your template." }); document.getElementById("template-more")?.focus(); return; }
-    if (idea.trim().length < 8) { setProblem({ at: "idea", text: "Tell us what your Short is about, in a sentence or two." }); area.current?.focus(); return; }
+    if (!enough(idea)) {
+      setProblem({ at: "idea", text: idea.trim() ? "Add a few more words, then press Make my Short." : "One thing left: tap an idea below, or write your own." });
+      area.current?.focus({ preventScroll: true });
+      area.current?.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      return;
+    }
     run(async (signal) => {
       setStage("looking");
       setVideo(null);
@@ -188,6 +194,12 @@ export function Maker() {
       setNote("");
       await make(next, signal);
     });
+  }
+
+  const ideas = ideasFor(choice), ready = ideas.includes(idea);
+  function tapIdea(text: string) {
+    setIdea(text);
+    if (problem?.at === "idea") setProblem(null);
   }
 
   const change = (next: Partial<Work>) => { if (work) { setWork({ ...work, ...next }); setChanged(true); } };
@@ -301,9 +313,15 @@ export function Maker() {
           <section aria-labelledby="idea-title" className="step">
             <h2 id="idea-title"><label htmlFor="idea">What&rsquo;s it about?</label></h2>
             <textarea id="idea" ref={area} value={idea} maxLength={1500} disabled={busy} aria-invalid={problem?.at === "idea" || undefined} aria-describedby="idea-help"
-              placeholder="A tea stall in Warangal that opens before the first bus…" onChange={(e) => setIdea(e.target.value)} />
-            <p id="idea-help" className="aside">Use any language. Names, prices and places are used only if you give them here or they show in your clips.</p>
+              placeholder="Write a sentence or two" onChange={(e) => tapIdea(e.target.value)} />
             {says("idea")}
+            {(!enough(idea) || ready) && (
+              <div className="ideas" role="group" aria-label="Ready ideas" data-ask={problem?.at === "idea" || undefined}>
+                {problem?.at !== "idea" && <p>{ready ? "Ready to go. Add names or details if you like." : "Not sure what to write? Tap one."}</p>}
+                {ideas.map((text) => <button type="button" key={text} className="tool" aria-pressed={idea === text} disabled={busy} onClick={() => tapIdea(text)}>{text}</button>)}
+              </div>
+            )}
+            <p id="idea-help" className="aside">Use any language. Names, prices and places are used only if you give them here or they show in your clips.</p>
             <div className="setup">
               <Pick label="Language" wide value={language} options={tongues} disabled={busy} onChange={(code) => { setLanguage(code); setPlace("everyday"); }} />
               {placesIn[language].length > 0 && (

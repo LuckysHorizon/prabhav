@@ -20,7 +20,7 @@ export const tours: Record<Exclude<Here, "home"> | "blank", Stop[]> = {
     { at: "main .ways", title: "Two ways to begin", text: "Bring several clips, or give it one long video and let Sarvam find the best moments." },
     { at: "#add-clips, #add-video, [data-sample]", title: "Add what you filmed", text: "Choose from your device. Nothing to hand? The sample works the same way." },
     { at: ".templates label:nth-of-type(-n+3)", title: "Pick a template", text: "It sets how long your Short runs and what happens when. The bars show its rhythm." },
-    { at: "#idea", title: "Say what it’s about", text: "A sentence or two in any language. Add names and prices if they matter.", say: "My mother’s pickle shop in Guntur. Open on Sundays." },
+    { at: "#idea", title: "Say what it’s about", text: "Tap a ready idea, or write a sentence or two in any language.", say: "My mother’s pickle shop in Guntur. Open on Sundays." },
     { at: go, title: "Get a finished Short", text: "The words, voice, captions and cuts are made for you. You can change any line afterwards." },
   ],
   revoice: [
