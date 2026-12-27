@@ -21,9 +21,9 @@ Prabhav (ప్రభావ్, प्रभाव) means *impact*. It is a crea
 
 It's open to everyone. No account, key or files needed.
 
-1. Open the [editor](https://prabhav-studio.vercel.app/editor) and press **Try our sample**. The clip speaks Hindi.
+1. Open the [home page](https://prabhav-studio.vercel.app) and press **Try our sample**. It opens in the editor, and the clip speaks Hindi.
 2. Ask: *"Give it a new Telugu voice, a title and captions, and make it punchy"*. Watch each step land on the timeline, then press play.
-3. Ask: *"Whisper the first line"*. Only that line is performed again. Every tool shows you around the first time. **Help**, beside the menu, does it again.
+3. Ask: *"Whisper the first line"*. Only that line is performed again.
 4. In **Captions**, choose **Urdu** and press **Generate again**.
 5. Press **Export**. The MP4 is made on your own device.
 
@@ -32,6 +32,22 @@ It's open to everyone. No account, key or files needed.
 <p align="center">
 <img src="docs/home-desktop.png" alt="Prabhav's home page on a computer: the Prabhav logo and headline over a sunset valley, a film line you can hear whispered, cold or shouted, and a row of the Sarvam tools it's made with" width="72%"> <img src="docs/home-mobile.png" alt="The same page on a phone, with the Sarvam tools in an arc under the logo" width="24%">
 </p>
+
+## New here? It shows you around
+
+You don't need to have edited a video before, or to read this page first.
+
+<p align="center">
+<img src="docs/walkthrough.png" alt="The editor on a first visit: the page is dimmed, a cursor points at the agent's panel, and a card says 'Just ask for a change' with an example being typed" width="820">
+</p>
+
+- **Start from what you want to make.** The home page asks, and each answer opens one tool.
+- **A walkthrough in every tool.** The first time you open one, a cursor moves to each part while a short card says what it does. Skip it at any point.
+- **Help on every tool.** It holds the first steps for that tool, quick answers you can search, and **Show me around** to see the walkthrough again.
+- **All eight tools in one menu,** each with a line on what it does.
+- **From one tool to the next.** When a video of up to 90 seconds is finished, **What next?** sends it on to get another language, a spoken description or an access check, with no download in between.
+
+The walkthrough and Help are in English for now. They never call Sarvam, so they cost nothing.
 
 ## The problem
 
@@ -324,6 +340,8 @@ app/
   access/               the agent that checks a video, and its tools in the browser
   saathi/               the voice guide: one button, spoken requests and its phrases
   studio/               dialogue: scene, questions, takes, pitch video
+  places.ts, ways.tsx   the list of tools, the menu and Help
+  tours.ts, tour.tsx    the walkthrough of each tool
   looks/                titles, captions and transitions, drawn in the browser
   api/                  server routes, the only code that talks to Sarvam
 lib/                    writing, voices, permission checks, limits
@@ -336,7 +354,7 @@ The server routes are listed in [the guide](docs/GUIDE.md#server-routes).
 
 ## Testing
 
-`pnpm test` runs 164 tests in a few seconds. They never call Sarvam, so they are free.
+`pnpm test` runs 169 tests in a few seconds. They never call Sarvam, so they are free.
 
 | What is covered | Tests |
 |---|---|
@@ -349,6 +367,7 @@ The server routes are listed in [the guide](docs/GUIDE.md#server-routes).
 | Reading and mending caption files, and the connector for other agents | [connector](tests/connector.test.ts) |
 | What Saathi may do with a request, and its phrases in 11 languages | [saathi](tests/saathi.test.ts) |
 | Shorts, moments in a long video, rehearsals, regional speech and the home page | [shorts](tests/shorts.test.ts), [moments](tests/moments.test.ts), [rehearse](tests/rehearse.test.ts), [places](tests/places.test.ts), [hero](tests/hero.test.ts) |
+| The menu, Help search and the walkthrough of each tool | [ways](tests/ways.test.ts) |
 | Spending limits, with many requests at the same moment | [limits](tests/limits.test.ts) |
 | Moving to a stand-in model when one is overloaded | [busy](tests/busy.test.ts) |
 
@@ -359,6 +378,8 @@ We also run new editor features in a real browser, at computer and phone sizes. 
 The target is WCAG 2.2 AA: full keyboard use, screen reader support, correct language on every line, text for all audio, no sound without a tap, and reduced motion.
 
 [Saathi](https://prabhav-studio.vercel.app/saathi) is a way through Describe without looking at all: one button as big as the screen, spoken answers, and undo in place of questions. It is optional, stays silent until the first tap, and never talks over your screen reader if you choose that voice.
+
+The walkthroughs work by keyboard, close with Escape and hold still if you ask for reduced motion. In Saathi, the walkthrough never blocks a tap or moves your focus.
 
 On the page, the lettering follows the delivery. A whisper is thin and narrow, and a shout is wide and heavy. The delivery is always written in words too.
 
@@ -373,6 +394,7 @@ On the page, the lettering follows the delivery. A whisper is thin and narrow, a
 - Saathi was tested with a recorded AI voice in Hindi and typed English requests. Its phrases were translated by a model and not yet checked by native speakers. It needs a try by blind people, with TalkBack and VoiceOver, and on real phones. Sharing a video to it from a gallery works on Android only, after adding Saathi to the home screen.
 - Long video to Shorts was tested on a drawn 2-minute talk. Its framing of real speakers, and videos longer than 15 minutes, still need a full check.
 - Titles in the editor aren't translated when you make another language. If you cut the video afterwards, make the other languages again.
+- The walkthroughs and Help are in English only, and haven't been tried with a screen reader yet.
 - We test in Chromium on a computer, at phone sizes too. Safari, Firefox and real phones still need a full check.
 
 ## Progress
@@ -394,7 +416,8 @@ On the page, the lettering follows the delivery. A whisper is thin and narrow, a
 - [x] **Shorts and Re-voice:** clips to a finished Short, and a video to another language
 - [x] **Dialogue:** typed, spoken or scanned scenes, regional speech, saved scenes and pitch videos
 - [x] **Limits:** a ₹300 total budget, daily shares and bot checks
-- [x] **Demo:** a walkthrough of the real app
+- [x] **First visit:** one menu, Help, and a walkthrough in every tool
+- [x] **Demo:** a film of the real app
 - [x] **Live:** the site is open to everyone
 
 ## Licence and contributing

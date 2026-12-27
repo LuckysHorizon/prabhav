@@ -2,6 +2,7 @@
 
 How each part works, in detail. For the short version, start with the [README](../README.md).
 
+- [Your first visit](#your-first-visit)
 - [The editor: a timeline, and an agent that edits it](#the-editor-a-timeline-and-an-agent-that-edits-it)
 - [Direct every line](#direct-every-line)
 - [Your own voice, in every language](#your-own-voice-in-every-language)
@@ -14,6 +15,18 @@ How each part works, in detail. For the short version, start with the [README](.
 - [Dialogue: describe a scene, hear it performed](#dialogue-describe-a-scene-hear-it-performed)
 - [Safety, privacy and cost](#safety-privacy-and-cost)
 - [Server routes](#server-routes)
+
+## Your first visit
+
+Each tool shows you around the first time you open it. A cursor moves to one part at a time, and a card says what it does. **Next** and **Back** move through the cards, as do the arrow keys. **Skip** or Escape closes them, and they don't start by themselves again in that browser.
+
+- **The editor has two parts.** With no video open, one card shows how to add one. When the first clip is in, the rest covers the agent, the panels, playback, the timeline and Export.
+- **Saathi's cards don't get in the way.** They take no taps except on their own buttons and never move the focus, because the people Saathi is for may not see them. Using Saathi closes them.
+- **Help** is beside the menu on every tool. It has the first steps, what to know before you start, and quick answers you can search. **Show me around** plays the walkthrough again.
+- **The sample is safe to try.** **Try our sample** on the home page opens a clip in the editor. If you already have a project there, it's left as it is.
+- **What next?** appears under a finished video of up to 90 seconds. It hands the file to another tool inside your browser.
+
+The steps are in [app/tours.ts](../app/tours.ts), and the menu and quick answers are in [app/places.ts](../app/places.ts).
 
 ## The editor: a timeline, and an agent that edits it
 
