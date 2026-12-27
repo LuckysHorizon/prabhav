@@ -1,7 +1,9 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { agents, Logo, skillLogo, slug } from "../logos.tsx";
 import { Icon } from "../studio/icons.tsx";
+import "./copy.css";
 
 /** Something to copy, with its button. */
 export function Copy({ text, what }: { text: string; what: string }) {
@@ -24,11 +26,18 @@ export function Copy({ text, what }: { text: string; what: string }) {
 export type Client = { name: string; steps?: string[]; note?: string; code?: string; what?: string };
 /** How to connect, for each agent. */
 export function Clients({ list }: { list: Client[] }) {
-  const [at, setAt] = useState(0), c = list[at];
+  const [at, setAt] = useState(0), c = list[at], box = useRef<HTMLDivElement>(null);
+  // A link such as /agents#cursor opens on that agent.
+  useEffect(() => {
+    const go = () => { const i = list.findIndex((x) => slug(x.name) === location.hash.slice(1)); if (i >= 0) { setAt(i); box.current?.scrollIntoView({ block: "center" }); } };
+    go();
+    addEventListener("hashchange", go);
+    return () => removeEventListener("hashchange", go);
+  }, [list]);
   return (
-    <div className="clients">
+    <div className="clients" ref={box}>
       <fieldset><legend className="visually-hidden">Which agent do you use?</legend>
-        {list.map((x, i) => <label key={x.name}><input type="radio" name="client" checked={at === i} onChange={() => setAt(i)} /><span>{x.name}</span></label>)}
+        {list.map((x, i) => <label key={x.name}><input type="radio" name="client" checked={at === i} onChange={() => setAt(i)} /><span><Logo src={agents.find((a) => a.name === x.name)!.logo} size={32} />{x.name}</span></label>)}
       </fieldset>
       <div className="client" aria-live="polite">
         {c.steps && <ol>{c.steps.map((s) => <li key={s}>{s}</li>)}</ol>}
@@ -50,7 +59,7 @@ export function Library({ list, groups }: { list: Card[]; groups: readonly strin
       <p className="visually-hidden" role="status">{words ? `${found.length} found` : ""}</p>
       {groups.map((g) => { const inside = found.filter((s) => s.group === g); return inside.length > 0 && (
         <section key={g} aria-label={g}><h3>{g}</h3>
-          <ul>{inside.map((s) => <li key={s.name}><a href={`/skills/${s.name}`}><strong>{s.name}</strong><span>{s.what}</span></a></li>)}</ul>
+          <ul>{inside.map((s) => <li key={s.name}><a href={`/skills/${s.name}`}><Logo src={skillLogo(s.name)} size={32} /><strong>{s.name}</strong><span>{s.what}</span></a></li>)}</ul>
         </section>); })}
       {!found.length && <p className="none">No skill has those words. Try a shorter one, such as voice.</p>}
     </div>

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { listed } from "../../lib/connector.ts";
 import { repo, site, skills } from "../../lib/skills.ts";
+import { Owners } from "../logos.tsx";
 import { Shell } from "../studio/shell";
 import { Clients, Copy, type Client } from "./copy.tsx";
 import "./agents.css";
@@ -46,6 +47,7 @@ export default function Page() {
         <section aria-labelledby="connect-title">
           <h2 id="connect-title">Connect it</h2>
           <Clients list={clients} />
+          <Owners />
         </section>
 
         <section aria-labelledby="ask-title">

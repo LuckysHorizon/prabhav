@@ -108,7 +108,7 @@ git grep -nE '(call|talk)\(["`]/|path: "/v' lib
 
 ### Connect your own agent
 
-Any agent that supports the Model Context Protocol can use Prabhav, with no key and no account. The address is `https://prabhav-studio.vercel.app/api/mcp`, and [Connect your agent](https://prabhav-studio.vercel.app/agents) has the steps for Cowork, Claude, Codex, Cursor, VS Code and others.
+Any agent that supports the Model Context Protocol can use Prabhav, with no key and no account. The address is `https://prabhav-studio.vercel.app/api/mcp`, and [Connect your agent](https://prabhav-studio.vercel.app/agents) has the steps for Cowork, Claude, Codex, Cursor, VS Code and others. The [home page](https://prabhav-studio.vercel.app/#agents) has a working example, with voices you can play.
 
 Your agent can check and translate captions, find an Indian voice and let you hear it, direct a line for Sarvam's latest TTS model with a page where you can listen to it, and open the right tool with your request filled in. A video never goes through the agent. [Every tool](docs/GUIDE.md#connector-prabhav-inside-your-own-agent).
 

@@ -1,0 +1,11 @@
+/* Something to copy, with its button. Used on the home page too. */
+.copy { display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem 0.5rem 0.5rem 1.2rem; border-radius: 18px; background: var(--ink); color: #fff; min-width: 0; }
+.copy pre { flex: 1; min-width: 0; margin: 0; padding: 0.55rem 0; overflow-x: auto; scrollbar-width: none; font: 400 1rem/1.6 ui-monospace, "Cascadia Code", Menlo, Consolas, monospace; }
+.copy pre:focus-visible { outline-color: var(--saffron); }
+.copy .tool { flex: none; align-self: start; min-width: 6.4rem; justify-content: center; background: #fff; color: var(--ink); }
+.copy .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 46rem) {
+  .copy { padding-left: 1rem; }
+  .copy .tool { min-width: 0; }
+  .copy pre { font-size: 0.9375rem; }
+}

@@ -9,20 +9,23 @@
 .agents .lead { max-width: 42rem; margin-bottom: 1.25rem; }
 .agents .lead ~ p { margin-top: 1.1rem; }
 .agents .button { text-decoration: none; }
+.logo { display: block; flex: none; object-fit: contain; }
+.owners { font-size: 1rem; color: var(--slate); }
+.clients + .owners { margin-top: 1rem; }
+.agents-top > .readers-title { margin-top: 2rem; font-size: 1.0625rem; }
+.readers { max-width: 42rem; display: flex; flex-wrap: wrap; gap: 0.9rem 1.75rem; margin-top: 0.9rem; }
+.readers li { display: flex; align-items: center; gap: 0.6rem; font-weight: 500; }
 .agents .aside { max-width: 42rem; margin-top: 1.5rem; color: var(--slate); }
 
-.copy { display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem 0.5rem 0.5rem 1.2rem; border-radius: 18px; background: var(--ink); color: #fff; min-width: 0; }
-.copy pre { flex: 1; min-width: 0; margin: 0; padding: 0.55rem 0; overflow-x: auto; scrollbar-width: none; font: 400 1rem/1.6 ui-monospace, "Cascadia Code", Menlo, Consolas, monospace; }
-.copy pre:focus-visible { outline-color: var(--saffron); }
-.copy .tool { flex: none; align-self: start; min-width: 6.4rem; justify-content: center; background: #fff; color: var(--ink); }
 
 /* The one bright part of the page: choose your agent, take its line. */
 .clients { padding: clamp(1.1rem, 3vw, 2rem); border-radius: 28px; background: #e6ebff; }
-.clients fieldset { display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0; border: 0; min-width: 0; }
+.clients fieldset { display: grid; grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); gap: 0.6rem; padding: 0; border: 0; min-width: 0; }
 .clients label { position: relative; display: grid; }
 .clients input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; opacity: 0; cursor: pointer; }
-.clients label span { display: grid; place-items: center; min-height: 46px; padding: 0 1.15rem; border-radius: 99px; background: #fff; font-weight: 500; transition: background-color 150ms, color 150ms; }
-.clients :checked + span { background: var(--indigo); color: #fff; }
+.clients label span { display: grid; justify-items: center; align-content: center; gap: 0.6rem; min-height: 6.4rem; padding: 0.75rem 0.4rem; border-radius: 20px; background: rgb(255 255 255 / 0.55); font-weight: 500; line-height: 1.2; text-align: center; transition: background-color 150ms, box-shadow 150ms; }
+.clients input:hover + span { background: rgb(255 255 255 / 0.85); }
+.clients :checked + span { background: #fff; box-shadow: 0 0 0 2.5px var(--indigo); }
 .clients :focus-visible + span { outline: 3px solid var(--indigo); outline-offset: 3px; }
 .client { min-height: 10.5rem; margin-top: 1.5rem; }
 .client ol { list-style: decimal; padding-left: 1.3rem; margin-bottom: 1.1rem; }
@@ -48,7 +51,8 @@
 .find input::placeholder { color: #666a83; opacity: 1; }
 .agents .library section { display: grid; grid-template-columns: minmax(0, 13rem) minmax(0, 1fr); gap: 0.75rem 2rem; }
 .library h3 { padding-top: 0.9rem; }
-.library li a { display: grid; gap: 0.2rem; padding: 0.9rem 1rem; margin-inline: -1rem; border-radius: 16px; color: inherit; text-decoration: none; transition: background-color 140ms; }
+.library li .logo { grid-row: span 2; margin-top: 0.15rem; }
+.library li a { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 0.2rem 1rem; padding: 0.9rem 1rem; margin-inline: -1rem; border-radius: 16px; color: inherit; text-decoration: none; transition: background-color 140ms; }
 .library li strong { font-weight: 600; color: var(--indigo); }
 .library li span { max-width: 44rem; color: var(--slate); }
 @media (hover: hover) { .library li a:hover { background: #eef1ff; } }
@@ -84,7 +88,4 @@
 @media (max-width: 46rem) {
   .agent-tools > div, .wells li, .agents .library section { grid-template-columns: minmax(0, 1fr); }
   .library h3 { padding-top: 0; }
-  .copy { padding-left: 1rem; }
-  .copy .tool { min-width: 0; }
-  .copy pre { font-size: 0.9375rem; }
 }

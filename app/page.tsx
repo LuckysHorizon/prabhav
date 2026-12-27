@@ -5,6 +5,7 @@ import { ready } from "../lib/store.ts";
 import { Bar } from "./bar.tsx";
 import { Bench } from "./bench.tsx";
 import { Compare } from "./compare.tsx";
+import { Connect } from "./connect.tsx";
 import { Alphabets } from "./alphabets.tsx";
 import { Cut } from "./cut.tsx";
 import { Features } from "./features.tsx";
@@ -13,6 +14,7 @@ import { Motion } from "./motion.tsx";
 import { OwnVoice } from "./own";
 import { Revoiced } from "./revoiced.tsx";
 import { Pipeline } from "./pipeline.tsx";
+import { groups } from "./places.ts";
 import { Push, Stage } from "./stage";
 import { more, tools } from "./tools.ts";
 import "./studio/studio.css";
@@ -143,6 +145,8 @@ export default function Home() {
         </section>
 
         <Features open={open} />
+
+        <Connect />
 
         <section className="edits" id="editor" aria-labelledby="edits-title">
           <div className="intro">
@@ -295,7 +299,6 @@ export default function Home() {
               Everyone shares one spending limit, so it can pause when that runs out. We made Prabhav for Sarvam&rsquo;s Year-End Hackathon in December 2026, and it&rsquo;s still growing.{" "}
               The sample lines on this page were written by hand. The ones at the top are performed by Sarvam&rsquo;s latest TTS model.
             </p>
-            <p>Have an agent of your own? <Link href="/agents">Connect it to Prabhav</Link>, or give it our <Link href="/skills">skills library</Link>.</p>
           </div>
           <div>
             <h3>The Sarvam products behind it</h3>
@@ -312,6 +315,11 @@ export default function Home() {
       </main>
 
       <footer>
+        <nav className="sitemap" aria-label="All pages">
+          {groups.map((g) => <div key={g.name}><h2>{g.name}</h2><ul>{g.places.map((p) => <li key={p.id}><Link href={`/${p.id}`}>{p.name}</Link></li>)}</ul></div>)}
+          <div><h2>For agents</h2><ul><li><Link href="/agents">Connect your agent</Link></li><li><Link href="/skills">Skills library</Link></li><li><a href="/llms.txt">llms.txt</a></li></ul></div>
+          <div><h2>Prabhav</h2><ul><li><Link href="/demo">Watch the demo</Link></li><li><a href="https://github.com/LuckysHorizon/prabhav">GitHub</a></li><li><a href="https://github.com/LuckysHorizon/prabhav/blob/main/docs/GUIDE.md">Guide</a></li></ul></div>
+        </nav>
         <p>
           Prabhav means &ldquo;impact&rdquo; in Hindi. In Telugu, it&rsquo;s{" "}
           <span lang="te">ప్రభావం</span>. Made by{" "}

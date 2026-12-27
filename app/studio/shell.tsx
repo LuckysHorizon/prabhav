@@ -13,7 +13,7 @@ export function Shell({ here, children }: { here: Exclude<Here, "home">; childre
       <div className="glow" aria-hidden="true" />
       <header className="bar">
         <Link className="name" href="/" aria-label="Prabhav, home">Prabhav</Link>
-        {here !== "editor" && <nav aria-label="Tools">{places.map((p) => <Link key={p.id} href={`/${p.id}`} aria-current={here === p.id ? "page" : undefined}>{p.name}</Link>)}</nav>}
+        {here !== "editor" && <nav aria-label="Tools">{places.map((p) => <Link key={p.id} href={`/${p.id}`} aria-current={here === p.id ? "page" : undefined}>{p.name}</Link>)}<Link href="/agents" aria-current={here === "agents" ? "page" : undefined}>Agents</Link></nav>}
         <div className="ways-end"><ToolsButton here={here} /><HelpButton /></div>
       </header>
       <Ways here={here} />

@@ -28,7 +28,7 @@ export function Bar({ open }: { open: boolean }) {
     <>
       <header ref={bar} className="bar float glass" data-shown={shown || undefined}>
         <a className="name" href="#main" aria-label="Prabhav, top of page">Prabhav</a>
-        {open && <nav className="links" aria-label="Tools">{places.map((p) => <Link key={p.id} href={`/${p.id}`}>{p.name}</Link>)}</nav>}
+        {open && <nav className="links" aria-label="Tools">{places.map((p) => <Link key={p.id} href={`/${p.id}`}>{p.name}</Link>)}<Link href="/agents">Agents</Link></nav>}
         <div className="ways-end">{open && <ToolsButton here="home" />}<HelpButton />{open && <Link className="button enter" href="/editor">Edit a video</Link>}</div>
       </header>
       <Ways here="home" />

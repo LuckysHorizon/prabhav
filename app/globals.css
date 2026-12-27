@@ -187,7 +187,7 @@ main:focus { outline: none; }
 .tile { display: grid; place-items: center; }
 .tile img { width: 28px; height: 28px; }
 .bar .ways-open { display: none; }
-@media (max-width: 76rem) { .bar .links { display: none; } .bar .ways-open { display: inline-flex; } .bar .ways-end { margin-left: auto; } }
+@media (max-width: 84rem) { .bar .links { display: none; } .bar .ways-open { display: inline-flex; } .bar .ways-end { margin-left: auto; } }
 @media (max-width: 40rem) { .bar .button.enter { display: none; } }
 li[data-live] { box-shadow: 0 0 0 3px var(--saffron); }
 /* Raised tiles that float a little, until the page is told to hold still. */
@@ -312,6 +312,10 @@ mark {
 
 footer { padding: 2rem var(--gutter) 3rem; border-top: 1px solid var(--line); color: var(--slate); font-size: 1rem; }
 footer p { max-width: 82rem; margin-inline: auto; }
+.sitemap { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: 2rem 1.5rem; max-width: 82rem; margin: 1rem auto 3rem; }
+.sitemap h2 { margin-bottom: 0.5rem; font-size: 1rem; letter-spacing: 0; color: var(--ink); }
+.sitemap a { display: inline-flex; align-items: center; min-height: 40px; color: var(--slate); text-decoration: none; }
+.sitemap a:hover { color: var(--ink); text-decoration: underline; }
 
 @media (max-width: 40rem) {
   .bar a { white-space: nowrap; }
