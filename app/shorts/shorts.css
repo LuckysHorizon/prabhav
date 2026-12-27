@@ -30,7 +30,8 @@
 .template strong { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 0.75rem; font-weight: 600; }
 .template small { font-size: 0.9375rem; font-weight: 400; color: var(--slate); }
 .template > span:not(.rhythm) { font-size: 1rem; line-height: 1.4; color: var(--slate); overflow-wrap: anywhere; }
-.templates label:hover .template { background: var(--mist); }
+.templates:enabled label:hover .template { background: var(--mist); }
+.templates:disabled .template { opacity: 0.6; }
 .templates input:checked + .template { background: var(--tint); border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
 .templates input:focus-visible + .template { outline: 3px solid var(--indigo); outline-offset: 3px; }
 .rhythm { display: flex; gap: 6px; height: 26px; margin-top: auto; padding-top: 0.75rem; box-sizing: content-box; }

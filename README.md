@@ -129,7 +129,8 @@ Pick a card to open that part of the app.
 
 <table>
 <tr>
-<td colspan="3" valign="middle"><a href="https://prabhav-studio.vercel.app"><b>New: a voice agent that works the whole app for you</b></a><br>Press <b>Talk to Saathi</b> on any page, then speak in your own language: "Write a scene where two brothers meet after ten years", "Cut the pauses and give it a Hindi voice", "Open my second video". It opens the tool, chooses, types and presses while you watch, and answers aloud. It asks before anything that can't be undone. On a phone, the button appears once you scroll past the opening.</td>
+<td width="33%" valign="middle"><a href="https://prabhav-studio.vercel.app"><img src="docs/cards/17.jpg" alt="" width="100%"></a></td>
+<td colspan="2" valign="middle"><a href="https://prabhav-studio.vercel.app"><b>New: a voice agent that works the whole app for you</b></a><br>Press <b>Talk to Saathi</b> on any page, then speak in your own language: "Write a scene where two brothers meet after ten years", "Cut the pauses and give it a Hindi voice", "Open my second video". It opens the tool, chooses, types and presses while you watch, and answers aloud. It asks before anything that can't be undone. On a phone, the button appears once you scroll past the opening.</td>
 </tr>
 <tr>
 <td width="33%" valign="middle"><a href="https://prabhav-studio.vercel.app/access"><img src="docs/cards/15.jpg" alt="" width="100%"></a></td>

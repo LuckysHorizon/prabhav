@@ -312,7 +312,10 @@
 }
 
 /* Shared by every studio. */
-.studio :is(.button, .tool):disabled, .studio :is(input, textarea):disabled { opacity: 0.6; cursor: default; }
+.studio :is(.button, .tool):disabled { opacity: 0.6; cursor: default; }
+/* The fade is kept weak on purpose: many radios are stretched over their card at opacity 0, and must stay invisible when disabled. */
+:where(.studio) :where(input, textarea):disabled { opacity: 0.6; }
+.studio :is(input, textarea):disabled { cursor: default; }
 .bar a[aria-current] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.4em; }
 /* Eight tools fit beside the name only on a wide screen. The editor always has the menu. */
 @media (max-width: 68rem) { .studio > .bar > nav { display: none; } .studio > .bar .ways-open { display: inline-flex; } }
