@@ -33,7 +33,7 @@ export const guides: Record<Here, Guide> = {
   rehearse: { title: "Rehearse a scene", steps: ["Pick a language and set the scene.", "Let the page use your microphone when it asks.", "Say your line. Your partner answers in character."], know: ["Find a quiet place, or use earphones, so it hears only you.", "Your partner is an AI voice."] },
   describe: { title: "Hear what a video shows", steps: ["Add a video.", "Ask what’s in the picture, or choose a language for the descriptions.", "Press Describe my video.", "Change any line, then download it."], know: [short, stays, "It can be wrong about what it sees, so check before you share."] },
   access: { title: "Open a video to everyone", steps: ["Add a video.", "Say what you need, or pick a common request.", "The agent checks it and adds what’s missing.", "Watch the result, then download it."], know: [short, stays, "It can miss something, so watch the result before you post it."] },
-  saathi: { title: "Talk to Saathi", steps: ["Tap the big button and choose your video.", "Tap again and say what you want.", "Listen. Tap whenever you want to speak."], know: ["Your phone only opens its file picker when you tap, so the first tap is yours.", short] },
+  saathi: { title: "Talk to Saathi", steps: ["Tap once to start, and allow the microphone.", "Tap once more and show Saathi your videos folder. She remembers it.", "Then just talk: “open the newest one”, “describe it”, “save it”."], know: ["Browsers need a real tap before a page may use the microphone or see a folder. After that, your voice is enough.", "Nothing is sent while nobody speaks.", short] },
 };
 
 /** Short answers to what people ask first. `also` holds other words someone might look for. */

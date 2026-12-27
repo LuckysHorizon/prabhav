@@ -33,6 +33,22 @@ const english: Record<string, string> = {
   limit: "The free limit is used up for now. Please come back later.",
   playTap: "Tap anywhere to play your video.",
   stopped: "Stopped. Tap when you need me.",
+  micAsk: "I need to hear you. If your browser asks about the microphone, choose Allow.",
+  freeWelcome: "Hello. I am Saathi, an AI voice. I will tell you what your video shows. You don't need to keep tapping. Just talk to me when you hear this sound.",
+  folder: "Tap once more, so that I can see the folder where you keep your videos. After that, just tell me which one to open.",
+  files: "Tap once more, and choose one video or several. After that, just tell me which one to open.",
+  freeChosen: "Tell me what you want. For example: describe my video. Or, is my face in the frame?",
+  freeAfter: "What shall I do next? You can change a line, hear it again, or save the video.",
+  freeUnclear: "I did not catch that. Please say it again.",
+  freeNothing: "There are no descriptions yet. Say: describe my video.",
+  freeStopped: "Stopped. Speak when you need me.",
+  listStart: "These are your videos, newest first.",
+  listPick: "Say the number of the one you want. Or say: more.",
+  noMatch: "I can't find that video. Say: list my videos.",
+  sureRemove: "Shall I remove this line? Say yes or no.",
+  sureSwitch: "This video is not saved yet. Shall I open another one anyway? Say yes or no.",
+  kept: "All right. I changed nothing.",
+  rest: "I have turned the microphone off. Tap anywhere when you need me.",
   line1: "Line one.", line2: "Line two.", line3: "Line three.", line4: "Line four.", line5: "Line five.", line6: "Line six.", line7: "Line seven.", line8: "Line eight.",
 };
 /** "Saathi" means companion. Spelled by hand, because in Tamil a near miss is a different and hurtful word. */
@@ -60,7 +76,7 @@ await Promise.all(languageCodes.map(async (code) => {
       shape: z.object({ phrases: z.array(z.object({ id: z.string(), text: z.string() })) }),
       system: `You translate what a voice guide says to blind people using a phone into ${languages[code].name}. Many of them know no English. Write what a kind person would say aloud: everyday words, not bookish, and always the respectful form of "you".
 - Everything is translated, above all the examples of what the listener can say ("describe my video", "is my face in the frame", "make line two shorter"). Write those as people would really ask for it in ${languages[code].name}.
-- Only a few English words people use every day may stay: video, line, save, tap, screen, microphone, AI. Spell them in ${languages[code].name} script, except AI. No other Latin letters.
+- Only a few English words people use every day may stay: video, line, save, tap, screen, microphone, AI. Spell them in ${languages[code].name} script, except AI. No other Latin letters: not even for save, line, tap or folder. In Bengali always আপনি, never তুমি, also in the verbs.
 - The guide's name is ${names[code]}. Spell it exactly like that. It speaks about itself as a woman where the grammar needs it.
 - Keep every instruction exact and as short as the English.
 Reply with the JSON on a single line, one entry for each id.`,

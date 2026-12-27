@@ -58,8 +58,8 @@ export const tours: Record<Exclude<Here, "home"> | "blank", Stop[]> = {
     { at: ".access-note", title: "Watch it before you post", text: "The agent can miss something, so the last look is yours." },
   ],
   saathi: [
-    { at: ".s-tap > span", title: "Tap anywhere", text: "This whole screen is one button. Saathi says aloud what to do next." },
-    { at: ".s-tap > span", title: "Then choose your video", text: "The next tap opens your videos." },
-    { at: ".s-tap > span", title: "Then ask", text: "Saathi answers, describes your video and saves it, all by voice.", say: "What’s happening in my video?" },
+    { at: ".s-tap > span", title: "Tap anywhere", text: "This whole screen is one button. The first tap lets Saathi listen, so you don’t have to keep tapping." },
+    { at: ".s-tap > span", title: "Then show your videos", text: "The next tap chooses a folder, or a few videos. After that, say which one to open." },
+    { at: ".s-tap > span", title: "Then just talk", text: "Saathi answers, describes your video and saves it, hands-free.", say: "What’s happening in my video?" },
   ],
 };

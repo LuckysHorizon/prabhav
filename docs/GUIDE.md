@@ -206,23 +206,35 @@ Bring a video of up to 90 seconds, with or without speech. A voice says what is 
 
 Saathi means companion. It is a voice guide at `/saathi` for people who can't see the screen, or can't look at it.
 
-**How do you add a video without seeing?** The whole screen is one button. Tap anywhere and Saathi says hello. Tap again and your phone's own video chooser opens, which your screen reader already reads out. Many phones offer the camera there too. Saathi then says what the video shows, so you know that you picked the right one.
+**How do you add a video without seeing?** The whole screen is one button. Tap anywhere and Saathi says hello. Tap once more and choose the folder where you keep your videos. Saathi reads them out, newest first, and opens the one you ask for: "the second one", "the wedding video", "the newest". It then says what the video shows, so you know that it is the right one. Chrome and Edge can remember the folder for next time. On iPhones and in Firefox you choose one video or several instead.
+
+**Hands-free.** After those taps your voice is enough.
+
+- **It listens on your device.** The page itself works out when someone is talking. Silence, fans and bumps are never sent. When you stop for a second and a half, only that sentence goes to Sarvam, for about 5 paise.
+- **You can cut in.** Start talking and Saathi goes quiet. "Stop" works while it talks, while it works and while a video plays.
+- **It remembers the last six things said,** so "make it shorter" or "and what is in the other hand?" work. This stays in the open page and is gone when you close it.
+- **It asks first** before it removes a line, or opens another video when yours isn't saved. Only a clear yes goes ahead.
+- **It leaves other talk alone.** If it hears people talking to each other, it gives one low note and does nothing. After four in a row, or three quiet minutes, it turns the microphone off and tells you.
+- **It is off when the page is out of sight.**
+
+Set "Listens" to "When I tap" to use a tap for each request.
 
 **Then talk.** Tap once, speak after the rising sound, and stop. It hears the silence, so there is no stop button to find. You can say it in your own words:
 
 | You say | Saathi does |
 |---|---|
 | "Describe my video" | Writes, records and plays the descriptions |
+| "What videos do I have?", "More", "Open the second one" | Reads out your videos and opens one |
 | "Is my face in the frame?" | Looks at the moment you are at, and answers |
 | "Read the lines", "Make line two shorter", "Remove line one", "Add: my sister walks in" | Reads or changes the lines, and makes the video again |
 | "Undo" | Takes back the last change |
 | "Give me text for a post" | Reads a short summary |
-| "Save it" | Asks for one tap, then opens your phone's share sheet or downloads the video |
+| "Save it" | Downloads the video straight away. On an iPhone, or when Saathi listens only to taps, it asks for one tap first |
 | "Speak Tamil", "Say it again", "Help", "Stop" | Does just that |
 
 **From your gallery, on Android.** Open Saathi in Chrome and add it to the home screen. After that, "Saathi" appears when you share a video from another app. The video goes from one app to the other on your phone.
 
-**With your own screen reader.** Set "Who speaks" to "My screen reader". Saathi then sends words and no sound, which also suits braille displays. You can type each request instead of speaking.
+**With your own screen reader.** Set "Who speaks" to "My screen reader". Saathi then sends words and no sound, which also suits braille displays, and listens only when you tap, so that it doesn't hear the screen reader. You can type each request instead of speaking.
 
 **How it stays safe.** A model names one deed from a fixed list, and code checks it. A line that doesn't exist is never changed, a line in the wrong script is refused, and anything unclear is asked again. Nothing speaks before your first tap. While it works you hear a soft tick, and the end is always announced.
 

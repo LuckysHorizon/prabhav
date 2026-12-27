@@ -136,7 +136,7 @@ Pick a card to open that part of the app.
 </tr>
 <tr>
 <td width="33%" valign="top"><a href="https://prabhav-studio.vercel.app/saathi"><img src="docs/cards/14.jpg" alt="" width="100%"></a></td>
-<td colspan="2" valign="middle"><a href="https://prabhav-studio.vercel.app/saathi"><b>Do it all by talking, with Saathi</b></a><br>The whole screen is one button. Tap, choose a video, and say what you want in any of 11 languages: "Describe it", "Is my face in the frame?", "Make line two shorter", "Save it". Made for people who can't see the screen, and handy for anyone whose hands are busy. You can let your own screen reader speak instead, or type.</td>
+<td colspan="2" valign="middle"><a href="https://prabhav-studio.vercel.app/saathi"><b>Do it all by talking, with Saathi</b></a><br>Two taps the first time, then only your voice. Show Saathi your videos folder once, and say what you want in any of 11 languages: "Open the second one", "Describe it", "Is my face in the frame?", "Make line two shorter", "Save it". Made for people who can't see the screen, and handy for anyone whose hands are busy. You can let your own screen reader speak instead, or type.</td>
 </tr>
 <tr>
 <td width="33%" valign="top"><a href="https://prabhav-studio.vercel.app/describe"><img src="docs/cards/13.jpg" alt="" width="100%"></a></td>
@@ -354,7 +354,7 @@ The server routes are listed in [the guide](docs/GUIDE.md#server-routes).
 
 ## Testing
 
-`pnpm test` runs 169 tests in a few seconds. They never call Sarvam, so they are free.
+`pnpm test` runs 181 tests in a few seconds. They never call Sarvam, so they are free.
 
 | What is covered | Tests |
 |---|---|
@@ -366,6 +366,7 @@ The server routes are listed in [the guide](docs/GUIDE.md#server-routes).
 | What the Access agent may claim, counting flashes, and caption times when the picture waits | [access](tests/access.test.ts) |
 | Reading and mending caption files, and the connector for other agents | [connector](tests/connector.test.ts) |
 | What Saathi may do with a request, and its phrases in 11 languages | [saathi](tests/saathi.test.ts) |
+| When hands-free Saathi starts and stops listening, and what counts as "yes" | [handsfree](tests/handsfree.test.ts) |
 | Shorts, moments in a long video, rehearsals, regional speech and the home page | [shorts](tests/shorts.test.ts), [moments](tests/moments.test.ts), [rehearse](tests/rehearse.test.ts), [places](tests/places.test.ts), [hero](tests/hero.test.ts) |
 | The menu, Help search and the walkthrough of each tool | [ways](tests/ways.test.ts) |
 | Spending limits, with many requests at the same moment | [limits](tests/limits.test.ts) |
@@ -377,7 +378,7 @@ We also run new editor features in a real browser, at computer and phone sizes. 
 
 The target is WCAG 2.2 AA: full keyboard use, screen reader support, correct language on every line, text for all audio, no sound without a tap, and reduced motion.
 
-[Saathi](https://prabhav-studio.vercel.app/saathi) is a way through Describe without looking at all: one button as big as the screen, spoken answers, and undo in place of questions. It is optional, stays silent until the first tap, and never talks over your screen reader if you choose that voice.
+[Saathi](https://prabhav-studio.vercel.app/saathi) is a way through Describe without looking at all: one button as big as the screen, spoken answers, and no need to keep tapping. It asks before it removes a line or replaces a video you haven't saved, and "stop" works at any moment. It never talks over your screen reader if you choose that voice; it then listens only when you tap, so that it doesn't hear the screen reader.
 
 The walkthroughs work by keyboard, close with Escape and hold still if you ask for reduced motion. In Saathi, the walkthrough never blocks a tap or moves your focus.
 
@@ -391,7 +392,8 @@ On the page, the lettering follows the delivery. A whisper is thin and narrow, a
 - Descriptions are written by a model from stills, so they can miss something quick or get a detail wrong. A second pass checks each line and marks the ones it doubts. No blind person has tried this part yet, and we would like to hear from anyone who does.
 - The Access agent checks captions, spoken descriptions and flashing, and nothing else. It isn't a certificate or a legal check. It was tested on short drawn videos, with requests in English and Hindi. It can't remove flashing, and it doesn't make sign language, which needs a Deaf signer. Its flash count covers brightness, not flashes of deep red. Nobody who is blind or Deaf has tried it yet.
 - The Cowork connector was tested in one chat, with two Hindi captions translated to Telugu. It works on caption text only, so it can't tell whether captions match the sound.
-- Saathi was tested with a recorded AI voice in Hindi and typed English requests. Its phrases were translated by a model and not yet checked by native speakers. It needs a try by blind people, with TalkBack and VoiceOver, and on real phones. Sharing a video to it from a gallery works on Android only, after adding Saathi to the home screen.
+- Saathi was tested with a recorded AI voice in Hindi and typed English requests. Its phrases were translated by a model and not yet checked by native speakers. It needs a try by blind people, with TalkBack and VoiceOver, and on real phones. Hands-free listening was tested in Chrome on a computer with recorded AI voices, not yet with a real microphone and loudspeaker in a room.
+- Browsers want a real tap before a page may use the microphone or see a folder, so the first visit takes two taps. Chrome and Edge can remember the folder. On iPhones and in Firefox, several videos are chosen at once on each visit instead, and iPhones need a tap to save. Sharing a video to it from a gallery works on Android only, after adding Saathi to the home screen.
 - Long video to Shorts was tested on a drawn 2-minute talk. Its framing of real speakers, and videos longer than 15 minutes, still need a full check.
 - Titles in the editor aren't translated when you make another language. If you cut the video afterwards, make the other languages again.
 - The walkthroughs and Help are in English only, and haven't been tried with a screen reader yet.

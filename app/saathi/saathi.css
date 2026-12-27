@@ -15,6 +15,9 @@
 .s-tap:focus-visible { outline: 6px solid var(--ink); outline-offset: -10px; border-radius: 0; }
 .saathi:is([data-mode="working"], [data-mode="thinking"], [data-mode="playing"]) .s-tap:focus-visible { outline-color: var(--paper); }
 
+.s-ear { position: absolute; z-index: 1; bottom: 0.45rem; inset-inline: 1rem; color: var(--ink); font-size: 0.95rem; font-weight: 500; text-align: center; pointer-events: none; }
+.saathi:is([data-mode="working"], [data-mode="thinking"], [data-mode="playing"]) .s-ear { color: var(--paper); }
+
 /* The sun swells with the voice it hears, and fills as the video is made. */
 .s-sun { --level: 0; --part: 0; position: absolute; z-index: -1; left: 50%; top: 100%; width: max(120vw, 90svh); aspect-ratio: 1; translate: -50% -30svh; border-radius: 50%; background: #ffc08c; scale: calc(1 + var(--level) * 0.35); transition: scale 90ms linear, background-color 240ms ease; }
 .saathi[data-mode="listening"] .s-sun { background: #ff9d57; }

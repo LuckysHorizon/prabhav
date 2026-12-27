@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { sourceAt, type Plan } from "../../lib/describe.ts";
 import { batches, longest } from "../../lib/revoice.ts";
 import type { Wish } from "../../lib/saathi.ts";
+import { spoken } from "../../lib/shelf.ts";
 import { languageCodes, languages, type Language } from "../../lib/types.ts";
 import { voices } from "../../lib/voices.ts";
 import { stillsAt } from "../describe/film.ts";
@@ -15,9 +16,11 @@ import { voiced } from "../revoice/recast.tsx";
 import { openVideo, type Source } from "../revoice/video.ts";
 import { Icon } from "../studio/icons.tsx";
 import { explain } from "../studio/stream.ts";
-import { listen, type Ears } from "./ears.ts";
+import { keepEar, listen, type Ears, type Hold, type OpenEar } from "./ears.ts";
 import phrases from "./phrases.json";
+import { chooseFolder, lastFolder, opensFolders, shelfOf, type Shelf } from "./shelf.ts";
 import { speaker } from "./sounds.ts";
+import { isEcho } from "./turns.ts";
 
 type Phrase = keyof (typeof phrases)["en-IN"];
 type Say = { id: Phrase } | { text: string } | { clip: { sound: Float32Array; hz: number }; text: string };
@@ -38,6 +41,12 @@ const taps: Record<Mode, { name: string; shown: string }> = {
   play: { name: "Play your video", shown: "Tap to play" },
   playing: { name: "Pause and talk to Saathi", shown: "Tap to pause and talk" },
 };
+/** The same phrases without the tap, for when Saathi is already listening. */
+const handsFree: Partial<Record<Phrase, Phrase>> = { chosen: "freeChosen", after: "freeAfter", unclear: "freeUnclear", nothingYet: "freeNothing", removedLast: "freeNothing", stopped: "freeStopped" };
+/** Videos read out at a time, minutes of silence before the microphone goes off, and misheard turns in a row that turn it off too. */
+const few = 4, idle = 3, astray = 4;
+/** iPhones only save a file from a real tap. */
+const needsTap = () => /iP(hone|ad|od)/.test(navigator.userAgent) || navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent);
 const wordsFor = (id: Phrase, language: Language) => phrases[language][id];
 const isLimit = (error: unknown) => (error as { status?: number }).status === 429 || (error instanceof Error && error.message.startsWith("Rate limit hit"));
 /** What to say about a failure. 503 means that Sarvam has too much to do, so trying again later helps. */
@@ -55,11 +64,16 @@ export function Saathi() {
   const [part, setPart] = useState(0);
   const [film, setFilm] = useState<Made | null>(null);
   const [typed, setTyped] = useState("");
+  const [free, setFree] = useState(true);
+  const [awake, setAwake] = useState(false);
+  const [shelf, setShelf] = useState<Shelf | null>(null);
 
   const button = useRef<HTMLButtonElement>(null), picker = useRef<HTMLInputElement>(null), video = useRef<HTMLVideoElement>(null), sun = useRef<HTMLSpanElement>(null);
   const sounds = useRef<ReturnType<typeof speaker> | null>(null), ears = useRef<Ears | null>(null), control = useRef<AbortController | null>(null);
   // The conversation runs across many waits, so it reads what is true now from here and not from an old render.
-  const now = useRef({ mode: "start" as Mode, language: "hi-IN" as Language, reader: false, follow: true, turn: 0, last: [] as Say[], source: null as Source | null, sound: null as Heard | null, work: null as Work | null, made: null as Made | null, past: [] as (Work | null)[], at: -1, shared: null as File | null });
+  const now = useRef({ mode: "start" as Mode, language: "hi-IN" as Language, reader: false, follow: true, turn: 0, last: [] as Say[], source: null as Source | null, sound: null as Heard | null, work: null as Work | null, made: null as Made | null, past: [] as (Work | null)[], at: -1, shared: null as File | null,
+    free: true, ear: null as OpenEar | null, muted: false, before: "talk" as Mode, cut: "", deaf: false, lastVoice: 0, missed: 0, waking: false,
+    shelf: null as Shelf | null, from: 0, knownFolder: false, single: false, saved: true, asked: null as (() => void) | null, log: [] as { they: string; saathi: string }[] });
 
   const go = (next: Mode) => { now.current.mode = next; setShown(next); };
   const cast = (l: Language): Cast => ({ language: l, speaker: "woman", voice: voices[l].woman[0].id });
@@ -73,20 +87,87 @@ export function Saathi() {
       s.language = languageCodes.find((c) => c === kept) ?? (known && known !== "en-IN" ? known : "hi-IN");
       s.follow = !kept;
       s.reader = localStorage.getItem("saathi-voice") === "reader";
-      setLanguage(s.language); setVoice(s.reader ? "reader" : "saathi");
+      s.free = localStorage.getItem("saathi-listens") !== "tap";
+      setLanguage(s.language); setVoice(s.reader ? "reader" : "saathi"); setFree(s.free);
+      // Someone who has used it hands-free before may not need even the first tap, where the browser lets a page speak by itself.
+      if (s.free && !s.reader && localStorage.getItem("saathi-listens") === "free") micAllowed().then(async (yes) => {
+        if (!yes || s.mode !== "start") return;
+        sounds.current?.wake(); await new Promise((r) => setTimeout(r, 400));
+        if (sounds.current?.awake() && s.mode === "start") begin();
+      });
     } catch { /* Private windows may refuse storage. The choices then last for this visit. */ }
     button.current?.focus({ preventScroll: true });
     // React has no event for closing the picker without a choice, and silence there would leave someone lost.
-    const files = picker.current, cancelled = () => { button.current?.focus(); say({ id: "cancelled" }); };
+    const files = picker.current, cancelled = () => { s.muted = false; button.current?.focus(); say({ id: "cancelled" }); };
+    // The microphone is off while the page is out of sight, and after a long silence.
+    const seen = () => { if (document.hidden) { if (s.mode === "listening") go(s.before); shut(); } else if (s.waking) { s.waking = false; arm(); } };
+    document.addEventListener("visibilitychange", seen);
+    const clock = setInterval(() => {
+      if (["working", "thinking", "playing", "listening"].includes(s.mode) || sounds.current?.sounding()) s.lastVoice = performance.now();
+      else if (s.ear && performance.now() - s.lastVoice > idle * 60_000) doze();
+    }, 5000);
     files?.addEventListener("cancel", cancelled);
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("/saathi-worker.js", { scope: "/saathi" }).catch(() => {});
     if (new URLSearchParams(location.search).has("shared")) takeShared().then((file) => { s.shared = file; }).catch(() => {});
-    return () => { files?.removeEventListener("cancel", cancelled); control.current?.abort(); ears.current?.drop(); sounds.current?.close(); s.source?.close(); if (s.made) URL.revokeObjectURL(s.made.url); s.turn = -1; };
+    return () => { files?.removeEventListener("cancel", cancelled); document.removeEventListener("visibilitychange", seen); clearInterval(clock); s.ear?.close(); s.ear = null; s.free = false; control.current?.abort(); ears.current?.drop(); sounds.current?.close(); s.source?.close(); if (s.made) URL.revokeObjectURL(s.made.url); s.turn = -1; };
   }, []);
 
+  /** Where to wait: with a video, or videos to choose from, there is something to talk about. */
+  const home = (): Mode => now.current.source || now.current.shelf ? "talk" : "pick";
+  const isFree = () => now.current.free && !now.current.reader;
+
+  /** What the open microphone may do at this moment. */
+  function hold(): Hold {
+    const s = now.current;
+    if (!isFree() || s.muted || document.hidden || s.mode === "start" || s.mode === "thinking") return "shut";
+    if (s.mode === "listening") return "open";
+    return s.mode === "playing" || sounds.current!.sounding() ? s.deaf ? "shut" : "guarded" : "open";
+  }
+  function shut() { const s = now.current; if (s.ear) s.waking = true; s.ear?.close(); s.ear = null; setAwake(false); }
+  /** Opens the microphone for good, until it is told to rest. False when the browser doesn't allow it. */
+  async function arm(): Promise<boolean> {
+    const s = now.current;
+    if (!isFree()) return false;
+    if (s.ear) return true;
+    try {
+      const ear = await keepEar({
+        hold, onLevel: (level) => sun.current?.style.setProperty("--level", level.toFixed(2)),
+        onStart: (over) => {
+          s.lastVoice = performance.now();
+          if (s.mode === "working") { if (over) hush(); return; }
+          s.before = s.mode;
+          // What is playing is remembered, to tell a person from the phone hearing itself.
+          s.cut = !over ? "" : s.mode === "playing" ? [...s.work?.cues.map((c) => c.text) ?? [], ...s.sound?.words.map((w) => w.text) ?? []].join(" ") : wordsSaid(s.last);
+          if (over) hush();
+          go("listening"); setHeard("");
+        },
+        onDone: async (wav, over) => {
+          if (now.current.turn < 0) return;
+          if (!wav) { if (s.mode === "listening") back(); return; }
+          if (s.mode !== "working") { go("thinking"); sounds.current!.signal("heard"); }
+          understand({ sound: await inText(wav) }, over);
+        },
+        onLost: () => { s.ear = null; setAwake(false); if (s.mode === "listening") go(home()); say({ id: "rest" }); },
+      });
+      if (!isFree() || s.turn < 0 || s.ear) { ear.close(); return Boolean(s.ear); }
+      s.ear = ear; s.lastVoice = performance.now(); s.missed = 0; setAwake(true);
+      return true;
+    } catch (error) { console.error(error); return false; }
+  }
+  /** Nothing was meant for Saathi, so everything goes on as it was. */
+  function back() {
+    const s = now.current;
+    if (s.before !== "playing") { go(s.before); return; }
+    go("playing"); video.current?.play().catch(() => go("play"));
+  }
+  function doze() { const s = now.current; shut(); s.waking = false; if (s.mode !== "working") go(home()); say({ id: "rest" }); }
+  const wordsSaid = (list: Say[]) => list.map((x) => "id" in x ? wordsFor(x.id, now.current.language) : x.text).join(" ");
+
   /** Says these one after another. False when a tap or something newer cut in. */
-  async function say(...list: Say[]): Promise<boolean> {
-    const s = now.current, mine = ++s.turn, lang = s.language, words = list.map((x) => "id" in x ? wordsFor(x.id, lang) : x.text).join(" ");
+  async function say(...asked: Say[]): Promise<boolean> {
+    const s = now.current, list = asked.map((x): Say => "id" in x && s.ear ? { id: handsFree[x.id] ?? x.id } : x), mine = ++s.turn, lang = s.language, words = wordsSaid(list);
+    const turn = s.log.at(-1);
+    if (turn && s.mode !== "working") turn.saathi = words.slice(0, 300);
     if (list.length) s.last = list;
     sounds.current!.stop();
     setSaid(words);
@@ -103,6 +184,7 @@ export function Saathi() {
       }
       if (mine !== s.turn) return false;
     }
+    if (mine === s.turn && s.ear && s.mode === "talk") sounds.current!.signal("listen");
     return mine === s.turn;
   }
   const hush = () => { now.current.turn++; sounds.current!.stop(); video.current?.pause(); };
@@ -116,7 +198,7 @@ export function Saathi() {
   /** Runs something slow. Its end, its failure and its being stopped are all said aloud. */
   async function during(job: (signal: AbortSignal) => Promise<void>) {
     // Once a video is open, a failure never sends anyone back to choosing it.
-    const after = (): Mode => now.current.source ? "talk" : "pick";
+    const after = home;
     control.current?.abort();
     const mine = new AbortController();
     control.current = mine;
@@ -143,11 +225,11 @@ export function Saathi() {
       say({ id: "opening" });
       let next: Source;
       try { next = await openVideo(file); }
-      catch { if (!signal.aborted) { go("pick"); say({ id: "cantOpen" }); } return; }
+      catch { if (!signal.aborted) { go(home()); say({ id: "cantOpen" }, ...s.shelf ? [{ id: "listPick" as const }] : []); } return; }
       if (signal.aborted) { next.close(); return; }
       s.source?.close();
       if (s.made) URL.revokeObjectURL(s.made.url);
-      Object.assign(s, { source: next, sound: null, work: null, made: null, past: [], at: next.seconds / 2 });
+      Object.assign(s, { source: next, sound: null, work: null, made: null, past: [], at: next.seconds / 2, saved: true });
       setFilm(null);
       // Says what was picked, because a list of file names in a phone doesn't.
       // It is only a help: without it the video can still be described.
@@ -172,6 +254,7 @@ export function Saathi() {
     if (undoing) s.past.pop(); else s.past.push(s.work);
     s.work = { ...work, cues };
     s.made = { url: URL.createObjectURL(blob), file: new File([blob], `${source.name.replace(/\.\w+$/, "")} (described in ${languages[work.language].name}).${kind}`, { type: blob.type }), plan };
+    s.saved = false;
     setFilm(s.made);
     sounds.current!.rest();
     const doubts: Say[] = cues.some((c) => !c.sure) ? [{ id: "unsure" }] : [];
@@ -208,13 +291,60 @@ export function Saathi() {
     catch { if (now.current.mode === "playing") { go("play"); say({ id: "playTap" }); } }
   }
 
-  async function act(wish: Wish) {
+  /** Saves nothing and loses nothing until they say yes. */
+  function confirm(then: () => void, ...list: Say[]) { now.current.asked = then; go("talk"); say(...list); }
+
+  /** Shows the videos in the folder by saying them, a few at a time. */
+  function list(from: number, ...first: Say[]) {
+    const s = now.current, items = s.shelf?.items ?? [];
+    if (!items.length) { choosing(...first); return; }
+    s.from = from < items.length ? from : 0;
+    go("talk");
+    say(...first, { id: "listStart" }, { text: items.slice(s.from, s.from + few).map((v, i) => `${s.from + i + 1}, ${spoken(v, s.language)}.`).join(" ") }, { id: "listPick" });
+  }
+  /** Browsers want one real tap before a page may see any file. */
+  function choosing(...first: Say[]) { go("pick"); say(...first, { id: opensFolders() ? "folder" : "files" }); }
+  function put(shelf: Shelf | null) { now.current.shelf = shelf?.items.length ? shelf : null; setShelf(now.current.shelf); }
+  /** Runs straight from a tap. */
+  async function pickFolder() {
     const s = now.current;
-    if (wish.deed === "language") { speakIn(wish.language); go("talk"); say({ id: "language" }, { id: s.source ? "chosen" : "welcome" }); if (!s.source) go("pick"); return; }
+    hush(); s.muted = true;
+    try {
+      const known = s.knownFolder ? await lastFolder(true) : null;
+      s.knownFolder = false;
+      const found = known && known !== "ask" ? known : await chooseFolder();
+      s.muted = false; button.current?.focus();
+      if (!found) { s.single = true; say({ id: "cancelled" }); return; }
+      if (!found.items.length) { choosing({ id: "noMatch" }); return; }
+      put(found); list(0);
+    } catch (error) { console.error(error); s.muted = false; s.single = true; say({ id: "cancelled" }); }
+  }
+  async function openFrom(at: number) {
+    const s = now.current, item = s.shelf?.items[at];
+    if (!item) { go(home()); say({ id: "noMatch" }); return; }
+    try { open(await item.file()); } catch { go(home()); say({ id: "noMatch" }); }
+  }
+
+  async function act(wish: Wish) {
+    const s = now.current, pending = s.asked;
+    s.asked = null;
+    if (wish.deed === "yes" || wish.deed === "no") {
+      if (wish.deed === "yes" && pending) pending(); else { go(home()); say({ id: "kept" }); }
+      return;
+    }
+    if (wish.deed === "language") { speakIn(wish.language); go("talk"); if (s.source) say({ id: "language" }, { id: "chosen" }); else if (isFree()) list(0, { id: "language" }); else { go("pick"); say({ id: "language" }, { id: "welcome" }); } return; }
     if (wish.language !== s.language) speakIn(wish.language);
     const work = s.work?.language === s.language ? s.work : null, cues = work?.cues ?? [];
     const none = () => { go("talk"); say({ id: "nothingYet" }); };
+    if (!s.source && ["describe", "ask", "play", "read", "change", "remove", "add", "undo", "summary", "save"].includes(wish.deed)) { list(0); return; }
     switch (wish.deed) {
+      case "list": list(0); return;
+      case "more": list(s.from + few); return;
+      case "open": {
+        if (wish.line < 0) { go(home()); say({ id: "noMatch" }); return; }
+        if (s.made && !s.saved) confirm(() => openFrom(wish.line), { id: "sureSwitch" }); else openFrom(wish.line);
+        return;
+      }
       case "describe": describe(); return;
       case "ask": during(async (signal) => {
         const answer = await look(wish.text, signal);
@@ -234,7 +364,7 @@ export function Saathi() {
         return;
       }
       case "change": change(cues.map((c, i) => i === wish.line ? { ...c, text: wish.text, english: wish.english, sure: true } : c)); return;
-      case "remove": change(cues.filter((_, i) => i !== wish.line)); return;
+      case "remove": confirm(() => change(cues.filter((_, i) => i !== wish.line)), ...wish.line < 8 ? [{ id: `line${wish.line + 1}` as Phrase }] : [], { text: cues[wish.line].text }, { id: "sureRemove" }); return;
       case "add": if (work) change([...cues, { id: newId(), at: wish.at, text: wish.text, english: wish.english, sure: true }]); else none(); return;
       case "undo": {
         const before = s.past.at(-1);
@@ -243,31 +373,51 @@ export function Saathi() {
         return;
       }
       case "summary": if (work) { go("talk"); say({ text: work.summary }); } else none(); return;
-      case "save": if (s.made) { go("save"); say({ id: "saveTap" }); } else none(); return;
-      case "another": go("pick"); say({ id: "another" }); return;
+      case "save": if (s.made && s.ear && !needsTap()) keep(); else if (s.made) { go("save"); say({ id: "saveTap" }); } else none(); return;
+      case "another": if (s.shelf) list(0); else { go("pick"); say({ id: "another" }); } return;
       case "repeat": go("talk"); say(...s.last); return;
-      case "stop": go("talk"); say({ id: "stopped" }); return;
-      default: go("talk"); say({ id: wish.deed === "help" ? "help" : "unclear" });
+      case "stop": go(home()); say({ id: "stopped" }); return;
+      default: go(home()); say({ id: wish.deed === "help" ? "help" : "unclear" });
     }
   }
 
-  async function understand(request: { sound: string } | { typed: string }) {
-    const s = now.current;
-    go("thinking");
+  async function understand(request: { sound: string } | { typed: string }, over = false) {
+    const s = now.current, open = "sound" in request && Boolean(s.ear), aside = s.mode === "working";
     const mine = new AbortController();
-    control.current = mine;
+    // While it works, only "stop" is listened for, and the work goes on meanwhile.
+    if (!aside) { go("thinking"); control.current = mine; }
     // The original moment that is on screen, also when the finished video is the one playing.
     const v = video.current;
     if (v && s.made && v.currentTime > 0.1) s.at = sourceAt(s.made.plan, v.currentTime);
     try {
       const lines = s.work?.language === s.language ? s.work.cues.map(({ at, text }) => ({ at, text })) : [];
-      const wish = await send<Wish>("/api/saathi", json({ ...request, language: s.language, follow: s.follow, seconds: s.source!.seconds, at: s.at, lines }, mine.signal));
-      if (mine.signal.aborted) return;
+      const wish = await send<Wish>("/api/saathi", json({ ...request, language: s.language, follow: s.follow, seconds: s.source?.seconds ?? 0, at: Math.max(0, s.at), lines, open, asked: Boolean(s.asked), past: s.log,
+        videos: s.shelf?.items.slice(0, 30).map((v) => spoken(v, s.language)) ?? [] }, mine.signal));
+      if (mine.signal.aborted || s.turn < 0) return;
+      if (aside) {
+        if (wish.deed === "stop") stop();
+        else if (s.mode === "working" && wish.deed !== "ignore" && wish.deed !== "unclear") say({ id: "busy" });
+        return;
+      }
+      if (open && over && isEcho(wish.heard, s.cut)) {
+        // The phone heard itself. From now on it waits for its turn to end before it listens.
+        s.deaf = true;
+        if (s.before === "playing") back(); else { go(s.before); say(...s.last); }
+        return;
+      }
+      if (open && (wish.deed === "ignore" || wish.deed === "unclear")) {
+        if (++s.missed >= astray) { doze(); return; }
+        if (wish.deed === "ignore") { sounds.current!.signal("missed"); back(); return; }
+        go(home()); say({ id: "unclear" }); return;
+      }
+      s.missed = 0;
       setHeard(wish.heard);
+      s.log = [...s.log, { they: wish.heard, saathi: "" }].slice(-6);
       await act(wish);
     } catch (error) {
-      if (mine.signal.aborted) return;
-      go("talk"); setHeard(explain(error));
+      if (mine.signal.aborted || aside) return;
+      go(home()); setHeard(explain(error));
+      if (isLimit(error)) { shut(); s.waking = false; }
       say({ id: trouble(error) });
     } finally { if (control.current === mine) control.current = null; }
   }
@@ -283,50 +433,86 @@ export function Saathi() {
         if (now.current.turn < 0) return;
         sounds.current!.signal("heard");
         if (!wav) { go("talk"); say({ id: "unclear" }); return; }
-        const bytes = new Uint8Array(await wav.arrayBuffer());
-        let text = "";
-        for (let i = 0; i < bytes.length; i += 32768) text += String.fromCharCode(...bytes.subarray(i, i + 32768));
-        understand({ sound: btoa(text) });
+        understand({ sound: await inText(wav) });
       });
       if (s.mode !== "listening") mine.drop(); else ears.current = mine;
     } catch { go("talk"); say({ id: "micBlocked" }); }
   }
 
-  /** Files can only be saved or shared by a real tap, so this runs straight from one. */
+  function keep() {
+    const s = now.current;
+    Object.assign(document.createElement("a"), { href: s.made!.url, download: s.made!.file.name }).click();
+    s.saved = true;
+    go("talk"); say({ id: "saved" });
+  }
+  /** A phone's own Share sheet only opens from a real tap, so this runs straight from one. */
   async function save() {
-    const { file, url } = now.current.made!;
+    const { file } = now.current.made!;
     go("talk");
     if (matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [file] })) {
       hush();
-      try { await navigator.share({ files: [file] }); say({ id: "after" }); return; }
+      try { await navigator.share({ files: [file] }); now.current.saved = true; say({ id: "after" }); return; }
       catch (error) { if (error instanceof Error && error.name === "AbortError") { say({ id: "after" }); return; } }
     }
-    Object.assign(document.createElement("a"), { href: url, download: file.name }).click();
-    say({ id: "saved" });
+    keep();
+  }
+
+  /** The first tap. Browsers want it before a page may speak. */
+  async function begin() {
+    const s = now.current;
+    const start = (first?: Say) => {
+      if (s.shared) { const file = s.shared; s.shared = null; open(file); return true; }
+      if (first) { go("pick"); say(first); }
+      return false;
+    };
+    if (!isFree()) { start({ id: "welcome" }); return; }
+    go("thinking");
+    // The browser's own question comes up in silence, so Saathi says that it will.
+    if (!await micAllowed()) await say({ id: "micAsk" });
+    if (!await arm()) { s.free = false; setFree(false); if (!start()) { go("pick"); say({ id: "micBlocked" }, { id: "welcome" }); } return; }
+    try { localStorage.setItem("saathi-listens", "free"); } catch { /* It lasts for this visit. */ }
+    if (start()) return;
+    const known = await lastFolder(false);
+    s.knownFolder = known === "ask";
+    if (known && known !== "ask" && known.items.length) put(known);
+    go(home());
+    sounds.current!.signal("listen");
+    list(0, { id: "freeWelcome" });
   }
 
   function tap() {
     const s = now.current;
     sounds.current!.wake();
     switch (s.mode) {
-      case "start":
-        if (s.shared) { const file = s.shared; s.shared = null; open(file); }
-        else { go("pick"); say({ id: "welcome" }); }
-        return;
-      case "pick": hush(); picker.current!.click(); return;
-      case "listening": ears.current?.finish(); return;
+      case "start": begin(); return;
+      case "pick":
+        if (isFree() && s.ear && opensFolders() && !s.single) { pickFolder(); return; }
+        hush(); s.muted = true; picker.current!.click(); return;
+      case "listening": if (s.ear) s.ear.finish(); else ears.current?.finish(); return;
       case "thinking": return;
       case "working": say({ id: "busy" }); return;
       case "save": save(); return;
       case "play": hush(); play(); return;
-      default: hear();
+      default:
+        if (!isFree()) { hear(); return; }
+        // A tap hushes Saathi, or wakes the microphone after a rest.
+        hush();
+        if (s.mode === "playing") go("talk");
+        arm().then((yes) => { if (yes) sounds.current!.signal("listen"); else { s.free = false; setFree(false); hear(); } });
     }
   }
   function stop() {
-    control.current?.abort(); control.current = null; ears.current?.drop(); ears.current = null;
+    control.current?.abort(); control.current = null; ears.current?.drop(); ears.current = null; now.current.asked = null; now.current.ear?.reset();
     hush(); sounds.current!.rest(); sounds.current!.wake();
-    go(now.current.source ? "talk" : "pick");
+    go(home());
     say({ id: "stopped" });
+  }
+  function listenWhen(next: "free" | "tap") {
+    const s = now.current;
+    s.free = next === "free"; setFree(s.free);
+    try { localStorage.setItem("saathi-listens", next); } catch { /* It lasts for this visit. */ }
+    if (!s.free) { if (s.mode === "listening") go(home()); shut(); s.waking = false; }
+    else if (s.mode !== "start") arm().then((yes) => { if (!yes) { s.free = false; setFree(false); say({ id: "micBlocked" }); } });
   }
 
   const busy = mode === "working" || mode === "thinking", html = languages[language].html;
@@ -335,10 +521,11 @@ export function Saathi() {
       <h1 className="hidden">Saathi, the voice guide</h1>
       <div className="s-stage">
         <button ref={button} type="button" className="s-tap" aria-label={taps[mode].name} aria-describedby={mode === "start" ? "s-hint" : undefined} onClick={tap}>
-          <span aria-hidden="true">{taps[mode].shown}</span>
+          <span aria-hidden="true">{mode === "talk" && awake ? "Just talk" : mode === "pick" && awake && opensFolders() && !now.current.single ? "Tap to show your videos" : taps[mode].shown}</span>
         </button>
         <span className="s-sun" ref={sun} aria-hidden="true" style={{ "--part": part } as CSSProperties} />
         {film && <video ref={video} src={film.url} playsInline preload="auto" hidden={mode !== "playing"} aria-hidden="true" tabIndex={-1} onEnded={() => { if (now.current.mode === "playing") { go("talk"); say({ id: "after" }); } }} />}
+        {awake && <p className="s-ear" aria-hidden="true">Microphone on. Nothing is sent until you speak.</p>}
         <div className="s-words" aria-hidden="true">
           {heard && <p className="s-heard">{heard}</p>}
           <p className="s-said" lang={mode === "start" ? "en" : html}>{mode === "start" ? "Saathi tells you what your video shows" : said}</p>
@@ -346,25 +533,32 @@ export function Saathi() {
       </div>
       <p className="hidden" id="s-hint">Saathi speaks to you, and you answer by talking. Videos of up to {longest} seconds.</p>
       <p className="hidden" aria-live="assertive" lang={html}>{live}</p>
-      <input ref={picker} type="file" accept="video/*" hidden aria-label="Your video"
-        onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ""; button.current?.focus(); if (file) open(file); }} />
+      <input ref={picker} type="file" accept="video/*" multiple hidden aria-label="Your video"
+        onChange={(e) => {
+          const files = [...e.target.files ?? []]; e.target.value = ""; now.current.muted = false; button.current?.focus();
+          if (files.length > 1) { put(shelfOf(files)); list(0); } else if (files[0]) open(files[0]);
+        }} />
 
       <div className="s-more">
         <div className="s-row">
           <button type="button" className="tool" disabled={mode === "start" || busy || mode === "listening"} onClick={() => { sounds.current!.wake(); say(...now.current.last); }}><Icon name="sound" />Say it again</button>
           <button type="button" className="tool" disabled={mode === "start"} onClick={stop}><Icon name="stop" solid />Stop</button>
+          {shelf && opensFolders() && <button type="button" className="tool" disabled={busy || mode === "listening"} onClick={() => { sounds.current!.wake(); pickFolder(); }}><Icon name="film" />Use another folder</button>}
           <Pick label="Language" value={language} options={tongues} onChange={(l) => { speakIn(l); if (now.current.mode !== "start" && !busy) { sounds.current!.wake(); say({ id: "language" }); } }} />
+          {voice === "saathi" && <Pick label="Listens" value={free ? "free" : "tap"} options={[{ value: "free", name: "Hands-free" }, { value: "tap", name: "When I tap" }]} onChange={listenWhen} />}
           <Pick label="Who speaks" value={voice} options={[{ value: "saathi", name: "Saathi" }, { value: "reader", name: "My screen reader" }]} onChange={(v) => {
             setVoice(v); hush(); now.current.reader = v === "reader";
+            // A screen reader's own voice would be heard as a request, so with one Saathi listens only after a tap.
+            if (v === "reader") { if (now.current.mode === "listening") go(home()); shut(); now.current.waking = false; } else if (now.current.mode !== "start") arm();
             try { localStorage.setItem("saathi-voice", v); } catch { /* It lasts for this visit. */ }
           }} />
         </div>
-        <form className="s-type" onSubmit={(e) => { e.preventDefault(); const text = typed.trim(); if (!text || busy || !now.current.source) return; sounds.current!.wake(); hush(); setTyped(""); understand({ typed: text }); }}>
+        <form className="s-type" onSubmit={(e) => { e.preventDefault(); const text = typed.trim(); if (!text || busy || home() === "pick") return; sounds.current!.wake(); hush(); setTyped(""); understand({ typed: text }); }}>
           <label htmlFor="s-typed">Or type it</label>
           <input id="s-typed" type="text" value={typed} maxLength={300} autoComplete="off" disabled={!["talk", "play", "playing", "save"].includes(mode)} onChange={(e) => setTyped(e.target.value)} />
           <button type="submit" className="button light" disabled={!typed.trim()}>Send</button>
         </form>
-        <p className="aside">Saathi is an AI voice and can make mistakes. Your video stays on your device. What you say, its sound and a few small stills go to Sarvam, and Prabhav doesn&rsquo;t keep them. <Link href="/describe">Use the page with all the controls</Link></p>
+        <p className="aside">Saathi is an AI voice and can make mistakes. Your video stays on your device. What you say, the names of the videos Saathi lists, and the video&rsquo;s sound and a few small stills go to Sarvam, and Prabhav doesn&rsquo;t keep them. <Link href="/describe">Use the page with all the controls</Link></p>
       </div>
     </div>
   );
@@ -379,3 +573,12 @@ async function takeShared(): Promise<File | null> {
   const blob = await kept.blob();
   return new File([blob], decodeURIComponent(kept.headers.get("X-Name") ?? "Video"), { type: blob.type });
 }
+
+async function inText(wav: Blob): Promise<string> {
+  const bytes = new Uint8Array(await wav.arrayBuffer());
+  let text = "";
+  for (let i = 0; i < bytes.length; i += 32768) text += String.fromCharCode(...bytes.subarray(i, i + 32768));
+  return btoa(text);
+}
+/** True when the browser won't ask about the microphone again. */
+const micAllowed = () => navigator.permissions?.query({ name: "microphone" as PermissionName }).then((p) => p.state === "granted", () => false) ?? Promise.resolve(false);

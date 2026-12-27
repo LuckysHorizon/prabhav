@@ -9,7 +9,7 @@ import "./saathi.css";
 
 export const metadata: Metadata = {
   title: "Saathi, the voice guide | Prabhav",
-  description: "Tap anywhere and talk. Saathi tells you what your video shows, answers questions about it and adds spoken descriptions, in 11 Indian languages.",
+  description: "Tap once, then just talk. Saathi opens your videos when you ask, tells you what your video shows, answers questions about it and adds spoken descriptions, in 11 Indian languages.",
   manifest: "/saathi.webmanifest",
 };
 export const viewport: Viewport = { themeColor: "#ffffff" };

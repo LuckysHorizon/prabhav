@@ -1,6 +1,6 @@
 /** Saathi's voice and its small signals. One sound at a time. It must first be woken by a tap, as browsers ask. */
 export function speaker() {
-  let context: AudioContext | null = null, now: AudioBufferSourceNode | null = null, ticking = 0;
+  let context: AudioContext | null = null, now: AudioBufferSourceNode | null = null, ticking = 0, until = 0;
   const known = new Map<string, Promise<AudioBuffer>>();
   const wake = () => { context ??= new AudioContext(); if (context.state !== "running") context.resume(); return context; };
 
@@ -12,7 +12,7 @@ export function speaker() {
     source.buffer = buffer;
     source.connect(context!.destination);
     now = source;
-    source.onended = () => { const whole = now === source; if (whole) now = null; done(whole); };
+    source.onended = () => { const whole = now === source; if (whole) { now = null; until = performance.now() + 300; } done(whole); };
     source.start();
   });
   const load = (url: string) => {
@@ -34,9 +34,12 @@ export function speaker() {
     level.gain.exponentialRampToValueAtTime(0.0001, from + long);
     tone.connect(level).connect(c.destination);
     tone.start(from); tone.stop(from + long);
+    until = Math.max(until, performance.now() + (at + long) * 1000 + 250);
   };
   /** Rising means "I'm listening", falling means "got it". Learned after hearing them once. */
-  const signal = (kind: "listen" | "heard") => {
+  const signal = (kind: "listen" | "heard" | "missed") => {
+    // One low note: "I heard something, and left it."
+    if (kind === "missed") { note(260, 0, 0.14, 0.1); return; }
     const [a, b] = kind === "listen" ? [520, 780] : [780, 520];
     note(a, 0, 0.12, 0.18); note(b, 0.11, 0.16, 0.18);
     navigator.vibrate?.(kind === "listen" ? 40 : [25, 50, 25]);
@@ -44,5 +47,5 @@ export function speaker() {
   const rest = () => { clearInterval(ticking); ticking = 0; };
   /** A soft tick while work goes on, so silence never feels like a crash. It waits while the voice speaks. */
   const work = () => { rest(); ticking = window.setInterval(() => { if (!now) note(330, 0, 0.09, 0.07); }, 2200); };
-  return { wake, play, load, of, stop, signal, work, rest, close: () => { rest(); stop(); context?.close(); context = null; } };
+  return { wake, /** True while it can be heard, and for a moment after. */ sounding: () => Boolean(now) || performance.now() < until, awake: () => context?.state === "running", play, load, of, stop, signal, work, rest, close: () => { rest(); stop(); context?.close(); context = null; } };
 }
