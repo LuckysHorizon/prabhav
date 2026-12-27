@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { isEcho, turns, voicing } from "../app/saathi/turns.ts";
-import { quick, saathiInput, settle, type Deed } from "../lib/saathi.ts";
+import { human, isEcho, turns, voicing } from "../app/saathi/turns.ts";
+import { named, quick, saathiInput, settle, type Deed } from "../lib/saathi.ts";
+import { languageCodes, languages } from "../lib/types.ts";
 import { listed, spoken } from "../lib/shelf.ts";
 
 const hz = 48000, tick = 2048 / hz;
@@ -15,11 +17,11 @@ const feed = (t: ReturnType<typeof turns>, seconds: number, loud: number, voiced
 test("a voice repeats itself, noise doesn't", () => {
   let seed = 7;
   const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647 - 0.5;
-  for (const pitch of [95, 140, 210, 300]) {
+  for (const pitch of [70, 95, 140, 210, 300]) {
     const voice = Float32Array.from({ length: 2048 }, (_, i) => [1, 2, 3, 4].reduce((sum, h) => sum + Math.sin((2 * Math.PI * pitch * h * i) / hz) / h, 0) * 0.1 + random() * 0.03);
-    assert.ok(voicing(voice, hz) > 0.6, `${pitch} Hz`);
+    assert.ok(voicing(voice, hz) > human, `${pitch} Hz`);
   }
-  assert.ok(voicing(Float32Array.from({ length: 2048 }, () => random() * 0.3), hz) < 0.6);
+  assert.ok(voicing(Float32Array.from({ length: 2048 }, () => random() * 0.3), hz) < human);
   assert.equal(voicing(new Float32Array(2048), hz), 0);
 });
 
@@ -107,4 +109,25 @@ test("videos are listed newest first, and camera names are said as a day", () =>
   assert.equal(spoken({ name: "wedding_dance.mp4", at }, "en-IN"), "wedding dance");
   for (const name of ["VID_20261224_183015.mp4", "IMG-20261224-WA0003.mp4", "20261224_183015.mp4", "PXL_20261224.mp4"]) assert.match(spoken({ name, at }, "en-IN"), /24 December/);
   assert.match(spoken({ name: "VID_1.mp4", at }, "hi-IN"), /24 दिसंबर/);
+});
+
+test("every word the spoken walkthrough teaches is one that Saathi knows, in all 11 languages", () => {
+  const phrases = JSON.parse(readFileSync("app/saathi/phrases.json", "utf8")) as Record<string, Record<string, string>>;
+  for (const code of languageCodes) {
+    const taught = (id: string) => [...phrases[code][id].matchAll(/: ([^.।]+)[.।]/g)].map((m) => m[1]);
+    assert.deepEqual(taught("tour1").map((w) => quick(w, false, true)), ["next", "skip"], `${code} ${taught("tour1")}`);
+    assert.deepEqual(taught("tour5").map((w) => quick(w, false)), ["stop"], `${code} ${taught("tour5")}`);
+  }
+});
+
+test("a language is known by its name, in English or its own script", () => {
+  for (const code of languageCodes) { assert.equal(named(`${languages[code].name}.`), code); assert.equal(named(languages[code].own), code); }
+  assert.equal(named("Telugu or Hindi"), null);
+  assert.equal(named("hello"), null);
+});
+
+test("next and skip mean something only during the walkthrough", () => {
+  assert.equal(quick("next", false), null);
+  assert.equal(said("next").deed, "unclear");
+  assert.equal(said("next", 0, { touring: true }).deed, "next");
 });

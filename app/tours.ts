@@ -58,6 +58,7 @@ export const tours: Record<Exclude<Here, "home"> | "blank", Stop[]> = {
     { at: ".access-note", title: "Watch it before you post", text: "The agent can miss something, so the last look is yours." },
   ],
   saathi: [
+    // Saathi says these cards aloud, in the listener's language, so only the places are taken from here. The words are tour1 to tour5 in saathi/phrases.json.
     { at: ".s-tap > span", title: "Tap anywhere", text: "This whole screen is one button. The first tap lets Saathi listen, so you don’t have to keep tapping." },
     { at: ".s-tap > span", title: "Then show your videos", text: "The next tap chooses a folder, or a few videos. After that, say which one to open." },
     { at: ".s-tap > span", title: "Then just talk", text: "Saathi answers, describes your video and saves it, hands-free.", say: "What’s happening in my video?" },

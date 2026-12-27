@@ -5,7 +5,7 @@ import { ask, type Meter } from "./sarvam.ts";
 import { languageCodes, languages, type Language } from "./types.ts";
 
 /** Saathi, the voice guide: someone who can't see the screen says what they want, and this works out what they meant. */
-export const deeds = ["describe", "ask", "play", "read", "change", "remove", "add", "undo", "summary", "save", "another", "language", "repeat", "help", "stop", "list", "more", "open", "yes", "no", "ignore", "unclear"] as const;
+export const deeds = ["describe", "ask", "play", "read", "change", "remove", "add", "undo", "summary", "save", "another", "language", "repeat", "help", "stop", "list", "more", "open", "yes", "no", "ignore", "next", "back", "skip", "unclear"] as const;
 export type Deed = (typeof deeds)[number];
 
 const time = z.number().min(0).max(100);
@@ -27,6 +27,10 @@ export const saathiInput = z.object({
   asked: z.boolean().default(false),
   /** Nobody tapped: the microphone was open, so this may not have been meant for Saathi. */
   open: z.boolean().default(false),
+  /** Saathi has just asked which language they want. */
+  choosing: z.boolean().default(false),
+  /** Saathi is showing them around, one step at a time. */
+  touring: z.boolean().default(false),
 }).refine((i) => Boolean(i.sound) !== Boolean(i.typed));
 export type SaathiInput = z.infer<typeof saathiInput>;
 
@@ -55,6 +59,7 @@ deed is one of:
 - help: what they can say, or what this is.
 - stop: stop, cancel, nothing, goodbye.
 - yes, no: only the answer to a question that Saathi has just asked. "Yes, remove it" is yes.
+- next, back, skip: only while Saathi is showing them around: go on, go back one step, or leave it.
 - ignore: only when the microphone was open. People talking to each other, a phone call, a television, or anything else clearly not meant for the guide.
 - unclear: noise, or nothing you can place. Never guess at change or remove.
 
@@ -76,16 +81,25 @@ const isLanguage = (code: string): code is Language => (languageCodes as string[
 const plain = {
   yes: "yes|yeah|ok|okay|yes please|go ahead|हाँ|हां|जी|जी हाँ|जी हां|ठीक है|అవును|సరే|ஆம்|ஆமா|ஆமாம்|சரி|হ্যাঁ|হ্যা|হাঁ|ঠিক আছে|हो|होय|હા|ઠીક છે|ಹೌದು|ಸರಿ|അതെ|ശരി|ਹਾਂ|ਹਾਂ ਜੀ|ਠੀਕ ਹੈ|ହଁ|ଠିକ ଅଛି",
   no: "no|nope|no thanks|नहीं|जी नहीं|मत करो|వద్దు|కాదు|இல்லை|வேண்டாம்|না|नाही|नको|ના|નહીં|ಬೇಡ|ಇಲ್ಲ|വേണ്ട|ഇല്ല|അല്ല|ਨਹੀਂ|ਨਾ|ନା|ନାହିଁ",
-  stop: "stop|stop it|रुको|रुकिए|बस|स्टॉप|ఆపు|ఆపండి|స్టాప్|நிறுத்து|நிறுத்துங்கள்|ஸ்டாப்|থামো|থামুন|স্টপ|थांबा|થોભો|ઊભા રહો|ನಿಲ್ಲಿಸು|ನಿಲ್ಲಿಸಿ|നിർത്തൂ|നിർത്തുക|ਰੁਕੋ|ਬੰਦ ਕਰੋ|ରୁହ|ବନ୍ଦ କର",
+  next: "next|next one|go on|continue|आगे|अगला|नेक्स्ट|आगे बढ़ो|తర్వాత|తరువాత|నెక్స్ట్|ముందుకు|அடுத்து|அடுத்தது|நெக்ஸ்ட்|পরের|পরেরটা|নেক্সট|এগিয়ে যান|पुढे|पुढचं|આગળ|નેક્સ્ટ|ಮುಂದೆ|ಮುಂದಿನದು|ನೆಕ್ಸ್ಟ್|അടുത്തത്|നെക്സ്റ്റ്|ਅੱਗੇ|ਅਗਲਾ|ਨੈਕਸਟ|ପରବର୍ତ୍ତୀ|ଆଗକୁ|ନେକ୍ସଟ",
+  skip: "skip|skip it|स्किप|छोड़ो|छोड़ दो|స్కిప్|వదిలేయ్|வேண்டாம்|ஸ்கிப்|தவிர்|স্কিপ|বাদ দিন|सोडा|સ્કિપ|છોડો|ಸ್ಕಿಪ್|ಬಿಡಿ|സ്കിപ്പ്|ഒഴിവാക്കുക|ਸਕਿੱਪ|ਛੱਡੋ|ସ୍କିପ୍|ଛାଡ଼ନ୍ତୁ",
+  stop: "stop|stop it|रुको|रुकिए|बस|स्टॉप|ఆపు|ఆపండి|స్టాప్|நிறுத்து|நிறுத்துங்கள்|ஸ்டாப்|থামো|থামুন|স্টপ|थांबा|થોભો|રોકો|ઊભા રહો|ನಿಲ್ಲಿಸು|ನಿಲ್ಲಿಸಿ|നിർത്തൂ|നിർത്തുക|ਰੁਕੋ|ਬੰਦ ਕਰੋ|ରୁହ|ଅଟକନ୍ତୁ|ଅଟକ|ବନ୍ଦ କର",
 };
-const sets = Object.entries(plain).map(([deed, list]) => [deed as "yes" | "no" | "stop", new Set(list.split("|").map((w) => w.normalize("NFC")))] as const);
-export function quick(heard: string, asked: boolean): "yes" | "no" | "stop" | null {
+const sets = Object.entries(plain).map(([deed, list]) => [deed as "yes" | "no" | "stop" | "next" | "skip", new Set(list.split("|").map((w) => w.normalize("NFC")))] as const);
+export function quick(heard: string, asked: boolean, touring = false): "yes" | "no" | "stop" | "next" | "skip" | null {
   const said = heard.normalize("NFC").toLowerCase().replace(/[^\p{L}\p{M}\p{N}\u200c\u200d]+/gu, " ").trim();
-  return sets.find(([deed, set]) => (deed === "stop" || asked) && set.has(said))?.[0] ?? null;
+  return sets.find(([deed, set]) => (deed === "stop" || (deed === "next" || deed === "skip" ? touring : asked)) && set.has(said))?.[0] ?? null;
 }
 
+/** "Telugu", in English or in its own script, needs no thinking either. */
+export const named = (heard: string): Language | null => {
+  const said = heard.normalize("NFC").toLowerCase();
+  const found = languageCodes.filter((c) => said.includes(languages[c].name.toLowerCase()) || said.includes(languages[c].own.normalize("NFC").toLowerCase()));
+  return found.length === 1 ? found[0] : null;
+};
+
 /** Keeps only what can really be done with this video. Anything else becomes "unclear", so nothing is changed by a guess. */
-export function settle(reply: z.infer<typeof meant>, input: Pick<SaathiInput, "lines" | "seconds" | "at"> & Partial<Pick<SaathiInput, "videos" | "asked" | "open">>, language: Language, heard: string): Wish {
+export function settle(reply: z.infer<typeof meant>, input: Pick<SaathiInput, "lines" | "seconds" | "at"> & Partial<Pick<SaathiInput, "videos" | "asked" | "open" | "touring">>, language: Language, heard: string): Wish {
   const wish: Wish = { deed: reply.deed, line: reply.line - 1, at: reply.at, text: clean(reply.text), english: clean(reply.english), language, heard };
   const lost: Wish = { ...wish, deed: "unclear", text: "", english: "" }, real = wish.line >= 0 && wish.line < input.lines.length;
   switch (wish.deed) {
@@ -96,6 +110,7 @@ export function settle(reply: z.infer<typeof meant>, input: Pick<SaathiInput, "l
     case "ask": return { ...wish, text: wish.text.length > 1 ? wish.text : heard };
     case "open": return { ...wish, line: wish.line >= 0 && wish.line < (input.videos?.length ?? 0) ? wish.line : -1 };
     case "yes": case "no": return input.asked ? wish : lost;
+    case "next": case "back": case "skip": return input.touring ? wish : lost;
     case "ignore": return input.open ? wish : lost;
     case "language": return isLanguage(reply.language) ? { ...wish, language: reply.language } : lost;
     default: return wish;
@@ -104,16 +119,17 @@ export function settle(reply: z.infer<typeof meant>, input: Pick<SaathiInput, "l
 
 /** Listens to one request and works out what to do. */
 export async function understand(input: SaathiInput, sound: Buffer | null, hz: number, meter: Meter): Promise<Wish> {
-  let heard = input.typed ?? "", language = input.language;
+  let heard = input.typed ?? "", language = input.language, spoke: Language | null = null;
   if (sound) {
     const said = await hearWords(sound, hz, meter);
     heard = said.words.map((w) => w.text).join(" ").slice(0, 300);
     // One or two words sound alike in many languages, so only a real sentence changes the guide's language.
+    if (said.words.length > 2 && isLanguage(said.language)) spoke = said.language;
     if (input.follow && said.words.length > 2 && isLanguage(said.language)) language = said.language;
   }
   if (!/[\p{L}\p{N}]/u.test(heard)) return { deed: "unclear", line: -1, at: -1, text: "", english: "", language, heard: "" };
-  const known = quick(heard, input.asked);
-  if (known) return { deed: known, line: -1, at: -1, text: "", english: "", language, heard };
+  const tongue = input.choosing ? named(heard) : null, known = tongue ? "language" : quick(heard, input.asked, input.touring);
+  if (known) return { deed: known, line: -1, at: -1, text: "", english: "", language: tongue ?? language, heard };
   const reply = await ask({
     name: "saathi", model: "deepseekv4.1-flash-1017-interactive", system: guide, shape: meant,
     user: [
@@ -123,10 +139,14 @@ export async function understand(input: SaathiInput, sound: Buffer | null, hz: n
       ...input.videos.length ? [`Videos they can open:\n${input.videos.map((v, i) => `${i + 1}. ${clean(v)}`).join("\n")}`] : [],
       ...input.past.length ? [`Said before:\n${input.past.map((p) => `They: ${clean(p.they)}\nSaathi: ${clean(p.saathi)}`).join("\n")}`] : [],
       ...input.asked ? ["Saathi has just asked them to say yes or no."] : [],
+      ...input.choosing ? ["Saathi has just asked which language they want. The name of a language, in any script or spelling, means language."] : [],
+      ...input.touring ? ["Saathi is showing them around, one step at a time."] : [],
       input.open ? "The microphone was open. They did not tap." : "They tapped to say this.",
       `They said:\n"""\n${heard}\n"""`,
     ].join("\n\n"),
     maxTokens: 400, temperature: 0.1, meter,
   });
-  return settle(reply, input, language, heard);
+  const wish = settle(reply, input, language, heard);
+  // Asked for a language, people often just answer in it.
+  return input.choosing && wish.deed !== "language" && wish.deed !== "ignore" && spoke ? { ...wish, deed: "language", language: spoke } : wish;
 }

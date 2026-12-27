@@ -354,7 +354,7 @@ The server routes are listed in [the guide](docs/GUIDE.md#server-routes).
 
 ## Testing
 
-`pnpm test` runs 181 tests in a few seconds. They never call Sarvam, so they are free.
+`pnpm test` runs 184 tests in a few seconds. They never call Sarvam, so they are free.
 
 | What is covered | Tests |
 |---|---|
@@ -380,7 +380,7 @@ The target is WCAG 2.2 AA: full keyboard use, screen reader support, correct lan
 
 [Saathi](https://prabhav-studio.vercel.app/saathi) is a way through Describe without looking at all: one button as big as the screen, spoken answers, and no need to keep tapping. It asks before it removes a line or replaces a video you haven't saved, and "stop" works at any moment. It never talks over your screen reader if you choose that voice; it then listens only when you tap, so that it doesn't hear the screen reader.
 
-The walkthroughs work by keyboard, close with Escape and hold still if you ask for reduced motion. In Saathi, the walkthrough never blocks a tap or moves your focus.
+The walkthroughs work by keyboard, close with Escape and hold still if you ask for reduced motion. In Saathi, the walkthrough is spoken in your language while its cards show, answers to "next" and "skip", and never moves your focus.
 
 On the page, the lettering follows the delivery. A whisper is thin and narrow, and a shout is wide and heavy. The delivery is always written in words too.
 

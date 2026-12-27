@@ -208,6 +208,10 @@ Saathi means companion. It is a voice guide at `/saathi` for people who can't se
 
 **How do you add a video without seeing?** The whole screen is one button. Tap anywhere and Saathi says hello. Tap once more and choose the folder where you keep your videos. Saathi reads them out, newest first, and opens the one you ask for: "the second one", "the wedding video", "the newest". It then says what the video shows, so you know that it is the right one. Chrome and Edge can remember the folder for next time. On iPhones and in Firefox you choose one video or several instead.
 
+**The first visit.** After the first tap, Saathi asks which language to speak. Say its name, or just answer in it. It then explains itself in five short steps, with a card for each. It goes on by itself, or say "next", "back", "repeat" or "skip". To hear it again, open Help and choose "Show me around".
+
+**Opening a video by voice.** Say "show my videos". Browsers want one tap before a page may see your own videos, so tap once and choose their folder. Its window shows folders and not videos, so it can look empty. Videos up to two folders deeper are found too. After that, say a number. Before you choose a folder, three practice videos open by voice alone.
+
 **Hands-free.** After those taps your voice is enough.
 
 - **It listens on your device.** The page itself works out when someone is talking. Silence, fans and bumps are never sent. When you stop for a second and a half, only that sentence goes to Sarvam, for about 5 paise.

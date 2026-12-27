@@ -1,13 +1,15 @@
 /** Works out on the device when someone starts and stops talking, so nothing is sent while nobody speaks. */
 
-/** How much this sounds like a voice, from 0 to 1. A voice repeats itself 80 to 400 times a second. Fans, clicks and traffic don't. */
+/** How much this sounds like a voice, from 0 to 1. A voice repeats itself 65 to 400 times a second, and a deep one is near the bottom of that. Fans, clicks and traffic don't. */
 export function voicing(wave: Float32Array, hz: number): number {
-  const step = Math.max(1, Math.floor(hz / 6000)), rate = hz / step, n = Math.floor(wave.length / step), x = new Float32Array(n);
+  const step = Math.max(1, Math.floor(hz / 3000)), rate = hz / step, n = Math.floor(wave.length / step), x = new Float32Array(n);
   let mean = 0;
   for (let i = 0; i < n; i++) { let sum = 0; for (let k = 0; k < step; k++) sum += wave[i * step + k]; x[i] = sum / step; mean += x[i] / n; }
   for (let i = 0; i < n; i++) x[i] -= mean;
+  // Only the hum of the voice is wanted here, not the hiss and ring of the mouth.
+  for (let pass = 0; pass < 4; pass++) for (let i = n - 1; i > 0; i--) x[i] = (x[i] + x[i - 1]) / 2;
   let best = 0;
-  for (let lag = Math.floor(rate / 400); lag <= Math.min(Math.ceil(rate / 80), n - 32); lag++) {
+  for (let lag = Math.floor(rate / 400); lag <= Math.min(Math.ceil(rate / 65), Math.floor(n * 0.6)); lag++) {
     let both = 0, a = 0, b = 0;
     for (let i = 0; i + lag < n; i++) { both += x[i] * x[i + lag]; a += x[i] ** 2; b += x[i + lag] ** 2; }
     if (a > 0 && b > 0) best = Math.max(best, both / Math.sqrt(a * b));
@@ -15,6 +17,8 @@ export function voicing(wave: Float32Array, hz: number): number {
   return best;
 }
 
+/** How much like a voice is enough. */
+export const human = 0.6;
 export const pause = 1.5, longestTurn = 20;
 /** Seconds of voice that start a turn, and that make it real. "Stop" is only half a second long, so these are short. */
 const least = 0.19, enough = 0.15;

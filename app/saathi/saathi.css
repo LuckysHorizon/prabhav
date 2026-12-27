@@ -18,6 +18,13 @@
 .s-ear { position: absolute; z-index: 1; bottom: 0.45rem; inset-inline: 1rem; color: var(--ink); font-size: 0.95rem; font-weight: 500; text-align: center; pointer-events: none; }
 .saathi:is([data-mode="working"], [data-mode="thinking"], [data-mode="playing"]) .s-ear { color: var(--paper); }
 
+/* On the first visit the cards carry the words that are being said. */
+.saathi[data-tour] .s-words { display: none; }
+.s-tongues { position: absolute; z-index: 4; inset: auto 0 clamp(7rem, 17svh, 10rem); display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; width: min(100%, 40rem); margin-inline: auto; padding-inline: 1rem; }
+.studio .s-tongues button { min-height: 48px; padding: 0 1.15rem; border: 1px solid var(--edge); border-radius: 24px; background: var(--paper); color: var(--ink); font-family: var(--any); font-size: 1.1rem; font-weight: 600; cursor: pointer; }
+.s-tongues button:active { transform: scale(0.97); }
+.s-tongues button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+
 /* The sun swells with the voice it hears, and fills as the video is made. */
 .s-sun { --level: 0; --part: 0; position: absolute; z-index: -1; left: 50%; top: 100%; width: max(120vw, 90svh); aspect-ratio: 1; translate: -50% -30svh; border-radius: 50%; background: #ffc08c; scale: calc(1 + var(--level) * 0.35); transition: scale 90ms linear, background-color 240ms ease; }
 .saathi[data-mode="listening"] .s-sun { background: #ff9d57; }

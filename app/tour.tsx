@@ -7,6 +7,11 @@ import "./tour.css";
 
 /** Starts the walk again. The editor also calls it when the first video is in. */
 export const showAround = (again = true) => dispatchEvent(new CustomEvent("prabhav-tour", { detail: again }));
+/** Saathi speaks its own walk and moves the cards along with its voice. `n` is the step, or nothing when it is over. */
+export type Spoken = { texts: string[]; language: string; n: number } | null;
+export const showSpoken = (walk: Spoken) => dispatchEvent(new CustomEvent("prabhav-spoken", { detail: walk }));
+/** Someone pressed a button on a spoken card. -1 leaves the walk. */
+const pressed = (n: number) => dispatchEvent(new CustomEvent("prabhav-spoken-step", { detail: n }));
 const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 type Box = { x: number; y: number; w: number; h: number };
 
@@ -44,7 +49,7 @@ function Typed({ text }: { text: string }) {
  * On Saathi it lies over the page without taking any taps, since the people it's for may never see it.
  */
 export function Tour({ here }: { here: Exclude<Here, "home"> }) {
-  const [walk, setWalk] = useState<{ stops: Stop[]; n: number; key: string } | null>(null);
+  const [walk, setWalk] = useState<{ stops: Stop[]; n: number; key: string; language?: string } | null>(null);
   const box = useRef<HTMLDivElement & HTMLDialogElement>(null), card = useRef<HTMLDivElement>(null), hole = useRef<HTMLDivElement>(null), hand = useRef<HTMLDivElement>(null), next = useRef<HTMLButtonElement>(null);
   const gentle = here === "saathi", stop = walk?.stops[walk.n];
 
@@ -54,6 +59,14 @@ export function Tour({ here }: { here: Exclude<Here, "home"> }) {
   }), []);
 
   useEffect(() => {
+    if (gentle) {
+      const walkOn = (event: Event) => {
+        const to = (event as CustomEvent<Spoken>).detail;
+        setWalk(to && { stops: to.texts.map((text, i) => ({ at: tours.saathi[i % tours.saathi.length].at, title: "", text })), n: to.n, key: "", language: to.language });
+      };
+      addEventListener("prabhav-spoken", walkOn);
+      return () => removeEventListener("prabhav-spoken", walkOn);
+    }
     const begin = (again: boolean) => {
       const part = here === "editor" && around(".ed-blank") ? "blank" : here, key = `prabhav-tour-${part}`;
       // Without storage it would come back on every visit, so then it only starts from Help.
@@ -67,19 +80,13 @@ export function Tour({ here }: { here: Exclude<Here, "home"> }) {
     // The sample is on its way, and the editor says when it's in.
     const id = location.hash === "#sample" ? 0 : setTimeout(() => begin(false), 900);
     return () => { clearTimeout(id); removeEventListener("prabhav-tour", ask); };
-  }, [here]);
+  }, [here, gentle]);
 
   const on = Boolean(walk);
   useEffect(() => {
     const el = box.current;
     if (!on || !el) return;
-    if (gentle) {
-      el.showPopover();
-      // Whoever starts using Saathi has no more need of this.
-      const used = (event: Event) => { if (!el.contains(event.target as Node)) end(); };
-      document.addEventListener("click", used); document.addEventListener("keydown", used);
-      return () => { document.removeEventListener("click", used); document.removeEventListener("keydown", used); };
-    }
+    if (gentle) { el.showPopover(); return; }
     el.showModal();
     next.current?.focus({ preventScroll: true });
     return () => { if (el.open) el.close(); };
@@ -118,19 +125,19 @@ export function Tour({ here }: { here: Exclude<Here, "home"> }) {
   }, [on, stop, gentle]);
 
   if (!walk || !stop) return null;
-  const { stops, n } = walk, go = (to: number) => { if (to >= stops.length) end(); else if (to >= 0) setWalk({ ...walk, n: to }); };
+  const { stops, n } = walk, leave = gentle ? () => pressed(-1) : end, go = (to: number) => { if (gentle) { pressed(to >= stops.length ? -1 : to); return; } if (to >= stops.length) end(); else if (to >= 0) setWalk({ ...walk, n: to }); };
   const inside = (
     <>
       <div ref={hole} className="tour-hole" aria-hidden="true" />
       <div ref={hand} className="tour-hand" aria-hidden="true"><i key={n} /><svg viewBox="0 0 20 22"><path d="M2 1.5 18 9.2l-7 2.1-3.4 7.2Z" /></svg></div>
       <div ref={card} className="tour-card">
-        <div aria-live={gentle ? "off" : "polite"}>
-          <h2 id="tour-title">{stop.title}</h2>
+        <div aria-live={gentle ? "off" : "polite"} lang={walk.language}>
+          {stop.title && <h2 id="tour-title">{stop.title}</h2>}
           <p id="tour-text">{stop.text}</p>
           {stop.say && <Typed key={stop.say} text={stop.say} />}
         </div>
         <footer>
-          {stops.length > 1 && <button type="button" className="tour-skip" onClick={end}>Skip</button>}
+          {stops.length > 1 && <button type="button" className="tour-skip" onClick={leave}>Skip</button>}
           {stops.length > 1 && <span>{n + 1} of {stops.length}</span>}
           {n > 0 && <button type="button" className="tour-back" onClick={() => go(n - 1)}>Back</button>}
           <button ref={next} type="button" className="tour-next" onClick={() => go(n + 1)}>{n + 1 === stops.length ? "Got it" : "Next"}</button>

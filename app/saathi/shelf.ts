@@ -27,12 +27,17 @@ function store<T>(mode: IDBTransactionMode, use: (s: IDBObjectStore) => IDBReque
 
 async function read(folder: Folder): Promise<Shelf> {
   const found: { name: string; at: number; file: () => Promise<File> }[] = [];
-  for await (const entry of folder.values()) {
-    if (entry.kind !== "file" || !isVideo(entry.name)) continue;
-    const handle = entry as FileSystemFileHandle;
-    try { found.push({ name: entry.name, at: (await handle.getFile()).lastModified, file: () => handle.getFile() }); } catch { /* It was moved or can't be read. */ }
-    if (found.length >= 500) break;
-  }
+  // Cameras and apps keep videos in folders inside the one people think of, so those are looked into as well.
+  const look = async (place: Folder, deep: number) => {
+    for await (const entry of place.values()) {
+      if (found.length >= 500) return;
+      if (entry.kind === "directory") { if (deep && !entry.name.startsWith(".")) await look(entry as Folder, deep - 1).catch(() => {}); continue; }
+      if (!isVideo(entry.name)) continue;
+      const handle = entry as FileSystemFileHandle;
+      try { found.push({ name: entry.name, at: (await handle.getFile()).lastModified, file: () => handle.getFile() }); } catch { /* It was moved or can't be read. */ }
+    }
+  };
+  await look(folder, 2);
   return { items: listed(found), folder: folder.name };
 }
 
@@ -57,4 +62,8 @@ export async function lastFolder(tapped: boolean): Promise<Shelf | "ask" | null>
     return await folder.requestPermission?.({ mode: "read" }) === "granted" ? await read(folder) : null;
   } catch { return null; }
 }
+/** Ours, for trying things before any folder is shown. The order is the one said in "practice" in scripts/saathi.ts. */
+export const practice: Shelf = { folder: "", items: [["tea kettle", "kettle"], ["glasses of tea", "glasses"], ["street at night", "night"]].map(([name, file]) => ({
+  name, at: 0, file: async () => { const r = await fetch(`/samples/${file}.mp4`); if (!r.ok) throw new Error("missing"); return new File([await r.blob()], `${name}.mp4`, { type: "video/mp4" }); },
+})) };
 export const shelfOf = (files: File[]): Shelf => ({ items: listed(files.map((f) => ({ name: f.name, at: f.lastModified, file: async () => f }))), folder: "" });

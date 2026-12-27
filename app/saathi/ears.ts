@@ -1,5 +1,5 @@
 import { toWav, wavOf } from "../studio/record.ts";
-import { turns, voicing } from "./turns.ts";
+import { human, turns, voicing } from "./turns.ts";
 
 const hz = 16000, longest = 20, silent = 1.5, patience = 8;
 
@@ -78,7 +78,7 @@ export async function keepEar({ hold, onLevel, onStart, onDone, onLost }: {
     kept.push(data);
     // Until someone talks, only the last moment is kept, so that their first word isn't lost.
     if (!before) while (kept.length * seconds > 1.1) kept.shift();
-    const news = turn.push(loud, voicing(data, rate) > 0.6, seconds, now === "guarded");
+    const news = turn.push(loud, voicing(data, rate) > human, seconds, now === "guarded");
     if (turn.talking) onLevel(Math.min(1, loud * 8));
     if (news === "start") { cutIn = now === "guarded"; onStart(cutIn); }
     else if (news === "end") hand();

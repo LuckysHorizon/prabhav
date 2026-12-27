@@ -49,6 +49,14 @@ const english: Record<string, string> = {
   sureSwitch: "This video is not saved yet. Shall I open another one anyway? Say yes or no.",
   kept: "All right. I changed nothing.",
   rest: "I have turned the microphone off. Tap anywhere when you need me.",
+  askLanguage: "Hello. I am Saathi, an AI voice. Which language shall I speak? Say its name.",
+  tour1: "I will show you how this works. After this you don't need to tap. When you hear this sound, just talk. To go on, say: next. To leave, say: skip.",
+  tour2: "To open a video, say: show my videos. I read out their names, and you say the number.",
+  tour3: "Then say: describe my video. Or ask me anything about the picture.",
+  tour4: "You can also change a line, remove it, or save the video. I always ask before I remove anything.",
+  tour5: "To make me stop, just say: stop. You can say it even while I am talking. That is all. Let us begin.",
+  folderHow: "Choose the folder with your videos, then press Select Folder. The folder may look empty there. That is all right.",
+  practice: "I need one tap before I may see your own videos. Tap anywhere to show me their folder. Or open one of my practice videos by saying its number. One, a tea kettle. Two, glasses of tea. Three, a street at night.",
   line1: "Line one.", line2: "Line two.", line3: "Line three.", line4: "Line four.", line5: "Line five.", line6: "Line six.", line7: "Line seven.", line8: "Line eight.",
 };
 /** "Saathi" means companion. Spelled by hand, because in Tamil a near miss is a different and hurtful word. */
