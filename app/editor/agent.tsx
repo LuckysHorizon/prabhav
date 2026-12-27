@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useImperativeHandle, useRef, useState, type ReactNode, type Ref } from "react";
+import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
 import { applySteps, describe, name, type Answer, type Step } from "../../lib/agent.ts";
 import * as e from "../../lib/editor.ts";
 import { languages, type Language } from "../../lib/types.ts";
@@ -41,7 +41,7 @@ export function ideasFor(project: e.Project): [Role, string, string][] {
 }
 
 /** Ask for a change in your own words. Every step is shown, and all of it can be undone at once. */
-export function Agent({ desk, tip, project, busy, run, onStop, asker }: { desk: Desk; /** Shown over the ideas. */ tip?: ReactNode; /** Lets the rest of the editor ask too. */ asker: Ref<(wish: string) => void>; project: e.Project; busy: boolean; onStop: () => void; run: (job: (signal: AbortSignal) => Promise<void>) => Promise<void> }) {
+export function Agent({ desk, project, busy, run, onStop, asker }: { desk: Desk; /** Lets the rest of the editor ask too. */ asker: Ref<(wish: string) => void>; project: e.Project; busy: boolean; onStop: () => void; run: (job: (signal: AbortSignal) => Promise<void>) => Promise<void> }) {
   const [text, setText] = useState("");
   const [turns, setTurns] = useState<Turn[]>([]);
   const log = useRef<HTMLOListElement>(null), form = useRef<HTMLFormElement>(null);
@@ -145,7 +145,7 @@ export function Agent({ desk, tip, project, busy, run, onStop, asker }: { desk: 
   return (
     <div className="ed-agent">
       <div className="ed-log">
-        {!turns.length && <div className="ed-hello"><h2>What should we change?</h2>{tip || <p className="aside">Ask in any language. Your crew makes the edits in front of you, and you can undo them all.</p>}{chips}</div>}
+        {!turns.length && <div className="ed-hello"><h2>What should we change?</h2><p className="aside">Ask in any language. Your crew makes the edits in front of you, and you can undo them all.</p>{chips}</div>}
         <ol ref={log} aria-live="polite">
           {turns.map((t, i) => (
             <li key={i}>

@@ -23,7 +23,7 @@ It's open to everyone. No account, key or files needed.
 
 1. Open the [editor](https://prabhav-studio.vercel.app/editor) and press **Try our sample**. The clip speaks Hindi.
 2. Ask: *"Give it a new Telugu voice, a title and captions, and make it punchy"*. Watch each step land on the timeline, then press play.
-3. Ask: *"Whisper the first line"*. Only that line is performed again. **Help**, beside the menu, has the first steps for every tool.
+3. Ask: *"Whisper the first line"*. Only that line is performed again. Every tool shows you around the first time. **Help**, beside the menu, does it again.
 4. In **Captions**, choose **Urdu** and press **Generate again**.
 5. Press **Export**. The MP4 is made on your own device.
 

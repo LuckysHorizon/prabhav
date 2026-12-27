@@ -553,7 +553,6 @@ li[data-state="done"] .ed-all i { animation: none; }
 .ed-top > div { position: relative; }
 .ed-tip { position: absolute; top: calc(100% + 10px); right: 0; z-index: 6; width: min(20rem, 100vw - 20px); }
 .ed-tip::before { content: ""; position: absolute; top: -5px; right: 2.2rem; width: 12px; height: 12px; rotate: 45deg; background: #ffd9bd; }
-.ed-hello .tip { margin: 0.2rem 0 0.6rem; }
 /* A phone shows the picture, the timeline and a row of tools. What a tool opens takes the timeline's place, so the picture stays in view. */
 @media (max-width: 62rem) {
   .studio:has(.ed) main { padding: 0; }
@@ -568,7 +567,6 @@ li[data-state="done"] .ed-all i { animation: none; }
   .ed[data-sheet] { grid-template-rows: 50px minmax(0, 1fr) min(54dvh, 30rem) auto auto; }
   .ed[data-sheet] .ed-quick { display: none; }
   .ed-quick { grid-area: quick; display: grid; min-width: 0; gap: 2px; padding: 8px 0; border-top: 1px solid var(--line); background: var(--paper); }
-  .ed-quick .tip { margin: 0 10px 6px; }
   .studio .ed-quick .ed-ideas { padding: 0 10px 6px; margin: 0; }
   .studio .ed-quick .ed-ideas button { white-space: nowrap; }
   .ed-quick form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 0 10px; }

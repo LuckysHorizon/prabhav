@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ready } from "../../lib/store.ts";
 import "../studio/studio.css";
 import { HelpButton, ToolsButton, Ways } from "../ways";
+import { Tour } from "../tour";
 import { Saathi } from "./saathi";
 import "./saathi.css";
 
@@ -18,7 +19,8 @@ export default function Page() {
     <main className="studio s-page">
       <header className="s-bar"><Link className="name" href="/" aria-label="Prabhav, home">Prabhav</Link><div className="ways-end"><ToolsButton here="saathi" /><HelpButton /></div></header>
       <Ways here="saathi" />
-      {ready() ? <Saathi /> : <p className="opening">Saathi opens soon.</p>}
+      {/* After Saathi itself, so its one button always comes first. */}
+      {ready() ? <><Saathi /><Tour here="saathi" /></> : <p className="opening">Saathi opens soon.</p>}
     </main>
   );
 }

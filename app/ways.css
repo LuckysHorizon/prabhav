@@ -35,7 +35,7 @@
 .ways-steps li { counter-increment: step; display: grid; grid-template-columns: 1.9rem minmax(0, 1fr); gap: 0.75rem; }
 .ways-steps li::before { content: counter(step); display: grid; place-items: center; width: 1.9rem; height: 1.9rem; margin-top: -0.15rem; border-radius: 50%; background: var(--saffron); color: #1e2033; font-weight: 600; }
 .ways-know li { color: var(--slate); }
-.ways-sheet .button { justify-self: start; }
+.ways-go { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .ways-find { display: flex; align-items: center; gap: 0.6rem; padding: 0 0.9rem; border: 1px solid var(--edge, #7c80a0); border-radius: 14px; }
 .ways-find:focus-within { outline: 3px solid var(--indigo); outline-offset: 1px; }
 .ways-find input { flex: 1; min-width: 0; min-height: 46px; padding: 0; border: 0; outline: 0; background: none; color: inherit; font: inherit; }

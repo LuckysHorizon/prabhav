@@ -14,6 +14,7 @@ import { Agent, ideasFor, type Desk } from "./agent.tsx";
 import { ClipMenu, type Choice } from "./clipmenu.tsx";
 import { SaveLink } from "./tick.tsx";
 import { WhatNext } from "../finish.tsx";
+import { showAround } from "../tour.tsx";
 import { Tip, useTip } from "../ways.tsx";
 import { Speak } from "../studio/speak.tsx";
 import { Orb } from "../studio/orb.tsx";
@@ -196,7 +197,7 @@ export function Editor() {
   }, [zoomTo]);
 
   // Links that say "Try our sample" open it here, unless there's a project to keep.
-  const [starting, started] = useTip("start"), [extra, saved] = useTip("export"), [quickly, setQuickly] = useState("");
+  const [extra, saved] = useTip("export"), [quickly, setQuickly] = useState("");
   const trial = useRef(() => {});
   useEffect(() => {
     const read = () => {
@@ -213,6 +214,9 @@ export function Editor() {
   // On a phone the timeline only appears with the first video, so it's measured then.
   const begun = project.clips.length > 0;
   useEffect(() => { if (!ready || !begun || !small()) return; const id = requestAnimationFrame(fitZoom); return () => cancelAnimationFrame(id); }, [ready, begun, fitZoom]);
+
+  // With the first video in, there's something to show someone round.
+  useEffect(() => { if (!ready || !begun) return; const id = setTimeout(() => showAround(false), 900); return () => clearTimeout(id); }, [ready, begun]);
 
   // The sizes of the panels are kept in this browser.
   useEffect(() => { try { setPanes(JSON.parse(localStorage.getItem("prabhav-editor-panes") ?? "{}")); } catch { /* They stay as they were made. */ } }, []);
@@ -702,10 +706,10 @@ export function Editor() {
       <section className="ed-panel ed-right" aria-label="Agent and adjustments">
         {sheetTop}
         <Tabs label="Editing" tabs={[["agent", "Agent"], ["adjust", "Adjust"]]} value={side} onChange={setSide}>
-          <div hidden={side !== "agent"} className="ed-fill"><Agent tip={starting && project.clips.length > 0 && <Tip onDone={started}>Start here. Choose one and watch it happen. Undo takes it back.</Tip>} asker={asker} desk={desk} project={project} busy={isBusy} onStop={() => control.current?.abort()} run={async (job) => {
+          <div hidden={side !== "agent"} className="ed-fill"><Agent asker={asker} desk={desk} project={project} busy={isBusy} onStop={() => control.current?.abort()} run={async (job) => {
             // On a small screen the panel makes way for the timeline, so the work can be seen, then opens with the answer.
             const seen = small();
-            started(); setQuickly("");
+            setQuickly("");
             await work("Your crew is editing", (signal) => { if (seen) setSheet(""); return job(signal); });
             if (seen) (hands.current?.gone() ?? Promise.resolve()).then(() => setSheet((now) => now || "agent"));
           }} /></div>
@@ -751,7 +755,6 @@ export function Editor() {
 
       {!blank && ready && project.clips.length > 0 && (
         <section className="ed-quick" aria-label="Ask for a change" inert={isBusy}>
-          {starting && <Tip onDone={started}>Start here. Choose one and watch it happen. Undo takes it back.</Tip>}
           <ul className="ed-ideas" data-small="true" aria-label="Ideas">{ideasFor(project).map(([who, short, wish]) => <li key={who}><button type="button" onClick={() => askCrew(wish)}><Badge who={who} />{short}</button></li>)}</ul>
           <form onSubmit={(event) => { event.preventDefault(); if (quickly.trim()) askCrew(quickly.trim()); }}>
             <input type="text" enterKeyHint="go" value={quickly} maxLength={1000} aria-label="Ask for a change" placeholder="Or ask in your own words" onChange={(event) => setQuickly(event.target.value)} />
