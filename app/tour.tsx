@@ -48,7 +48,7 @@ function Typed({ text }: { text: string }) {
  * A cursor walks a new user through the tool, one card at a time. It starts by itself the first time, and again from Help.
  * On Saathi it lies over the page without taking any taps, since the people it's for may never see it.
  */
-export function Tour({ here }: { here: Exclude<Here, "home"> }) {
+export function Tour({ here }: { here: Exclude<Here, "home" | "agents"> }) {
   const [walk, setWalk] = useState<{ stops: Stop[]; n: number; key: string; language?: string } | null>(null);
   const box = useRef<HTMLDivElement & HTMLDialogElement>(null), card = useRef<HTMLDivElement>(null), hole = useRef<HTMLDivElement>(null), hand = useRef<HTMLDivElement>(null), next = useRef<HTMLButtonElement>(null);
   const gentle = here === "saathi", stop = walk?.stops[walk.n];

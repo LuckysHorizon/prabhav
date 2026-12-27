@@ -26,7 +26,7 @@ test("mending fixes timing and length, and never changes a word", () => {
 test("the connector speaks the protocol", async () => {
   assert.equal((await ask("initialize", { protocolVersion: "2025-06-18" })).result.protocolVersion, "2025-06-18");
   assert.equal((await ask("initialize", { protocolVersion: "1999-01-01" })).result.protocolVersion, "2025-11-25");
-  assert.deepEqual((await ask("tools/list")).result.tools.map((t) => t.name), ["check_captions", "translate_captions", "open_video_check"]);
+  assert.deepEqual((await ask("tools/list")).result.tools.map((t) => t.name), ["check_captions", "translate_captions", "find_voice", "direct_line", "open_tool", "find_skill", "open_video_check"]);
   assert.equal(await answer({ jsonrpc: "2.0", method: "notifications/initialized" }, String), null);
   assert.equal((await ask("resources/list")).error.code, -32601);
   assert.equal((await ask("tools/call", { name: "constructor" })).error.code, -32602);

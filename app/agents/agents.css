@@ -1,0 +1,90 @@
+/* Connecting an agent, and the skills library. Written to be read, so there is one column of words and one of actions. */
+.agents { display: grid; gap: clamp(3.5rem, 7vw, 5.5rem); padding-bottom: clamp(5rem, 10vw, 8rem); }
+.agents section { max-width: none; margin: 0; padding: 0; }
+.agents .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.agents-top h1 { max-width: 15ch; font-size: clamp(2.5rem, 6vw, 4.5rem); line-height: 1.02; letter-spacing: -0.045em; }
+.agents-top > p { max-width: 36rem; margin: 1.25rem 0 0; font-size: 1.25rem; line-height: 1.5; color: var(--slate); }
+.agents-top > .copy { max-width: 36rem; margin-top: 1.75rem; }
+.agents > section > h2 { font-size: clamp(1.75rem, 3vw, 2.375rem); margin-bottom: 1.5rem; }
+.agents .lead { max-width: 42rem; margin-bottom: 1.25rem; }
+.agents .lead ~ p { margin-top: 1.1rem; }
+.agents .button { text-decoration: none; }
+.agents .aside { max-width: 42rem; margin-top: 1.5rem; color: var(--slate); }
+
+.copy { display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem 0.5rem 0.5rem 1.2rem; border-radius: 18px; background: var(--ink); color: #fff; min-width: 0; }
+.copy pre { flex: 1; min-width: 0; margin: 0; padding: 0.55rem 0; overflow-x: auto; scrollbar-width: none; font: 400 1rem/1.6 ui-monospace, "Cascadia Code", Menlo, Consolas, monospace; }
+.copy pre:focus-visible { outline-color: var(--saffron); }
+.copy .tool { flex: none; align-self: start; min-width: 6.4rem; justify-content: center; background: #fff; color: var(--ink); }
+
+/* The one bright part of the page: choose your agent, take its line. */
+.clients { padding: clamp(1.1rem, 3vw, 2rem); border-radius: 28px; background: #e6ebff; }
+.clients fieldset { display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0; border: 0; min-width: 0; }
+.clients label { position: relative; display: grid; }
+.clients input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; opacity: 0; cursor: pointer; }
+.clients label span { display: grid; place-items: center; min-height: 46px; padding: 0 1.15rem; border-radius: 99px; background: #fff; font-weight: 500; transition: background-color 150ms, color 150ms; }
+.clients :checked + span { background: var(--indigo); color: #fff; }
+.clients :focus-visible + span { outline: 3px solid var(--indigo); outline-offset: 3px; }
+.client { min-height: 10.5rem; margin-top: 1.5rem; }
+.client ol { list-style: decimal; padding-left: 1.3rem; margin-bottom: 1.1rem; }
+.client li + li { margin-top: 0.3rem; }
+.client p { margin-bottom: 1.1rem; }
+
+.asks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 2rem clamp(2rem, 5vw, 4rem); }
+.asks q { display: block; font-size: clamp(1.25rem, 2vw, 1.5rem); font-weight: 550; line-height: 1.3; letter-spacing: -0.015em; text-wrap: balance; }
+.asks p { margin-top: 0.5rem; color: var(--slate); }
+
+.agent-tools > div { display: grid; grid-template-columns: minmax(0, 17rem) minmax(0, 1fr); gap: 0.3rem 2rem; padding: 1.1rem 0; border-top: 1px solid var(--line); }
+.agent-tools dt { font-weight: 600; }
+.agent-tools dt code { display: block; margin-top: 0.1rem; font-weight: 400; font-size: 0.9375rem; color: var(--slate); }
+.agents code { font-family: ui-monospace, "Cascadia Code", Menlo, Consolas, monospace; font-size: 0.92em; }
+.wells li { display: grid; grid-template-columns: minmax(0, 25rem) minmax(0, 1fr); gap: 0.1rem 2rem; padding: 0.7rem 0; border-top: 1px solid var(--line); }
+.wells a { overflow-wrap: anywhere; }
+.wells span { color: var(--slate); }
+
+.library { display: grid; gap: 2.75rem; }
+.find { display: flex; align-items: center; gap: 0.7rem; width: min(100%, 30rem); min-height: 54px; padding: 0 1.2rem; border: 1px solid #7c80a0; border-radius: 99px; background: var(--paper); }
+.find:focus-within { border-color: var(--indigo); box-shadow: 0 0 0 1px var(--indigo); }
+.find input { flex: 1; min-width: 0; min-height: 50px; margin: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; outline: none; text-overflow: ellipsis; }
+.find input::placeholder { color: #666a83; opacity: 1; }
+.agents .library section { display: grid; grid-template-columns: minmax(0, 13rem) minmax(0, 1fr); gap: 0.75rem 2rem; }
+.library h3 { padding-top: 0.9rem; }
+.library li a { display: grid; gap: 0.2rem; padding: 0.9rem 1rem; margin-inline: -1rem; border-radius: 16px; color: inherit; text-decoration: none; transition: background-color 140ms; }
+.library li strong { font-weight: 600; color: var(--indigo); }
+.library li span { max-width: 44rem; color: var(--slate); }
+@media (hover: hover) { .library li a:hover { background: #eef1ff; } }
+
+.skill { max-width: 48rem; gap: 2rem; }
+.back a { display: inline-flex; align-items: center; min-height: 44px; }
+.skill-text > * + * { margin-top: 1.1rem; }
+.skill-text h1 { font-size: clamp(2.25rem, 5vw, 3.25rem); }
+.skill-text h2, .skill footer h2 { margin-top: 2.75rem; font-size: 1.625rem; }
+.skill-text h3 { margin-top: 2rem; }
+.skill-text ul { list-style: disc; padding-left: 1.3rem; }
+.skill-text ol { list-style: decimal; padding-left: 1.4rem; }
+.skill-text li + li { margin-top: 0.4rem; }
+.skill-text :is(p, li, td) code { padding: 0.1em 0.35em; border-radius: 6px; background: #eef1fb; overflow-wrap: anywhere; }
+.skill-text pre { padding: 1.1rem 1.25rem; overflow-x: auto; border-radius: 18px; background: var(--ink); color: #fff; font-size: 1rem; line-height: 1.6; scrollbar-width: thin; scrollbar-color: #5a5d73 transparent; }
+.skill-text blockquote { margin-inline: 0; padding-left: 1.1rem; border-left: 3px solid var(--saffron); }
+.table { overflow-x: auto; scrollbar-width: none; }
+.table table { width: 100%; border-collapse: collapse; font-size: 1.0625rem; }
+.table :is(th, td) { padding: 0.7rem 1.25rem 0.7rem 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; min-width: 7.5rem; }
+.table th { font-weight: 600; }
+.skill footer > p { margin-top: 1rem; }
+.skill footer h2 { margin: 0 0 1rem; }
+
+.listen-page { gap: 1.75rem; justify-items: start; max-width: 52rem; }
+.listen-page h1 { font-size: 1.5rem; letter-spacing: -0.02em; }
+.listen-line { display: grid; gap: 1.1rem; font-size: clamp(1.75rem, 4.5vw, 3rem); font-weight: 600; line-height: 1.35; }
+.listen-line > span { display: grid; }
+.listen-line small { font-size: 1rem; font-weight: 400; color: var(--slate); }
+.agents.listen-page .button { margin: 0; justify-self: start; }
+.listen-by { max-width: 36rem; color: var(--slate); }
+.listen-page [role="alert"]:empty { display: none; }
+
+@media (max-width: 46rem) {
+  .agent-tools > div, .wells li, .agents .library section { grid-template-columns: minmax(0, 1fr); }
+  .library h3 { padding-top: 0; }
+  .copy { padding-left: 1rem; }
+  .copy .tool { min-width: 0; }
+  .copy pre { font-size: 0.9375rem; }
+}

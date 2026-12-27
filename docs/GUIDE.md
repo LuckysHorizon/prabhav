@@ -289,6 +289,10 @@ https://prabhav-studio.vercel.app/api/mcp
 |---|---|---|
 | `check_captions` | Finds captions that are too fast, too short, too long or overlapping, and returns a mended file. It changes times and splits, never words | Free |
 | `translate_captions` | Puts a caption file into any of 23 languages and keeps every time. Up to 120 captions in one go | Uses Sarvam credit, with a small daily limit shared by everyone who uses the connector |
+| `find_voice` | Lists the voices for a language, best first, with a link to hear each one | Free |
+| `direct_line` | Turns a line and its feelings into tagged text and settings for Sarvam's latest TTS model, with a link where you can hear it. Pressing Play there uses your own daily share | Free |
+| `open_tool` | Makes a link to the right tool, and says what to do there | Free |
+| `find_skill` | Searches the [skills library](../skills/README.md), or returns a whole skill | Free |
 | `open_video_check` | Makes a link that opens the Access agent with your request filled in. You add the video and press Send yourself | Free |
 
 The connector works on text and never receives a video. It can't tell whether captions match what is said, so a person should still watch the video with them. Translated captions go to Sarvam, and Prabhav doesn't keep them.

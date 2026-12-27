@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { find, groups, guides, places, quick, type Here } from "./places.ts";
-import { Icon } from "./studio/icons.tsx";
+import { Icon, type IconName } from "./studio/icons.tsx";
 import { showAround, Tour } from "./tour.tsx";
 import "./ways.css";
 
@@ -37,13 +37,16 @@ export function Ways({ here }: { here: Here }) {
             <ul>{g.places.map((p) => <li key={p.id}><Link href={`/${p.id}`} aria-current={p.id === here ? "page" : undefined} onClick={() => menu.current?.hidePopover()}><Icon name={p.icon} /><span><strong>{p.name}</strong> <span>{p.what}</span></span></Link></li>)}</ul>
           </section>
         ))}
+        <section aria-label="For your own agent" className="ways-agents">
+          <ul>{[["/agents", "agent", "Connect your agent", "Let it use Prabhav for you"], ["/skills", "words", "Skills library", "Guides your agent can learn from"]].map(([to, icon, name, what]) => <li key={to}><Link href={to} onClick={() => menu.current?.hidePopover()}><Icon name={icon as IconName} /><span><strong>{name}</strong> <span>{what}</span></span></Link></li>)}</ul>
+        </section>
       </nav>
       <dialog ref={box} className="ways-sheet" aria-labelledby="help-title" onClick={(e) => { if (e.target === e.currentTarget) close(); }}>
         <div className="ways-in">
           <header><h2 id="help-title">{guide.title}</h2><button type="button" className="ways-close" aria-label="Close help" onClick={close}><Icon name="close" /></button></header>
           <ol className="ways-steps">{guide.steps.map((s) => <li key={s}>{s}</li>)}</ol>
           <div className="ways-go">
-            {here === "home" ? <Link className="button" href="/editor#sample">Try our sample video</Link> : <button type="button" className="button" onClick={() => { close(); showAround(); }}>Show me around</button>}
+            {here === "home" ? <Link className="button" href="/editor#sample">Try our sample video</Link> : here !== "agents" && <button type="button" className="button" onClick={() => { close(); showAround(); }}>Show me around</button>}
             {here !== "home" && sample && <button type="button" className="button light" onClick={() => { const b = trial(); close(); b?.scrollIntoView({ block: "center" }); b?.click(); }}>Try our sample</button>}
           </div>
           <h3>Good to know</h3>
@@ -62,7 +65,7 @@ export function Ways({ here }: { here: Here }) {
           </footer>
         </div>
       </dialog>
-      {here !== "home" && here !== "saathi" && <Tour here={here} />}
+      {here !== "home" && here !== "saathi" && here !== "agents" && <Tour here={here} />}
     </>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { VoicePick } from "../cast.tsx";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { moodIds, moods, placeIds, placeIn, places, placesIn, type Mood, type PlaceId } from "../../lib/places.ts";
@@ -326,23 +327,7 @@ function Results({ saved, fresh, actor, onPatch }: {
       <div className="frame">
         <div className="sheet">
           <div className="cast">
-            <fieldset>
-              <legend>Voice</legend>
-              <div className="pills">
-                {choices.map((c) => (
-                  <label key={c.id} className="pill">
-                    <input type="radio" name="voice" checked={chosen === c.id} onChange={() => { setChosen(c.id); setNotice(""); }} />
-                    <span>{c.name}{c.home === languages[language].name || language === "en-IN" ? "" : `, ${c.home} accent`}</span>
-                  </label>
-                ))}
-                {actor && (
-                  <label className="pill">
-                    <input type="radio" name="voice" checked={chosen === actor.key} onChange={() => setChosen(actor.key)} />
-                    <span>Your recorded voice, AI copy</span>
-                  </label>
-                )}
-              </div>
-            </fieldset>
+            <VoicePick label="Voice" language={language} speaker={speaker} value={chosen} onChange={(id) => { setChosen(id); setNotice(""); }} extra={actor ? [{ value: actor.key, name: "Your recorded voice, AI copy" }] : []} />
             {!lending && (
               <div className="lend">
                 <button type="button" ref={lend} className="button light" onClick={() => { quiet(); setNotice(""); setLending(true); }}>

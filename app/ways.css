@@ -18,6 +18,8 @@
 .ways-menu a strong { display: block; font-weight: 600; }
 .ways-menu a span span { color: var(--slate); font-size: 0.9375rem; }
 .ways-menu a:hover { background: var(--mist, #f4f6ff); }
+.ways-menu .ways-agents { grid-column: 1 / -1; padding-top: 0.5rem; border-top: 1px solid var(--line); }
+.ways-menu .ways-agents ul { grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
 .ways-menu a[aria-current] { background: var(--tint, #e9edff); }
 @keyframes ways-in { from { opacity: 0; translate: -50% -6px; } }
 

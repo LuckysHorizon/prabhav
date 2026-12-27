@@ -20,6 +20,8 @@ const policy = [
 
 const config: NextConfig = {
   poweredByHeader: false,
+  // The connector reads the skills while it runs.
+  outputFileTracingIncludes: { "/api/mcp": ["./skills/**/*"] },
   env: { ON_VERCEL: process.env.VERCEL ?? "" },
   headers: async () => [{
     source: "/(.*)",

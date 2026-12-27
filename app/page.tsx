@@ -295,6 +295,7 @@ export default function Home() {
               Everyone shares one spending limit, so it can pause when that runs out. We made Prabhav for Sarvam&rsquo;s Year-End Hackathon in December 2026, and it&rsquo;s still growing.{" "}
               The sample lines on this page were written by hand. The ones at the top are performed by Sarvam&rsquo;s latest TTS model.
             </p>
+            <p>Have an agent of your own? <Link href="/agents">Connect it to Prabhav</Link>, or give it our <Link href="/skills">skills library</Link>.</p>
           </div>
           <div>
             <h3>The Sarvam products behind it</h3>

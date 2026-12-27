@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
 import * as e from "../../lib/editor.ts";
 import { type Language } from "../../lib/types.ts";
-import { voices } from "../../lib/voices.ts";
+import { mannerOf, voices } from "../../lib/voices.ts";
 import { drawGrade, drawJoin, gradeNames, joinNames, styles, type Line } from "../looks/looks.ts";
 import { fontsFor } from "../looks/fonts.ts";
 import { fontOf, letters } from "../looks/letters.ts";
@@ -202,7 +202,6 @@ export function Switch<T extends string>({ label, name, value, options, onChange
   );
 }
 
-const manner: Record<string, string> = { narration: "Narrator", suspense: "Suspense", devotional: "Devotional", ads: "Adverts", latenight: "Late night", romantic: "Romantic", conversation: "Everyday", conversational: "Everyday", companion: "Friendly", stories: "Storyteller", banking: "Formal" };
 /** The voices that suit a language, each of which can be heard before it's chosen. */
 export function Performer({ voice, onVoice, onHear }: { voice: { language: Language; speaker: "man" | "woman"; voice: string }; onVoice: (speaker: "man" | "woman", voice?: string) => void; onHear: (voice: string) => Promise<void> }) {
   const [busy, setBusy] = useState(""), [problem, setProblem] = useState("");
@@ -213,7 +212,7 @@ export function Performer({ voice, onVoice, onHear }: { voice: { language: Langu
       <ul aria-label="Voices">
         {voices[voice.language][voice.speaker].map((v) => (
           <li key={v.id}>
-            <label><input type="radio" name="performer" checked={voice.voice === v.id} onChange={() => onVoice(voice.speaker, v.id)} /><i aria-hidden="true">{v.name[0]}</i><span><strong>{v.name}</strong><small>{manner[v.id.split("_")[2]] ?? "Everyday"}</small></span></label>
+            <label><input type="radio" name="performer" checked={voice.voice === v.id} onChange={() => onVoice(voice.speaker, v.id)} /><i aria-hidden="true">{v.name[0]}</i><span><strong>{v.name}</strong><small>{mannerOf(v)}</small></span></label>
             <button type="button" className="ed-act" aria-label={busy === v.id ? `Getting ${v.name}'s voice` : `Hear ${v.name}`} disabled={busy !== ""} onClick={() => hear(v.id)}>{busy === v.id ? <span className="ed-spin" aria-hidden="true" /> : <Icon name="play" solid />}</button>
           </li>
         ))}

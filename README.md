@@ -106,6 +106,24 @@ Requests to Sarvam's models go through one function, `call`, in [lib/sarvam.ts](
 git grep -nE '(call|talk)\(["`]/|path: "/v' lib
 ```
 
+### Connect your own agent
+
+Any agent that supports the Model Context Protocol can use Prabhav, with no key and no account. The address is `https://prabhav-studio.vercel.app/api/mcp`, and [Connect your agent](https://prabhav-studio.vercel.app/agents) has the steps for Cowork, Claude, Codex, Cursor, VS Code and others.
+
+Your agent can check and translate captions, find an Indian voice and let you hear it, direct a line for Sarvam's latest TTS model with a page where you can listen to it, and open the right tool with your request filled in. A video never goes through the agent. [Every tool](docs/GUIDE.md#connector-prabhav-inside-your-own-agent).
+
+Agents can also find it by themselves, from [a skills index](https://prabhav-studio.vercel.app/.well-known/agent-skills/index.json), [an MCP server card](https://prabhav-studio.vercel.app/.well-known/mcp/server-card.json), [an AI catalog](https://prabhav-studio.vercel.app/.well-known/ai-catalog.json) and [llms.txt](https://prabhav-studio.vercel.app/llms.txt). Most of these formats are still drafts, so not every agent looks for them.
+
+### Skills library
+
+[24 skills](skills/README.md) teach an agent to work well with Indian languages: directing emotion, choosing a voice, performing Telugu, writing dialogue and dialects, re-voicing, captions, voice cloning with consent, audio description, costs and more. They use the open [Agent Skills](https://agentskills.io) format.
+
+```bash
+npx skills add LuckysHorizon/prabhav
+```
+
+You can [read them on the site](https://prabhav-studio.vercel.app/skills) too. They build on [Sarvam's official skills](https://github.com/sarvamai/skills) and aren't an official Sarvam product.
+
 ### Use Prabhav from Cowork
 
 1. In Cowork, open **Connectors** and press **Add Custom MCP**.
@@ -115,6 +133,10 @@ git grep -nE '(call|talk)\(["`]/|path: "/v' lib
 If the form says it couldn't save, look under **Manage Connectors** before trying again. It showed that error in our test and had saved it anyway. Your video never goes to Cowork through Prabhav. [More about the connector](docs/GUIDE.md#connector-prabhav-inside-your-own-agent).
 
 ### How we push the latest TTS model
+
+**Hear every voice before you choose it.** Every tool that offers a choice of voices has a preview of each one, recorded once, so listening is free.
+
+**Telugu, measured again in December 2026.** Telugu lines sounded weak, so we recorded them in 12 voices and measured how much pitch and loudness moved. Our first choice for men was a Tamil voice, and it moved least of all the men. Plain sadness was the flattest feeling in nearly every voice. Changing `temperature` made no real difference, but a sigh or a sob often did. So Telugu now starts with its own voices, sad lines begin with a sigh, and a flat emotional recording is made once more. These are small samples, and movement isn't the same as beauty. [The numbers](skills/direct-emotion/references/measuring-life.md).
 
 We are testing it as beta users, so Prabhav is built to find its range.
 
@@ -128,6 +150,10 @@ We are testing it as beta users, so Prabhav is built to find its range.
 Pick a card to open that part of the app.
 
 <table>
+<tr>
+<td width="33%" valign="middle"><a href="https://prabhav-studio.vercel.app/agents"><img src="docs/cards/18.jpg" alt="" width="100%"></a></td>
+<td colspan="2" valign="middle"><a href="https://prabhav-studio.vercel.app/agents"><b>New: connect your own agent, and give it 24 skills</b></a><br>Add one address to Cowork, Claude, Cursor or another agent. It checks captions, finds a voice you can hear first, and directs a line for you. No key and no account.</td>
+</tr>
 <tr>
 <td width="33%" valign="middle"><a href="https://prabhav-studio.vercel.app"><img src="docs/cards/17.jpg" alt="" width="100%"></a></td>
 <td colspan="2" valign="middle"><a href="https://prabhav-studio.vercel.app"><b>New: a voice agent that works the whole app for you</b></a><br>Press <b>Talk to Saathi</b> on any page, then speak in your own language: "Write a scene where two brothers meet after ten years", "Cut the pauses and give it a Hindi voice", "Open my second video". It opens the tool, chooses, types and presses while you watch, and answers aloud. It asks before anything that can't be undone. On a phone, the button appears once you scroll past the opening.</td>
@@ -362,7 +388,7 @@ The server routes are listed in [the guide](docs/GUIDE.md#server-routes).
 
 ## Testing
 
-`pnpm test` runs 191 tests in a few seconds. They never call Sarvam, so they are free.
+`pnpm test` runs 203 tests in a few seconds. They never call Sarvam, so they are free.
 
 | What is covered | Tests |
 |---|---|

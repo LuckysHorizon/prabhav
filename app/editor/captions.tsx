@@ -141,7 +141,7 @@ function Fix({ project, onChange, onSeek }: { project: e.Project; onChange: (nex
 export function Captions({ project, silent, draft, voice, thumb, onDraft, onVoice, onSample, onSeek, onChange, onHear, onWrite, onUse, onAdd }: {
   project: e.Project; silent: boolean; draft: Draft; voice: Voice & { voice: string }; thumb: string;
   onDraft: (next: Partial<Draft>) => void; onVoice: (language: Language, speaker: "man" | "woman", voice?: string) => void; onChange: (next: e.Project, key?: string) => void;
-  /** Plays one of the voices. */ onSample: (language: Language, speaker: "man" | "woman", voice: string) => Promise<void>;
+  /** Plays one of the voices. */ onSample: (language: Language, voice: string) => Promise<void>;
   onSeek: (at: number) => void; onHear: () => void; onWrite: () => void; onUse: () => void; onAdd: (role: "title" | "caption") => void;
 }) {
   const none = !project.clips.length, words = draft.script.split(/\s+/).filter(Boolean).length, long = e.mainLength(project);
@@ -183,7 +183,7 @@ export function Captions({ project, silent, draft, voice, thumb, onDraft, onVoic
           </details>
           {words > 0 && long > 0 && <p className="aside">Check names and facts before you use it. About {reading} {reading === 1 ? "second" : "seconds"} to read. Your video is {Math.round(long)}.{reading > long * 1.25 && " Shorten it, or the voice will run past the end."}</p>}
           <label className="tick"><input type="checkbox" checked={draft.aloud} onChange={(event) => onDraft({ aloud: event.target.checked })} /><span>{voice.own ? "Read it aloud in your voice" : "Read it aloud in an AI voice"}</span></label>
-          {draft.aloud && !voice.own && <Performer voice={voice} onVoice={(speaker, id) => onVoice(voice.language, speaker, id)} onHear={(id) => onSample(voice.language, voice.speaker, id)} />}
+          {draft.aloud && !voice.own && <Performer voice={voice} onVoice={(speaker, id) => onVoice(voice.language, speaker, id)} onHear={(id) => onSample(voice.language, id)} />}
           {style}
           <Script project={project} language={voice.language} onChange={onChange} />
           {byHand}

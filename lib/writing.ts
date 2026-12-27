@@ -199,8 +199,9 @@ For each beat:
 - emotion: cold (menace under control), warm (loving, close), joyful, sad, angry, afraid, unsure, whisper, shout.
 - A line is one breath of one person. Give it one main feeling with at most ONE turn, and make the turn mean something: grief that breaks into anger, a whisper that becomes a threat, a joke that turns cold. Keep the same emotion on neighbouring beats unless that is the turn.
 - Plain sad for a whole line sounds flat. Let grief turn to anger, fear or a whisper, unless the line is very short.
+- The first sad beat of a line needs a sound: sigh when the person holds it in, cry when they can't any more. Without one the voice only sounds tired.
 - Use shout only when the character would truly lose control.
-- sound: none almost always. laugh, cry or sigh only where this person could not help it. It is heard before the beat.
+- sound: none almost always, apart from sadness. laugh, cry or sigh only where this person could not help it. It is heard before the beat.
 - acted: the beat again with EXACTLY the same words in the same order, but punctuated for performance. The voice obeys punctuation: a comma is a short breath, ... is a hesitation, ! adds force, ? lifts. Put a pause just before the word that hurts. Use ... at most twice in a whole line, or it sounds broken instead of dangerous. Do not end every beat the same way. Never add, drop or change a word.
 
 The lines are alternative takes of one moment. Make their performances clearly different from each other: across them use at least three different emotions and two different deliveries.

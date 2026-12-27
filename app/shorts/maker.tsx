@@ -1,5 +1,6 @@
 "use client";
 
+import { VoicePick } from "../cast.tsx";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Cue } from "../../lib/captions.ts";
 import { Captions, useLeave, WhatNext } from "../finish.tsx";
@@ -410,8 +411,7 @@ export function Maker() {
               </ol>
               <div className="finish">
                 <div className="setup">
-                  <Pick label="Performed by" value={work.voice} disabled={busy} onChange={pickVoice}
-                    options={[...mine ? [{ value: mine.key, name: "Your voice, AI copy" }] : [], ...voices[work.script.take.language][work.script.take.speaker].map((v) => ({ value: v.id, name: v.name }))]} />
+                  <VoicePick label="Performed by" language={work.script.take.language} speaker={work.script.take.speaker} value={work.voice} disabled={busy} onChange={pickVoice} extra={mine ? [{ value: mine.key, name: "Your voice, AI copy" }] : []} />
                   <label className="tick"><input type="checkbox" checked={captioned} disabled={busy} onChange={(e) => { setCaptioned(e.target.checked); setChanged(true); }} /><span>Captions</span></label>
                   <label className="tick"><input type="checkbox" checked={natural} disabled={busy} onChange={(e) => { setNatural(e.target.checked); setChanged(true); }} /><span>Clips&rsquo; own sound, low</span></label>
                 </div>

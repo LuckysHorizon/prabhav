@@ -31,7 +31,7 @@ export const features: Feature[] = [
     show: <div className="f-access"><img src="/samples/talk.jpg" alt="" width={720} height={1280} loading="lazy" /><div><p>Add captions in Telugu</p><dl><div><dt>Can’t hear it</dt><dd><Icon name="done" />Fixed</dd></div><div><dt>Can’t see it</dt><dd data-open><Icon name="add" />Needs something</dd></div><div><dt>Flashing</dt><dd><Icon name="done" />Works</dd></div></dl></div></div>,
   },
   {
-    name: "Use Prabhav from Sarvam’s Cowork", href: "https://github.com/LuckysHorizon/prabhav#use-prabhav-from-cowork", size: "broad", what: "Add Prabhav as a connector, then ask in a Cowork chat. It checks, fixes and translates your captions.",
+    name: "Use Prabhav from Cowork, or any agent", href: "/agents", size: "broad", what: "Connect your agent once, then just ask. It checks and translates captions, finds a voice and directs a line.",
     show: <div className="f-cowork"><p>Prabhav, check my captions</p><div><span><Icon name="done" />Used Prabhav</span><p lang="hi">यह यादगिरी की चाय की दुकान है।</p><span>On screen <s>0.6 s</s> <b>1.2 s</b></span></div></div>,
   },
   {

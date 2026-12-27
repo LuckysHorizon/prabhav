@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import * as e from "../../lib/editor.ts";
 import type { Language } from "../../lib/types.ts";
-import { voices } from "../../lib/voices.ts";
+import { previewOf, voices } from "../../lib/voices.ts";
 import { loadPerson } from "../looks/person.ts";
 import { styles } from "../looks/looks.ts";
 import { shoot } from "../studio/film.ts";
@@ -22,7 +22,7 @@ import { CommandMenu, type Command, type CommandHandle } from "./command.tsx";
 import { Badge, Crew, type CrewHandle, type Role } from "./crew.tsx";
 import { filmOf, loadFonts, schedule, Stage, type Boxes, type Library } from "./engine.ts";
 import { Captions, blankDraft, type Draft } from "./captions.tsx";
-import { caption, clipFrom, direct, hear, narrate, nobody, partsToCopy, revoice, sampleOf, tighten, tryOut, useScript, versions, write, type Ears, type Voice } from "./jobs.ts";
+import { caption, clipFrom, direct, hear, narrate, nobody, partsToCopy, revoice, tighten, tryOut, useScript, versions, write, type Ears, type Voice } from "./jobs.ts";
 import { openMedia, type Media } from "./media.ts";
 import { meter } from "./meter.ts";
 import type { Mine } from "./own.tsx";
@@ -560,8 +560,8 @@ export function Editor() {
   const sheetTop = <div className="ed-sheet"><strong>{dock.find(([id]) => id === sheet)?.[1]}</strong><button type="button" className="ed-act" aria-label="Close" onClick={() => setSheet("")}><Icon name="close" /></button></div>;
   const sizes = Object.fromEntries(Object.entries(panes).filter(([, n]) => n).map(([side, n]) => [`--${side}`, `${n}px`]));
 
-  const sample = async (language: Language, speaker: "man" | "woman", id: string) => {
-    const url = URL.createObjectURL(await sampleOf({ language, speaker, voice: id }, new AbortController().signal)), sound = new Audio(url), stop = () => { sound.pause(); URL.revokeObjectURL(url); };
+  const sample = async (language: Language, id: string) => {
+    const sound = new Audio(previewOf(language, id)), stop = () => sound.pause();
     if (run.current) pause();
     takeOver(stop);
     sound.onended = stop;
@@ -669,7 +669,7 @@ export function Editor() {
                 onVoice={(speaker, id) => id ? setVoice({ ...voice, speaker, voice: id }) : setSpeaker(voice.language, speaker)}
                 onFind={async () => { let parts; await work("Finding where you talk", async (signal) => { parts = partsToCopy(latest.current, library, await listened(signal)); }); return parts; }}
                 clipOf={(part) => clipFrom(part, library)} hear={(language) => tryOut(mine!, language, new AbortController().signal)}
-                onMake={makeVersions} onShow={(tongue) => commit(e.showVersion(latest.current, tongue))} onExport={finish} onSample={(id) => sample(voice.language, voice.speaker, id)}>
+                onMake={makeVersions} onShow={(tongue) => commit(e.showVersion(latest.current, tongue))} onExport={finish} onSample={(id) => sample(voice.language, id)}>
               <Lines project={project} picked={picked} onOpen={openLine} />
               <div className="ed-rows">
                 <button type="button" className="ed-mine" data-live={recorder.recording || undefined} onClick={() => { if (recorder.recording) recorder.stop(); else recorder.start(); }}><Icon name={recorder.recording ? "stop" : "mic"} solid={recorder.recording} />{recorder.recording ? `Finish, ${recorder.seconds}s` : "Record yourself"}{recorder.recording && <Orb loud={recorder.loud} note={false} />}</button>

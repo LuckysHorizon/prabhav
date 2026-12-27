@@ -80,10 +80,18 @@ export async function rewrite({ lines, from, to, speaker, second }: WordsInput, 
 
 type Request = { lines: Spoken[]; delivery?: Delivery; language: Language; speaker: "man" | "woman"; voice: string };
 
+/**
+ * How each line is acted. Plain sadness came out flat in every voice we measured, and a sigh just before it gave the whole
+ * line more life. The sigh is outside the words, so it isn't kept in the video.
+ */
+export const played = (lines: Spoken[]): Beat[] =>
+  lines.map((l, i) => ({ text: l.text, acted: l.text, emotion: l.emotion, sound: l.emotion === "sad" && lines[i - 1]?.emotion !== "sad" ? "sigh" : "none" }));
+
 /** One recording for all the lines, so it sounds like one person, and where each line is inside it. */
 export async function speak({ lines, language, speaker, voice, delivery = "open" }: Request, meter: Meter) {
-  const beats: Beat[] = lines.map((l) => ({ text: l.text, acted: l.text, emotion: l.emotion, sound: "none" }));
-  return heardBack(lines, language, await perform({ beats, delivery, speaker, language }, voice, meter, true), meter);
+  // Calm narration is meant to be calm. Anything with a stronger feeling is recorded again if it comes out flat.
+  const calm = lines.every((l) => l.emotion === "warm");
+  return heardBack(lines, language, await perform({ beats: played(lines), delivery, speaker, language }, voice, meter, calm), meter);
 }
 
 /** The same, in the voice of someone who gave permission. A copied voice can wander off the script, so a recording that doesn't match is made once more. */

@@ -5,7 +5,7 @@ export type Stop = { at: string; title: string; text: string; say?: string };
 const add = "#add-video, [data-sample]", go = ".composer .go";
 
 /** The walk through each tool, in the order someone would use it. Anything that isn't on the screen is passed over, so one list serves phones and computers. */
-export const tours: Record<Exclude<Here, "home"> | "blank", Stop[]> = {
+export const tours: Record<Exclude<Here, "home" | "agents"> | "blank", Stop[]> = {
   blank: [
     { at: ".ed-blank .controls", title: "Start with a video", text: "Choose one of yours, or open our sample to try things safely. Once it’s in, I’ll show you the rest." },
   ],

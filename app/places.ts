@@ -1,8 +1,8 @@
 import type { IconName } from "./studio/icons.tsx";
 
 /** Every tool, by the name people see, with what it does in one line. Menus, help and the home page all read from here, so a tool is called the same thing everywhere. */
-export type Here = "home" | "editor" | "shorts" | "revoice" | "studio" | "rehearse" | "describe" | "access" | "saathi";
-export type Place = { id: Exclude<Here, "home">; name: string; what: string; icon: IconName };
+export type Here = "home" | "editor" | "shorts" | "revoice" | "studio" | "rehearse" | "describe" | "access" | "saathi" | "agents";
+export type Place = { id: Exclude<Here, "home" | "agents">; name: string; what: string; icon: IconName };
 export const groups: { name: string; places: Place[] }[] = [
   { name: "Make a video", places: [
     { id: "editor", name: "Editor", what: "Cut, caption and style a video by asking", icon: "film" },
@@ -33,6 +33,7 @@ export const guides: Record<Here, Guide> = {
   rehearse: { title: "Rehearse a scene", steps: ["Pick a language and set the scene.", "Let the page use your microphone when it asks.", "Say your line. Your partner answers in character."], know: ["Find a quiet place, or use earphones, so it hears only you.", "Your partner is an AI voice."] },
   describe: { title: "Hear what a video shows", steps: ["Add a video.", "Ask what’s in the picture, or choose a language for the descriptions.", "Press Describe my video.", "Change any line, then download it."], know: [short, stays, "It can be wrong about what it sees, so check before you share."] },
   access: { title: "Open a video to everyone", steps: ["Add a video.", "Say what you need, or pick a common request.", "The agent checks it and adds what’s missing.", "Watch the result, then download it."], know: [short, stays, "It can miss something, so watch the result before you post it."] },
+  agents: { title: "Connect your agent", steps: ["Choose the agent you use.", "Copy the address or the command, and add it there.", "Ask your agent for something, such as checking a caption file."], know: ["There’s no key and no account.", "Your agent works with text. A video stays with you, and your agent gives you a link to open it here."] },
   saathi: { title: "Talk to Saathi", steps: ["Tap once to start, and allow the microphone.", "Tap once more and show Saathi your videos folder. She remembers it.", "Then just talk: “open the newest one”, “describe it”, “save it”."], know: ["Browsers need a real tap before a page may use the microphone or see a folder. After that, your voice is enough.", "Nothing is sent while nobody speaks.", short] },
 };
 
@@ -49,6 +50,7 @@ export const quick: Quick[] = [
   { ask: "Which languages work?", answer: "It understands speech in 23 languages, writes captions in 23 and speaks 11.", also: "hindi telugu tamil bengali marathi kannada malayalam gujarati punjabi odia english urdu" },
   { ask: "Why does it say Rate limit hit?", answer: "Everyone shares one spending limit, and each device has a daily share. The message says when to try again. Your work stays where it is.", also: "error stopped budget failed limit cost" },
   { ask: "I can’t see the screen, or can’t type", answer: "Saathi works by talking. Its button fills the screen, and it reads everything aloud.", also: "blind voice accessibility screen reader talk", to: ["/saathi", "Talk to Saathi"] },
+  { ask: "Can my own agent use Prabhav?", answer: "Yes. Connect any agent that supports MCP. It can check and translate captions, find voices and direct lines.", also: "mcp connector cowork claude cursor skills api developer", to: ["/agents", "Connect your agent"] },
   { ask: "Do I need to pay or sign in?", answer: "No. It’s free to try, and there’s no account.", also: "price cost login account free" },
 ];
 /** The answers that have every word typed. Small words don't count, so whole questions work too. */

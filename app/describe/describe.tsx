@@ -1,5 +1,6 @@
 "use client";
 
+import { VoicePick } from "../cast.tsx";
 import { useEffect, useRef, useState } from "react";
 import { toText, toVtt, type Plan } from "../../lib/describe.ts";
 import { batches, longest, type Word } from "../../lib/revoice.ts";
@@ -293,7 +294,7 @@ export function Describe() {
             <div className="setup">
               <Pick label="Language" wide value={language} options={tongues} disabled={busy} onChange={(code) => cast(code, speaker)} />
               <Pick label="Voice of" wide value={speaker} disabled={busy} onChange={(who) => cast(language, who)} options={[{ value: "man", name: "A man" }, { value: "woman", name: "A woman" }]} />
-              <Pick label="Read by" wide value={voice} disabled={busy} onChange={(id) => { setVoice(id); setChanged(true); }} options={voices[language][speaker].map((v) => ({ value: v.id, name: v.name }))} />
+              <VoicePick label="Read by" language={language} speaker={speaker} value={voice} disabled={busy} onChange={(id) => { setVoice(id); setChanged(true); }} />
               <Pick label="If there’s no pause" wide value={holds} disabled={busy} onChange={(way) => { setHolds(way); setChanged(true); }} options={[{ value: "wait", name: "Picture waits" }, { value: "pauses", name: "Pauses only" }]} />
               <button type="button" className="button go" aria-disabled={busy || opening} onClick={() => work ? update() : make()}>{busy ? "Working…" : work ? "Update my video" : "Describe my video"}</button>
             </div>

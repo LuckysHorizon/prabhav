@@ -1,5 +1,6 @@
 "use client";
 
+import { VoicePick } from "../cast.tsx";
 import { useEffect, useRef, useState } from "react";
 import type { Cue } from "../../lib/captions.ts";
 import { Captions, useCarried, useLeave, WhatNext } from "../finish.tsx";
@@ -300,10 +301,10 @@ export function Recast() {
             <div className="setup">
               <Pick label="Speaks" wide value={language} options={tongues} disabled={busy} onChange={(code) => cast(code, speaker)} />
               <Pick label={people === "2" ? "First person" : "Voice of"} value={speaker} disabled={busy} onChange={(who) => cast(language, who)} options={[{ value: "man", name: "A man" }, { value: "woman", name: "A woman" }]} />
-              <Pick label="Performed by" value={voice} disabled={busy} onChange={(id) => { setVoice(id); setChanged(true); }} options={voices[language][speaker].map((v) => ({ value: v.id, name: v.name }))} />
+              <VoicePick label="Performed by" language={language} speaker={speaker} value={voice} disabled={busy} onChange={(id) => { setVoice(id); setChanged(true); }} />
               {people === "2" && <>
                 <Pick label="Second person" value={second.speaker} disabled={busy} onChange={(who) => castSecond(who)} options={[{ value: "man", name: "A man" }, { value: "woman", name: "A woman" }]} />
-                <Pick label="Performed by" hint="Who performs the second person" value={second.voice} disabled={busy} onChange={(id) => { setSecond({ ...second, voice: id }); setChanged(true); }} options={voices[language][second.speaker].map((v) => ({ value: v.id, name: v.name }))} />
+                <VoicePick label="Performed by" hint="Who performs the second person" language={language} speaker={second.speaker} value={second.voice} disabled={busy} onChange={(id) => { setSecond({ ...second, voice: id }); setChanged(true); }} />
               </>}
               <Pick<Under> label="Original sound" wide value={under} disabled={busy} onChange={(way) => { setUnder(way); setChanged(true); }}
                 options={[{ value: "between", name: "Between the lines" }, { value: "under", name: "Quietly underneath" }, { value: "off", name: "Off" }]} />

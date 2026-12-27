@@ -4,19 +4,36 @@ import { captionFile, checkCaptions, mendCaptions, readCaptions } from "./captio
 import { note } from "./http.ts";
 import { translate } from "./letters.ts";
 import { admit } from "./limits.ts";
-import { rewrite } from "./recast.ts";
-import { heardCodes, heardIn, type Heard } from "./revoice.ts";
+import { rewrite, speakable } from "./recast.ts";
+import { heardCodes, heardIn, mostLetters as mostSpoken, type Heard } from "./revoice.ts";
 import { Meter } from "./sarvam.ts";
 import { ready, store } from "./store.ts";
-import { captionOnly, type CaptionOnly, type Language } from "./types.ts";
+import { site, search, skills } from "./skills.ts";
+import { captionOnly, deliveries, emotions, languageCodes, languages, sounds, type Beat, type CaptionOnly, type Delivery, type Language } from "./types.ts";
+import { script, settings } from "./voice.ts";
+import { mannerOf, previewOf, voices } from "./voices.ts";
 
 /**
  * Prabhav's tools for other people's agents, over the Model Context Protocol (MCP).
  * They work on text. A video stays with its owner, who opens it in Prabhav from a link.
  */
-const site = "https://prabhav-studio.vercel.app";
 const versions = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
 const file = z.string().min(10).max(60_000).describe("The whole caption file as text, in .srt or .vtt format, with its times.");
+const speaker = z.enum(["man", "woman"]), tongue = z.enum(languageCodes);
+/** The pages a person can be sent to, and what to do there. */
+const pages = {
+  editor: "Add the video, then type or say what to change. It can caption, cut, title and style it, and add voices.",
+  shorts: "Add clips, or choose One long video at the top, then press the button at the end.",
+  revoice: "Add a video of up to 90 seconds where someone speaks, choose the new language, and press Make my video.",
+  studio: "Describe the scene and press Write the lines. Then listen to three takes.",
+  rehearse: "Set the scene, allow the microphone, and say the first line.",
+  describe: "Add a video of up to 90 seconds and press Describe my video.",
+  access: "Add a video of up to 90 seconds and say what is needed.",
+  saathi: "Tap once, allow the microphone, and just talk.",
+} as const;
+type Page = keyof typeof pages;
+/** An agent may write tags of its own. Left in, they would be read aloud. */
+const plain = (text: string) => text.replace(/<\/?[a-z]+>|\[[A-Z]+\]/gi, " ").replace(/[<>[\]{}*_#]/g, " ").replace(/\s+/g, " ").trim();
 /** The most that is translated in one go. */
 const mostCues = 120, mostLetters = 4000;
 
@@ -61,6 +78,55 @@ const tools = {
       } finally { await settle(meter.rupees); }
     },
   },
+  find_voice: {
+    title: "Find a voice",
+    description: "Lists the AI voices that suit an Indian language, best first, with where each voice is from, what it was made for and a link to hear it. Use the ID as the speaker with Sarvam's text to speech, or in direct_line. Free.",
+    input: z.object({ language: tongue.describe("The language to be spoken, such as te-IN."), speaker: speaker.optional().describe("Leave out for both.") }), costs: false,
+    async run({ language, speaker: who }: { language: Language; speaker?: "man" | "woman" }) {
+      const list = (["woman", "man"] as const).filter((s) => !who || s === who).flatMap((s) => voices[language][s].map((v, i) => ({ id: v.id, name: v.name, voice_of: `a ${s}`, home: v.home, manner: mannerOf(v), first_choice: !i, preview: `${site}${previewOf(language, v.id)}` })));
+      return { language: languages[language].name, voices: list, note: "These are AI voices. Let the person listen before they choose." };
+    },
+  },
+  direct_line: {
+    title: "Direct a line",
+    description: "Turns a line, split into beats with a feeling for each, into tagged text and settings that make Sarvam's latest TTS model act it, and a link where a person can hear it performed. Change the feeling between beats, because one feeling for a whole line sounds flat. Free. It makes no sound itself.",
+    input: z.object({
+      language: tongue, speaker, voice: z.string().max(60).optional().describe("An ID from find_voice. Leave out for our first choice."),
+      delivery: z.enum(deliveries).default("open").describe("held is slow and controlled, open is normal, rush is fast."),
+      beats: z.array(z.object({ text: z.string().trim().min(1).max(300).describe("The words, in the language's own script."), emotion: z.enum(emotions), sound: z.enum(sounds).default("none").describe("A human sound just before the words. Sad words need a sigh or a cry.") })).min(1).max(12),
+    }), costs: false,
+    async run({ language, speaker: who, voice, delivery, beats }: { language: Language; speaker: "man" | "woman"; voice?: string; delivery: Delivery; beats: { text: string; emotion: Beat["emotion"]; sound: Beat["sound"] }[] }) {
+      const id = voice ?? voices[language][who][0].id;
+      if (!voices[language][who].some((v) => v.id === id)) throw new Trouble("That voice isn't one of ours for this language and speaker. Use find_voice to get an ID.");
+      const lines = beats.map((b) => ({ ...b, text: plain(b.text) }));
+      if (lines.some((l) => !speakable(l.text, language))) throw new Trouble(`Write every beat in the letters ${languages[language].name} uses.`);
+      if (lines.length > 1 && lines.reduce((sum, l) => sum + l.text.length, 0) > mostSpoken) throw new Trouble(`The voice takes up to ${mostSpoken} letters at a time. Send a shorter line.`);
+      const played: Beat[] = lines.map((l) => ({ ...l, acted: l.text })), flat = new Set(lines.map((l) => l.emotion)).size === 1 && lines.length > 1;
+      const tips = [flat && "Every beat has the same feeling, which often sounds flat. Try a turn.", lines.some((l) => l.emotion === "sad") && !lines.some((l) => l.emotion === "sad" && l.sound !== "none") && "Sadness without a sigh or a cry sounded flat in our tests."].filter(Boolean);
+      return {
+        request: { text: script(played), language_code: language, speaker: id, ...settings(played, delivery, who) }, tips,
+        model: "Add the ID of Sarvam's latest TTS model yourself. The public model, Bulbul, doesn't understand these tags.",
+        listen: `${site}/hear#line=${encodeURIComponent(JSON.stringify({ language, speaker: who, voice: id, delivery, lines: lines.map(({ text, emotion }) => ({ text, emotion })) }))}`,
+      };
+    },
+  },
+  open_tool: {
+    title: "Open a Prabhav tool",
+    description: "Makes a link to the right Prabhav tool for a person: editor (cut, caption, style), shorts (clips or a long video into Shorts), revoice (a video in another language), studio (film lines, written and performed), rehearse (practise a scene aloud), describe (hear what a video shows), access (find who a video leaves out), saathi (everything by talking). Their video stays on their device, so you can't add it or see the result.",
+    input: z.object({ tool: z.enum(Object.keys(pages) as [Page, ...Page[]]) }), costs: false,
+    async run({ tool }: { tool: Page }) { return { link: `${site}/${tool}`, tell_them: pages[tool] }; },
+  },
+  find_skill: {
+    title: "Find a skill",
+    description: "Searches Prabhav's library of skills on Indian voices, emotion, dialogue, captions, dubbing, accessibility and Sarvam's tools. Give words to search for, or the exact name of a skill to read all of it. Free.",
+    input: z.object({ search: z.string().trim().max(200).default("").describe("What you want to do. Leave empty for the whole list."), name: z.string().max(64).optional().describe("The exact name of one skill.") }), costs: false,
+    async run({ search: words, name }: { search: string; name?: string }) {
+      if (!name) return { skills: (words ? search(words) : skills()).map((s) => ({ name: s.name, description: s.description })), next: "Call find_skill again with a name to read that skill." };
+      const found = skills().find((s) => s.name === name);
+      if (!found) throw new Trouble("There is no skill with that name. Search for it first.");
+      return { name, files: found.files };
+    },
+  },
   open_video_check: {
     title: "Open a video in Prabhav",
     description: "Makes a link that opens Prabhav's Access agent with a request already filled in. Give it to a person who wants captions or spoken descriptions added to a video, or wants it checked for people who can't hear it, can't see it or are harmed by flashing. They add the video themselves, up to 90 seconds, and it stays on their device. You can't see the video or the result.",
@@ -70,11 +136,12 @@ const tools = {
 };
 type Name = keyof typeof tools;
 
-const listed = (Object.keys(tools) as Name[]).map((name) => {
+export const listed = (Object.keys(tools) as Name[]).map((name) => {
   const { title, description, input, costs } = tools[name], { $schema: _, ...inputSchema } = z.toJSONSchema(input) as Record<string, unknown>;
   return { name, title, description, inputSchema, annotations: { title, readOnlyHint: true, destructiveHint: false, idempotentHint: !costs, openWorldHint: costs } };
 });
 
+export const about = { name: "prabhav", title: "Prabhav", version: "1.1.0" };
 const message = z.object({ jsonrpc: z.literal("2.0"), id: z.union([z.string(), z.number()]).optional(), method: z.string().max(100), params: z.record(z.string(), z.unknown()).optional() });
 /** Answers one MCP message. Null means that it needs no answer. `explain` turns a fault into words that are safe to show. */
 export async function answer(body: unknown, explain: (error: unknown) => string): Promise<object | null> {
@@ -84,8 +151,8 @@ export async function answer(body: unknown, explain: (error: unknown) => string)
   if (id === undefined) return null;
   const reply = (result: object) => ({ jsonrpc: "2.0", id, result }), fault = (code: number, text: string) => ({ jsonrpc: "2.0", id, error: { code, message: text } });
   if (method === "initialize") return reply({
-    protocolVersion: versions.find((v) => v === params.protocolVersion) ?? versions[0], capabilities: { tools: {} }, serverInfo: { name: "prabhav", title: "Prabhav", version: "1.0.0" },
-    instructions: `Prabhav helps make videos work for people who can't hear or see them. Use check_captions on a caption file, translate_captions for one of 23 languages (${Object.keys(heardIn).length} can be the starting language), and open_video_check when the person has the video itself. Never say that a video or a file is fully accessible.`,
+    protocolVersion: versions.find((v) => v === params.protocolVersion) ?? versions[0], capabilities: { tools: {} }, serverInfo: about,
+    instructions: `Prabhav helps people in India make videos, give them voices, and open them to people who can't hear or see them. Use check_captions on a caption file, translate_captions for one of 23 languages (${Object.keys(heardIn).length} can be the starting language), find_voice and direct_line to have a line performed, and open_tool or open_video_check when the person has the video itself. find_skill has guides on doing each of these well. Never say that a video or a file is fully accessible.`,
   });
   if (method === "ping") return reply({});
   if (method === "tools/list") return reply({ tools: listed });
