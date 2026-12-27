@@ -1,6 +1,7 @@
 /** Saathi's voice and its small signals. One sound at a time. It must first be woken by a tap, as browsers ask. */
 export function speaker() {
   let context: AudioContext | null = null, now: AudioBufferSourceNode | null = null, ticking = 0, until = 0;
+  let meter: AnalyserNode | null = null;
   const known = new Map<string, Promise<AudioBuffer>>();
   const wake = () => { context ??= new AudioContext(); if (context.state !== "running") context.resume(); return context; };
 
@@ -10,7 +11,8 @@ export function speaker() {
     stop();
     const source = wake().createBufferSource();
     source.buffer = buffer;
-    source.connect(context!.destination);
+    if (!meter) { meter = context!.createAnalyser(); meter.fftSize = 512; meter.connect(context!.destination); }
+    source.connect(meter);
     now = source;
     source.onended = () => { const whole = now === source; if (whole) { now = null; until = performance.now() + 300; } done(whole); };
     source.start();
@@ -47,5 +49,8 @@ export function speaker() {
   const rest = () => { clearInterval(ticking); ticking = 0; };
   /** A soft tick while work goes on, so silence never feels like a crash. It waits while the voice speaks. */
   const work = () => { rest(); ticking = window.setInterval(() => { if (!now) note(330, 0, 0.09, 0.07); }, 2200); };
-  return { wake, /** True while it can be heard, and for a moment after. */ sounding: () => Boolean(now) || performance.now() < until, awake: () => context?.state === "running", play, load, of, stop, signal, work, rest, close: () => { rest(); stop(); context?.close(); context = null; } };
+  const wave = new Float32Array(512);
+  /** How loud the voice is right now, from 0 to 1. */
+  const level = () => { if (!now || !meter) return 0; meter.getFloatTimeDomainData(wave); let sum = 0; for (const v of wave) sum += v * v; return Math.min(1, Math.sqrt(sum / wave.length) * 5); };
+  return { wake, level, /** True while it can be heard, and for a moment after. */ sounding: () => Boolean(now) || performance.now() < until, awake: () => context?.state === "running", play, load, of, stop, signal, work, rest, close: () => { rest(); stop(); context?.close(); context = null; } };
 }

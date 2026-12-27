@@ -29,6 +29,8 @@ export const kinds = {
   describe: { most: 0.9, writes: 2 },
   look: { most: 0.2, writes: 1 },
   saathi: { most: 0.25, writes: 1 },
+  agent: { most: 0.25, writes: 1 },
+  reply: { most: 0.6, writes: 0 },
   access: { most: 0.6, writes: 1 },
   connector: { most: 0.15, writes: 2 },
   rehearse: { most: 5.7, writes: 1 },

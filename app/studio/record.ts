@@ -1,5 +1,6 @@
 "use client";
 
+import { lendMic } from "../voice/mic.ts";
 import { useEffect, useRef, useState } from "react";
 
 /** One sound at a time across the page. Starting anything stops what came before. */
@@ -78,10 +79,11 @@ export function useRecorder({ hz, limit, natural = false, onDone }: Options) {
     setError("");
     setSeconds(0);
     try {
+      lendMic(true);
       const microphone = await navigator.mediaDevices.getUserMedia({
         audio: natural ? { echoCancellation: false, noiseSuppression: false, autoGainControl: true } : true,
       });
-      if (gone.current) { microphone.getTracks().forEach((t) => t.stop()); return; }
+      if (gone.current) { microphone.getTracks().forEach((t) => t.stop()); lendMic(false); return; }
       const recorder = new MediaRecorder(microphone);
       const parts: Blob[] = [], deaf = listenTo(microphone, loud);
       let keep = true;
@@ -102,6 +104,7 @@ export function useRecorder({ hz, limit, natural = false, onDone }: Options) {
         deaf();
         microphone.getTracks().forEach((t) => t.stop());
         active.current = null;
+        lendMic(false);
         if (gone.current) return;
         setRecording(false);
         if (!keep) return;
@@ -117,6 +120,7 @@ export function useRecorder({ hz, limit, natural = false, onDone }: Options) {
       setRecording(true);
       takeOver(() => stop(true));
     } catch (problem) {
+      lendMic(false);
       const name = problem instanceof Error ? problem.name : "";
       setError(
         name === "NotAllowedError" ? "The microphone is blocked. Allow it in your browser's address bar, then try again."

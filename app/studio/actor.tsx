@@ -55,7 +55,7 @@ export function ActorVoice({ start, onReady, onClose }: { start: Language; onRea
       <blockquote lang={languages[language].html} aria-busy={!passage}>{passage?.text ?? "Getting the words…"}</blockquote>
       <div className="actor-controls">
         {live && <Orb loud={recorder.loud} size={52} />}
-        <button type="button" className="button" aria-disabled={checking || !passage} onClick={() => {
+        <button type="button" data-person className="button" aria-disabled={checking || !passage} onClick={() => {
           if (checking || !passage) return;
           setError("");
           if (live) recorder.stop(); else recorder.start();

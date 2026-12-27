@@ -57,6 +57,8 @@ const english: Record<string, string> = {
   tour5: "To make me stop, just say: stop. You can say it even while I am talking. That is all. Let us begin.",
   folderHow: "Choose the folder with your videos, then press Select Folder. The folder may look empty there. That is all right.",
   practice: "I need one tap before I may see your own videos. Tap anywhere to show me their folder. Or open one of my practice videos by saying its number. One, a tea kettle. Two, glasses of tea. Three, a street at night.",
+  agentHello: "Hello, I am Saathi. Tell me what you want to make, and I will do it for you.",
+  agentSure: "This can't be undone. Shall I go ahead? Say yes or no.",
   line1: "Line one.", line2: "Line two.", line3: "Line three.", line4: "Line four.", line5: "Line five.", line6: "Line six.", line7: "Line seven.", line8: "Line eight.",
 };
 /** "Saathi" means companion. Spelled by hand, because in Tamil a near miss is a different and hurtful word. */

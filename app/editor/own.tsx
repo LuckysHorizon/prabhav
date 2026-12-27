@@ -88,7 +88,7 @@ export function Lend({ parts, clipOf, onReady, onSample, onClose }: { parts: Par
         <Tongues label="Read in" value={language} onChange={(l) => { if (!live && !checking) { setError(""); setLanguage(l || "te-IN"); } }} />
       </div>
       <blockquote lang={languages[language].html} aria-busy={!passage}>{passage?.text ?? "Getting the words…"}</blockquote>
-      <div className="controls">{live && <Orb loud={recorder.loud} size={52} />}<button type="button" className="button" disabled={checking || !passage || ending} onClick={() => {
+      <div className="controls">{live && <Orb loud={recorder.loud} size={52} />}<button type="button" data-person className="button" disabled={checking || !passage || ending} onClick={() => {
         setError("");
         // People press Finish on the last word, so it keeps listening for a moment.
         if (live) { setEnding(true); setTimeout(recorder.stop, 450); } else recorder.start();
@@ -124,7 +124,7 @@ export function Confirm({ mine, hear, onSure, onAgain, onSpeaker }: { mine: Mine
         try { const blob = await hear(language); setMaking(false); await sound.play("hello", blob); setHeard(true); }
         catch (problem) { setError(explain(problem)); } finally { setMaking(false); }
       }}><Icon name={sound.on ? "stop" : "play"} solid />{making ? "Making it" : sound.on ? "Stop" : "Hear my voice"}</button>
-      <button type="button" className={heard ? "button" : "button light"} disabled={!heard} onClick={() => { quiet(); onSure(); }}><Icon name="done" />Sounds like me</button>
+      <button type="button" data-person className={heard ? "button" : "button light"} disabled={!heard} onClick={() => { quiet(); onSure(); }}><Icon name="done" />Sounds like me</button>
       <button type="button" className="tool" onClick={() => { quiet(); onAgain(); }}>Copy it again</button></div>
       {error && <p className="problem" role="alert">{error}</p>}
     </>

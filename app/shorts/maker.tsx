@@ -318,7 +318,7 @@ export function Maker() {
                     </>
                   : !lending && <button type="button" ref={lend} className="button light" disabled={busy} onClick={() => { quiet(); setLending(true); }}><Icon name="mic" />Use your own voice</button>}
               </div>
-              <button type="button" className="button go" aria-disabled={busy || reading > 0} onClick={() => write()}>{busy ? "Working…" : work ? "Make a new one" : "Make my Short"}</button>
+              <button type="button" className="button go" aria-disabled={busy || reading > 0} aria-busy={reading > 0} onClick={() => write()}>{busy ? "Working…" : work ? "Make a new one" : "Make my Short"}</button>
             </div>
             {lending && <ActorVoice start={language}
               onClose={() => { setLending(false); requestAnimationFrame(() => lend.current?.focus()); }}

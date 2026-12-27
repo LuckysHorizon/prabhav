@@ -1,3 +1,4 @@
+import { lendMic } from "../voice/mic.ts";
 import type { Said } from "./script.ts";
 
 /** One live call between the actor's microphone and the scene partner, over Sarvam's Voice Agents. */
@@ -13,17 +14,19 @@ const toSound = (text: string) => { const raw = atob(text), bytes = Uint8Array.f
 
 /** Asks for the microphone first, so nothing is paid for when it's blocked. */
 export async function openMic() {
-  const mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+  lendMic(true);
+  const mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }).catch((error) => { lendMic(false); throw error; });
   const context = new AudioContext();
   try {
     await context.resume();
     await context.audioWorklet.addModule("/rehearse/mic.js");
   } catch (error) {
     mic.getTracks().forEach((t) => t.stop());
+    lendMic(false);
     context.close();
     throw error;
   }
-  return { context, close: () => { mic.getTracks().forEach((t) => t.stop()); if (context.state !== "closed") context.close(); }, mic };
+  return { context, close: () => { mic.getTracks().forEach((t) => t.stop()); lendMic(false); if (context.state !== "closed") context.close(); }, mic };
 }
 export type Mic = Awaited<ReturnType<typeof openMic>>;
 

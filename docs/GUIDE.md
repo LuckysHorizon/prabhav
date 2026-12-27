@@ -9,6 +9,7 @@ How each part works, in detail. For the short version, start with the [README](.
 - [Shorts: clips and a template in, a finished video out](#shorts-clips-and-a-template-in-a-finished-video-out)
 - [Re-voice: the same video, another language](#re-voice-the-same-video-another-language)
 - [Describe: hear what a video shows](#describe-hear-what-a-video-shows)
+- [Voice agent: say it, and watch it happen](#voice-agent-say-it-and-watch-it-happen)
 - [Saathi: the same, by talking](#saathi-the-same-by-talking)
 - [Access agent: open a video to everyone](#access-agent-open-a-video-to-everyone)
 - [Connector: Prabhav inside your own agent](#connector-prabhav-inside-your-own-agent)
@@ -201,6 +202,24 @@ Bring a video of up to 90 seconds, with or without speech. A voice says what is 
 **Ask about your shot.** Stop anywhere and ask "Is my face in the frame?", "Is it too dark?" or anything else. Up to three stills around that moment are looked at, with their measured brightness, and the answer can be read aloud.
 
 **Made to be used without looking.** Every control has a spoken name and works from the keyboard. Times are said as "1 minute 5 seconds". When a line is removed, the focus moves to the next one, and news is announced as it happens. We checked this with a keyboard, the browser's accessibility tree and axe. We haven't yet checked it with a blind person, or with every screen reader.
+
+## Voice agent: say it, and watch it happen
+
+Press **Talk to Saathi** on any page. After that one tap you can speak, in any of 11 languages, and it stays with you from page to page. You can type to it too.
+
+| You say | It does |
+| --- | --- |
+| "Change the sample video to Tamil" | Opens Re-voice, adds the sample, chooses Tamil, makes it, and tells you when it is ready |
+| "Cut the pauses and give it a Hindi voice" | Hands the wish to the editor's own agent and waits for it |
+| "Show my videos", then "open the second one" | Asks for one tap on a folder, then adds the video to the tool you are in |
+| "Now open Shorts", with a video you haven't downloaded | Asks first, because leaving would lose it |
+| "Stop" | Goes quiet, and stops what the page is making |
+
+**How it works.** The device itself decides when someone is talking, so silence sends nothing. Saaras writes down what was said. A small, fast model gets those words and a list of the buttons, boxes and lists on the page, by the same names a screen reader would use, and answers with a few steps. The browser takes them with a cursor you can follow, waits for the page to finish, looks again, and goes on until the request is done. Bulbul speaks the answer. A new button in the app works without being taught to the agent.
+
+**How it stays safe.** The model can only choose from the controls that are really there, and code checks each step. Deleting, starting over and leaving an unsaved video always wait for your yes, whatever the model thinks. It can't press the buttons that give permission to copy a voice: those are yours. The microphone closes when you leave the tab, when the page records, and after three quiet minutes.
+
+**What keeps it cheap.** It is not a call that runs by the minute. It speaks once at the start and once at the end of a request, short lines it has said before are kept in your browser, and its fixed phrases were recorded once.
 
 ## Saathi: the same, by talking
 

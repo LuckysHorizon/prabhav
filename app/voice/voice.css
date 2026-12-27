@@ -1,0 +1,87 @@
+/* The voice agent: one dark bar over any page. Its small sun is the only bright thing on it. */
+.va, .va-start { --va: #1e2033; --va-up: #2c2f47; --va-text: #fff; --va-soft: #b9bdd3; --va-line: rgb(255 255 255 / 0.12); --va-sun: #ff7a1a; font-family: var(--any); }
+:is(.va, .va-start)[data-dark] { --va: #26282e; --va-up: #363940; --va-soft: #b4b6c1; }
+
+.va-start { position: fixed; z-index: 40; right: max(1.25rem, env(safe-area-inset-right)); bottom: max(1.25rem, env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 0.7rem; min-height: 54px; padding: 0 1.35rem 0 0.5rem; border: 0; border-radius: 27px; background: var(--va); color: var(--va-text); font-size: 1.0625rem; font-weight: 550; cursor: pointer; box-shadow: 0 0 0 1px var(--va-line), 0 14px 34px -12px rgb(16 17 30 / 0.6); transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1); }
+.va-start:active { transform: scale(0.97); }
+/* In the editor it sits in the header, beside Help, so that it never covers the timeline. */
+@media (min-width: 62.01rem) {
+  .va-start[data-dark] { top: 6px; bottom: auto; left: 272px; right: auto; gap: 0.35rem; min-height: 34px; padding: 0 0.85rem 0 0.35rem; border-radius: 17px; font-size: 0.9375rem; box-shadow: none; }
+}
+
+
+/* Without WebGL it is a plain sun. */
+.va-sun { flex: none; display: block; border-radius: 50%; background: radial-gradient(circle at 36% 30%, #ffd9b5, #ff7a1a 52%, #d74a06); }
+.va-wave { display: block; width: 100%; height: 30px; }
+
+.va { position: fixed; inset: 0; z-index: 60; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: visible; background: none; pointer-events: none; color: var(--va-text); font-size: 1rem; line-height: 1.4; }
+section.va-dock:not(.stage) { position: absolute; left: 50%; bottom: max(1.1rem, env(safe-area-inset-bottom)); width: min(41rem, 100vw - 1.5rem); max-width: none; margin: 0; padding: 0; transform: translateX(-50%); border-radius: 26px; background: var(--va); box-shadow: 0 0 0 1px var(--va-line), 0 26px 60px -18px rgb(10 11 25 / 0.7); pointer-events: auto; animation: va-in 320ms cubic-bezier(0.23, 1, 0.32, 1); }
+@keyframes va-in { from { opacity: 0; transform: translate(-50%, 14px) scale(0.98); } }
+.va p { max-width: none; margin: 0; }
+
+.va-bar { display: flex; align-items: center; gap: 1rem; min-height: 74px; padding: 0.7rem 0.7rem 0.7rem 0.8rem; }
+
+.va-words { flex: 1; min-width: 0; }
+.va-state { overflow: hidden; color: var(--va-soft); font-size: 0.9375rem; white-space: nowrap; text-overflow: ellipsis; }
+.va-line { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; font-size: 1.125rem; font-weight: 500; text-wrap: pretty; }
+.va-line:not([lang="en"]) { line-height: 1.55; }
+.va-end { flex: none; display: flex; gap: 0.15rem; }
+.va button { cursor: pointer; font: inherit; }
+.va-end button { display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--va-soft); transition: background-color 160ms, transform 140ms cubic-bezier(0.23, 1, 0.32, 1); }
+.va-end button[aria-pressed="true"] { background: var(--va-up); color: var(--va-text); }
+.va button:active { transform: scale(0.96); }
+.va :focus-visible, .va-start:focus-visible { outline: 3px solid #a9b4ff; outline-offset: 2px; border-radius: 24px; }
+@media (hover: hover) { .va-end button:hover { background: var(--va-up); color: var(--va-text); } }
+
+/* Above the bar: what it's doing, what to try, or a question. */
+.va-did { display: grid; gap: 0.3rem; margin: 0; padding: 1rem 1.35rem 0.1rem; list-style: none; }
+.va-did li { display: flex; align-items: center; gap: 0.65rem; color: var(--va-soft); animation: va-row 220ms cubic-bezier(0.23, 1, 0.32, 1); }
+.va-did li[data-state="now"] { color: var(--va-text); }
+.va-did li > span { flex: none; display: grid; place-items: center; width: 20px; height: 20px; color: #8fe0b8; }
+.va-did li[data-state="failed"] > span { color: #ffb4a4; }
+.va-did .icon { width: 17px; height: 17px; }
+.va-did b { width: 9px; height: 9px; border-radius: 50%; background: var(--va-sun); }
+@keyframes va-row { from { opacity: 0; transform: translateY(6px); } }
+.va-ideas { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; padding: 1rem 1.1rem 0.1rem; }
+.va-ideas p { width: 100%; padding-left: 0.2rem; color: var(--va-soft); font-size: 0.9375rem; }
+.va :is(.va-ideas, .va-ask) button { min-height: 44px; padding: 0.4rem 1rem; border: 0; border-radius: 22px; background: var(--va-up); color: var(--va-text); text-align: left; }
+.va-ask { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; padding: 1.1rem 1.1rem 0.1rem 1.35rem; }
+.va-ask p { flex: 1 1 14rem; font-weight: 500; }
+.va .va-ask .va-yes, .va-type button { background: var(--va-sun); color: #1e2033; font-weight: 600; }
+.va-type { display: flex; gap: 0.5rem; padding: 1rem 1.1rem 0; }
+.va-type input { flex: 1; min-width: 0; height: 48px; padding: 0 1.1rem; border: 1px solid #7c8098; border-radius: 24px; background: transparent; color: var(--va-text); font: inherit; font-size: 1.0625rem; }
+.va-type input::placeholder { color: var(--va-soft); opacity: 1; }
+.va-type button { min-height: 48px; padding: 0 1.3rem; border: 0; border-radius: 24px; }
+.va-type button:disabled { opacity: 0.55; cursor: default; }
+
+/* Its hand, over the real page. */
+.va-spot { position: absolute; top: 0; left: 0; border-radius: 16px; box-shadow: 0 0 0 3px var(--va-sun); animation: va-spot 240ms cubic-bezier(0.23, 1, 0.32, 1); }
+@keyframes va-spot { from { opacity: 0; } }
+.va-hand { position: absolute; top: 0; left: 0; width: 30px; height: 33px; opacity: 0; transform: translate(50vw, calc(100vh - 90px)); transition: transform 420ms cubic-bezier(0.3, 0.7, 0.2, 1), opacity 160ms; }
+.va-hand[data-on] { opacity: 1; }
+.va-hand svg { display: block; width: 100%; height: 100%; overflow: visible; fill: var(--va-sun); stroke: #fff; stroke-width: 1.6; stroke-linejoin: round; filter: drop-shadow(0 3px 5px rgb(0 0 0 / 0.4)); }
+.va-hand i { position: absolute; top: -19px; left: -19px; width: 44px; height: 44px; border: 3px solid var(--va-sun); border-radius: 50%; opacity: 0; animation: va-press 520ms 400ms cubic-bezier(0.23, 1, 0.32, 1); }
+@keyframes va-press { from { opacity: 0.9; transform: scale(0.25); } to { opacity: 0; transform: scale(1.3); } }
+
+@media (max-width: 40rem) {
+  .va-start { min-height: 56px; padding: 0 1.15rem 0 0.55rem; border-radius: 28px; transition: transform 260ms cubic-bezier(0.23, 1, 0.32, 1), opacity 180ms, visibility 260ms; }
+  .va-start[data-early] { opacity: 0; visibility: hidden; transform: translateY(24px); }
+  .va-start[data-dark] { width: 48px; min-height: 48px; padding: 0; justify-content: center; }
+  .va-start[data-dark] > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .va-start[data-dark] { top: 4.2rem; bottom: auto; right: 0.75rem; }
+  .va[data-dark] section.va-dock:not(.stage) { top: 3.6rem; bottom: auto; }
+  section.va-dock:not(.stage) { width: calc(100vw - 1rem); bottom: max(0.5rem, env(safe-area-inset-bottom)); border-radius: 24px; }
+  .va-bar { gap: 0.7rem; padding-left: 0.9rem; }
+  .va-end button { width: 44px; height: 44px; }
+  .va-line { font-size: 1.0625rem; -webkit-line-clamp: 5; line-clamp: 5; }
+  .va-ideas button:nth-of-type(n + 3) { display: none; }
+  .va-end { gap: 0; }
+  .va[data-mode="ready"] .va-bar { flex-wrap: wrap; }
+  .va[data-mode="ready"] .va-words { flex: 1 1 calc(100% - 4rem); order: 0; }
+  .va[data-mode="ready"] .va-end { order: 1; width: 100%; justify-content: flex-end; margin-top: -0.4rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .va-dock, .va-did li, .va-spot, .va-hand i { animation: none; }
+  .va-hand, .va-start { transition: none; }
+}
+@media (forced-colors: active) { .va-dock, .va-start, .va-end button { border: 1px solid; } .va-spot { outline: 3px solid Highlight; } }

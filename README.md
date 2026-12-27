@@ -27,6 +27,8 @@ It's open to everyone. No account, key or files needed.
 4. In **Captions**, choose **Urdu** and press **Generate again**.
 5. Press **Export**. The MP4 is made on your own device.
 
+**Or just say it.** Press **Talk to Saathi** on any page and say "Change the sample video to Tamil". Saathi opens the right tool, presses the buttons where you can see it, and tells you when it is ready.
+
 **Then try:** let the [Access agent](https://prabhav-studio.vercel.app/access) open a video to people who can't hear or see it, do it all by talking with [Saathi](https://prabhav-studio.vercel.app/saathi), hear a video described aloud in [Describe](https://prabhav-studio.vercel.app/describe), a film scene in [Dialogue](https://prabhav-studio.vercel.app/studio), or your own clips in [Shorts](https://prabhav-studio.vercel.app/shorts).
 
 <p align="center">
@@ -85,10 +87,10 @@ flowchart LR
 | Product | What it does here | API call | Code |
 |---|---|---|---|
 | **Sarvam's latest TTS model** | Performs every line with emotion, in 11 languages | `POST /text-to-speech` | [lib/voice.ts](lib/voice.ts) |
-| **Bulbul** | Reads Prabhav's questions and Saathi's fixed phrases, and takes over if the main voice is busy | `POST /text-to-speech` | [lib/voice.ts](lib/voice.ts) |
-| **Saaras** | Times every word of a video in 23 languages, hears what you ask Saathi for, and checks spoken permission before a voice is copied | `POST /speech-to-text`, `/speech-to-text/job/v1` | [lib/hear.ts](lib/hear.ts), [lib/same.ts](lib/same.ts) |
+| **Bulbul** | Reads Prabhav's questions, Saathi's fixed phrases and the voice agent's replies, and takes over if the main voice is busy | `POST /text-to-speech` | [lib/voice.ts](lib/voice.ts) |
+| **Saaras** | Times every word of a video in 23 languages, hears what you ask Saathi or the voice agent for, and checks spoken permission before a voice is copied | `POST /speech-to-text`, `/speech-to-text/job/v1` | [lib/hear.ts](lib/hear.ts), [lib/same.ts](lib/same.ts) |
 | **Sarvam 105B** | Reads a film scene, and asks only what it leaves out | `POST /v1/chat/completions` | [lib/talk.ts](lib/talk.ts) |
-| **Token Factory** (DeepSeek V4.1 Flash) | Plans edits, writes and directs lines, picks shots and describes videos from stills, understands requests to Saathi, and carries words between languages | `POST /v2/chat/completions` | [lib/agent.ts](lib/agent.ts), [lib/writing.ts](lib/writing.ts), [lib/short.ts](lib/short.ts), [lib/describe.ts](lib/describe.ts), [lib/saathi.ts](lib/saathi.ts), [lib/moments.ts](lib/moments.ts), [lib/recast.ts](lib/recast.ts) |
+| **Token Factory** (DeepSeek V4.1 Flash) | Plans edits, writes and directs lines, picks shots and describes videos from stills, understands requests to Saathi, plans each step of the voice agent, and carries words between languages | `POST /v2/chat/completions` | [lib/agent.ts](lib/agent.ts), [lib/writing.ts](lib/writing.ts), [lib/short.ts](lib/short.ts), [lib/describe.ts](lib/describe.ts), [lib/saathi.ts](lib/saathi.ts), [lib/pilot.ts](lib/pilot.ts), [lib/moments.ts](lib/moments.ts), [lib/recast.ts](lib/recast.ts) |
 | **Sarvam Prism** | Scores 16 drafts, so only the best are performed, and ranks the moments of a long video | `POST /v2/systemone` | [lib/writing.ts](lib/writing.ts), [lib/moments.ts](lib/moments.ts) |
 | **Document AI** | Reads a script page from your camera, a photo or a PDF | `POST /doc-ai/v1/job/parse` | [lib/scan.ts](lib/scan.ts) |
 | **Dictate** | Turns natural talking into a script, a scene or an editing request | `POST /v2/dictate` | [lib/dictate.ts](lib/dictate.ts) |
@@ -126,6 +128,9 @@ We are testing it as beta users, so Prabhav is built to find its range.
 Pick a card to open that part of the app.
 
 <table>
+<tr>
+<td colspan="3" valign="middle"><a href="https://prabhav-studio.vercel.app"><b>New: a voice agent that works the whole app for you</b></a><br>Press <b>Talk to Saathi</b> on any page, then speak in your own language: "Write a scene where two brothers meet after ten years", "Cut the pauses and give it a Hindi voice", "Open my second video". It opens the tool, chooses, types and presses while you watch, and answers aloud. It asks before anything that can't be undone. On a phone, the button appears once you scroll past the opening.</td>
+</tr>
 <tr>
 <td width="33%" valign="middle"><a href="https://prabhav-studio.vercel.app/access"><img src="docs/cards/15.jpg" alt="" width="100%"></a></td>
 <td colspan="2" valign="middle"><a href="https://prabhav-studio.vercel.app/access"><b>New: an agent that opens your video to everyone</b></a><br>Tell it who the video is for: "My grandmother can't hear. Add Telugu captions." It listens, looks, measures flashing, says plainly what is missing, and makes a new copy with captions, spoken descriptions or both. Your video stays on your device. The agent only sees words, numbers and what Prabhav tells it.</td>
@@ -243,6 +248,7 @@ From our own test runs on a laptop. Your times will vary with the connection and
 | Re-voice a 13-second video | About 6 seconds | ₹0.45 to ₹0.55 |
 | Describe a 13-second video | About 11 to 15 seconds | About ₹0.56 |
 | From the first tap in Saathi to a described 13-second video | About 20 seconds, with speaking | Not measured |
+| Ask the voice agent on the home page to change the sample video to Tamil | About 15 seconds | About ₹0.95, of which ₹0.45 is the agent |
 | Check a 13-second video with the Access agent and add Telugu captions | About 20 seconds | About ₹0.50 |
 | Ask one question about a shot | About 1 second | About ₹0.04 |
 | An agent request with five changes | About 3 seconds | Not measured |
@@ -327,7 +333,7 @@ Open http://localhost:3000. The home page works without a key; the studios need 
 
 ## Inside the code
 
-Next.js, React and TypeScript, hosted on Vercel. Videos are made in the browser with [Mediabunny](https://mediabunny.dev), and [MediaPipe](https://github.com/google-ai-edge/mediapipe) finds the person for the Poster look, served from our own site. The home page moves with [GSAP](https://gsap.com), and holds still for people who ask for less motion. Type is set in [Anek](https://github.com/EkType/Anek), an open-source family that covers all ten scripts used here.
+Next.js, React and TypeScript, hosted on Vercel. Videos are made in the browser with [Mediabunny](https://mediabunny.dev), and [MediaPipe](https://github.com/google-ai-edge/mediapipe) finds the person for the Poster look, served from our own site. The home page moves with [GSAP](https://gsap.com), and holds still for people who ask for less motion. Type is set in [Anek](https://github.com/EkType/Anek), an open-source family that covers all ten scripts used here. The orb and the moving waveform of the voice agent are drawn in our own code, after ideas from [ElevenLabs UI](https://github.com/elevenlabs/ui) and OrbUI, both MIT licensed.
 
 ```text
 app/
@@ -339,6 +345,7 @@ app/
   describe/             a voice that says what a video shows, and questions about a shot
   access/               the agent that checks a video, and its tools in the browser
   saathi/               the voice guide: one button, spoken requests and its phrases
+  voice/                the voice agent on every page: its eyes, its hands and its bar
   studio/               dialogue: scene, questions, takes, pitch video
   places.ts, ways.tsx   the list of tools, the menu and Help
   tours.ts, tour.tsx    the walkthrough of each tool
@@ -354,7 +361,7 @@ The server routes are listed in [the guide](docs/GUIDE.md#server-routes).
 
 ## Testing
 
-`pnpm test` runs 184 tests in a few seconds. They never call Sarvam, so they are free.
+`pnpm test` runs 191 tests in a few seconds. They never call Sarvam, so they are free.
 
 | What is covered | Tests |
 |---|---|
@@ -366,6 +373,7 @@ The server routes are listed in [the guide](docs/GUIDE.md#server-routes).
 | What the Access agent may claim, counting flashes, and caption times when the picture waits | [access](tests/access.test.ts) |
 | Reading and mending caption files, and the connector for other agents | [connector](tests/connector.test.ts) |
 | What Saathi may do with a request, and its phrases in 11 languages | [saathi](tests/saathi.test.ts) |
+| Which steps the voice agent may take, and what needs a yes first | [pilot](tests/pilot.test.ts) |
 | When hands-free Saathi starts and stops listening, and what counts as "yes" | [handsfree](tests/handsfree.test.ts) |
 | Shorts, moments in a long video, rehearsals, regional speech and the home page | [shorts](tests/shorts.test.ts), [moments](tests/moments.test.ts), [rehearse](tests/rehearse.test.ts), [places](tests/places.test.ts), [hero](tests/hero.test.ts) |
 | The menu, Help search and the walkthrough of each tool | [ways](tests/ways.test.ts) |
@@ -393,6 +401,7 @@ On the page, the lettering follows the delivery. A whisper is thin and narrow, a
 - The Access agent checks captions, spoken descriptions and flashing, and nothing else. It isn't a certificate or a legal check. It was tested on short drawn videos, with requests in English and Hindi. It can't remove flashing, and it doesn't make sign language, which needs a Deaf signer. Its flash count covers brightness, not flashes of deep red. Nobody who is blind or Deaf has tried it yet.
 - The Cowork connector was tested in one chat, with two Hindi captions translated to Telugu. It works on caption text only, so it can't tell whether captions match the sound.
 - Saathi was tested with a recorded AI voice in Hindi and typed English requests. Its phrases were translated by a model and not yet checked by native speakers. It needs a try by blind people, with TalkBack and VoiceOver, and on real phones. Hands-free listening was tested in Chrome on a computer with recorded AI voices, not yet with a real microphone and loudspeaker in a room.
+- The voice agent was tested with recorded AI voices and typed requests, in English, Hindi and Telugu, on the sample video and practice clips. Real microphones, loudspeakers and phones still need a check. It works the page as it finds it, so an unusual request can take a wrong turn: say "stop", and undo it in the editor.
 - Browsers want a real tap before a page may use the microphone or see a folder, so the first visit takes two taps. Chrome and Edge can remember the folder. On iPhones and in Firefox, several videos are chosen at once on each visit instead, and iPhones need a tap to save. Sharing a video to it from a gallery works on Android only, after adding Saathi to the home screen.
 - Long video to Shorts was tested on a drawn 2-minute talk. Its framing of real speakers, and videos longer than 15 minutes, still need a full check.
 - Titles in the editor aren't translated when you make another language. If you cut the video afterwards, make the other languages again.
@@ -412,6 +421,7 @@ On the page, the lettering follows the delivery. A whisper is thin and narrow, a
 - [x] **Rehearsal partner:** a live scene with an AI partner, in the language you act in
 - [x] **Access agent:** checks who a video leaves out, and fixes it with your say
 - [x] **Cowork connector:** check, mend and translate captions from a Cowork chat
+- [x] **Voice agent:** works every tool from any page, by voice or typing
 - [x] **Saathi:** a voice guide for making a described video without looking
 - [x] **Describe:** what a video shows, spoken in its pauses, and answers about a shot
 - [x] **Long video to Shorts:** up to five moments, framed, captioned, and in another language if you like

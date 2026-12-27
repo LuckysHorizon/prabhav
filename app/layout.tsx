@@ -16,6 +16,7 @@ import {
   Noto_Sans_Meetei_Mayek,
   Noto_Sans_Ol_Chiki,
 } from "next/font/google";
+import { Voice } from "./voice/voice.tsx";
 import "./globals.css";
 
 /** English on every page. Anek keeps the Indian scripts, the logo and the lines that are performed, which need its many widths. */
@@ -108,7 +109,7 @@ export default function RootLayout({
       lang="en"
       className={fonts.map((f) => f.variable).join(" ")}
     >
-      <body>{children}</body>
+      <body>{children}<Voice /></body>
     </html>
   );
 }

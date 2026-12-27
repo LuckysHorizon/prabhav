@@ -247,7 +247,7 @@ export function Studio() {
                 setMessage("We wrote down what you said. Check it, then write the lines.");
               }} />
               {scanner.button}
-              <button className="button go" aria-disabled={Boolean(step)}>{step ? "Working…" : result ? "Write new lines" : "Write the lines"}</button>
+              <button className="button go" aria-disabled={Boolean(step)}>{step ? "Working…" : result ? "Write new lines" : questions.length ? "Start again" : "Write the lines"}</button>
             </div>
           </div>
         </div>
