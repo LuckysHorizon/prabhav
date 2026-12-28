@@ -273,3 +273,12 @@ test("deleting the only video takes its captions and new voice, and keeps titles
   const left = e.removeMedia(p, "m");
   assert.deepEqual([left.clips.length, left.texts.map((t) => t.id), left.sounds.map((s) => s.id), left.tongue], [0, ["t"], ["mine", "song"], undefined]);
 });
+test("sound direction and backup status follow the selected recording", () => {
+  const original = line({ sound: "laugh", backup: false });
+  const p = e.putTake({ ...e.empty(), sounds: [original] }, original.id, { ...second, backup: true });
+  assert.equal(p.sounds[0].backup, true);
+  assert.equal(p.sounds[0].sound, undefined);
+  const restored = e.putTake(p, original.id, e.takesOf(p.sounds[0])[0]).sounds[0];
+  assert.equal(restored.sound, "laugh");
+  assert.equal(restored.backup, false);
+});

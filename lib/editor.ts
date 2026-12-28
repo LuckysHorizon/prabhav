@@ -1,5 +1,5 @@
 import { joined, roomOf } from "./phrases.ts";
-import { drawings, languages, type Delivery, type Drawn, type Emotion, type Language } from "./types.ts";
+import { drawings, languages, type CueSound, type Delivery, type Drawn, type Emotion, type Language } from "./types.ts";
 import type { Word } from "./revoice.ts";
 
 /** The editor's project and every change that can be made to it. Nothing here touches the screen, so it can all be tested. */
@@ -33,16 +33,16 @@ type Item = { id: string; place: Place; keys: Key[] };
 export type Clip = Item & { media: string; from: number; to: number; speed: number; volume: number; motion: Motion; join: Join; grade: Grade; whole: boolean };
 export type Layer = Clip & { start: number };
 export type Text = Item & { text: string; language: Drawn; role: "title" | "caption"; look?: Look | Lettering; font?: Font; start: number; length: number; words: Word[] };
-export type Sound = { id: string; media: string; role: "voice" | "music"; start: number; from: number; to: number; volume: number; speed: number; ai: boolean; said?: string; /** When each word is said, in seconds inside the file. */ words?: Word[]; before: number; after: number; /** Who says it. A lent voice itself is never kept. */ by?: Performer; /** Every recording of this line, the one in use included. */ takes?: Take[] } & Way;
+export type Sound = { character?: string; id: string; media: string; role: "voice" | "music"; start: number; from: number; to: number; volume: number; speed: number; ai: boolean; said?: string; /** When each word is said, in seconds inside the file. */ words?: Word[]; before: number; after: number; /** Who says it. A lent voice itself is never kept. */ by?: Performer; /** Every recording of this line, the one in use included. */ takes?: Take[] } & Way;
 /** How a line is said. */
-export type Way = { emotion?: Emotion; delivery?: Delivery };
+export type Way = { emotion?: Emotion; delivery?: Delivery; sound?: CueSound; backup?: boolean };
 export type Performer = { language: Language; speaker: "man" | "woman"; voice?: string; own?: boolean };
 /** One recording of a line. `shown` is its captions, kept only when its words differ from another take's. */
-export type Take = Way & Pick<Sound, "media" | "from" | "to" | "speed" | "said" | "words"> & { shown?: Text[] };
+export type Take = Way & Pick<Sound, "by" | "character" | "media" | "from" | "to" | "speed" | "said" | "words"> & { shown?: Text[] };
 export type Tongue = Language | "own";
 /** One language of the video: its voices and captions, and the cut they were made for. */
 export type Version = { sounds: Sound[]; captions: Text[]; cut: string };
-export type Project = { name: string; /** Imported files that were deleted. Kept here so that deleting one can be undone. */ bin?: string[]; /** How the captions are lettered. Without it, the look decides. */ letters?: Lettering; /** The typeface for words on the picture. Without it, each style has its own. */ font?: Font; /** Names and words the captions should spell right. */ names?: string; /** Captions in English letters, the way people type in a chat. */ latin?: boolean; /** Tracks that are hidden or muted, in the preview and in the finished video. */ off?: Partial<Record<Track, true>>; /** The language version on the timeline. "own" is the video's own voice. */ tongue?: Tongue; versions?: Partial<Record<Tongue, Version>>; shape: Shape; look: Look; clips: Clip[]; layers: Layer[]; texts: Text[]; sounds: Sound[] };
+export type Project = { characters?: import("./character.ts").Character[]; name: string; /** Imported files that were deleted. Kept here so that deleting one can be undone. */ bin?: string[]; /** How the captions are lettered. Without it, the look decides. */ letters?: Lettering; /** The typeface for words on the picture. Without it, each style has its own. */ font?: Font; /** Names and words the captions should spell right. */ names?: string; /** Captions in English letters, the way people type in a chat. */ latin?: boolean; /** Tracks that are hidden or muted, in the preview and in the finished video. */ off?: Partial<Record<Track, true>>; /** The language version on the timeline. "own" is the video's own voice. */ tongue?: Tongue; versions?: Partial<Record<Tongue, Version>>; shape: Shape; look: Look; clips: Clip[]; layers: Layer[]; texts: Text[]; sounds: Sound[] };
 
 export type Track = "title" | "caption" | "layer" | "clip" | "voice" | "music";
 /** The project as it is seen and heard, without the tracks that are switched off. The video's own track is muted, not hidden, so nothing moves. */
@@ -419,7 +419,7 @@ export function showVersion(p: Project, tongue: Tongue): Project {
 /** False when clips were cut or moved after this version was made, so its voice would no longer fit. */
 /** The lines a voice says, in order. */
 export const linesOf = (p: Project) => p.sounds.filter((s) => s.ai && s.said).sort((a, b) => a.start - b.start);
-const takeOf = ({ media, from, to, speed, said, words, emotion, delivery }: Sound): Take => ({ media, from, to, speed, said, words, emotion, delivery });
+const takeOf = ({ by, character, media, from, to, speed, said, words, emotion, delivery, sound, backup }: Sound): Take => ({ by, character, media, from, to, speed, said, words, emotion, delivery, sound, backup });
 export const takesOf = (s: Sound): Take[] => s.takes ?? [takeOf(s)];
 export const takeNow = (s: Sound) => takesOf(s).findIndex((t) => t.media === s.media);
 
@@ -429,9 +429,13 @@ export function putTake(p: Project, id: string, take: Take): Project {
   if (!s) return p;
   const long = lengthOf(s), end = s.start + long, inside = (t: Text) => t.role === "caption" && t.start >= s.start - 0.15 && t.start < end;
   const shown = p.texts.filter(inside), same = take.said === s.said;
-  const known = takesOf(s).map((t) => t.media === s.media && !same ? { ...t, shown } : t);
+  const known = takesOf(s).map(t => {
+    // Older projects stored the actor on the line alone. Snapshot it before recasting.
+    const saved = t.by ? t : { ...t, by: s.by, character: s.character };
+    return t.media === s.media && !same ? { ...saved, shown } : saved;
+  });
   const { shown: kept, ...plain } = take;
-  const next: Sound = { ...s, ...plain, takes: known.some((t) => t.media === take.media) ? known : [...known, take].slice(-8) };
+  const next: Sound = { ...s, ...plain, character: take.by ? take.character : s.character, sound: take.sound, backup: take.backup, takes: known.some((t) => t.media === take.media) ? known : [...known, take].slice(-8) };
   const now = lengthOf(next);
   // The video's own voice stays off for as long as before.
   if (s.before || s.after) next.after = round(Math.max(0, end + s.after - (s.start + now)));

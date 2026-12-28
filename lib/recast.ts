@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { hearWords } from "./hear.ts";
-import { heardIn, match, timeWords, type Spoken, type WordsInput } from "./revoice.ts";
+import { heardIn, match, timeWords, type Spoken, type Narration, type WordsInput } from "./revoice.ts";
 import { ask, SarvamError, type Meter } from "./sarvam.ts";
 import { wordsFor } from "./templates.ts";
 import { emotions, languages, type Beat, type Delivery, type Language } from "./types.ts";
@@ -46,13 +46,14 @@ export function speakable(text: string, language: Language) {
 const clean = (text: string) => text.replace(/[<>[\]{}*_#]/g, " ").replace(/\s+/g, " ").trim().slice(0, 300);
 
 /** What the new voice will say, and how. A line already in the right language and script is kept word for word. */
-export async function rewrite({ lines, from, to, speaker, second }: WordsInput, meter: Meter): Promise<Spoken[]> {
-  const same = !from || from === to;
+export async function rewrite({ lines, from, to, speaker, second, shorten }: WordsInput, meter: Meter): Promise<Spoken[]> {
+  const same = !shorten && (!from || from === to);
   let best: Spoken[] | undefined, wrong: string[] = [];
   for (let attempt = 0; attempt < 3; attempt++) {
     const reply = await ask({
       name: "words", model: "deepseekv4.1-flash-1017-interactive", system: translator, shape,
       user: [
+        shorten && "Make this line substantially shorter in the same language for its time slot. Keep names, numbers, meaning and tone. Return one line.",
         from && `Spoken in: ${heardIn[from]}`,
         `Target language: ${languages[to].name}`,
         `The new voice is a ${speaker}. Use the right verb endings when the voice speaks about itself.`,
@@ -78,19 +79,25 @@ export async function rewrite({ lines, from, to, speaker, second }: WordsInput, 
   throw new SarvamError("unreadable");
 }
 
-type Request = { lines: Spoken[]; delivery?: Delivery; language: Language; speaker: "man" | "woman"; voice: string };
+type Request = { narration?: Narration; lines: Spoken[]; delivery?: Delivery; language: Language; speaker: "man" | "woman"; voice: string };
 
 /**
  * How each line is acted. Plain sadness came out flat in every voice we measured, and a sigh just before it gave the whole
  * line more life. The sigh is outside the words, so it isn't kept in the video.
  */
 export const played = (lines: Spoken[]): Beat[] =>
-  lines.map((l, i) => ({ text: l.text, acted: l.text, emotion: l.emotion, sound: l.emotion === "sad" && lines[i - 1]?.emotion !== "sad" ? "sigh" : "none" }));
+  lines.map((l, i) => ({ text: l.text, acted: l.text, emotion: l.emotion, sound: l.sound ?? (l.emotion === "sad" && lines[i - 1]?.emotion !== "sad" ? "sigh" : "none") }));
 
 /** One recording for all the lines, so it sounds like one person, and where each line is inside it. */
-export async function speak({ lines, language, speaker, voice, delivery = "open" }: Request, meter: Meter) {
+export async function speak({ narration, lines, language, speaker, voice, delivery = "open" }: Request, meter: Meter) {
+  if (narration) {
+    const lively = narration === "energetic";
+    const beats = played(lines.map(({ text }) => ({ text, emotion: lively ? "joyful" : "warm" })));
+    const take = await perform({ beats, plain: narration === "neutral", delivery: lively ? "rush" : "open", speaker, language }, voice, meter, true);
+    return heardBack(lines, language, take, meter);
+  }
   // Calm narration is meant to be calm. Anything with a stronger feeling is recorded again if it comes out flat.
-  const calm = lines.every((l) => l.emotion === "warm");
+  const calm = lines.every((l) => l.emotion === "warm" && (!l.sound || l.sound === "none"));
   return heardBack(lines, language, await perform({ beats: played(lines), delivery, speaker, language }, voice, meter, calm), meter);
 }
 
@@ -99,7 +106,7 @@ export async function speakAs(clip: Buffer, clean: boolean, { lines, language, s
   const beats: Beat[] = lines.map((l) => ({ text: l.text, acted: l.text, emotion: l.emotion, sound: "none" }));
   const take = async () => heardBack(lines, language, { ...await performAs(clip, { beats, delivery, speaker, language }, meter, { once: true, clean }), usedBackup: false }, meter);
   const first = await take();
-  return first.matched ? first : await take().then((second) => second.matched ? second : first, () => first);
+  return first.matched || lines.length === 1 ? first : await take().then((second) => second.matched ? second : first, () => first);
 }
 
 type Recorded = { audio: Buffer; sound: Buffer; times: number[]; usedBackup: boolean };
@@ -110,7 +117,7 @@ async function heardBack(lines: Spoken[], language: Language, { audio, sound, ti
   // Listening back is precise. Without it, pauses in the sound are the next best guide.
   const spans = exact ?? times.map((from, i) => ({ from, to: times[i + 1] ?? seconds }));
   const words = lines.map((l, i) => timeWords(l.text, exact && heard ? heard.words : [], spans[i].from - 0.02, spans[i].to + 0.02));
-  return { audio, usedBackup, matched: Boolean(exact) || lines.length === 1, spans: borders(sound, spans, seconds), words };
+  return { audio, usedBackup, matched: Boolean(exact), spans: borders(sound, spans, seconds), words };
 }
 
 /** Cuts between two lines where the sound is quietest, so no word loses its start or end. */

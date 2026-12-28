@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { beatTimes, life, measure } from "./listen.ts";
+import { beatTimes, measure } from "./listen.ts";
 import { call, Meter, SarvamError } from "./sarvam.ts";
 import { inTurn } from "./turns.ts";
 import { voices } from "./voices.ts";
@@ -98,7 +98,7 @@ export function settings(beats: Beat[], delivery: Delivery, speaker: "man" | "wo
   };
 }
 
-type Line = { beats: Beat[]; delivery: Delivery; speaker: "man" | "woman"; language: Language };
+type Line = { plain?: boolean; beats: Beat[]; delivery: Delivery; speaker: "man" | "woman"; language: Language };
 
 /** Below this a recording sounds read, not acted. Set from 190 of our own recordings. A cold voice is meant to hold still. */
 const alive = 4.2, steady = 3.4;
@@ -110,7 +110,8 @@ const kindOf = (beats: Beat[]): Kind => beats.every((b) => b.emotion === "whispe
 
 /** False for a recording that doesn't do what was asked, or is so long that the voice must have wandered off the script. */
 export const good = (sound: Buffer, letters: number, kind: Kind = "acted") => {
-  const { life, voiced } = measure(sound);
+  const { life, voiced, level } = measure(sound);
+  if (level === -90) return false;
   return (kind === "whisper" ? voiced <= talking : life >= (kind === "cold" ? steady : alive)) && sound.length / 2 / rate < 1.5 + letters * 0.2;
 };
 
@@ -146,6 +147,31 @@ function trim(sound: Buffer) {
 }
 
 const whispered = -21;
+/** Raise quiet syllables only as far as the loudest transient allows. */
+function balanceWhisper(sound: Buffer) {
+  let peak = 0;
+  for (let i = 0; i < sound.length; i += 2) peak = Math.max(peak, Math.abs(sound.readInt16LE(i)));
+  if (!peak) return;
+  const headroom = 20 * Math.log10(32000 / peak);
+  gain(sound, Math.max(-6, Math.min(9, headroom, whispered - measure(sound).level)));
+}
+
+/** Keep one timeline marker per original beat. Bound extra calls across the whole take. */
+export function whisperPlan(beats: Beat[], language: Language) {
+  const starts: number[] = [], expanded: Beat[] = [];
+  let extra = 3;
+  for (const beat of beats) {
+    starts.push(expanded.length);
+    if (beat.emotion !== "whisper" || !extra) { expanded.push(beat); continue; }
+    const sentences = Array.from(new Intl.Segmenter(language, { granularity: "sentence" }).segment(beat.acted), s => s.segment.trim()).filter(Boolean);
+    if (sentences.length < 2) { expanded.push(beat); continue; }
+    const cuts = Math.min(extra, sentences.length - 1);
+    extra -= cuts;
+    const chunks = [...sentences.slice(0, cuts), sentences.slice(cuts).join(" ")];
+    chunks.forEach((acted, i) => expanded.push({ ...beat, text: acted, acted, sound: i ? "none" : beat.sound }));
+  }
+  return { starts, expanded };
+}
 /** Joins the requests of one line, and gives it back its louds and quiets. The model makes everything but a whisper equally loud. */
 export function assemble(clips: { sound: Buffer; beats: Beat[] }[], delivery: Delivery) {
   const loud = clips.some((c) => c.beats.some((b) => b.emotion === "shout")), pause = { held: 0.4, open: 0.28, rush: 0.12 }[delivery];
@@ -154,7 +180,7 @@ export function assemble(clips: { sound: Buffer; beats: Beat[] }[], delivery: De
   clips.forEach((clip, n) => {
     const sound = Buffer.from(clips.length > 1 ? trim(clip.sound) : clip.sound), starts = beatTimes(sound, clip.beats.map((b) => b.text.length));
     // A whisper can come back too quiet to hear on a phone, and each one at a different level.
-    if (kindOf(clip.beats) === "whisper") gain(sound, Math.max(-6, Math.min(9, whispered - measure(sound).level)));
+    if (kindOf(clip.beats) === "whisper") balanceWhisper(sound);
     // Next to a shout everything else steps back, or the shout is only higher, not bigger.
     else if (loud) clip.beats.forEach((b, i) => b.emotion !== "shout" && b.emotion !== "angry" && gain(sound, -3.5, bytes(starts[i]), i + 1 < starts.length ? bytes(starts[i + 1]) : sound.length));
     if (n) { out.push(Buffer.alloc(bytes(pause))); at += pause; }
@@ -172,7 +198,7 @@ const finish = (sound: Buffer, beats: Beat[]) => ({ audio: wav(sound), times: be
  * Performs a line in one of our voices with Sarvam's latest TTS model. Falls back to Bulbul, the public model, same speaker.
  * `once` skips the second try: narration is meant to be calm, so a calm recording isn't a bad one.
  */
-export async function perform({ beats, delivery, speaker, language }: Line, voice: string, meter: Meter, once = false) {
+export async function perform({ plain, beats, delivery, speaker, language }: Line, voice: string, meter: Meter, once = false) {
   const main = process.env.SARVAM_TTS_MODEL?.trim();
   const backup = process.env.SARVAM_TTS_BACKUP_MODEL?.trim() || "bulbul:v4-flash";
   const record = async (model: string, text: string, timeout: number, some: Beat[]) => {
@@ -189,17 +215,21 @@ export async function perform({ beats, delivery, speaker, language }: Line, voic
 
   if (main) {
     try {
-      const clips = await Promise.all(parts(beats).map(async (some) => {
-        const take = () => inTurn(() => record(main, script(some, delivery), 60_000, some));
-        return { beats: some, sound: once ? await take() : await best(take, length(some), kindOf(some)) };
+      const { starts, expanded } = whisperPlan(beats, language);
+      const clips = await Promise.all(parts(expanded).map(async (some) => {
+        const take = () => inTurn(() => record(main, plain ? some.map(b => b.acted).join(" ") : script(some, delivery), 60_000, some));
+        const sound = once ? await take() : await best(take, length(some), kindOf(some));
+        if (measure(sound).level === -90) throw new SarvamError("unreadable");
+        return { beats: some, sound };
       }));
       const { sound, times } = assemble(clips, delivery);
-      return { audio: wav(sound), sound, times, usedBackup: false };
+      return { audio: wav(sound), sound, times: starts.map(i => times[i]), usedBackup: false };
     } catch (error) {
       if (error instanceof SarvamError && ["setup", "credits"].includes(error.kind)) throw error;
     }
   }
   const sound = await record(backup, beats.map((b) => b.acted).join(" "), 30_000, beats);
+  if (measure(sound).level === -90) throw new SarvamError("unreadable");
   return { ...finish(sound, beats), sound, usedBackup: true };
 }
 
@@ -244,8 +274,11 @@ export async function performAs(clip: Buffer, { beats, delivery, language }: Lin
 export function pick(takes: Buffer[], kind: Kind = "acted"): Buffer | undefined {
   if (takes.length < 2) return takes[0];
   const [short, long] = [...takes].sort((a, b) => a.length - b.length);
+  const a = measure(short), b = measure(long);
+  if (a.level === -90) return long;
+  if (b.level === -90) return short;
   // A much longer take usually means the voice wandered off the script.
   if (long.length > short.length * 1.5) return short;
-  if (kind === "whisper") return measure(long).voiced < measure(short).voiced ? long : short;
-  return life(long) > life(short) ? long : short;
+  if (kind === "whisper") return b.voiced < a.voiced ? long : short;
+  return b.life > a.life ? long : short;
 }

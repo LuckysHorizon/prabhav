@@ -3,7 +3,7 @@
 import { VoicePick } from "../cast.tsx";
 import { useEffect, useRef, useState } from "react";
 import { toText, toVtt, type Plan } from "../../lib/describe.ts";
-import { batches, longest, type Word } from "../../lib/revoice.ts";
+import { batches, longest, type Narration, type Word } from "../../lib/revoice.ts";
 import { languages, type Language } from "../../lib/types.ts";
 import { voices } from "../../lib/voices.ts";
 import { useCarried, useLeave, WhatNext } from "../finish.tsx";
@@ -16,7 +16,7 @@ import { Icon } from "../studio/icons.tsx";
 import { clock, quiet, takeOver, wavOf } from "../studio/record.ts";
 import { explain } from "../studio/stream.ts";
 import { stillsAt } from "./film.ts";
-import { hearVideo, makeVideo, newId, recordCues, writeCues, type Cue, type Heard } from "./work.ts";
+import { hearVideo, makeVideo, newId, previewMix, recordCues, writeCues, type Cue, type Heard } from "./work.ts";
 
 const stages = { listening: "Listening for the pauses", looking: "Looking at the picture", voicing: "Recording the descriptions", making: "Putting it all together" };
 type Stage = keyof typeof stages;
@@ -41,7 +41,12 @@ export function Describe() {
   const [heard, setHeard] = useState<Heard | null>(null);
   const [work, setWork] = useState<Work | null>(null);
   const [made, setMade] = useState<Made | null>(null);
-  const [changed, setChanged] = useState(false);
+  const [narration, setNarration] = useState<Narration>("warm");
+  const [preview, setPreview] = useState<{ url: string; plan: Plan } | null>(null);
+  const [backup, setBackup] = useState(false);
+  useEffect(() => () => { if (preview) URL.revokeObjectURL(preview.url); }, [preview]);
+  const [changed, markChanged] = useState(false);
+  function invalidate() { quiet(); setPreview(null); setBackup(false); markChanged(true); }
   const [stage, setStage] = useState<Stage | "">("");
   const [part, setPart] = useState(0);
   const [problem, setProblem] = useState<{ at: Place; text: string } | null>(null);
@@ -68,7 +73,7 @@ export function Describe() {
     try {
       const next = await openVideo(file);
       open.current?.close();
-      setSource(next); setHeard(null); setWork(null); setMade(null); setAnswers([]); setAbout(""); setNow(0);
+      setPreview(null); setBackup(false); setSource(next); setHeard(null); setWork(null); setMade(null); setAnswers([]); setAbout(""); setNow(0);
       setNews(`${file.name} is open. It is ${aloud(next.seconds)} long.`);
       // The button that was pressed may be gone now, and a keyboard needs somewhere to be.
       requestAnimationFrame(() => document.getElementById("play")?.focus({ preventScroll: true }));
@@ -89,7 +94,7 @@ export function Describe() {
   }
 
   function cast(nextLanguage: Language, nextSpeaker: "man" | "woman") {
-    setLanguage(nextLanguage); setSpeaker(nextSpeaker); setVoice(voices[nextLanguage][nextSpeaker][0].id); setChanged(true);
+    setLanguage(nextLanguage); setSpeaker(nextSpeaker); setVoice(voices[nextLanguage][nextSpeaker][0].id); invalidate();
   }
   const go = (t: number) => { const v = player.current, s = open.current; if (v && s) { v.currentTime = Math.min(s.seconds, Math.max(0, t)); setNow(v.currentTime); setNews(`At ${aloud(v.currentTime)}`); } };
   function toggle() {
@@ -102,15 +107,16 @@ export function Describe() {
   async function hear(id: number, text: string, spoken: Language) {
     if (sounding === id) { quiet(); return; }
     quiet(); setProblem(null); setSounding(id);
-    const mine = new Audio(), stop = () => { mine.pause(); if (sound.current === mine) { sound.current = null; setSounding(null); } };
+    const mine = new Audio(), stop = () => { mine.pause(); if (mine.src) URL.revokeObjectURL(mine.src); if (sound.current === mine) { sound.current = null; setSounding(null); } };
     sound.current = mine;
     takeOver(stop);
     try {
-      const own = spoken === language, who = own ? speaker : "woman", [clip] = (await Promise.all(batches([{ text, emotion: "warm" as const }]).map((b) => voiced(b, spoken, who, own ? voice : voices[spoken].woman[0].id))))[0];
+      const own = spoken === language, who = own ? speaker : "woman", [clip] = (await Promise.all(batches([{ text, emotion: "warm" as const }]).map((b) => voiced(b, spoken, who, own ? voice : voices[spoken].woman[0].id, id > 0 ? narration : undefined))))[0];
       if (sound.current !== mine) return;
+      if (clip.backup) setNews("Playing a backup voice without expressive direction.");
       const url = URL.createObjectURL(wavOf(clip.sound, clip.hz));
       mine.src = url;
-      mine.onended = () => { URL.revokeObjectURL(url); stop(); };
+      mine.onended = stop;
       await mine.play();
     } catch (error) { if (sound.current === mine) { stop(); setProblem({ at: id < 0 ? "ask" : "make", text: explain(error) }); } }
   }
@@ -149,15 +155,26 @@ export function Describe() {
   }
 
   /** Records the lines and makes the video. Lines are recorded in groups, and only a group that changed is paid for again. */
-  async function finish(next: Work, said: Heard, from: Source, signal: AbortSignal) {
-    setStage("voicing");
+  async function finish(next: Work, said: Heard, from: Source, signal: AbortSignal, audioOnly = false) {
+    setPreview(null); setStage("voicing");
     const cues = [...next.cues].sort((a, b) => a.at - b.at);
-    const clips = await recordCues(cues, { language: next.language, speaker, voice });
+    const clips = await recordCues(cues, { language: next.language, speaker, voice, narration });
     if (signal.aborted) return;
+    setBackup(clips.some(c => c.backup));
+    if (audioOnly) {
+      const { film, plan } = await previewMix(from, said, cues, clips, holds === "wait");
+      film.done?.();
+      if (signal.aborted) return;
+      const left = film.audio.getChannelData(0), right = film.audio.getChannelData(1);
+      const mono = Float32Array.from(left, (v, i) => (v + right[i]) / 2);
+      setPreview({ url: URL.createObjectURL(wavOf(mono, film.audio.sampleRate)), plan });
+      setNews("Preview ready. Play the descriptions with the original audio.");
+      return;
+    }
     setStage("making"); setPart(0);
     const { blob, kind, plan } = await makeVideo(from, said, cues, clips, holds === "wait", canvas.current!, setPart, signal), name = `${from.name.replace(/\.\w+$/, "")} (described in ${languages[next.language].name}).${kind}`;
     setMade({ url: URL.createObjectURL(blob), file: new File([blob], name, { type: blob.type }), plan, cues });
-    setChanged(false);
+    markChanged(false);
     setNews("Your described video is ready.");
   }
 
@@ -175,20 +192,20 @@ export function Describe() {
       await finish(next, said, source, signal);
     });
   }
-  function update() {
+  function update(audioOnly = false) {
     if (!work || !source || !heard) return;
     if (work.language !== language) { make(); return; }
     if (!work.cues.length) { setProblem({ at: "make", text: "There is nothing to say yet. Add a description first." }); return; }
     const empty = work.cues.find((c) => !c.text.trim());
     if (empty) { setProblem({ at: "make", text: `The description at ${at(empty.at)} is empty. Write it, or remove it.` }); document.getElementById(`cue${empty.id}`)?.focus(); return; }
-    run((signal) => { requestAnimationFrame(() => heading.current?.focus()); return finish(work, heard, source, signal); });
+    run((signal) => { requestAnimationFrame(() => heading.current?.focus()); return finish(work, heard, source, signal, audioOnly); });
   }
 
-  const edit = (id: number, text: string) => { if (work) { setWork({ ...work, cues: work.cues.map((c) => c.id === id ? { ...c, text, english: "", sure: true } : c) }); setChanged(true); } };
+  const edit = (id: number, text: string) => { if (work) { setWork({ ...work, cues: work.cues.map((c) => c.id === id ? { ...c, text, english: "", sure: true } : c) }); invalidate(); } };
   function remove(cue: Cue) {
     if (!work) return;
     const i = work.cues.indexOf(cue), next = work.cues[i + 1] ?? work.cues[i - 1];
-    setWork({ ...work, cues: work.cues.filter((c) => c !== cue) }); setChanged(true);
+    setWork({ ...work, cues: work.cues.filter((c) => c !== cue) }); invalidate();
     setNews(`Removed the description at ${aloud(cue.at)}.`);
     // Focus moves to a neighbour, so a keyboard never loses its place.
     requestAnimationFrame(() => (next ? document.getElementById(`cue${next.id}`) : adding.current)?.focus());
@@ -196,7 +213,7 @@ export function Describe() {
   function insert() {
     if (!work) return;
     const cue: Cue = { id: newId(), at: Math.round((player.current?.currentTime ?? 0) * 100) / 100, text: "", english: "", sure: true };
-    setWork({ ...work, cues: [...work.cues, cue].sort((a, b) => a.at - b.at) }); setChanged(true);
+    setWork({ ...work, cues: [...work.cues, cue].sort((a, b) => a.at - b.at) }); invalidate();
     requestAnimationFrame(() => document.getElementById(`cue${cue.id}`)?.focus());
   }
 
@@ -294,8 +311,13 @@ export function Describe() {
             <div className="setup">
               <Pick label="Language" wide value={language} options={tongues} disabled={busy} onChange={(code) => cast(code, speaker)} />
               <Pick label="Voice of" wide value={speaker} disabled={busy} onChange={(who) => cast(language, who)} options={[{ value: "man", name: "A man" }, { value: "woman", name: "A woman" }]} />
-              <VoicePick label="Read by" language={language} speaker={speaker} value={voice} disabled={busy} onChange={(id) => { setVoice(id); setChanged(true); }} />
-              <Pick label="If there’s no pause" wide value={holds} disabled={busy} onChange={(way) => { setHolds(way); setChanged(true); }} options={[{ value: "wait", name: "Picture waits" }, { value: "pauses", name: "Pauses only" }]} />
+              <VoicePick label="Read by" language={language} speaker={speaker} value={voice} disabled={busy} onChange={(id) => { setVoice(id); invalidate(); }} />
+              <Pick<Narration> label="Narration" wide value={narration} disabled={busy} onChange={value => { setNarration(value); invalidate(); }} options={[
+                { value: "neutral", name: "Neutral", note: "Plain reading" },
+                { value: "warm", name: "Warm", note: "Friendly" },
+                { value: "energetic", name: "Energetic", note: "Brisk" }
+              ]} />
+              <Pick label="If there’s no pause" wide value={holds} disabled={busy} onChange={(way) => { setHolds(way); invalidate(); }} options={[{ value: "wait", name: "Picture waits" }, { value: "pauses", name: "Pauses only" }]} />
               <button type="button" className="button go" aria-disabled={busy || opening} onClick={() => work ? update() : make()}>{busy ? "Working…" : work ? "Update my video" : "Describe my video"}</button>
             </div>
           </section>
@@ -306,19 +328,30 @@ export function Describe() {
         <h2 id="finished-title" ref={heading} tabIndex={-1}>{busy ? stages[stage] : limited ? "Rate limit hit" : made && !changed ? "Your described video is ready" : work ? "Your descriptions" : "We couldn’t describe your video"}</h2>
         <p className="message" role="status">{stage === "making" ? "This happens on your device. Keep this page open." : stage === "looking" ? "Every line is checked against the picture a second time." : busy ? "This takes a few seconds." : ""}</p>
         {says("make")}
+        {!busy && backup && <p role="status">A backup voice read some descriptions without expressive direction.</p>}
+        {!busy && work?.language === language && <div className="mix-preview">
+          <button type="button" className="button light" onClick={() => update(true)}>Preview with original audio</button>
+          {preview && <>
+            <audio controls src={preview.url} aria-label="Descriptions with original audio" onPlay={e => { const player = e.currentTarget; takeOver(() => player.pause()); }} />
+            <p className="aside" role="status">{preview.plan.holds.length
+              ? `Picture waits ${preview.plan.holds.reduce((sum,h) => sum+h.long,0).toFixed(2)} seconds in total so the descriptions finish before dialogue resumes.`
+              : preview.plan.placed.some(p => p.over > 0) ? "Some lines exceed their pauses. Shorten them or choose Picture waits." : "All descriptions fit without holding the picture."}</p>
+          </>}
+        </div>}
         <div className="result" hidden={!busy && !work} data-empty={!work || undefined} data-wide={wide || undefined}>
           <div className="phone">
             <canvas ref={canvas} hidden={stage !== "making"} style={shape} role="img" aria-label="Your video, being made" />
-            {stage !== "making" && made && <video key={made.url} src={made.url} style={shape} controls playsInline aria-label="Your video with descriptions" onPlay={(e) => { const v = e.currentTarget; takeOver(() => v.pause()); }} />}
-            {stage !== "making" && !made && <div className="phone-wait" style={shape}>{busy && <span className="working" aria-hidden="true" />}</div>}
+            {stage !== "making" && made && !changed && <video key={made.url} src={made.url} style={shape} controls playsInline aria-label="Your video with descriptions" onPlay={(e) => { const v = e.currentTarget; takeOver(() => v.pause()); }} />}
+            {stage !== "making" && changed && source && !busy ? <video src={source.url} controls playsInline style={shape} aria-label="Original video before updates" onPlay={e => { const video = e.currentTarget; takeOver(() => video.pause()); }} /> : stage !== "making" && (!made || changed) && <div className="phone-wait" style={shape}>{busy && <span className="working" aria-hidden="true" />}</div>}
             {stage === "making" && <progress value={part} max={1} aria-label="Making your video" />}
             {made && !busy && !changed && waits > 0.1 && <p className="aside waits">{aloud(waits)} longer than before, because the picture waits for the voice.</p>}
+            {changed && made && !busy && <p className="aside">Showing the original. Update the video to apply your changes.</p>}
             <div className="controls">
               {busy ? <button type="button" className="tool" onClick={stop}><Icon name="stop" solid />Stop</button> : (
                 <>
-                  {work && (changed || !made) && <button type="button" className="button" onClick={update}>{made ? "Update the video" : "Finish the video"}</button>}
-                  {made && <a className={changed ? "button light" : "button"} href={made.url} download={made.file.name}>Download</a>}
-                  {canShare && <button type="button" className="button light" onClick={share}>Share</button>}
+                  {work && (changed || !made) && <button type="button" className="button" onClick={() => update()}>{made ? "Update the video" : "Finish the video"}</button>}
+                  {made && !changed && <a className="button" href={made.url} download={made.file.name}>Download</a>}
+                  {!changed && canShare && <button type="button" className="button light" onClick={share}>Share</button>}
                 </>
               )}
             </div>

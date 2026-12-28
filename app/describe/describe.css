@@ -41,6 +41,11 @@
 .ribbon p :is(i, b) { width: 6px; height: 16px; border-radius: 3px; }
 .ribbon p i { width: 16px; }
 
+.mix-preview { display: grid; justify-items: center; gap: .8rem; width: min(100%, 38rem); margin: 1rem auto; }
+.mix-preview:has(audio) { border: 1px solid var(--line); background: var(--mist); border-radius: 1rem; padding: 1rem; }
+.mix-preview audio { width: 100%; min-width: 0; }
+.mix-preview .aside { margin: 0; line-height: 1.5; }
+
 /* Chosen contrast settings win over ours. */
 @media (forced-colors: active) {
   .ribbon b { background: Highlight; forced-color-adjust: none; }

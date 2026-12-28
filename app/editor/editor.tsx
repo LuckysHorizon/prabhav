@@ -30,6 +30,7 @@ import { Act, Adjust, Grip, Looks, Section, Tabs } from "./panels.tsx";
 import { clearWork, dropFile, readFile, readWork, saveFile, saveWork } from "./store.ts";
 import { mediaType, startOf, Timeline } from "./timeline.tsx";
 import { Direct, Lines, type How } from "./direct.tsx";
+import { CharacterPanel, type Assignment } from "./character.tsx";
 import { tongueName, VoicePanel } from "./voice.tsx";
 
 type Tool = "media" | "text" | "voice" | "look";
@@ -420,6 +421,7 @@ export function Editor() {
 
   async function finish(list: e.Tongue[] = []) {
     if (control.current || !e.duration(project)) return;
+    if (list.some(t => !e.versionFits(project, t))) { setProblem("The cut changed. Make the affected languages again before exporting."); return; }
     pause();
     const mine = new AbortController();
     control.current = mine;
@@ -527,6 +529,37 @@ export function Editor() {
     return by ? { language: by.language, speaker: by.speaker, voice: by.voice } : { ...inTongue(e.scriptOf(s.said ?? "", voice.language)), own: undefined };
   };
   voiceOf.current = performerOf;
+  const castLines = ({ person, ids, preview }: Assignment) => work(preview ? "Previewing the character" : "Recording character lines", async signal => {
+    quiet();
+    const base = latest.current;
+    let next: e.Project = { ...base, characters: [...(base.characters ?? []).filter(c => c.id !== person.id), person] };
+    const files: Media[] = [];
+    let late = 0;
+    for (const id of ids) {
+      signal.throwIfAborted();
+      const line = next.sounds.find(s => s.id === id);
+      if (!line?.by?.voice || line.by.own) throw new Error("Select a stock voice first.");
+      const language = line.by.language, cast = person.cast[language]!;
+      const made = await direct(next, id, { character: person.id, delivery: cast.pace }, { language, voice: cast.voice, speaker: cast.speaker }, signal);
+      signal.throwIfAborted();
+      next = made.project;
+      if (next.sounds.find(s => s.id === id)?.backup) throw new Error("The directed voice is unavailable. No character lines were changed.");
+      files.push(...made.media);
+      late = Math.max(late, made.late);
+    }
+    if (preview) {
+      const url = URL.createObjectURL(files[0].file), audio = new Audio(url);
+      const stop = () => { audio.pause(); URL.revokeObjectURL(url); };
+      takeOver(stop);
+      audio.onended = audio.onerror = stop;
+      try { await audio.play(); } catch (error) { stop(); throw error; }
+      return;
+    }
+    if (latest.current !== base) throw new Error("The project changed. Select the lines again.");
+    addMedia(files);
+    commit(next);
+    if (late > 0.15) setProblem(`A take overlaps the next line by ${late.toFixed(1)} seconds. Try a faster pace.`);
+  });
   const perform = async (id: string, how: How) => {
     let fine = false;
     await work("Performing the line", async (signal) => {
@@ -741,7 +774,8 @@ export function Editor() {
             if (seen) (hands.current?.gone() ?? Promise.resolve()).then(() => setSheet((now) => now || "agent"));
           }} /></div>
           {side === "adjust" && <div inert={isBusy}><Adjust name={pickedItem && pickedItem.kind !== "text" ? library.get(pickedItem.item.media)?.name : undefined} project={project} picked={picked} at={still} room={(id) => { const hit = e.find(project, id); return hit && hit.kind !== "text" ? library.get(hit.item.media)?.seconds || Infinity : Infinity; }} onChange={commit} onSeek={seek} onRemove={() => remove()}>
-            {line && <Direct key={`${line.id}${line.media}`} line={line} busy={busy === "Performing the line"} lost={Boolean(line.by?.own && !lent.current)} onPerform={(how) => perform(line.id, how)} onHear={() => hearLine(line.id)}
+            {line && <CharacterPanel key={line.id + line.media} project={project} line={line} apply={castLines} />}
+            {line && <Direct library={library} onStart={pause} key={`${line.id}${line.media}`} line={line} busy={busy === "Performing the line"} lost={Boolean(line.by?.own && !lent.current)} onPerform={(how) => perform(line.id, how)} onHear={() => hearLine(line.id)}
               onTake={(n) => { commit(e.putTake(latest.current, line.id, e.takesOf(line)[n])); setTimeout(() => { hearLine(line.id); focusOn(".ed-takes :checked"); }, 80); }} onLend={() => { setTool("voice"); setOwn(true); if (small()) setSheet("voice"); }} />}
           </Adjust></div>}
         </Tabs>

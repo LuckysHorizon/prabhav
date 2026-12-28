@@ -73,6 +73,7 @@ export const emotions = ["cold", "warm", "joyful", "sad", "angry", "afraid", "un
 export type Emotion = (typeof emotions)[number];
 
 export const sounds = ["none", "laugh", "cry", "sigh"] as const;
+export type CueSound = typeof sounds[number];
 /** How the whole line is played: held back, natural, or tumbling out. */
 export const deliveries = ["held", "open", "rush"] as const;
 export type Delivery = (typeof deliveries)[number];

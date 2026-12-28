@@ -10,7 +10,7 @@ import { described, sheetsOf, tidied } from "./film.ts";
 /** The steps of describing a video, shared by the page with all the controls and by Saathi, the voice guide. */
 export type Heard = { words: Word[]; lines: Said[] };
 export type Cue = { id: number; at: number; text: string; english: string; sure: boolean };
-export type Cast = { language: Language; speaker: "man" | "woman"; voice: string };
+export type Cast = { narration?: import("../../lib/revoice.ts").Narration; language: Language; speaker: "man" | "woman"; voice: string };
 let count = 0;
 export const newId = () => ++count;
 
@@ -35,13 +35,19 @@ export async function writeCues(source: Source, said: Heard, { language, about, 
 }
 
 /** One recording for each cue, in their order. Lines are recorded in groups, and only a group that changed is paid for again. */
-export const recordCues = async (cues: Cue[], { language, speaker, voice }: Cast): Promise<Clip[]> =>
-  tidied((await Promise.all(batches(cues.map((c) => ({ text: c.text.trim(), emotion: "warm" as const }))).map((group) => voiced(group, language, speaker, voice)))).flat());
+export const recordCues = async (cues: Cue[], { language, speaker, voice, narration }: Cast): Promise<Clip[]> =>
+  tidied((await Promise.all(batches(cues.map((c) => ({ text: c.text.trim(), emotion: "warm" as const }))).map((group) => voiced(group, language, speaker, voice, narration)))).flat());
 
 /** Puts the recordings into the video. `cues` must be in the order of their times. */
 export async function makeVideo(source: Source, said: Heard, cues: Cue[], clips: Clip[], waits: boolean, screen: HTMLCanvasElement, onPart: (part: number) => void, signal: AbortSignal) {
-  const plan = arrange(cues.map((c, i) => ({ at: c.at, room: roomAt(said.words, c.at, source.seconds), long: clips[i].sound.length / clips[i].hz })), source.seconds, waits);
-  const film = await described(source, clips, plan);
+  const { film, plan } = await previewMix(source, said, cues, clips, waits);
   screen.width = film.width; screen.height = film.height;
   return { ...await shoot(film, screen, onPart, signal), plan };
+}
+
+export async function previewMix(source: Source, said: Heard, cues: Cue[], clips: Clip[], waits: boolean) {
+  const plan = arrange(cues.map((c, i) => ({ at: c.at, room: roomAt(said.words, c.at, source.seconds), long: clips[i].sound.length / clips[i].hz })), source.seconds, waits);
+  const film = await described(source, clips, plan);
+
+  return { film, plan };
 }

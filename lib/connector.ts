@@ -107,7 +107,7 @@ const tools = {
         requests: parts(played).map((some) => ({ text: script(some, delivery), language_code: language, speaker: id, ...settings(some, delivery, who) })), tips,
         join: "Send each request on its own and join the clips in order, with about 0.3 seconds between them. Whispered beats are apart because a long whisper turns into plain speech.",
         model: "Add the ID of Sarvam's latest TTS model yourself. The public model, Bulbul, doesn't understand these tags.",
-        listen: `${site}/hear#line=${encodeURIComponent(JSON.stringify({ language, speaker: who, voice: id, delivery, lines: lines.map(({ text, emotion }) => ({ text, emotion })) }))}`,
+        listen: `${site}/hear#line=${encodeURIComponent(JSON.stringify({ language, speaker: who, voice: id, delivery, lines }))}`,
       };
     },
   },

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { deliveries, emotions, languageCodes, type Emotion } from "./types.ts";
+import { deliveries, emotions, languageCodes, sounds, type CueSound, type Emotion } from "./types.ts";
 
 /** Everything Saaras understands. A video in any of these can get a new voice in any language in types.ts. */
 export const heardIn = {
@@ -18,7 +18,7 @@ export type Who = 0 | 1;
 export type Word = { text: string; start: number; end: number; who?: Who };
 /** One sentence, and when the person in the video says it. */
 export type Said = { text: string; from: number; to: number; who?: Who };
-export type Spoken = { text: string; emotion: Emotion };
+export type Spoken = { text: string; emotion: Emotion; sound?: CueSound };
 
 /** Names to spell right, from a header, since the body is the sound. Saaras takes up to 50, of 64 letters each. */
 export function namesIn(header: string | null): string[] {
@@ -30,6 +30,7 @@ export const splitNames = (text: string) => [...new Set(text.split(/[,;\n]+/).ma
 
 const text = z.string().trim().min(1).max(300);
 export const wordsInput = z.object({
+  shorten: z.boolean().optional(),
   lines: z.array(z.object({ text, seconds: z.number().min(0.1).max(longest), who: z.union([z.literal(0), z.literal(1)]).optional() })).min(1).max(mostLines),
   from: z.enum(heardCodes).optional(),
   to: z.enum(languageCodes),
@@ -42,14 +43,16 @@ export type WordsInput = z.infer<typeof wordsInput>;
 /** The voice takes about 500 letters at a time, and its own marks need some of them. */
 export const mostLetters = 420;
 const toSay = {
-  lines: z.array(z.object({ text, emotion: z.enum(emotions) })).min(1).max(12),
+  lines: z.array(z.object({ text, emotion: z.enum(emotions), sound: z.enum(sounds).optional() })).min(1).max(12),
   language: z.enum(languageCodes),
   speaker: z.enum(["man", "woman"]),
   /** How fast, when someone directs a line. */
   delivery: z.enum(deliveries).default("open"),
 };
 const fits = (v: { lines: { text: string }[] }) => v.lines.length === 1 || v.lines.reduce((sum, l) => sum + l.text.length, 0) <= mostLetters;
-export const voiceInput = z.object({ ...toSay, voice: z.string().max(60) }).refine(fits);
+export const narrations = ["neutral", "warm", "energetic"] as const;
+export type Narration = typeof narrations[number];
+export const voiceInput = z.object({ ...toSay, narration: z.enum(narrations).optional(), voice: z.string().max(60) }).refine(fits);
 /** The same for a visitor's own voice. `clean` takes music and noise out of a clip that came from a video. */
 export const ownInput = z.object({ ...toSay, clean: z.boolean() }).refine(fits);
 

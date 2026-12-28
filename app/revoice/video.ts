@@ -60,7 +60,7 @@ export async function soundOf(source: Source): Promise<Blob | null> {
   return data.some((v) => Math.abs(v) > 0.004) ? wavOf(data, hz) : null;
 }
 
-export type Clip = { sound: Float32Array; hz: number };
+export type Clip = { backup?: boolean; sound: Float32Array; hz: number };
 export type Under = "between" | "under" | "off";
 export type Recasting = Film & { placed: Placed[]; cues: { from: number; to: number; text: string }[] };
 

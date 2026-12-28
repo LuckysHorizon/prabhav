@@ -2,6 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { HelpButton, ToolsButton, Ways } from "../ways";
 import { ready } from "../../lib/store.ts";
+import holds from "../../public/narration/holds.json";
+import { narrations } from "../../lib/revoice.ts";
+import "./demo.css";
+import { Stage } from "./stage";
 import { Film } from "../film/player.tsx";
 
 const site = "https://prabhav-studio.vercel.app";
@@ -27,7 +31,7 @@ export default function Page() {
       <a className="skip" href="#main">Skip to content</a>
       <header className="bar"><Link className="name" href="/" aria-label="Prabhav, home page">Prabhav</Link><div className="ways-end"><ToolsButton here="home" /><HelpButton /></div></header>
       <Ways here="home" />
-      <main id="main" tabIndex={-1} className="cinema">
+      <Stage>
         <h1>{title}</h1>
         <Film show="demo" />
         <div className="under">
@@ -37,7 +41,23 @@ export default function Page() {
             <Link className="button light" href="/">See what it does</Link>
           </p>
         </div>
-      </main>
+        <section id="narration" aria-labelledby="compare">
+          <p>Recorded demo · Hindi · Sarvam Beta TTS</p>
+          <h2 id="compare">One scene, three readings</h2>
+          <p>Listen for the change in pace. Each narrator has one second before the next speaker. The picture waits just long enough to keep both voices clear.</p>
+          <div className="readings">
+            {narrations.map(style => <article key={style}>
+              <h3>{style}</h3>
+              <audio controls preload="none" aria-label={style + " Hindi narration and dialogue"} src={`/narration/${style}.wav`} />
+              <p>Picture hold · {holds[style].toFixed(2)} s</p>
+            </article>)}
+          </div>
+          <p lang="hi">दीदी मेज़ पर दो कप रखती हैं। “आपकी चाय तैयार है।”</p>
+          <p>She sets two cups on the table. “Your tea is ready.”</p>
+          <div className="start"><Link className="button" href="/describe">Describe a video</Link>
+            <Link className="button light" href="/lab">Compare whispers</Link></div>
+        </section>
+      </Stage>
     </>
   );
 }

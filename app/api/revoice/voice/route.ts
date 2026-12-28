@@ -24,7 +24,7 @@ export async function POST(request: Request) {
     const { meter } = pass;
     const result = await speak(input.data, meter);
     note("revoice", meter, { language, backup: result.usedBackup, matched: result.matched, lines: lines.length });
-    return audio(result.audio, { ...timing(result), "X-Voice": result.usedBackup ? "backup" : "main" });
+    return audio(result.audio, { ...timing(result), "X-Aligned": String(result.matched), "X-Voice": result.usedBackup ? "backup" : "main" });
   } catch (error) {
     return sorry(error, "These lines couldn't be voiced. Try changing the words.");
   } finally {

@@ -25,7 +25,7 @@ It's open to everyone. No account, key or files needed.
 2. Ask: *"Give it a new Telugu voice, a title and captions, and make it punchy"*. Watch each step land on the timeline, then press play.
 3. Ask: *"Whisper the first line"*. Only that line is performed again.
 4. In **Captions**, choose **Urdu** and press **Generate again**.
-5. Press **Export**. The MP4 is made on your own device.
+5. Press **Export**. Your device makes an MP4 when it can encode H.264 and AAC, or WebM when it supports VP9 or VP8 with Opus instead.
 
 **Or just say it.** Press **Talk to Saathi** on any page and say "Change the sample video to Tamil". Saathi opens the right tool, presses the buttons where you can see it, and tells you when it is ready.
 
@@ -34,6 +34,32 @@ It's open to everyone. No account, key or files needed.
 <p align="center">
 <img src="docs/home-desktop.png" alt="Prabhav's home page on a computer: the Prabhav logo and headline over a sunset valley, a film line you can hear whispered, cold or shouted, and a row of the Sarvam tools it's made with" width="72%"> <img src="docs/home-mobile.png" alt="The same page on a phone, with the Sarvam tools in an arc under the logo" width="24%">
 </p>
+
+## Voice Director
+
+After [local setup](#run-it-locally), start with the [recorded whisper comparison](http://localhost:3000/lab). You can hear the difference before spending any API credits.
+
+| Try this | What to listen for |
+| --- | --- |
+| [Editor](http://localhost:3000/editor) → Adjust | Select a generated voice line. Change its emotion, pace or opening sound and listen to the new take. |
+| [Listening lab](http://localhost:3000/lab) | Switch between two Telugu whispers at the same relative position. Finish both to rate them, or skip to reveal how each was made. **Generate a live pair** uses five Beta TTS requests. |
+| Editor → Character & pronunciation | Set a voice per language. Enter the on-screen spelling under **Written** and its pronunciation under **Say as**. Preview before recording the selected lines. |
+| [Re-voice](http://localhost:3000/revoice) → Direct the dub | Check each speaker and emotion. Choose **Record & check timing**, listen to marked lines, then render the reviewed dub. |
+| [Describe](http://localhost:3000/describe) | Switch between neutral, warm and energetic narration. Preview with the original audio and check how long the picture waits. |
+
+For a presentation, use the [one-minute walkthrough](docs/DEMO.md) and the [recorded Hindi comparison](http://localhost:3000/demo#narration). The recorded examples work when the speech service is unavailable.
+
+### Verify the voice pipeline
+
+Run `pnpm test` and `pnpm build` first. The following optional checks use paid requests and require a server-side `SARVAM_API_KEY` and a distinct `SARVAM_TTS_MODEL` with beta access in `.env.local`.
+
+```sh
+node --env-file=.env.local scripts/check-direction.ts
+node --env-file=.env.local scripts/check-character.ts
+node --env-file=.env.local scripts/check-dub.ts
+```
+
+These check direction, whisper generation, narration, pronunciation and multilingual timing. Recognition can catch missing words. Ask fluent listeners to judge naturalness and emotion. For export verification, open the downloaded video in a second player and check the first and last lines, caption spelling and timing through picture holds.
 
 ## New here? It shows you around
 
@@ -395,10 +421,11 @@ The server routes are listed in [the guide](docs/GUIDE.md#server-routes).
 
 ## Testing
 
-`pnpm test` runs 203 tests in a few seconds. They never call Sarvam, so they are free.
+`pnpm test` runs 229 tests without calling Sarvam. The [live voice checks](#verify-the-voice-pipeline) run separately.
 
 | What is covered | Tests |
 |---|---|
+| Direction, A/B playback data, character rules, dub timing and recorded narration | [director](tests/director.test.ts), [audition](tests/audition.test.ts), [character](tests/character.test.ts), [performance](tests/performance.test.ts), [narration](tests/narration.test.ts) |
 | Lines, voices, permission and signatures | [core](tests/core.test.ts), [same](tests/same.test.ts) |
 | Timeline edits, versions, takes and the agent's steps | [editor](tests/editor.test.ts), [agent](tests/agent.test.ts) |
 | Fitting speech to a video, scripts and captions in English letters | [revoice](tests/revoice.test.ts), [script](tests/script.test.ts), [letters](tests/letters.test.ts) |

@@ -51,7 +51,7 @@ export async function stillsAt(source: Source, at: number) {
 }
 
 /** How long each description lasts once the quiet around it is gone. */
-export const tidied = (clips: Clip[]): Clip[] => clips.map(({ sound, hz }) => ({ hz, sound: Float32Array.from(trim(sound, hz)) }));
+export const tidied = (clips: Clip[]): Clip[] => clips.map(({ sound, hz, backup }) => ({ backup, hz, sound: Float32Array.from(trim(sound, hz)) }));
 
 /** The video with its descriptions. The picture waits wherever the plan says so. Every frame is drawn in this browser. */
 export async function described(source: Source, clips: Clip[], plan: Plan): Promise<Film> {
