@@ -32,6 +32,7 @@ export function Ways({ here }: { here: Here }) {
   return (
     <>
       <nav id="tools" className="ways-menu" data-here={here} popover="auto" aria-label="Tools" ref={menu}>
+        <Link className="ways-first" href="/editor#sample" onClick={() => menu.current?.hidePopover()}><Mark tool="editor" /><span><strong>New here? Start with this</strong> <span>Open our sample video and we’ll show you around</span></span></Link>
         {groups.map((g) => (
           <section key={g.name} aria-label={g.name}>
             <p aria-hidden="true">{g.name}</p>

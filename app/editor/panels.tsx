@@ -58,7 +58,7 @@ const shapes: Record<e.Shape, string> = { tall: "Tall, for Reels", square: "Squa
 /** Everything that can be changed about the picked item. */
 export function Adjust({ project, picked, at, room, onChange, onSeek, onRemove, name, children }: { /** The file it comes from. */ name?: string; /** What comes first, such as directing a spoken line. */ children?: ReactNode; project: e.Project; picked: string; at: number; room: (id: string) => number; onChange: Commit; onSeek: (at: number) => void; onRemove: () => void }) {
   const hit = e.find(project, picked);
-  if (!hit) return <div className="ed-none"><Icon name="adjust" /><p>Pick something on the timeline to change it here</p></div>;
+  if (!hit) return <div className="ed-none"><Icon name="adjust" /><p>{project.clips.length ? "Pick something on the timeline to change it here" : "Add a video first. Its size, speed, sound and colour are changed here."}</p></div>;
   const { item, start, length } = hit, set = (next: Record<string, unknown>) => onChange(e.change(project, item.id, next), `${item.id}${Object.keys(next)}`);
   const place = "place" in item ? e.placeAt(item, at - start) : null;
   const put = (next: Partial<e.Place>, key = false) => onChange(e.place(project, item.id, next, at, key), key ? "" : `${item.id}${Object.keys(next)}`);

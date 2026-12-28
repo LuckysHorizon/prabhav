@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { clockWords, strayQuarter } from "../lib/clock.ts";
 import { beatTimes } from "../lib/listen.ts";
-import { brief, shortInput, slotsOf, strayFather, tidy } from "../lib/short.ts";
+import { brief, shortInput, slotsOf, strayFather, tidy, tooThin } from "../lib/short.ts";
 import { captions, cut, findCuts, fromCuts, fromLines, longest, moments, share, stretch, templates, wordsFor, type Footage } from "../lib/templates.ts";
 
 const clip = (seconds: number, cuts: number[] = []): Footage =>
@@ -139,4 +139,10 @@ test("beats of a long recording are found without drifting", () => {
   // The second and third pieces are one part. Lengths are a little off, as real ones are.
   const found = beatTimes(buffer, [21, 38, 31, 13, 21]);
   [starts[0], starts[1], starts[3], starts[4], starts[5]].forEach((want, i) => assert.ok(Math.abs(found[i] - want) < 0.1, `${found} / ${starts}`));
+});
+
+test("a script too thin for its template is noticed", () => {
+  const slots = slotsOf({ id: "shop" }), words = (n: number) => ({ say: Array(n).fill("టీ").join(" ") });
+  assert.equal(tooThin([4, 5, 6, 8].map(words), slots, "te-IN"), false, "23 of 27 words ran for 17 seconds");
+  assert.equal(tooThin([3, 4, 4, 5].map(words), slots, "te-IN"), true, "16 words end about five seconds early");
 });

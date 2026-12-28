@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { heroLanguages, heroLines, type HeroDelivery, type HeroLanguage } from "../lib/hero.ts";
 import { languages } from "../lib/types.ts";
 import { Icon } from "./studio/icons.tsx";
-import { quiet, takeOver } from "./studio/record.ts";
+import { playFile, quiet, takeOver } from "./studio/record.ts";
 import { tools } from "./tools.ts";
 
 const deliveries: { id: HeroDelivery; label: string; note: string }[] = [
@@ -85,15 +85,16 @@ export function Stage({ children }: { children: React.ReactNode }) {
     setError("");
     const sound = new Audio(file(next));
     player.current = sound;
-    const stop = () => { sound.pause(); if (player.current === sound) setPlaying(false); };
+    let on = true;
+    const stop = () => { on = false; sound.pause(); if (player.current === sound) setPlaying(false); };
     sound.onended = stop;
     takeOver(stop);
     try {
-      await sound.play();
+      await playFile(sound, () => on);
       if (player.current === sound) setPlaying(!sound.paused);
     } catch (problem) {
       // Pressing another line stops this one before it starts, which is not a fault.
-      if (player.current === sound && !(problem instanceof Error && problem.name === "AbortError")) setError("That recording didn’t load. Check your connection and press it again.");
+      if (player.current === sound && !(problem instanceof Error && problem.name === "AbortError")) setError((problem as Error).message);
     }
   }
 

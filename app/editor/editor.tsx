@@ -8,7 +8,7 @@ import { loadPerson } from "../looks/person.ts";
 import { styles } from "../looks/looks.ts";
 import { shoot } from "../studio/film.ts";
 import { Icon, type IconName } from "../studio/icons.tsx";
-import { quiet, takeOver, useRecorder } from "../studio/record.ts";
+import { playFile, quiet, takeOver, useRecorder } from "../studio/record.ts";
 import { explain } from "../studio/stream.ts";
 import { Agent, ideasFor, type Desk } from "./agent.tsx";
 import { ClipMenu, type Choice } from "./clipmenu.tsx";
@@ -556,16 +556,19 @@ export function Editor() {
 
   const projectNow = useCallback(() => latest.current, []), boxesNow = useCallback(() => framed.current, []);
   const pickedItem = picked ? e.find(project, picked) : null;
-  const open = (id: (typeof dock)[number][0]) => { if (id === "agent" || id === "adjust") setSide(id); else setTool(id); setSheet(sheet === id ? "" : id); };
+  /** Adjust opens on the clip under the playhead, so there is always something to change. */
+  const toSide = (next: "agent" | "adjust") => { const p = latest.current; if (next === "adjust" && !(chosen.current && e.find(p, chosen.current)) && p.clips.length) pick(p.clips[e.clipAt(p, at.current)].id); else setSide(next); };
+  const open = (id: (typeof dock)[number][0]) => { if (id === "agent" || id === "adjust") toSide(id); else setTool(id); setSheet(sheet === id ? "" : id); };
   const sheetTop = <div className="ed-sheet"><strong>{dock.find(([id]) => id === sheet)?.[1]}</strong><button type="button" className="ed-act" aria-label="Close" onClick={() => setSheet("")}><Icon name="close" /></button></div>;
   const sizes = Object.fromEntries(Object.entries(panes).filter(([, n]) => n).map(([side, n]) => [`--${side}`, `${n}px`]));
 
   const sample = async (language: Language, id: string) => {
-    const sound = new Audio(previewOf(language, id)), stop = () => sound.pause();
+    let on = true;
+    const sound = new Audio(previewOf(language, id)), stop = () => { on = false; sound.pause(); };
     if (run.current) pause();
     takeOver(stop);
     sound.onended = stop;
-    await sound.play();
+    try { await playFile(sound, () => on); } catch (error) { if ((error as Error).name !== "AbortError") throw error; }
   };
   const saving = extra && project.clips.length > 0 && (project.look !== "plain" || project.texts.length + project.sounds.length > 0);
   const askCrew = (wish: string) => { setSide("agent"); asker.current?.(wish); };
@@ -649,6 +652,7 @@ export function Editor() {
                   </li>
                 ))}
               </ul>
+              {ready && !media.length && blank && <button type="button" className="ed-first" disabled={isBusy} onClick={trySample}><img src="/samples/frame-kettle.jpg" width={540} height={960} alt="" /><span><strong>Try our sample</strong><small>A 13-second tea stall video, ready to edit</small></span></button>}
               {media.length > 0 && <button type="button" className="tool" onClick={startOver}>Start a new project</button>}
             </>
           )}
@@ -728,7 +732,7 @@ export function Editor() {
 
       <section className="ed-panel ed-right" aria-label="Agent and adjustments">
         {sheetTop}
-        <Tabs label="Editing" tabs={[["agent", "Agent"], ["adjust", "Adjust"]]} value={side} onChange={setSide}>
+        <Tabs label="Editing" tabs={[["agent", "Agent"], ["adjust", "Adjust"]]} value={side} onChange={toSide}>
           <div hidden={side !== "agent"} className="ed-fill"><Agent asker={asker} desk={desk} project={project} busy={isBusy} onStop={() => control.current?.abort()} run={async (job) => {
             // On a small screen the panel makes way for the timeline, so the work can be seen, then opens with the answer.
             const seen = small();

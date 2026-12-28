@@ -11,6 +11,26 @@ export function takeOver(stop: () => void) {
 }
 export const quiet = () => { stopCurrent?.(); stopCurrent = null; };
 
+/**
+ * Plays a recording from its address. Download managers and some extensions stop players from
+ * opening sound files, so if that happens the file is fetched and played from memory.
+ * `wanted` says whether it should still play once the file is here.
+ */
+export async function playFile(sound: HTMLAudioElement, wanted: () => boolean) {
+  try { await sound.play(); }
+  catch (problem) {
+    const name = problem instanceof Error ? problem.name : "";
+    if (name === "AbortError") throw problem;
+    if (name === "NotAllowedError") throw new Error("Your browser held the sound back. Press it again.");
+    const url = await fetch(sound.src).then((r) => r.ok ? r.blob() : null).then((b) => b && URL.createObjectURL(b)).catch(() => null);
+    if (!wanted()) { if (url) URL.revokeObjectURL(url); throw new DOMException("Stopped", "AbortError"); }
+    if (!url) throw new Error("That recording didn’t load. If you use a download manager or an ad blocker, let this site play sound, then press it again.");
+    sound.src = url;
+    sound.addEventListener("ended", () => URL.revokeObjectURL(url), { once: true });
+    await sound.play();
+  }
+}
+
 /** One plain WAV: 16-bit, one channel. */
 export function wavOf(data: Float32Array, hz: number): Blob {
   const out = new DataView(new ArrayBuffer(44 + data.length * 2));

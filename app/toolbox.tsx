@@ -146,7 +146,7 @@ export function Toolbox({ open }: { open: boolean }) {
     <section className="toolbox" id="toolbox" aria-labelledby="toolbox-title">
       <div className="intro">
         <h2 id="toolbox-title">Prabhav’s tools</h2>
-        <p>Pick one to see all it can do, what to bring and what you take away.</p>
+        <p>Pick one to see all it can do, what to bring and what you take away.{open && <> New here? <Link href="/editor#sample">Start with our sample video</Link>.</>}</p>
       </div>
       <div className="tb">
         <div className="tb-tabs" role="tablist" aria-label="Prabhav’s tools" onKeyDown={move}>

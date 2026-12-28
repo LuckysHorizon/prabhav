@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { languages, type Language } from "../lib/types.ts";
 import { mannerOf, previewOf, voices } from "../lib/voices.ts";
 import { Icon } from "./studio/icons.tsx";
-import { quiet, takeOver } from "./studio/record.ts";
+import { playFile, quiet, takeOver } from "./studio/record.ts";
 import "./cast.css";
 
 /** Plays the short recording of a voice. `busy` is the voice being heard now. */
@@ -14,14 +14,15 @@ export function usePreview() {
   useEffect(() => () => now.current?.pause(), []);
   const hear = async (language: Language, id: string) => {
     if (playing === id) { quiet(); return; }
-    const sound = new Audio(previewOf(language, id)), stop = () => { sound.pause(); setPlaying((p) => p === id ? "" : p); };
+    let on = true;
+    const sound = new Audio(previewOf(language, id)), stop = () => { on = false; sound.pause(); setPlaying((p) => p === id ? "" : p); };
     takeOver(stop);
     now.current = sound;
     sound.onended = stop;
     setProblem(""); setPlaying(id);
-    try { await sound.play(); } catch (error) {
+    try { await playFile(sound, () => on); } catch (error) {
       stop();
-      if ((error as Error).name !== "AbortError") setProblem("That voice couldn't be played. Try again.");
+      if ((error as Error).name !== "AbortError") setProblem((error as Error).message);
     }
   };
   return { playing, problem, hear };

@@ -137,7 +137,7 @@ export default function Home() {
                   <Link className="button light" href="/revoice">Change language</Link>
                   <Link className="button light" href="/studio">Write a dialogue</Link>
                 </div>
-                <p className="also">No video with you? <Link href="/editor#sample">Try our sample</Link> <button type="button" popoverTarget="tools">See every tool</button></p>
+                <p className="also"><Link className="new-here" href="/editor#sample"><strong>New here?</strong> Start with our sample video</Link> <button type="button" popoverTarget="tools">See every tool</button></p>
               </nav>
             )}
           </div>

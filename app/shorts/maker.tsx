@@ -271,7 +271,7 @@ export function Maker() {
                 <label key={id}>
                   <input type="radio" name="template" checked={choice === id} onChange={() => setChoice(id)} />
                   <span className="template">
-                    <strong>{templates[id].name}<small>{lengthOf(templates[id].slots)} sec</small></strong>
+                    <strong>{templates[id].name}<small>about {lengthOf(templates[id].slots)} sec</small></strong>
                     <span>{templates[id].use}</span>
                     <Rhythm slots={templates[id].slots} />
                   </span>
@@ -350,7 +350,7 @@ export function Maker() {
       <section className="finished" aria-labelledby="finished-title" hidden={!busy && !work && problem?.at !== "make"}>
         <h2 id="finished-title" ref={heading} tabIndex={-1}>{busy ? stages[stage] : limited ? "Rate limit hit" : video && !changed ? "Your Short is ready" : work ? "Your Short" : "We couldn’t finish your Short"}</h2>
         <p className="message" role="status">
-          {busy ? stage === "cutting" ? "This happens on your device. Keep this page open." : stage === "voicing" ? "One performance for the whole Short, so it sounds like one person telling it." : "This takes a few seconds." : video ? `${Math.round(video.seconds)} seconds, 1080 by 1920.${changed ? " Your changes aren’t in it yet." : ""}` : ""}
+          {busy ? stage === "cutting" ? "This happens on your device. Keep this page open." : stage === "voicing" ? "One performance for the whole Short, so it sounds like one person telling it." : "This takes a few seconds." : video ? `${Math.round(video.seconds)} seconds, 1080 by 1920.${work && lengthOf(work.slots) - video.seconds > 2 ? ` The template is about ${lengthOf(work.slots)}, but the voice said it sooner, so there’s no silence at the end.` : ""}${changed ? " Your changes aren’t in it yet." : ""}` : ""}
         </p>
         {says("make")}
         <div className="result" hidden={!busy && !work && !video} data-empty={!work || undefined}>

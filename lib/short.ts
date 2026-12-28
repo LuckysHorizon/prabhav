@@ -165,19 +165,30 @@ export function tidy(parts: Part[], slots: Slot[], frames: number, language: Lan
   return fixed.every((p) => p !== null) ? fixed : null;
 }
 
+const count = (parts: { say: string }[]) => parts.reduce((sum, p) => sum + p.say.trim().split(/\s+/).length, 0);
+/** The voice sets the length, so a script with too few words makes a Short well under the time its template shows. */
+export const tooThin = (parts: { say: string }[], slots: Slot[], language: Language) =>
+  count(parts) < slots.reduce((sum, s) => sum + wordsFor(s.seconds, language), 0) * 0.8;
+
 export type Script = { seen: string; parts: Part[]; take: Take };
 
 /** One call looks at the clips, picks the shots and writes the voice. */
 export async function writeShort(input: ShortInput, meter: Meter) {
   const slots = slotsOf(input.template);
   if (!slots.length) throw new SarvamError("rejected");
+  let thin = "";
   for (let attempt = 0; attempt < 3; attempt++) {
     const reply = await ask({
       name: "short", model: "deepseekv4.1-flash-1017-interactive", system: writer, shape,
-      user: brief(input, slots), images: input.sheets, maxTokens: 2200, temperature: 0.7, meter,
+      user: brief(input, slots) + thin, images: input.sheets, maxTokens: 2200, temperature: 0.7, meter,
     });
     const draft = tidy(reply.parts, slots, input.frames.length, input.language);
     if (!draft) continue;
+    // Asked for once. When a change was asked for, it may be to make it shorter.
+    if (!thin && !input.change && tooThin(draft, slots, input.language)) {
+      thin = `\n\nYour last draft had only ${count(draft)} words, so the video would end too early. Use the number of words asked for in each part, with true details only.`;
+      continue;
+    }
     const parts = tidy(await proof(input, reply.seen, draft, meter), slots, input.frames.length, input.language);
     if (!parts || parts.some((p) => strayQuarter(`${p.say} ${p.screen}`, given(input), input.language) || strayFather(p.say, given(input)))) continue;
     const text = parts.map((p) => p.say).join(" ");
