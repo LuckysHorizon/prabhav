@@ -16,17 +16,23 @@ const spread = (values: number[]) => {
 };
 const at = (sorted: number[], part: number) => sorted[Math.floor((sorted.length - 1) * part)] ?? 0;
 
-/** Higher means more movement in pitch and loudness. Flat, robotic speech has little of either. */
-export function life(sound: Buffer) {
+/**
+ * life: higher means more movement in pitch and loudness. Flat, robotic speech has little of either.
+ * voiced: how much of the speech has a pitch at all. A real whisper has almost none.
+ * level: how loud the speech is, in dB, without the pauses.
+ */
+export function measure(sound: Buffer) {
   const x = thin(sound);
   const size = 320, step = 160, low = 18, high = 123; // Pitch from 65 to 440 Hz
   const levels: number[] = [], pitches: number[] = [];
+  let power = 0;
   for (let start = 0; start + size + high < x.length; start += step) {
     let energy = 0;
     for (let i = 0; i < size; i++) energy += x[start + i] ** 2;
     const level = 10 * Math.log10(energy / size + 1e-9);
     if (level < -48) continue;
     levels.push(level);
+    power += energy / size;
     let best = 0, lag = 0;
     for (let l = low; l < high; l++) {
       let product = 0, other = 0;
@@ -39,14 +45,17 @@ export function life(sound: Buffer) {
     }
     if (best > 0.6) pitches.push(12 * Math.log2(rate / lag));
   }
-  if (levels.length < 5) return 0;
+  if (levels.length < 5) return { life: 0, voiced: 0, level: -90 };
+  const voiced = pitches.length / levels.length, level = 10 * Math.log10(power / levels.length + 1e-9);
   levels.sort((a, b) => a - b);
   pitches.sort((a, b) => a - b);
   const middle = at(pitches, 0.5);
   const near = pitches.filter((p) => Math.abs(p - middle) < 11); // Drops octave mistakes
   const movement = near.length > 10 ? spread(near) : 0;
-  return movement + (at(levels, 0.95) - at(levels, 0.2)) / 8;
+  return { life: movement + (at(levels, 0.95) - at(levels, 0.2)) / 8, voiced, level };
 }
+
+export const life = (sound: Buffer) => measure(sound).life;
 
 /** Quiet gaps of 0.12 s or more, as [start, end] in seconds. */
 export function gaps(sound: Buffer) {

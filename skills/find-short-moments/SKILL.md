@@ -5,7 +5,7 @@ description: >-
 license: Apache-2.0
 metadata:
   author: prabhav
-  version: "1.0"
+  version: "1.1"
   group: Video and sound
 ---
 
@@ -18,6 +18,12 @@ metadata:
 3. Fit each part to 15 to 60 seconds in code. Too long: drop sentences from the end. Too short: add the next ones, then the ones before.
 4. Score the parts together. See `rank-with-prism`.
 5. Keep the best five that share no sentence.
+
+The answer to step 2 looks like this. Throw away any part whose numbers don't exist or run backwards.
+
+```json
+{ "parts": [{ "first": 12, "last": 19, "title": "Why the first shop failed", "why": "Opens with a claim and ends on the answer" }] }
+```
 
 ## What makes a part good
 

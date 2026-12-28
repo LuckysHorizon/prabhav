@@ -5,7 +5,7 @@ description: >-
 license: Apache-2.0
 metadata:
   author: prabhav
-  version: "1.0"
+  version: "1.1"
   group: Video and sound
 ---
 
@@ -32,6 +32,20 @@ metadata:
 4. The language is the one that most of the words are in.
 
 For hours of sound, use the batch job API instead.
+
+```js
+// Where to cut 16 kHz sound (Float32Array) that starts at `from` samples
+function quietest(x, from, rate = 16000) {
+  if (x.length - from <= 28 * rate) return x.length;
+  let best = Infinity, at = 0;
+  for (let i = from + 20 * rate; i < from + 28 * rate; i += rate / 20) {
+    let sum = 0;
+    for (let k = i; k < i + rate / 10; k++) sum += x[k] ** 2;
+    if (sum < best) { best = sum; at = i + rate / 20; }
+  }
+  return at;
+}
+```
 
 ## Repair the times
 

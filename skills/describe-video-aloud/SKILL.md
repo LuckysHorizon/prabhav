@@ -5,7 +5,7 @@ description: >-
 license: Apache-2.0
 metadata:
   author: prabhav
-  version: "1.0"
+  version: "1.1"
   group: Access
 ---
 
@@ -25,6 +25,12 @@ metadata:
 - What is there, not what it means. "She wipes her eyes" is better than "she is sad".
 - Nothing before it happens. Don't spoil a reveal.
 - Nothing twice, and nothing that is said aloud anyway. Silence is better than filler.
+
+| Weak | Better | Why |
+|---|---|---|
+| We see a sad woman. | She wipes her eyes with her sleeve. | Says what is there |
+| A man is standing in a shop. | A man in a blue shirt lifts a pan off the fire. | The action, and who it is later |
+| A price board is shown. | A board reads: dosa, forty rupees. | The part a listener needs |
 
 ## What never to say
 
@@ -47,3 +53,10 @@ Speak up to 1.1 times faster if the picture can wait, or 1.3 if it can't. If it'
 - A plain text of everything said and shown, in order. It works with a braille display.
 
 Never call the result "fully accessible". Ask someone who can't see to try it.
+
+## Before you hand it over
+
+- [ ] No description runs over speech.
+- [ ] Listening without looking, you can follow the story.
+- [ ] Every name was given by the person or said in the video.
+- [ ] You listed the lines that could not be confirmed.

@@ -5,7 +5,7 @@ description: >-
 license: Apache-2.0
 metadata:
   author: prabhav
-  version: "1.0"
+  version: "1.1"
   group: Access
 ---
 
@@ -32,6 +32,13 @@ More than three flashes in any one second, over a large part of the picture, can
 ## Report it
 
 Give each question one line: what you found in this video, in plain words. Use three states: good, missing, or left as it is because the person chose that.
+
+```text
+Can't hear: missing. Three people speak, and there are no captions.
+Can't see: missing. The phone number at 0:42 is only shown, never said.
+Flashing: good. The most in any one second was one.
+Not checked: whether the captions suit someone who reads slowly.
+```
 
 Then fix what was asked for. Captions help people who can't hear, and descriptions help people who can't see. If both are wanted, put both in one video.
 

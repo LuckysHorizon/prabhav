@@ -5,7 +5,7 @@ description: >-
 license: Apache-2.0
 metadata:
   author: prabhav
-  version: "1.0"
+  version: "1.1"
   group: Writing
 ---
 
@@ -45,3 +45,9 @@ const total = (i) => Object.entries(criteria).reduce((sum, [name, c]) => sum + a
 - Check the ranking against people who speak the language, on 20 examples or so, before you trust it.
 
 The full API, with yes-or-no and pick-one questions, is in Sarvam's `prism` skill: https://github.com/sarvamai/skills
+
+## Before you hand it over
+
+- [ ] Every draft was in the same request.
+- [ ] You showed the order and one reason for the winner, not a score out of ten.
+- [ ] You read the top three yourself. If the best one makes no sense, the questions are wrong.

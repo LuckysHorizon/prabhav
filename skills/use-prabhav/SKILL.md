@@ -5,7 +5,7 @@ description: >-
 license: Apache-2.0
 metadata:
   author: prabhav
-  version: "1.0"
+  version: "1.1"
   group: Start here
 ---
 
@@ -30,7 +30,7 @@ For Cursor, VS Code, Cowork and others, see https://prabhav-studio.vercel.app/ag
 | `check_captions` | Finds captions that are too fast, short, long or overlapping, and mends the timing | Free |
 | `translate_captions` | Translates a caption file, and keeps its times | A shared daily allowance |
 | `find_voice` | Lists voices for a language, with a preview link for each | Free |
-| `direct_line` | Turns beats and feelings into tagged text and settings for Sarvam's latest TTS model, with a link where a person can hear it performed | Free |
+| `direct_line` | Turns beats and feelings into the requests to send to Sarvam's latest TTS model, with a link where a person can hear it performed. Whispers come back as requests of their own, to be joined | Free |
 | `open_tool` | Makes a link to the right tool for a person | Free |
 | `open_video_check` | Makes a link that opens the Access agent with a request filled in | Free |
 | `find_skill` | Searches this library, or returns a whole skill | Free |

@@ -10,7 +10,7 @@ import { Meter } from "./sarvam.ts";
 import { ready, store } from "./store.ts";
 import { site, search, skills } from "./skills.ts";
 import { captionOnly, deliveries, emotions, languageCodes, languages, sounds, type Beat, type CaptionOnly, type Delivery, type Language } from "./types.ts";
-import { script, settings } from "./voice.ts";
+import { parts, script, settings } from "./voice.ts";
 import { mannerOf, previewOf, voices } from "./voices.ts";
 
 /**
@@ -89,7 +89,7 @@ const tools = {
   },
   direct_line: {
     title: "Direct a line",
-    description: "Turns a line, split into beats with a feeling for each, into tagged text and settings that make Sarvam's latest TTS model act it, and a link where a person can hear it performed. Change the feeling between beats, because one feeling for a whole line sounds flat. Free. It makes no sound itself.",
+    description: "Turns a line, split into beats with a feeling for each, into the requests that make Sarvam's latest TTS model act it, to be sent in order and joined, and a link where a person can hear it performed. Change the feeling between beats, because one feeling for a whole line sounds flat. Free. It makes no sound itself.",
     input: z.object({
       language: tongue, speaker, voice: z.string().max(60).optional().describe("An ID from find_voice. Leave out for our first choice."),
       delivery: z.enum(deliveries).default("open").describe("held is slow and controlled, open is normal, rush is fast."),
@@ -104,7 +104,8 @@ const tools = {
       const played: Beat[] = lines.map((l) => ({ ...l, acted: l.text })), flat = new Set(lines.map((l) => l.emotion)).size === 1 && lines.length > 1;
       const tips = [flat && "Every beat has the same feeling, which often sounds flat. Try a turn.", lines.some((l) => l.emotion === "sad") && !lines.some((l) => l.emotion === "sad" && l.sound !== "none") && "Sadness without a sigh or a cry sounded flat in our tests."].filter(Boolean);
       return {
-        request: { text: script(played), language_code: language, speaker: id, ...settings(played, delivery, who) }, tips,
+        requests: parts(played).map((some) => ({ text: script(some, delivery), language_code: language, speaker: id, ...settings(some, delivery, who) })), tips,
+        join: "Send each request on its own and join the clips in order, with about 0.3 seconds between them. Whispered beats are apart because a long whisper turns into plain speech.",
         model: "Add the ID of Sarvam's latest TTS model yourself. The public model, Bulbul, doesn't understand these tags.",
         listen: `${site}/hear#line=${encodeURIComponent(JSON.stringify({ language, speaker: who, voice: id, delivery, lines: lines.map(({ text, emotion }) => ({ text, emotion })) }))}`,
       };

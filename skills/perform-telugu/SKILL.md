@@ -5,7 +5,7 @@ description: >-
 license: Apache-2.0
 metadata:
   author: prabhav
-  version: "1.0"
+  version: "1.1"
   group: Performing a voice
 ---
 
@@ -16,7 +16,9 @@ Weak Telugu usually has one of four causes. Check them in this order.
 1. **The voice isn't Telugu.** `aravind_ta_…` is a Tamil voice and `simran_hi_…` a Hindi one. Start with `pooja_te_conversation` or `kavitha_te_narration` for a woman, and `tarun_te_narration` for a man.
 2. **The words are bookish.** Speech needs spoken forms.
 3. **One feeling covers the whole line.** Add a turn. See `direct-emotion`.
-4. **Sadness has no breath in it.** Put `[SIGH]` before the first sad words.
+4. **The feeling is played the wrong way.** Sadness needs a `[SIGH]` before its first words. A cold threat needs a low, slow, untagged voice, not `<angry>`. A whisper needs a request for each sentence.
+
+Fix them in this order too. A better tag can't rescue bookish words, and better words can't hide a foreign accent.
 
 ## Spoken, not written
 
@@ -37,14 +39,44 @@ Weak Telugu usually has one of four causes. Check them in this order.
 
 Telangana, Rayalaseema and the coast end their verbs differently: వచ్చాడు is వచ్చిండు in Telangana and వచ్చినాడు in Rayalaseema. Use one region through a scene. See `write-indian-dialects`.
 
-## A line that works
+## Lines that work
+
+Warm, then hurt. Two short sentences, spoken verbs, and the hardest word near the end:
 
 ```text
-<happy>వచ్చావా! నీ కోసం ఎంతసేపు ఎదురుచూశానో!</happy> <angry>కానీ నాతో ఎందుకు అబద్ధం చెప్పావు?</angry>
+<happy>వచ్చావా! నీ కోసం ఎంతసేపు ఎదురుచూశానో!</happy>
+
+<angry>కానీ నాతో ఎందుకు అబద్ధం చెప్పావు?
 ```
 
-Two short sentences, a turn in the middle, spoken verbs, and the hardest word near the end.
+A cold threat, with `pitch` -0.25. Only the second half hardens:
+
+```text
+నువ్వు మందితో వచ్చావ్.
+
+<angry>నేను నీ టైమ్‌తో వచ్చా.
+```
+
+Grief held in, then breaking:
+
+```text
+<sad>[SIGH] ఎవరూ... ఫోన్ ఎత్తలేదు.</sad>
+
+<angry>నీ కోసం రాత్రంతా ఎదురుచూశా!
+```
+
+## Mend a weak line
+
+1. Read it aloud. Would you say it to your brother? If not, rewrite the verbs first.
+2. Cut it to two short sentences. Move the word that hurts to the end.
+3. Mark one turn, and give each side a feeling.
+4. Perform it in a Telugu voice, with the script in `direct-emotion`.
+5. Compare what it said with your text. Speech to text may write టైమ్ as "time" and still be right.
 
 ## Check it
 
-Play it to someone who speaks Telugu at home. Speech to text tells you whether the words are right. It can't tell you whether they sound like a person.
+- [ ] The voice ID has `_te_` in it.
+- [ ] No -చున్నాను, -చుండెను or -వలెను endings, unless the scene is a myth or a speech.
+- [ ] నువ్వు or మీరు all the way through, and one region.
+- [ ] Every English word is in Telugu letters.
+- [ ] Someone who speaks Telugu at home has listened. Speech to text tells you whether the words are right. It can't tell you whether they sound like a person.

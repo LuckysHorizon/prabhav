@@ -4,10 +4,10 @@ import { test } from "node:test";
 process.env.SESSION_SECRET = "test-only-secret-that-is-long-enough-to-pass";
 
 const { actable, check, read, similarity, split } = await import("../lib/writing.ts");
-const { good, pick, recorded, samples, script, settings, wav } = await import("../lib/voice.ts");
+const { assemble, parts, good, pick, recorded, samples, script, settings, wav } = await import("../lib/voice.ts");
 const { isOurDraft, isOurs, passFits, passFor, sign, signDraft } = await import("../lib/sign.ts");
 const { sameSite, readJson } = await import("../lib/http.ts");
-const { beatTimes, life } = await import("../lib/listen.ts");
+const { beatTimes, life, measure } = await import("../lib/listen.ts");
 const { detect, prepare, tidy } = await import("../lib/scan.ts");
 const { compose } = await import("../lib/compose.ts");
 const { agrees, invite, readTicket } = await import("../lib/consent.ts");
@@ -54,14 +54,39 @@ test("splitting into beats never loses a word", () => {
   }
 });
 
-test("the line is one script and every beat has an emotion", () => {
-  assert.equal(script([beat("a."), beat("b.")]), "<angry>a. b.");
-  assert.equal(script([beat("a."), beat("b!", "angry")]), "<angry>a.</angry> <shout>b!");
-  assert.equal(script([beat("a...", "sad"), { ...beat("b.", "whisper"), sound: "sigh" }]), "<sad>a...</sad> <whisper>[SIGH] b.");
+test("cold is plain and low, hardens at the end, and a turn gets a longer pause", () => {
+  assert.equal(script([beat("a.")]), "a.");
+  assert.equal(script([beat("a."), beat("b.")]), "a.\n\n<angry>b.");
+  assert.equal(script([beat("a."), beat("b!", "angry")]), "a.\n\n<angry>b!");
+  assert.equal(script([beat("a...", "sad"), { ...beat("b.", "angry"), sound: "sigh" }]), "<sad>a...</sad>\n\n<angry>[SIGH] b.");
+  assert.equal(script([beat("a", "sad"), beat("b", "angry")], "rush"), "<sad>a</sad> <angry>b");
 });
 
-test("angry voices are lowered, tender ones are left alone", () => {
+test("each whispered beat is recorded alone, and nothing sent is too long", () => {
+  const line = [beat("a", "warm"), beat("b", "sad"), beat("c", "whisper"), beat("d", "whisper"), beat("e", "angry")];
+  assert.deepEqual(parts(line).map((p) => p.map((b) => b.text).join("")), ["ab", "c", "d", "e"]);
+  const long = Array.from({ length: 6 }, () => beat("x".repeat(150), "warm"));
+  assert.deepEqual(parts(long).flat(), long);
+  assert.ok(parts(long).every((p) => script(p).length <= 500));
+});
+
+test("joined clips keep every beat, whispers can be heard, and a shout stands out", () => {
+  const db = (sound: Buffer) => measure(sound).level;
+  const { sound, times } = assemble([
+    { sound: tone([0, 0, 0.3], [150, 0.4, 1], [0, 0, 0.3]), beats: [beat("a", "warm")] },
+    { sound: tone([150, 0.03, 1]), beats: [beat("b", "whisper")] },
+    { sound: tone([200, 0.4, 1]), beats: [beat("c", "shout")] },
+  ], "open");
+  assert.equal(times.length, 3);
+  assert.ok(Math.abs(times[1] - 1.4) < 0.1 && Math.abs(times[2] - 2.68) < 0.15, String(times));
+  const at = (from: number, to: number) => db(sound.subarray(Math.round(from * 24000) * 2, Math.round(to * 24000) * 2));
+  assert.ok(at(2.8, 3.5) - at(0.2, 0.9) > 3);
+  assert.ok(at(1.6, 2.2) > db(tone([150, 0.03, 1])) + 5);
+});
+
+test("angry voices are lowered, cold ones lower still, tender ones are left alone", () => {
   assert.ok(settings([beat("a", "angry")], "held", "man").pitch < 0);
+  assert.ok(settings([beat("a")], "open", "man").pitch < settings([beat("a", "angry")], "open", "man").pitch);
   assert.equal(settings([beat("a", "sad")], "open", "man").pitch, 0);
 });
 
@@ -177,6 +202,7 @@ test("a second recording is only needed when the first is flat or rambling", () 
   assert.ok(good(alive, 20));
   assert.ok(!good(tone([150, 0.3, 2]), 20));
   assert.ok(!good(Buffer.concat(Array(5).fill(alive)), 20));
+  assert.ok(!good(alive, 20, "whisper"), "a whisper with a clear pitch is talking");
 });
 
 test("an actor must say the permission and all three words", () => {

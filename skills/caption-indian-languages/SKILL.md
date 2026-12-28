@@ -5,7 +5,7 @@ description: >-
 license: Apache-2.0
 metadata:
   author: prabhav
-  version: "1.0"
+  version: "1.1"
   group: Video and sound
 ---
 
@@ -20,6 +20,22 @@ metadata:
 | Time on screen | 1.5 s or more | 1 s |
 | Overlap with the next caption | None | None |
 
+## Check and mend a file
+
+[scripts/check-captions.mjs](scripts/check-captions.mjs) does it on your own machine, for `.srt` and `.vtt`. It needs Node 20 and nothing else.
+
+```bash
+node scripts/check-captions.mjs captions.srt              # lists the problems
+node scripts/check-captions.mjs captions.srt mended.vtt   # also mends the times and splits long lines
+```
+
+1. Run the check.
+2. Mend, and read what is in `left`. Those captions hold more words than their time allows.
+3. Show those to the person, with a shorter wording for each. Never shorten them without asking.
+4. Run it again on the final file.
+
+Mending keeps every word. Save the result under a new name, so the person still has the old one.
+
 ## Count letters as people see them
 
 One visible letter in an Indian script can be several characters: कि is one letter and two characters. `text.length` makes Hindi look twice as long as it is.
@@ -31,7 +47,7 @@ const size = (text) => [...letters.segment(text)].length;
 
 Use the same tool to cut text or to animate it letter by letter. Cutting between characters breaks letters apart.
 
-## Mend a file
+## How to mend by hand
 
 1. Remove overlaps: end each caption when the next one starts.
 2. Split long ones at a space, into parts of similar length, and share the time out by length.
@@ -53,4 +69,4 @@ Break after punctuation, or before a joining word. Don't leave one word alone on
 
 Add sounds that matter, in brackets: [door slams]. Say who speaks when it isn't clear. Match what is said, so don't tidy it.
 
-Prabhav checks and mends a caption file for free through its connector. See `use-prabhav`.
+No Node? Prabhav does the same check for free through its connector. See `use-prabhav`.

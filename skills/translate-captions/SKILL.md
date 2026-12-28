@@ -5,7 +5,7 @@ description: >-
 license: Apache-2.0
 metadata:
   author: prabhav
-  version: "1.0"
+  version: "1.1"
   group: Video and sound
 ---
 
@@ -41,3 +41,10 @@ A transliteration service can change a word or turn it into another. Check each 
 - Urdu, Kashmiri and Sindhi in Arabic script run from right to left. Set the direction on the element.
 - Santali uses Ol Chiki and Manipuri uses Meetei Mayek. Most devices have no font for them, so load one.
 - We can check that a translation has the right script and length. Only a reader can say whether it is good. Say that to the person before they publish.
+
+## Before you hand it over
+
+- [ ] The same number of captions, with the same times.
+- [ ] Every name and number from the original is there.
+- [ ] The script in `caption-indian-languages` finds nothing, or you listed what is left.
+- [ ] You said that a machine translated it, and who should read it.

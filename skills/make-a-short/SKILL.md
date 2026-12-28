@@ -5,7 +5,7 @@ description: >-
 license: Apache-2.0
 metadata:
   author: prabhav
-  version: "1.0"
+  version: "1.1"
   group: Video and sound
 ---
 
@@ -34,6 +34,16 @@ Aim for 17 to 25 seconds in all, and never more than 45.
 - Say what the picture can't. If we see dosa on a pan, don't say "this is dosa".
 - Senses and actions, not adjectives.
 - The strongest word comes last. No moral, and no "like and subscribe".
+
+Write it in this form, so the voice, the cut and the captions all come from one plan:
+
+```json
+{ "language": "hi-IN", "shape": "Local business", "parts": [
+  { "seconds": 3, "say": "सुबह चार बजे, यहाँ आग जलती है.", "emotion": "warm", "shot": "the stove being lit", "screen": "" }
+] }
+```
+
+For Hindi count about 2 words a second, and for Telugu or Tamil about 1.5. If a part has more, cut words, not speed.
 
 ## 4. Cut the pictures
 

@@ -57,7 +57,7 @@
 .library li span { max-width: 44rem; color: var(--slate); }
 @media (hover: hover) { .library li a:hover { background: #eef1ff; } }
 
-.skill { max-width: 48rem; gap: 2rem; }
+.skill { max-width: 48rem; gap: 2rem; grid-template-columns: minmax(0, 1fr); }
 .back a { display: inline-flex; align-items: center; min-height: 44px; }
 .skill-text > * + * { margin-top: 1.1rem; }
 .skill-text h1 { font-size: clamp(2.25rem, 5vw, 3.25rem); }
@@ -89,3 +89,5 @@
   .agent-tools > div, .wells li, .agents .library section { grid-template-columns: minmax(0, 1fr); }
   .library h3 { padding-top: 0; }
 }
+.skill-text .checks { padding-left: 0; list-style: none; }
+.skill-text .checks li { padding-left: 1.6rem; background: linear-gradient(var(--saffron), var(--saffron)) 0 0.68em / 0.75rem 2px no-repeat; }

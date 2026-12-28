@@ -5,7 +5,7 @@ description: >-
 license: Apache-2.0
 metadata:
   author: prabhav
-  version: "1.0"
+  version: "1.1"
   group: Access
 ---
 
@@ -17,6 +17,18 @@ metadata:
 2. Ask for the language first, by saying each choice in its own language.
 3. Say what the person can do, in one sentence, and give one example.
 4. Then listen. Don't explain everything.
+
+It can sound like this:
+
+```text
+App:    "Which language? Hindi, Telugu, or English?"
+Person: "Telugu."
+App:    "I can add captions, or change the voice in a video. For example, say: put Telugu captions. What would you like?"
+Person: "Captions."
+App:    "Choose the video. The button is at the bottom of the screen."
+```
+
+(The app's lines are spoken in the person's language.)
 
 ## Every reply
 

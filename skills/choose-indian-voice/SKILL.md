@@ -5,7 +5,7 @@ description: >-
 license: Apache-2.0
 metadata:
   author: prabhav
-  version: "1.0"
+  version: "1.1"
   group: Performing a voice
 ---
 
@@ -18,8 +18,16 @@ A voice ID has three parts: `name_language_manner`, such as `tarun_te_narration`
 1. Start from a voice whose home is the language you need.
 2. If there is none, or it doesn't act well enough, take one from a neighbouring language. Hindi voices are common stand-ins.
 3. Match the manner to the job: `narration`, `stories` and `suspense` move most between feelings. `customer`, `banking` and `assistant` stay even, which is right for support and wrong for film.
-4. Audition with your own hardest line, not with "hello". A joyful sentence followed by a hurt one shows most of a voice in five seconds.
+4. Audition with your own hardest line, not with "hello". Use the same line for every voice.
 5. Keep the ID in one place in the code, with a second choice beside it.
+
+| Job | Say this in the audition | Listen for |
+|---|---|---|
+| Film, drama | A joyful sentence, then a hurt one | Does the second sound like a different day? |
+| Suspense, bedtime | One whispered sentence | Does it stay a whisper? Voices differ a lot |
+| Narration, learning | Two sentences with a name and a year in them | Are both said right? |
+| Ads, reels | The offer, in under five seconds | Is the last word clear? |
+| Support, banking | An apology and an amount | Is it calm without being cold? |
 
 [references/voices.md](references/voices.md) lists the voices Prabhav offers for each language, with a link to hear each one. Read it when you need an actual ID.
 
@@ -32,6 +40,8 @@ curl -s https://api.sarvam.ai/text-to-speech -H "api-subscription-key: $SARVAM_A
   -H "content-type: application/json" \
   -d '{"model":"bulbul:v4-flash","text":"a","language_code":"te-IN","speaker":"nobody_te_x"}'
 ```
+
+Leave `speaker` out and you get an English voice, whatever the language is. Always send one.
 
 Each model has its own list. An ID that works on Bulbul can be refused by Sarvam's latest TTS model. Test on the model you will use, and on the fallback too.
 
@@ -48,3 +58,7 @@ Each model has its own list. An ID that works on Bulbul can be refused by Sarvam
 - Show the name, the manner, and the accent when it isn't a native one. Hide the raw ID.
 - Play one at a time, and stop when the picker closes.
 - Say that the voices are AI voices.
+
+## Tell the person
+
+Offer two or three voices, not twenty. For each: its name, where it is from, one reason, and a link to hear it. Say which you would pick. Let them listen before anything is recorded in full.

@@ -5,7 +5,7 @@ description: >-
 license: Apache-2.0
 metadata:
   author: prabhav
-  version: "1.0"
+  version: "1.1"
   group: Agents and cost
 ---
 
@@ -22,6 +22,13 @@ Use an agent when the next step depends on what the last one found. If the steps
 - Return short facts, with numbers and times. Never return a whole file.
 - When a tool fails, say what went wrong and what to try. "Error" teaches nothing.
 - Turn off built-in tools you don't need: web, code, files.
+
+A description that works:
+
+```json
+{ "name": "listen", "description": "Hears what is said in the video and returns the words with times. Use it before captions, and whenever the answer depends on speech. It can't tell music from noise, or who a speaker is.",
+  "parameters": { "type": "object", "properties": { "from": { "type": "number", "description": "Start, in seconds" }, "to": { "type": "number", "description": "End, in seconds. At most 90 after the start" } }, "required": ["from", "to"] } }
+```
 
 ## Run tools where the data is
 

@@ -5,7 +5,7 @@ description: >-
 license: Apache-2.0
 metadata:
   author: prabhav
-  version: "1.0"
+  version: "1.1"
   group: Video and sound
 ---
 
@@ -44,3 +44,7 @@ The reply has `text`, the clean version, and `transcript`, what was really said.
 - Ask for the microphone only after a tap, and say what it's for.
 - Show that it is listening. Stop by itself after about 1.5 seconds of silence, or let them tap.
 - Turn on echo cancellation, or your own voice comes back as input.
+
+## Check it
+
+Compare the two texts before you use the clean one. Every name, number, date and "not" in what was said should still be there, unless the person corrected it themselves. If one is gone, show the original.

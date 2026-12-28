@@ -5,7 +5,7 @@ description: >-
 license: Apache-2.0
 metadata:
   author: prabhav
-  version: "1.0"
+  version: "1.1"
   group: Start here
 ---
 
@@ -57,3 +57,7 @@ Show people a plain sentence, never the API's own message.
 ## Sarvam's own skills
 
 For complete SDK code, use the official skills at https://github.com/sarvamai/skills. The skills in this library are about using those tools well together.
+
+## Answer with
+
+The tool, one reason, and the first request to send. If two tools fit, say which you would start with and what would make you switch. Then load the skill in the last column before you write code.

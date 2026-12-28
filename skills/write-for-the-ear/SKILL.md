@@ -5,7 +5,7 @@ description: >-
 license: Apache-2.0
 metadata:
   author: prabhav
-  version: "1.0"
+  version: "1.1"
   group: Performing a voice
 ---
 
@@ -23,6 +23,27 @@ A voice says what is on the page. Fix the page first.
 - **The strongest word last.** That is where the voice lands.
 - **Punctuation is timing.** A comma is a short breath and a full stop a longer one. Three dots hold a moment. More of them don't add more.
 - **No markup.** Remove `*`, `_`, `#`, brackets, links, bullets and emoji. A voice may read them out.
+
+## Before and after
+
+| Written | For the voice |
+|---|---|
+| మీటింగ్ 3/11 న 18:30 కి | మీటింగ్ నవంబర్ మూడున, సాయంత్రం ఆరున్నరకి |
+| ₹1,25,000 की छूट | एक लाख पच्चीस हज़ार रुपये की छूट |
+| Call 98765 43210 | Call nine eight seven six five, four three two one zero |
+| Dr. Rao joins at 10 a.m. | Doctor Rao joins at ten in the morning |
+
+India counts in lakhs and crores, and writes the day before the month.
+
+## Check it
+
+[scripts/check-script.mjs](scripts/check-script.mjs) finds dates, amounts, codes, short forms, wrong letters, markup and long sentences. It needs Node 20 and nothing else.
+
+```bash
+node scripts/check-script.mjs script.txt te-IN
+```
+
+Fix what it finds and run it again until `found` is empty. It can't tell whether a sentence sounds natural, so read the result aloud too.
 
 ## Clean it in code
 

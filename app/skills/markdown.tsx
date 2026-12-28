@@ -30,7 +30,9 @@ export function Markdown({ text, base }: { text: string; base: string }) {
     if (row.startsWith("> ")) { out.push(<blockquote key={key}>{inline(take((r) => r.startsWith(">")).map((r) => r.replace(/^> ?/, "")).join(" "), base)}</blockquote>); continue; }
     if (/^(- |\d+\. )/.test(row)) {
       const Tag = row.startsWith("- ") ? "ul" : "ol", items = take((r) => /^(- |\d+\. )/.test(r));
-      out.push(<Tag key={key}>{items.map((r, n) => <li key={n}>{inline(r.replace(/^(- |\d+\. )/, ""), base)}</li>)}</Tag>);
+      // "- [ ]" is something to check off. Here it is only read, so it needs no box that does nothing.
+      const checks = items.every((r) => r.startsWith("- [ ] "));
+      out.push(<Tag key={key} className={checks ? "checks" : undefined}>{items.map((r, n) => <li key={n}>{inline(r.replace(/^(- (\[ \] )?|\d+\. )/, ""), base)}</li>)}</Tag>);
       continue;
     }
     out.push(<p key={key}>{inline(take((r) => !!r.trim() && !/^(#|\||- |\d+\. |```|> )/.test(r)).join(" "), base)}</p>);

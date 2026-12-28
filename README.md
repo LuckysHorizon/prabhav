@@ -116,7 +116,9 @@ Agents can also find it by themselves, from [a skills index](https://prabhav-stu
 
 ### Skills library
 
-[24 skills](skills/README.md) teach an agent to work well with Indian languages: directing emotion, choosing a voice, performing Telugu, writing dialogue and dialects, re-voicing, captions, voice cloning with consent, audio description, costs and more. They use the open [Agent Skills](https://agentskills.io) format.
+[24 skills](skills/README.md) teach an agent to work well with Indian languages: directing emotion, choosing a voice, performing Telugu, writing dialogue and dialects, re-voicing, captions, voice cloning with consent, audio description, costs and more. They use the open [Agent Skills](https://agentskills.io) format. Three come with scripts an agent can run: one performs a line, one checks captions and one checks a script before it is spoken.
+
+We test them. A chat model picked the right skill for 45 requests, asked three times each, every time. On eight tasks it met 48 of 69 checks without the skill and 68 of 69 with it. We wrote those checks from what the skills teach, so they show that the advice is followed, not that it is the last word. [The requests](evals/skills.json) and [the tasks](evals/skill-work.ts) are here to run again.
 
 ```bash
 npx skills add LuckysHorizon/prabhav
@@ -141,8 +143,10 @@ If the form says it couldn't save, look under **Manage Connectors** before tryin
 We are testing it as beta users, so Prabhav is built to find its range.
 
 - **Emotion is chosen line by line,** by a writer, the agent or you. Eight moods and three paces can be directed.
-- **A whole line is one recording.** Joining separate clips made the pitch jump between feelings, as if two people were speaking.
-- **Flat takes are caught by code.** We measure how much the pitch and loudness move. In Dialogue, a flat take is recorded once more and the livelier one is kept.
+- **Feelings are recorded together, and whispers alone.** Joining separate clips made the pitch jump, as if two people were speaking. A whisper is the exception: by its second sentence the voice starts talking again, so each whispered sentence is recorded on its own and joined. It has no pitch to jump.
+- **Cold isn't angry.** Played as anger, quiet threats came out about five semitones higher than plain speech. Now they are said low and slow, and only the last words harden.
+- **Louds and quiets are put back.** The model makes everything but a whisper about equally loud. We lift whispers so a phone can play them, and lower the lines around a shout.
+- **Weak takes are caught by code.** We measure how much the pitch and loudness move, and whether a whisper is still a whisper. In Dialogue, a weak take is recorded once more and the better one is kept.
 - **It doesn't stop when the model is busy.** The same speaker carries on with Bulbul, the public model.
 
 ## What you can make

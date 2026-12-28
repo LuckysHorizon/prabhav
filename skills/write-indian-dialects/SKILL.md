@@ -5,7 +5,7 @@ description: >-
 license: Apache-2.0
 metadata:
   author: prabhav
-  version: "1.0"
+  version: "1.1"
   group: Writing
 ---
 
@@ -33,3 +33,13 @@ A dialect lives in its verb endings and small words, not in a few famous nouns.
 ## Sources
 
 The method follows research on writing dialects with language models: matched pairs in the prompt (arXiv 2512.14179), and rules, words and a final check together (arXiv 2511.21761).
+
+## Example
+
+Everyday Telugu: "నువ్వు ఎక్కడికి వెళ్తున్నావు? వాడు వచ్చాడు." In Telangana: "నువ్వు యాడికి పోతున్నవ్? వాడు వచ్చిండు." The question word, the verb and the ending all moved. Changing only one of them sounds like an actor from somewhere else.
+
+## Before you hand it over
+
+- [ ] Every verb and question word is local, not only the nouns.
+- [ ] One region only. Look for endings from its neighbours.
+- [ ] You said which town or region it is, and that someone from there should read it.

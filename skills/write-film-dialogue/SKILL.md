@@ -5,7 +5,7 @@ description: >-
 license: Apache-2.0
 metadata:
   author: prabhav
-  version: "1.0"
+  version: "1.1"
   group: Writing
 ---
 
@@ -59,6 +59,19 @@ Score what is left for sense, punch, naturalness and freshness, with sense count
 ## 7. Perform it
 
 Give each line its beats, and let people hear it. A line that reads well can die aloud. See `direct-emotion`.
+
+Hand over each line with its beats, so it can be performed at once:
+
+```json
+{ "text": "నువ్వు మందితో వచ్చావ్. నేను నీ టైమ్‌తో వచ్చా.", "meaning": "You came with men. I came with your time.", "why": "Reversal",
+  "beats": [{ "text": "నువ్వు మందితో వచ్చావ్.", "emotion": "cold" }, { "text": "నేను నీ టైమ్‌తో వచ్చా.", "emotion": "cold" }] }
+```
+
+## Write for the voice too
+
+- Quiet threats work best when the words stay polite. Let the voice go lower, not louder.
+- Grief is short and broken. "I called. I called all night." acts better than one long sentence.
+- Keep a whisper to one sentence, and a shout to a few words.
 
 ## If they say "not yet"
 

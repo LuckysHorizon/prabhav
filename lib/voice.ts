@@ -1,19 +1,20 @@
 import { z } from "zod";
-import { beatTimes, life } from "./listen.ts";
+import { beatTimes, life, measure } from "./listen.ts";
 import { call, Meter, SarvamError } from "./sarvam.ts";
 import { inTurn } from "./turns.ts";
 import { voices } from "./voices.ts";
 import type { Beat, Delivery, Emotion, Language } from "./types.ts";
 
-// The model understands only its own tags. A beat without one sounds read, not acted, so every beat gets one.
+// The model understands only its own tags. Cold has none: the angry tag raised a voice by five semitones, and a threat
+// is low. So a cold beat is said plainly, lower and slower, and only the last of several hardens.
 const tags: Record<Emotion, string> = {
-  cold: "angry", warm: "happy", joyful: "happy", sad: "sad", angry: "angry",
+  cold: "", warm: "happy", joyful: "happy", sad: "sad", angry: "angry",
   afraid: "fear", unsure: "confused", whisper: "whisper", shout: "shout",
 };
 const soundTags = { none: "", laugh: "[LAUGH] ", cry: "[CRY] ", sigh: "[SIGH] " };
 
 export const rate = 24000;
-const response = z.object({ audios: z.array(z.string()).min(1) });
+const response = z.object({ audios: z.array(z.string()).min(1), warnings: z.array(z.unknown()).nullish().catch(null) });
 
 /** Takes the sound out of a WAV file. 16-bit, one channel. */
 export function samples(wav: Buffer): Buffer {
@@ -52,51 +53,116 @@ export function wav(sound: Buffer, hz = rate): Buffer {
   return Buffer.concat([head, sound]);
 }
 
+/** Longer than this, with its tags, and the model refuses it. */
+const most = 480;
+
 /**
- * The whole line goes to the voice in one piece. Joining separate clips made the
- * pitch leap by an octave between beats, like two different people.
+ * What goes in each request. Beats stay together, because joining separate clips makes the pitch leap between them, like
+ * two different people. A whisper is the exception: by its second sentence it turns into plain speech, however often the
+ * tag is repeated. It has no pitch to leap, so each whispered beat is recorded alone and joined again.
  */
-export function script(beats: Beat[]) {
-  let open = "", text = "", wasCold = false;
+export function parts(beats: Beat[]): Beat[][] {
+  const out: Beat[][] = [];
   for (const beat of beats) {
-    // cold and angry share a tag, so anger after coldness has to climb further to be heard.
-    const tag = beat.emotion === "angry" && wasCold ? "shout" : tags[beat.emotion];
+    const last = out.at(-1);
+    const joins = last && beat.emotion !== "whisper" && last.at(-1)!.emotion !== "whisper" && script([...last, beat]).length <= most;
+    if (joins) last.push(beat); else out.push([beat]);
+  }
+  return out;
+}
+
+/** The words of one request, with their tags. A blank line where the feeling turns gives it a longer pause, unless the line is a rush. */
+export function script(beats: Beat[], delivery: Delivery = "open") {
+  const turn = delivery === "rush" ? " " : "\n\n";
+  let open = "", text = "";
+  beats.forEach((beat, i) => {
+    const hardens = beat.emotion === "cold" && beats[i - 1]?.emotion === "cold" && i === beats.length - 1;
+    const tag = hardens ? "angry" : tags[beat.emotion];
     if (tag !== open) {
-      if (open) text = `${text.trimEnd()}</${open}> `;
-      text += `<${tag}>`;
+      if (i) text = `${text.trimEnd()}${open && `</${open}>`}${turn}`;
+      if (tag) text += `<${tag}>`;
       open = tag;
     }
-    wasCold ||= beat.emotion === "cold";
     text += `${soundTags[beat.sound]}${beat.acted} `;
-  }
+  });
   return text.trim();
 }
 
-/** Anger lifts a voice until it turns shrill. Lowering it a little keeps the weight. */
+/** Coldness sits low and takes its time. Anger lifts a voice until it turns shrill, so lowering it a little keeps the weight. */
 export function settings(beats: Beat[], delivery: Delivery, speaker: "man" | "woman") {
-  const hard = beats.some((b) => ["cold", "angry", "shout"].includes(b.emotion));
-  const depth = speaker === "man" ? 0.2 : 0.1;
+  const cold = beats.some((b) => b.emotion === "cold"), hard = beats.some((b) => b.emotion === "angry" || b.emotion === "shout");
+  const pace = { held: 0.9, open: 1, rush: 1.12 }[delivery];
   return {
-    pace: { held: 0.9, open: 1, rush: 1.12 }[delivery],
-    pitch: hard ? -depth : 0,
+    pace: cold && !hard && delivery === "open" ? 0.92 : pace,
+    pitch: cold ? -0.25 : !hard ? 0 : speaker === "man" ? -0.2 : -0.1,
   };
 }
 
 type Line = { beats: Beat[]; delivery: Delivery; speaker: "man" | "woman"; language: Language };
 
-/** Below this a recording sounds read, not acted. Set from 190 of our own recordings. */
-const alive = 4.2;
+/** Below this a recording sounds read, not acted. Set from 190 of our own recordings. A cold voice is meant to hold still. */
+const alive = 4.2, steady = 3.4;
+/** Above this share of voiced sound, a whisper has become talking. */
+const talking = 0.55;
 
-/** False for a recording that is flat, or so long that the voice must have wandered off the script. */
-export const good = (sound: Buffer, letters: number) =>
-  life(sound) >= alive && sound.length / 2 / rate < 1.5 + letters * 0.2;
+type Kind = "whisper" | "cold" | "acted";
+const kindOf = (beats: Beat[]): Kind => beats.every((b) => b.emotion === "whisper") ? "whisper" : beats.every((b) => b.emotion === "cold") ? "cold" : "acted";
+
+/** False for a recording that doesn't do what was asked, or is so long that the voice must have wandered off the script. */
+export const good = (sound: Buffer, letters: number, kind: Kind = "acted") => {
+  const { life, voiced } = measure(sound);
+  return (kind === "whisper" ? voiced <= talking : life >= (kind === "cold" ? steady : alive)) && sound.length / 2 / rate < 1.5 + letters * 0.2;
+};
 
 /** Pays for a second recording only when the first one isn't good enough. */
-async function best(record: () => Promise<Buffer>, letters: number): Promise<Buffer> {
+async function best(record: () => Promise<Buffer>, letters: number, kind: Kind = "acted"): Promise<Buffer> {
   const first = await record();
-  if (good(first, letters)) return first;
+  if (good(first, letters, kind)) return first;
   const second = await record().catch(() => null);
-  return second ? pick([first, second])! : first;
+  return second ? pick([first, second], kind)! : first;
+}
+
+const bytes = (seconds: number) => Math.round(seconds * rate) * 2;
+/** Turns part of a recording up or down in place, easing in and out so that it can't be heard. Never past full scale. */
+function gain(sound: Buffer, db: number, from = 0, to = sound.length) {
+  const by = 10 ** (db / 20), ease = bytes(0.06);
+  for (let i = from; i + 1 < to; i += 2) {
+    const near = Math.min(1, from ? (i - from) / ease : 1, to < sound.length ? (to - i) / ease : 1);
+    sound.writeInt16LE(Math.max(-32768, Math.min(32767, Math.round(sound.readInt16LE(i) * (1 + (by - 1) * near)))), i);
+  }
+}
+
+/** A clip without the silence at its ends. */
+function trim(sound: Buffer) {
+  const step = bytes(0.01), quiet = (at: number) => {
+    let power = 0;
+    for (let i = at; i < at + step; i += 2) power += (sound.readInt16LE(i) / 32768) ** 2;
+    return power / (step / 2) < 1e-5; // -50 dB
+  };
+  let from = 0, to = sound.length;
+  while (from + step < to && quiet(from)) from += step;
+  while (to - step > from && quiet(to - step)) to -= step;
+  return sound.subarray(Math.max(0, from - bytes(0.06)), Math.min(sound.length, to + bytes(0.06)));
+}
+
+const whispered = -21;
+/** Joins the requests of one line, and gives it back its louds and quiets. The model makes everything but a whisper equally loud. */
+export function assemble(clips: { sound: Buffer; beats: Beat[] }[], delivery: Delivery) {
+  const loud = clips.some((c) => c.beats.some((b) => b.emotion === "shout")), pause = { held: 0.4, open: 0.28, rush: 0.12 }[delivery];
+  const out: Buffer[] = [], times: number[] = [];
+  let at = 0;
+  clips.forEach((clip, n) => {
+    const sound = Buffer.from(clips.length > 1 ? trim(clip.sound) : clip.sound), starts = beatTimes(sound, clip.beats.map((b) => b.text.length));
+    // A whisper can come back too quiet to hear on a phone, and each one at a different level.
+    if (kindOf(clip.beats) === "whisper") gain(sound, Math.max(-6, Math.min(9, whispered - measure(sound).level)));
+    // Next to a shout everything else steps back, or the shout is only higher, not bigger.
+    else if (loud) clip.beats.forEach((b, i) => b.emotion !== "shout" && b.emotion !== "angry" && gain(sound, -3.5, bytes(starts[i]), i + 1 < starts.length ? bytes(starts[i + 1]) : sound.length));
+    if (n) { out.push(Buffer.alloc(bytes(pause))); at += pause; }
+    times.push(...starts.map((t, i) => Number((at + (n || i ? t : 0)).toFixed(2))));
+    out.push(sound);
+    at += sound.length / 2 / rate;
+  });
+  return { sound: Buffer.concat(out), times };
 }
 
 const length = (beats: Beat[]) => beats.reduce((sum, b) => sum + b.text.length, 0);
@@ -109,29 +175,32 @@ const finish = (sound: Buffer, beats: Beat[]) => ({ audio: wav(sound), times: be
 export async function perform({ beats, delivery, speaker, language }: Line, voice: string, meter: Meter, once = false) {
   const main = process.env.SARVAM_TTS_MODEL?.trim();
   const backup = process.env.SARVAM_TTS_BACKUP_MODEL?.trim() || "bulbul:v4-flash";
-  const record = async (model: string, text: string, timeout: number) => {
+  const record = async (model: string, text: string, timeout: number, some: Beat[]) => {
     const start = Date.now();
     const result = response.parse(await call("/text-to-speech", {
       model, text, language_code: language, speaker: voice,
-      ...settings(beats, delivery, speaker), speech_sample_rate: rate, output_audio_codec: "wav",
+      ...settings(some, delivery, speaker), speech_sample_rate: rate, output_audio_codec: "wav",
     }, timeout));
     meter.add("speak", Date.now() - start, (text.length * 2) / 1000);
+    // Such as a tag it had to change. The sound still comes back.
+    if (result.warnings?.length) console.warn("voice warnings", result.warnings.length);
     return samples(Buffer.from(result.audios[0], "base64"));
   };
 
-  let sound: Buffer | undefined;
   if (main) {
-    const text = script(beats);
     try {
-      const take = () => inTurn(() => record(main, text, 60_000));
-      sound = once ? await take() : await best(take, length(beats));
+      const clips = await Promise.all(parts(beats).map(async (some) => {
+        const take = () => inTurn(() => record(main, script(some, delivery), 60_000, some));
+        return { beats: some, sound: once ? await take() : await best(take, length(some), kindOf(some)) };
+      }));
+      const { sound, times } = assemble(clips, delivery);
+      return { audio: wav(sound), sound, times, usedBackup: false };
     } catch (error) {
       if (error instanceof SarvamError && ["setup", "credits"].includes(error.kind)) throw error;
     }
   }
-  const usedBackup = !sound;
-  sound ??= await record(backup, beats.map((b) => b.acted).join(" "), 30_000);
-  return { ...finish(sound, beats), sound, usedBackup };
+  const sound = await record(backup, beats.map((b) => b.acted).join(" "), 30_000, beats);
+  return { ...finish(sound, beats), sound, usedBackup: true };
 }
 
 /** Sarvam Bulbul, text to speech. Reads one of our questions aloud. A plain, friendly voice is right here, so the cheaper model does it. */
@@ -172,10 +241,11 @@ export async function performAs(clip: Buffer, { beats, delivery, language }: Lin
   return { ...finish(sound, beats), sound };
 }
 
-export function pick(takes: Buffer[]): Buffer | undefined {
+export function pick(takes: Buffer[], kind: Kind = "acted"): Buffer | undefined {
   if (takes.length < 2) return takes[0];
   const [short, long] = [...takes].sort((a, b) => a.length - b.length);
   // A much longer take usually means the voice wandered off the script.
   if (long.length > short.length * 1.5) return short;
+  if (kind === "whisper") return measure(long).voiced < measure(short).voiced ? long : short;
   return life(long) > life(short) ? long : short;
 }

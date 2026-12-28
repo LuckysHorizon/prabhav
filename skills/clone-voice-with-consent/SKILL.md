@@ -5,7 +5,7 @@ description: >-
 license: Apache-2.0
 metadata:
   author: prabhav
-  version: "1.0"
+  version: "1.1"
   group: Performing a voice
 ---
 
@@ -38,6 +38,7 @@ Join the permission and a piece of the video into one sound, and ask Sarvam's sp
 - Save it with `/voices/create` only if they want to use it again, and give them a way to delete it.
 - The copy takes its mood from the clip and not from tags. For an angry line, record an angry clip.
 - Send only the words. A copy may read emotion tags aloud.
+- Take the clip from one person, in a quiet room, without music. The copy keeps the room as well as the voice.
 - Compare what it said with your text. Copied voices wander off the script more often than stock ones.
 
 ## Afterwards
@@ -45,3 +46,14 @@ Join the permission and a piece of the video into one sound, and ask Sarvam's sp
 Say "AI copy of your voice" wherever it plays. Delete clips you no longer need. Don't write recordings or permissions into logs.
 
 Full endpoints are in Sarvam's `voice-cloning` skill: https://github.com/sarvamai/skills
+
+## What to say
+
+| Moment | Words |
+|---|---|
+| Before recording | "This makes an AI copy of your voice for this video only. Say the sentence on the screen if you agree." |
+| Words missing | "I didn't hear all three words. Please say it once more." |
+| Two voices heard | "I can hear more than one person, so I can't be sure whose permission this is." |
+| Someone else's clip | "I can't copy a voice from a clip. They can record the permission themselves, or you can pick an AI voice." |
+
+If any check fails or can't run, don't make the copy. Offer a stock voice, so the person still gets their result.

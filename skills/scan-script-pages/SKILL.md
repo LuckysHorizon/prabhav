@@ -5,7 +5,7 @@ description: >-
 license: Apache-2.0
 metadata:
   author: prabhav
-  version: "1.0"
+  version: "1.1"
   group: Writing
 ---
 
@@ -30,6 +30,12 @@ metadata:
 
 Give the text to a chat model with a JSON schema: where the scene happens, what happens, who speaks, and each line with its speaker.
 
+```json
+{ "scenes": [{ "place": "", "what_happens": "", "people": [""],
+  "lines": [{ "by": "", "text": "", "direction": "", "sure": true }] }] }
+```
+
+- Set `sure` to false for any line that was hard to read, and show those first.
 - Copy lines exactly. Never improve them at this step.
 - A name alone above a line is the speaker. Words in brackets are directions, not speech.
 - Leave a speaker empty if it isn't clear. Don't guess.
