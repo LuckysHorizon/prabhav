@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { Shell } from "../studio/shell";
 import { Listen } from "./listen.tsx";
+import "../studio/studio.css";
 import "./listen.css";
 
-/** Reached only by its link: a scene that shows the voice at its best, and one recording that went wrong. */
-export const metadata: Metadata = { title: "A call to Nanna | Prabhav", description: "One Telugu phone call, performed by an AI voice.", robots: { index: false } };
+/** Only for our feedback on the voice, and reached only by its link. So it has no menu, no tools and no Saathi button. */
+export const metadata: Metadata = { title: "Voice feedback for Sarvam", description: "Two recordings: one at its best, and one that went wrong.", robots: { index: false, follow: false } };
 
-export default function Page() { return <Shell here="agents"><Listen /></Shell>; }
+export default function Page() { return <div className="studio"><div className="glow" aria-hidden="true" /><main id="main"><Listen /></main></div>; }

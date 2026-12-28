@@ -7,8 +7,8 @@ import { Sun } from "./orb.tsx";
 import "./voice.css";
 
 const Agent = dynamic(() => import("./agent.tsx").then((m) => m.Agent), { ssr: false });
-/** Pages that are a film, or are Saathi already. */
-const without = ["/saathi", "/film", "/demo", "/judges"];
+/** Pages that are a film, are Saathi already, or are only our feedback on the voice. */
+const without = ["/saathi", "/film", "/demo", "/judges", "/listen"];
 
 /** The button on every page that starts the voice agent. The agent itself is only fetched once it's wanted, and it stays through every page. */
 export function Voice() {

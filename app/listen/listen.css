@@ -1,7 +1,9 @@
 .listen { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(2.5rem, 5vw, 4rem); max-width: 58rem; margin-inline: auto; padding-bottom: clamp(5rem, 10vw, 8rem); }
-.listen header { display: grid; justify-items: start; gap: 1.1rem; }
+.listen header, .listen-best { display: grid; justify-items: start; gap: 1.1rem; }
 .listen h1 { font-size: clamp(2.4rem, 6vw, 4.2rem); line-height: 1.05; letter-spacing: -0.035em; font-weight: 600; }
-.listen header p { max-width: 38ch; font-size: 1.1875rem; line-height: 1.5; }
+.listen-best h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); }
+.listen-best { margin-bottom: calc(clamp(2.5rem, 5vw, 4rem) * -0.55); }
+.listen header p, .listen-best p { max-width: 46ch; font-size: 1.1875rem; line-height: 1.5; }
 .listen .button { display: inline-flex; align-items: center; gap: 0.6rem; }
 .listen-lines { display: grid; gap: 0.35rem; margin: 0 -1.25rem; padding: 0; list-style: none; }
 .listen-lines button { display: grid; gap: 0.35rem; width: 100%; padding: 1rem 1.25rem; border: 0; border-radius: 20px; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; transition: background-color 200ms ease; }
