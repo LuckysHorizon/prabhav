@@ -7,21 +7,26 @@
 :is(.ways-open, .ways-help, .ways-close, .ways-menu a, .ways-sheet summary, .ways-sheet a, .tip button):focus-visible { outline: 3px solid var(--indigo); outline-offset: 2px; }
 .ways-end { display: flex; align-items: center; gap: 0.5rem; }
 
-.ways-menu { position: fixed; inset: 5rem auto auto 50%; translate: -50% 0; width: min(62rem, 100vw - 2rem); max-height: calc(100dvh - 6rem); margin: 0; padding: 1.1rem; overflow: auto; overscroll-behavior: contain; visibility: visible;
+.ways-menu { position: fixed; inset: 5rem auto auto 50%; --x: -50%; translate: var(--x) 0; width: min(62rem, 100vw - 2rem); max-height: calc(100dvh - 6rem); margin: 0; padding: 1.1rem; overflow: auto; overscroll-behavior: contain; visibility: visible;
   border: 1px solid var(--line); border-radius: 24px; background: var(--raise, var(--paper)); color: var(--ink); box-shadow: 0 30px 70px -24px rgb(30 32 60 / 0.5); font-size: 1rem; line-height: 1.35; }
 .ways-menu:popover-open { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; animation: ways-in 180ms cubic-bezier(0.23, 1, 0.32, 1); }
 .ways-menu section { max-width: none; margin: 0; padding: 0; }
 .ways-menu section > p { margin: 0; padding: 0.2rem 0.75rem 0.4rem; color: var(--slate); font-size: 0.9375rem; }
 .ways-menu ul { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
 .ways-menu a { display: flex; gap: 0.75rem; min-height: 60px; padding: 0.6rem 0.75rem; border-radius: 14px; color: var(--ink); text-decoration: none; }
-.ways-menu a .icon { margin-top: 0.1rem; }
+.mark { flex: none; display: block; border-radius: 9px; }
+.ways-menu a .mark { width: 40px; height: 40px; margin-top: 0.15rem; border-radius: 11px; box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.24); }
 .ways-menu a strong { display: block; font-weight: 600; }
 .ways-menu a span span { color: var(--slate); font-size: 0.9375rem; }
 .ways-menu a:hover { background: var(--mist, #f4f6ff); }
 .ways-menu .ways-agents { grid-column: 1 / -1; padding-top: 0.5rem; border-top: 1px solid var(--line); }
 .ways-menu .ways-agents ul { grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
 .ways-menu a[aria-current] { background: var(--tint, #e9edff); }
-@keyframes ways-in { from { opacity: 0; translate: -50% -6px; } }
+@keyframes ways-in { from { opacity: 0; translate: var(--x) -6px; } }
+/* The page steps back while the menu is open, so the two never read as one. */
+.ways-menu::backdrop { background: rgb(20 21 34 / 0.5); backdrop-filter: blur(6px); }
+/* The home page has no bar over its opening, so the menu sits in the middle, clear of the name. */
+@media (min-width: 40.01rem) { .ways-menu[data-here="home"] { inset: 0; --x: 0; height: fit-content; margin: auto; } }
 
 .ways-sheet { position: fixed; inset: 0 0 0 auto; width: min(27rem, 100vw); height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; overflow: auto; overscroll-behavior: contain; visibility: visible; border: 0; border-radius: 24px 0 0 24px; background: var(--paper); color: var(--ink); font-size: 1rem; line-height: 1.5; text-align: left; }
 .ways-sheet[open] { animation: ways-side 260ms cubic-bezier(0.32, 0.72, 0, 1); }
@@ -70,7 +75,8 @@ section.onward { display: grid; gap: 0.5rem; width: 100%; max-width: none; margi
 }
 @media (max-width: 40rem) {
   .ways-sheet { inset: auto 0 0; width: 100%; height: auto; max-height: 88dvh; border-radius: 24px 24px 0 0; }
-  .ways-sheet[open] { animation-name: ways-up; }
+  .ways-sheet[open], .ways-menu:popover-open { animation-name: ways-up; }
+  .ways-menu { inset: auto 0 0; --x: 0; width: 100%; max-height: 86dvh; padding: 1rem 0.8rem calc(1rem + env(safe-area-inset-bottom)); border-width: 0; border-radius: 24px 24px 0 0; }
   .ways-in { padding: 1rem 1.25rem calc(1.5rem + env(safe-area-inset-bottom)); }
   .ways-in > header { position: sticky; top: 0; z-index: 1; margin: -1rem -1.25rem 0; padding: 1rem 1.25rem 0.6rem; background: var(--paper); }
 }

@@ -1,22 +1,21 @@
-import type { IconName } from "./studio/icons.tsx";
 
 /** Every tool, by the name people see, with what it does in one line. Menus, help and the home page all read from here, so a tool is called the same thing everywhere. */
 export type Here = "home" | "editor" | "shorts" | "revoice" | "studio" | "rehearse" | "describe" | "access" | "saathi" | "agents";
-export type Place = { id: Exclude<Here, "home" | "agents">; name: string; what: string; icon: IconName };
+export type Place = { id: Exclude<Here, "home" | "agents">; name: string; what: string };
 export const groups: { name: string; places: Place[] }[] = [
   { name: "Make a video", places: [
-    { id: "editor", name: "Editor", what: "Cut, caption and style a video by asking", icon: "film" },
-    { id: "shorts", name: "Shorts", what: "Turn clips or one long video into Shorts", icon: "split" },
+    { id: "editor", name: "Editor", what: "Cut, caption and style a video by asking" },
+    { id: "shorts", name: "Shorts", what: "Turn clips or one long video into Shorts" },
   ] },
   { name: "Give it a voice", places: [
-    { id: "revoice", name: "Re-voice", what: "Make a video speak another language", icon: "sound" },
-    { id: "studio", name: "Dialogue", what: "Describe a scene and hear its lines performed", icon: "words" },
-    { id: "rehearse", name: "Rehearse", what: "Practise a scene with an AI partner", icon: "agent" },
+    { id: "revoice", name: "Re-voice", what: "Make a video speak another language" },
+    { id: "studio", name: "Dialogue", what: "Describe a scene and hear its lines performed" },
+    { id: "rehearse", name: "Rehearse", what: "Practise a scene with an AI partner" },
   ] },
   { name: "Open it to everyone", places: [
-    { id: "describe", name: "Describe", what: "Hear what a video shows", icon: "eye" },
-    { id: "access", name: "Access", what: "Find who your video leaves out, and fix it", icon: "person" },
-    { id: "saathi", name: "Saathi", what: "Do it by talking, with nothing to read", icon: "mic" },
+    { id: "describe", name: "Describe", what: "Hear what a video shows" },
+    { id: "access", name: "Access", what: "Find who your video leaves out, and fix it" },
+    { id: "saathi", name: "Saathi", what: "Do it by talking, with nothing to read" },
   ] },
 ];
 export const places = groups.flatMap((g) => g.places);

@@ -2,15 +2,15 @@
 
 import Link from "next/link";
 import { useRef, useState, type KeyboardEvent } from "react";
-import { Icon, type IconName } from "./studio/icons.tsx";
+import { Mark } from "./marks.tsx";
 import "./toolbox.css";
 
-type Tool = { id: string; name: string; icon: IconName; href: string; go: string; line: string; can: [string, string][]; bring: string; get: string; know: string };
+type Tool = { id: string; name: string; href: string; go: string; line: string; can: [string, string][]; bring: string; get: string; know: string };
 
 /** Every tool with all it can do. Each line is something the tool does today: change it here when the tool changes. */
 export const toolbox: Tool[] = [
   {
-    id: "editor", name: "Editor", icon: "film", href: "/editor", go: "Open the editor", line: "Edit a video by asking, or by hand",
+    id: "editor", name: "Editor", href: "/editor", go: "Open the editor", line: "Edit a video by asking, or by hand",
     can: [
       ["Ask for any edit", "Say “cut the pauses and make it punchy” in any language. The agent does it on the timeline while you watch, and one press undoes it all."],
       ["Edit by hand", "Cut, trim, split, reorder, change speed, layer pictures and animate with keyframes. There are shortcuts for people who edit fast."],
@@ -22,7 +22,7 @@ export const toolbox: Tool[] = [
     bring: "Videos, photos and sound", get: "An MP4, and captions as an .srt file", know: "Your files and your project stay in your browser, so you can close the page and come back.",
   },
   {
-    id: "shorts", name: "Shorts", icon: "split", href: "/shorts", go: "Make a Short", line: "Turn clips, or one long video, into Shorts",
+    id: "shorts", name: "Shorts", href: "/shorts", go: "Make a Short", line: "Turn clips, or one long video, into Shorts",
     can: [
       ["Start from clips", "Add up to 12 videos or pictures. Prabhav looks at them, picks the shots, writes the words, performs them and cuts to the voice."],
       ["Start from a long video", "It listens to a talk, podcast or lesson, 15 minutes at a time, and finds up to five parts that make sense on their own."],
@@ -34,7 +34,7 @@ export const toolbox: Tool[] = [
     bring: "Phone clips and a few sentences, or one long video", get: "A tall video with captions, ready to post", know: "Change any shot, line or voice before you download it, or carry on in the editor.",
   },
   {
-    id: "revoice", name: "Re-voice", icon: "sound", href: "/revoice", go: "Change a language", line: "Make a video speak another language",
+    id: "revoice", name: "Re-voice", href: "/revoice", go: "Change a language", line: "Make a video speak another language",
     can: [
       ["Speak 11 languages", "It understands speech in 23 languages, and gives the video a new voice in any of 11."],
       ["Keep the timing", "Each new line is written to fit its moment, then placed where the old one was."],
@@ -46,7 +46,7 @@ export const toolbox: Tool[] = [
     bring: "A video of up to 90 seconds where someone speaks", get: "The same video in a new language, and its captions", know: "Lips don’t move to match the new voice, so it suits demos and lessons better than close-ups.",
   },
   {
-    id: "studio", name: "Dialogue", icon: "words", href: "/studio", go: "Write a dialogue", line: "Describe a scene, and hear its lines performed",
+    id: "studio", name: "Dialogue", href: "/studio", go: "Write a dialogue", line: "Describe a scene, and hear its lines performed",
     can: [
       ["Start your way", "Type the scene, say it, or scan up to five pages of a script, printed or handwritten."],
       ["Answer a question or two", "It asks only what your scene leaves out, up to three questions. You can skip them."],
@@ -58,7 +58,7 @@ export const toolbox: Tool[] = [
     bring: "A scene, in any mix of languages", get: "Performed lines with their meaning, and a short pitch video", know: "The local forms haven’t been checked by speakers from each place yet, so have someone from there read them.",
   },
   {
-    id: "rehearse", name: "Rehearse", icon: "agent", href: "/rehearse", go: "Rehearse a scene", line: "Practise a scene with a partner who answers",
+    id: "rehearse", name: "Rehearse", href: "/rehearse", go: "Rehearse a scene", line: "Practise a scene with a partner who answers",
     can: [
       ["Set the scene", "Say what is happening and who you both play. It suggests a first line if you don’t have one."],
       ["Speak your lines", "Your AI partner stays in character and answers what you really said."],
@@ -70,7 +70,7 @@ export const toolbox: Tool[] = [
     bring: "A scene, a microphone and a quiet place", get: "A live practice scene, and its script", know: "Each scene lasts up to 80 seconds. Your voice goes straight to Sarvam, which may keep a record of the call.",
   },
   {
-    id: "describe", name: "Describe", icon: "eye", href: "/describe", go: "Describe a video", line: "Hear what a video shows",
+    id: "describe", name: "Describe", href: "/describe", go: "Describe a video", line: "Hear what a video shows",
     can: [
       ["Describe the picture", "A voice says who, what and where in the pauses, in any of 11 languages."],
       ["Wait when it must", "If a pause is too short, the picture holds still until the line is finished. Or keep to the pauses only."],
@@ -82,7 +82,7 @@ export const toolbox: Tool[] = [
     bring: "A video of up to 90 seconds, with or without speech", get: "The described video, its script, a description file and alt text for your post", know: "It can be wrong about what it sees, so check before you share.",
   },
   {
-    id: "access", name: "Access", icon: "person", href: "/access", go: "Check a video", line: "Find who your video leaves out, and fix it",
+    id: "access", name: "Access", href: "/access", go: "Check a video", line: "Find who your video leaves out, and fix it",
     can: [
       ["Check three things", "Can someone who can’t hear follow it? Can someone who can’t see? Could its flashing hurt anyone?"],
       ["Tell it who it’s for", "“My grandmother can’t hear. Add Telugu captions.” Say it in any language."],
@@ -94,7 +94,7 @@ export const toolbox: Tool[] = [
     bring: "A video of up to 90 seconds, and who it is for", get: "A new copy, a caption file and a text version", know: "It finds flashing but can’t remove it. Your own video isn’t changed.",
   },
   {
-    id: "saathi", name: "Saathi", icon: "mic", href: "/saathi", go: "Talk to Saathi", line: "Do it all by talking",
+    id: "saathi", name: "Saathi", href: "/saathi", go: "Talk to Saathi", line: "Do it all by talking",
     can: [
       ["Use the whole screen", "On her own page the screen is one big button, so there is nothing to find."],
       ["Open videos by voice", "Show her your folder once. Then say “open the second one” or “the newest”."],
@@ -106,7 +106,7 @@ export const toolbox: Tool[] = [
     bring: "Your voice. You can type instead", get: "The finished video, saved to your device", know: "She works with your own screen reader too. Nothing is sent while nobody is speaking.",
   },
   {
-    id: "voice", name: "Your voice", icon: "copy", href: "#voice", go: "Lend your voice", line: "Have your own voice say every line",
+    id: "voice", name: "Your voice", href: "#voice", go: "Lend your voice", line: "Have your own voice say every line",
     can: [
       ["Lend it in ten seconds", "Read a short passage aloud, and Prabhav makes an AI copy of your voice."],
       ["Speak 11 languages", "Your copy speaks the ones you don’t."],
@@ -118,7 +118,7 @@ export const toolbox: Tool[] = [
     bring: "Ten seconds and a quiet place", get: "Your lines, spoken in your voice", know: "We don’t keep it. The mood comes from your recording, so read it the way you want to sound.",
   },
   {
-    id: "agents", name: "Agents", icon: "key", href: "/agents", go: "Connect your agent", line: "Use Prabhav from Cowork, Claude or Cursor",
+    id: "agents", name: "Agents", href: "/agents", go: "Connect your agent", line: "Use Prabhav from Cowork, Claude or Cursor",
     can: [
       ["Check captions", "It finds the ones that are too fast, short, long or overlapping, and mends their times without changing a word."],
       ["Translate captions", "Into any of 23 languages, keeping every time."],
@@ -152,7 +152,7 @@ export function Toolbox({ open }: { open: boolean }) {
         <div className="tb-tabs" role="tablist" aria-label="Prabhav’s tools" onKeyDown={move}>
           {toolbox.map((t, i) => (
             <button key={t.id} ref={(el) => { tabs.current[i] = el; }} type="button" role="tab" id={`tb-${t.id}`} aria-controls={`tb-${t.id}-panel`} aria-selected={i === now} tabIndex={i === now ? 0 : -1} onClick={() => setNow(i)}>
-              <Icon name={t.icon} />{t.name}
+              <Mark tool={t.id} />{t.name}
             </button>
           ))}
         </div>
@@ -160,6 +160,7 @@ export function Toolbox({ open }: { open: boolean }) {
           <div key={t.id} className="tb-panel" role="tabpanel" id={`tb-${t.id}-panel`} aria-labelledby={`tb-${t.id}`} hidden={i !== now}>
             <div className="tb-top">
               <div>
+                <Mark tool={t.id} />
                 <h3>{t.line}</h3>
                 {open && <Link className="button" href={t.href}>{t.go}</Link>}
               </div>

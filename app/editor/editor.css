@@ -12,7 +12,7 @@
 .studio:has(.ed) > .bar .ways-end { gap: 0; }
 .studio:has(.ed) > .bar :is(.ways-open, .ways-help) { display: inline-flex; min-height: 36px; padding: 0 0.5rem; border-radius: 8px; background: none; color: var(--slate); font-size: 0.9375rem; }
 .studio:has(.ed) > .bar :is(.ways-open, .ways-help):hover { background: var(--mist); color: var(--ink); }
-.studio:has(.ed) .ways-menu { inset: 46px auto auto 12px; translate: 0 0; width: min(54rem, 100vw - 1.5rem); max-height: calc(100dvh - 60px); border-radius: 14px; animation-name: none; box-shadow: 0 18px 40px -10px rgb(0 0 0 / 0.7); }
+@media (min-width: 40.01rem) { .studio:has(.ed) .ways-menu { inset: 56px auto auto 12px; --x: 0; width: min(54rem, 100vw - 1.5rem); max-height: calc(100dvh - 70px); border-radius: 14px; animation-name: none; box-shadow: 0 18px 40px -10px rgb(0 0 0 / 0.7); } }
 
 .ed { --z: 1; --at: 0; --heads: 8.75rem; position: relative; display: grid; gap: 6px; height: calc(100dvh - 6px); min-height: 38rem; font-size: 0.9375rem; line-height: 1.4;
   grid-template: "top top top" 42px "left stage right" minmax(0, 1fr) "time time time" minmax(190px, var(--time, 36%)) / var(--left, 20.5rem) minmax(0, 1fr) var(--right, 20.5rem); }

@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { find, groups, guides, places, quick, type Here } from "./places.ts";
-import { Icon, type IconName } from "./studio/icons.tsx";
+import { Mark } from "./marks.tsx";
+import { Icon } from "./studio/icons.tsx";
 import { showAround, Tour } from "./tour.tsx";
 import "./ways.css";
 
@@ -30,15 +31,15 @@ export function Ways({ here }: { here: Here }) {
   const close = () => box.current?.close();
   return (
     <>
-      <nav id="tools" className="ways-menu" popover="auto" aria-label="Tools" ref={menu}>
+      <nav id="tools" className="ways-menu" data-here={here} popover="auto" aria-label="Tools" ref={menu}>
         {groups.map((g) => (
           <section key={g.name} aria-label={g.name}>
             <p aria-hidden="true">{g.name}</p>
-            <ul>{g.places.map((p) => <li key={p.id}><Link href={`/${p.id}`} aria-current={p.id === here ? "page" : undefined} onClick={() => menu.current?.hidePopover()}><Icon name={p.icon} /><span><strong>{p.name}</strong> <span>{p.what}</span></span></Link></li>)}</ul>
+            <ul>{g.places.map((p) => <li key={p.id}><Link href={`/${p.id}`} aria-current={p.id === here ? "page" : undefined} onClick={() => menu.current?.hidePopover()}><Mark tool={p.id} /><span><strong>{p.name}</strong> <span>{p.what}</span></span></Link></li>)}</ul>
           </section>
         ))}
         <section aria-label="For your own agent" className="ways-agents">
-          <ul>{[["/agents", "agent", "Connect your agent", "Let it use Prabhav for you"], ["/skills", "words", "Skills library", "Guides your agent can learn from"]].map(([to, icon, name, what]) => <li key={to}><Link href={to} onClick={() => menu.current?.hidePopover()}><Icon name={icon as IconName} /><span><strong>{name}</strong> <span>{what}</span></span></Link></li>)}</ul>
+          <ul>{[["/agents", "agents", "Connect your agent", "Let it use Prabhav for you"], ["/skills", "skills", "Skills library", "Guides your agent can learn from"]].map(([to, mark, name, what]) => <li key={to}><Link href={to} onClick={() => menu.current?.hidePopover()}><Mark tool={mark} /><span><strong>{name}</strong> <span>{what}</span></span></Link></li>)}</ul>
         </section>
       </nav>
       <dialog ref={box} className="ways-sheet" aria-labelledby="help-title" onClick={(e) => { if (e.target === e.currentTarget) close(); }}>

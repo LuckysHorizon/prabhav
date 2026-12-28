@@ -1,9 +1,9 @@
 .tb { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; margin-top: clamp(1.75rem, 4vw, 3rem); }
 .tb-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.4rem; }
-.tb-tabs button { display: flex; align-items: center; gap: 0.6rem; min-height: 3rem; padding: 0.5rem 0.9rem; border: 0; border-radius: 14px; background: #f1f3fd; color: var(--ink); font: inherit; font-weight: 500; text-align: left; cursor: pointer; transition: background-color 160ms ease, color 160ms ease; }
-.tb-tabs .icon { flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.tb-tabs button { display: flex; align-items: center; gap: 0.75rem; min-height: 3.25rem; padding: 0.5rem 0.9rem 0.5rem 0.6rem; border: 0; border-radius: 14px; background: #f1f3fd; color: var(--ink); font: inherit; font-weight: 500; text-align: left; cursor: pointer; transition: background-color 160ms ease, color 160ms ease; }
+.tb-top .mark { width: 4rem; height: 4rem; margin-bottom: 1.25rem; border-radius: 18px; }
 .tb-tabs button[aria-selected="true"] { background: var(--ink); color: var(--paper); }
-.tb-tabs button[aria-selected="true"] .icon { color: var(--saffron); }
+.tb-tabs button[aria-selected="true"] .mark { box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.28); }
 .tb-tabs button:focus-visible { outline: 3px solid var(--indigo); outline-offset: 2px; }
 @media (hover: hover) { .tb-tabs button[aria-selected="false"]:hover { background: #e2e7fb; } }
 
