@@ -220,29 +220,6 @@ section:not(.stage) { padding: var(--gap) var(--gutter) 0; max-width: 90rem; mar
 .loud .spoken { font-size: clamp(1.9rem, 5.4vw, 4.9rem); font-weight: 800; font-stretch: 110%; line-height: 1.34; }
 .takes .loud .spoken { margin-top: 1.25rem; }
 
-.push {
-  margin-top: 2.5rem; padding: clamp(1.75rem, 5vw, 4rem);
-  border-radius: clamp(20px, 3vw, 36px); background: var(--ink); color: var(--paper);
-  display: grid; gap: 2.5rem;
-}
-.push-line { min-height: clamp(13.5rem, 24vw, 19rem); display: grid; align-content: center; }
-.push .spoken { font-size: clamp(1.75rem, 5vw, 4.4rem); font-weight: 250; font-stretch: 80%; line-height: 1.36; transition: font-weight 380ms var(--settle), font-stretch 380ms var(--settle); }
-.push[data-level="1"] .spoken { font-weight: 420; font-stretch: 90%; }
-.push[data-level="2"] .spoken { font-weight: 600; font-stretch: 98%; }
-.push[data-level="3"] .spoken { font-weight: 800; font-stretch: 108%; }
-.push .meaning { color: var(--periwinkle); margin-top: 0.75rem; }
-.dial { display: grid; grid-template-columns: 1fr auto; gap: 0.25rem 1rem; }
-.dial label, .dial output { font-weight: 600; }
-.dial input {
-  grid-column: 1 / -1; width: 100%; height: 44px; margin: 0;
-  appearance: none; background: none; cursor: pointer;
-}
-.dial input::-webkit-slider-runnable-track { height: 6px; border-radius: 99px; background: #8b90b5; }
-.dial input::-moz-range-track { height: 6px; border-radius: 99px; background: #8b90b5; }
-.dial input::-webkit-slider-thumb { appearance: none; width: 30px; height: 30px; margin-top: -12px; border-radius: 50%; background: var(--saffron); }
-.dial input::-moz-range-thumb { width: 30px; height: 30px; border: 0; border-radius: 50%; background: var(--saffron); }
-.dial input:focus-visible { outline-color: var(--periwinkle); }
-
 .carry dl { margin-top: clamp(2.5rem, 5vw, 4rem); }
 .carry dl > div { padding: 1.75rem 0; border-top: 1px solid var(--line); display: grid; gap: 0.5rem 2rem; }
 .carry dt { font-weight: 600; }

@@ -15,7 +15,7 @@ import { OwnVoice } from "./own";
 import { Revoiced } from "./revoiced.tsx";
 import { Pipeline } from "./pipeline.tsx";
 import { groups } from "./places.ts";
-import { Push, Stage } from "./stage";
+import { Stage } from "./stage";
 import { more, tools } from "./tools.ts";
 import "./studio/studio.css";
 
@@ -236,17 +236,6 @@ export default function Home() {
               </li>
             ))}
           </ul>
-        </section>
-
-        <section className="pushing" aria-labelledby="push-title">
-          <div className="intro">
-            <h2 id="push-title">Close, but not there yet? Push it.</h2>
-            <p>
-              Ask for more and the line itself changes, along with the voice.
-              Move the slider to see one threat grow.
-            </p>
-          </div>
-          <Push />
         </section>
 
         <section className="carry" aria-labelledby="carry-title">
