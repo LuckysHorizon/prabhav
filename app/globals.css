@@ -357,6 +357,26 @@ footer p { max-width: 82rem; margin-inline: auto; }
   .carry dl > div { grid-template-columns: 9rem 1fr; }
 }
 
+/* On a computer the whole opening fits in the window, whatever the screen or browser zoom: it is drawn
+   850 high and scaled to the height there is. Zoom of about 150% and up leaves this rule, so text can still be made bigger. */
+@media (min-width: 60rem) and (hover: hover) and (pointer: fine) {
+  /* In a squarer window the row of tools would reach Talk to Saathi, so everything is lifted clear of it. */
+  .stage { --lift: clamp(0px, (122svh + 412px - 100vw) * 99, 4.6rem); --fit: clamp(0.6, tan(atan2(min(100svh - var(--lift), 76vw), 850px)), 1.7); height: 100svh; min-height: 0; padding-block: 0 var(--lift); gap: 0; align-content: space-evenly; }
+  .stage > :is(.brand, .offer, .performance, .made) { zoom: var(--fit); }
+  .brand { margin-bottom: 0; }
+  .offer { max-width: none; }
+  .offer h1 { max-width: 50rem; margin-inline: auto; font-size: 3.5rem; }
+  .offer p { max-width: none; margin-top: 0.8rem; }
+  .offer #choose { margin-top: 1rem; }
+  .offer .choose .start { margin-top: 0.6rem; }
+  .offer .also { margin-top: 0.7rem; }
+  .lines { font-size: 2.4rem; }
+  .performance { padding-block: 0.7rem 0.4rem; }
+  .made h2 { margin-bottom: 0.4rem; }
+  .made ul { flex-wrap: nowrap; gap: 0.35rem; }
+  .made li { white-space: nowrap; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
