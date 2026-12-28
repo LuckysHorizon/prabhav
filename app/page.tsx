@@ -15,6 +15,7 @@ import { OwnVoice } from "./own";
 import { Revoiced } from "./revoiced.tsx";
 import { Pipeline } from "./pipeline.tsx";
 import { groups } from "./places.ts";
+import localFont from "next/font/local";
 import { Stage } from "./stage";
 import { Toolbox } from "./toolbox.tsx";
 import { more, tools } from "./tools.ts";
@@ -55,6 +56,9 @@ const talk = [
   },
   { who: "Writer", te: "Goosebumps రావాలి.", en: "Goosebumps." },
 ];
+
+/** A pen-written Telugu italic, for the line that gets the whistles. */
+const gurajada = localFont({ src: "./fonts/gurajada-italic.woff2", style: "italic", weight: "400", variable: "--font-gurajada", preload: false });
 
 const takes = [
   {
@@ -226,7 +230,7 @@ export default function Home() {
           </ol>
         </section>
 
-        <section className="takes" aria-labelledby="takes-title">
+        <section className={`takes ${gurajada.variable}`} aria-labelledby="takes-title">
           <h2 id="takes-title">Then you get three takes, each with its own attitude</h2>
           <ul>
             {takes.map((t) => (
