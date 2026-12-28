@@ -373,7 +373,7 @@ Open http://localhost:3000. The home page works without a key; the studios need 
 | `SESSION_SECRET` | Yes | Any random text of 32 characters or more. It signs takes and voice permissions |
 | `SARVAM_TTS_MODEL` | No | The ID of Sarvam's latest TTS model. Without it, Bulbul is used |
 | `SARVAM_AGENTS_KEY`, `SARVAM_ORG_ID`, `SARVAM_WORKSPACE_ID`, `SARVAM_AGENT_ID` | No | For rehearsals, from an agent made in [Sarvam's dashboard](https://indus.sarvam.ai/samvaad). Without them, that page says it opens soon |
-| `TOTAL_BUDGET_INR` | No | The most the app may ever spend, in rupees. 300 if left out |
+| `TOTAL_BUDGET_INR` | No | The most the app may ever spend, in rupees. 500 if left out |
 | `KV_REST_API_URL`, `KV_REST_API_TOKEN` | On a public site | Shared counters for the limits (Upstash Redis). Without them a public site stays closed |
 
 ### Commands
@@ -500,7 +500,7 @@ On the page, the lettering follows the delivery. A whisper is thin and narrow, a
 - [x] **Long video to Shorts:** up to five moments, framed, captioned, and in another language if you like
 - [x] **Shorts and Re-voice:** clips to a finished Short, and a video to another language
 - [x] **Dialogue:** typed, spoken or scanned scenes, regional speech, saved scenes and pitch videos
-- [x] **Limits:** a ₹300 total budget, daily shares and bot checks
+- [x] **Limits:** a ₹500 total budget, daily shares and bot checks
 - [x] **First visit:** one menu, Help, and a walkthrough in every tool
 - [x] **Demo:** a film of the real app
 - [x] **Live:** the site is open to everyone

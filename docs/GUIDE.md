@@ -412,9 +412,9 @@ The page ends a scene after 80 seconds, and its whole price is set aside before 
 
 ### Cost
 
-- **Every paid request reserves its cost first.** Shared counters stop the whole app at ₹300 in total, one device at ₹12 a day and one network at ₹40 a day, even when many requests arrive at once. The real cost replaces the reserved one afterwards. Costs come from Sarvam's public prices.
-- **"Rate limit hit."** That is what the app shows at any of these limits, or when too many requests arrive in a minute. The ₹300 doesn't reset. We raise it with `TOTAL_BUDGET_INR`.
-- **Reviewers can skip the daily shares.** `pnpm judge-link https://your-site 14` prints a private link that lasts 14 days. The ₹300 total still applies to it.
+- **Every paid request reserves its cost first.** Shared counters stop the whole app at ₹500 in total, one device at ₹12 a day and one network at ₹40 a day, even when many requests arrive at once. The real cost replaces the reserved one afterwards. Costs come from Sarvam's public prices.
+- **"Rate limit hit."** That is what the app shows at any of these limits, or when too many requests arrive in a minute. The ₹500 doesn't reset. We raise it with `TOTAL_BUDGET_INR`.
+- **Reviewers can skip the daily shares.** `pnpm judge-link https://your-site 14` prints a private link that lasts 14 days. The ₹500 total still applies to it.
 - **No counters, no spending.** If the counters can't be reached, the public site stops paid work.
 - **People, not scripts.** Vercel BotID checks each request without a puzzle.
 
