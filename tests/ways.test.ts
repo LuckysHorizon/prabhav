@@ -31,3 +31,10 @@ test("help finds an answer from a whole question or one word", () => {
 test("help only links to pages that exist", () => {
   for (const q of quick) if (q.to && !q.to[0].includes("#")) assert.ok(existsSync(new URL(`../app${q.to[0]}/page.tsx`, import.meta.url)), q.to[0]);
 });
+
+test("the home page explains every tool, with a real picture of each for both sizes", async () => {
+  const fs = await import("node:fs"), { places: every } = await import("../app/places.ts"), page = fs.readFileSync("app/toolbox.tsx", "utf8");
+  const shown = [...page.matchAll(/id: "([a-z]+)", name: "([^"]+)"/g)].map(([, id, name]) => ({ id, name }));
+  for (const p of every) assert.ok(shown.some((t) => t.id === p.id && t.name === p.name), `${p.name} is missing`);
+  for (const t of shown) for (const size of ["", "-phone"]) assert.ok(fs.existsSync(`public/tools/screens/${t.id}${size}.jpg`), t.id + size);
+});

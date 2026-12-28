@@ -16,6 +16,7 @@ import { Revoiced } from "./revoiced.tsx";
 import { Pipeline } from "./pipeline.tsx";
 import { groups } from "./places.ts";
 import { Stage } from "./stage";
+import { Toolbox } from "./toolbox.tsx";
 import { more, tools } from "./tools.ts";
 import "./studio/studio.css";
 
@@ -143,6 +144,8 @@ export default function Home() {
           <Film />
           <p><Link href="/demo">Watch the 45-second demo</Link> to see the real app at work, or <Link href="/film">open the film on its own page</Link> to share it.</p>
         </section>
+
+        <Toolbox open={open} />
 
         <Features open={open} />
 

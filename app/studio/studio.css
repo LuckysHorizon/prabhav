@@ -318,7 +318,7 @@
 .studio :is(input, textarea):disabled { cursor: default; }
 .bar a[aria-current] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.4em; }
 /* Eight tools fit beside the name only on a wide screen. The editor always has the menu. */
-@media (max-width: 76rem) { .studio > .bar > nav { display: none; } .studio > .bar .ways-open { display: inline-flex; } }
+@media (max-width: 84rem) { .studio > .bar > nav { display: none; } .studio > .bar .ways-open { display: inline-flex; } }
 @media (max-width: 27rem) { .tools .tool { padding: 0 0.8rem; gap: 0.35rem; } }
 
 /* The disc lands, then the tick is drawn. */
