@@ -5,7 +5,19 @@ export type Stop = { at: string; title: string; text: string; say?: string };
 const add = "#add-video, [data-sample]", go = ".composer .go";
 
 /** The walk through each tool, in the order someone would use it. Anything that isn't on the screen is passed over, so one list serves phones and computers. */
-export const tours: Record<Exclude<Here, "home" | "agents"> | "blank", Stop[]> = {
+export type TourPage = Exclude<Here, "home" | "agents"> | "lab";
+export function shouldStartTour(key: string, replay: boolean, read: (key: string) => string | null) {
+  if (replay) return true;
+  try { return !read(key); } catch { return false; }
+}
+
+export const tours: Record<TourPage | "blank", Stop[]> = {
+  lab: [
+    { at: "#lab-language", title: "Choose a language", text: "Pick one of 11 languages. Each comes with two recorded whispers you can play for free." },
+    { at: ".vl .ab-player", title: "Listen to A and B", text: "Switch takes to hear the same moment in both. Use Back to start to compare the opening words." },
+    { at: ".vl fieldset:first-of-type", title: "Trust your ears", text: "Finish both takes to rate them. Save your votes on this device or skip to see how each whisper was made." },
+    { at: ".vl article footer .vl-main", title: "Try a fresh comparison", text: "A live pair makes five requests. Save your votes first. Replay the example anytime for free." },
+  ],
   blank: [
     { at: ".ed-blank .controls", title: "Start with a video", text: "Choose one of yours, or open our sample to try things safely. Once it’s in, I’ll show you the rest." },
   ],

@@ -1,8 +1,8 @@
-#narration { width: min(100%, 68rem); min-width: 0; margin-top: 2rem; display: grid; gap: 1rem; justify-items: center; }
+#narration { width: min(100%, 68rem); min-width: 0; margin-top: 2rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; justify-items: center; }
 #narration > p { max-width: 58ch; line-height: 1.55; }
 #narration h2 { font-size: clamp(1.6rem, 4vw, 2.6rem); }
 .readings { display: grid; width: 100%; grid-template-columns: repeat(auto-fit, minmax(min(100%,18rem), 1fr)); gap: 1rem; margin-block: .65rem; }
-.readings article { background: color-mix(in srgb, var(--periwinkle) 25%, transparent); border-radius: 1.25rem; padding: 1.3rem 1rem; }
+.readings article { min-width: 0; background: color-mix(in srgb, var(--periwinkle) 25%, transparent); border-radius: 1.25rem; padding: 1.3rem 1rem; }
 .readings h3 { text-transform: capitalize; }
-.readings audio { display: block; width: 100%; margin-block: 1rem; }
+.readings audio { display: block; min-width: 0; width: 100%; margin-block: 1rem; }
 .readings p { font-variant-numeric: tabular-nums; }

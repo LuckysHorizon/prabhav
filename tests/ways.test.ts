@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { test } from "node:test";
-import { tours } from "../app/tours.ts";
+import { shouldStartTour, tours } from "../app/tours.ts";
 import { find, guides, places, quick } from "../app/places.ts";
 
 test("every tool in the menu has a page and its own first steps", () => {
@@ -12,11 +12,23 @@ test("every tool in the menu has a page and its own first steps", () => {
   }
 });
 test("every tool has a short walkthrough", () => {
-  for (const p of places) {
+  for (const p of [...places, { id: "lab" as const }]) {
     const stops = tours[p.id];
     assert.ok(stops.length >= 3 && stops.length <= 5, p.id);
     for (const s of stops) assert.ok(s.title.length <= 40 && s.text.length <= 130, s.title);
   }
+});
+test("Voice Lab remembers a separate visit and allows replay without storage", () => {
+  const key = "prabhav-tour-lab";
+  const seen = new Set(["prabhav-tour-editor"]);
+  const read = (id: string) => seen.has(id) ? "seen" : null;
+  assert.ok(shouldStartTour(key, false, read));
+  seen.add(key);
+  assert.equal(shouldStartTour(key, false, read), false);
+  assert.ok(shouldStartTour(key, true, read));
+  const blocked = () => { throw new Error("Storage unavailable"); };
+  assert.equal(shouldStartTour(key, false, blocked), false);
+  assert.ok(shouldStartTour(key, true, blocked));
 });
 test("help finds an answer from a whole question or one word", () => {
   const first = (words: string) => find(words)[0]?.ask;

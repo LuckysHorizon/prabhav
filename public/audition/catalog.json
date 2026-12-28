@@ -1,0 +1,299 @@
+{
+  "te-IN": {
+    "tracks": [
+      {
+        "audio": "/audition/te-IN/0.wav",
+        "seconds": 10.08,
+        "voiced": 57,
+        "times": [
+          0
+        ]
+      },
+      {
+        "audio": "/audition/te-IN/1.wav",
+        "seconds": 9.44,
+        "voiced": 22,
+        "times": [
+          0,
+          2.01,
+          4.6,
+          7.34
+        ]
+      }
+    ],
+    "speaker": "pooja_te_conversation",
+    "ms": 3962,
+    "rupees": 0.444,
+    "calls": 5
+  },
+  "hi-IN": {
+    "tracks": [
+      {
+        "audio": "/audition/hi-IN/0.wav",
+        "seconds": 6,
+        "voiced": 64,
+        "times": [
+          0
+        ]
+      },
+      {
+        "audio": "/audition/hi-IN/1.wav",
+        "seconds": 7.22,
+        "voiced": 21,
+        "times": [
+          0,
+          1.81,
+          3.82,
+          5.71
+        ]
+      }
+    ],
+    "speaker": "simran_hi_latenight",
+    "ms": 3269,
+    "rupees": 0.38,
+    "calls": 5
+  },
+  "ta-IN": {
+    "tracks": [
+      {
+        "audio": "/audition/ta-IN/0.wav",
+        "seconds": 10.32,
+        "voiced": 60,
+        "times": [
+          0
+        ]
+      },
+      {
+        "audio": "/audition/ta-IN/1.wav",
+        "seconds": 9.98,
+        "voiced": 37,
+        "times": [
+          0,
+          1.86,
+          5.15,
+          8.4
+        ]
+      }
+    ],
+    "speaker": "simran_hi_latenight",
+    "ms": 3656,
+    "rupees": 0.56,
+    "calls": 5
+  },
+  "en-IN": {
+    "tracks": [
+      {
+        "audio": "/audition/en-IN/0.wav",
+        "seconds": 6.4,
+        "voiced": 69,
+        "times": [
+          0
+        ]
+      },
+      {
+        "audio": "/audition/en-IN/1.wav",
+        "seconds": 7.77,
+        "voiced": 54,
+        "times": [
+          0,
+          1.63,
+          3.54,
+          6.18
+        ]
+      }
+    ],
+    "speaker": "aparna_en_companion",
+    "ms": 3042,
+    "rupees": 0.416,
+    "calls": 5
+  },
+  "bn-IN": {
+    "tracks": [
+      {
+        "audio": "/audition/bn-IN/0.wav",
+        "seconds": 7.52,
+        "voiced": 26,
+        "times": [
+          0
+        ]
+      },
+      {
+        "audio": "/audition/bn-IN/1.wav",
+        "seconds": 7.32,
+        "voiced": 7,
+        "times": [
+          0,
+          1.59,
+          3.65,
+          6.02
+        ]
+      }
+    ],
+    "speaker": "ritu_hi_conversation",
+    "ms": 3346,
+    "rupees": 0.364,
+    "calls": 5
+  },
+  "mr-IN": {
+    "tracks": [
+      {
+        "audio": "/audition/mr-IN/0.wav",
+        "seconds": 8.08,
+        "voiced": 9,
+        "times": [
+          0
+        ]
+      },
+      {
+        "audio": "/audition/mr-IN/1.wav",
+        "seconds": 8.18,
+        "voiced": 15,
+        "times": [
+          0,
+          1.96,
+          3.91,
+          6.03
+        ]
+      }
+    ],
+    "speaker": "rupali_mr_stories",
+    "ms": 3443,
+    "rupees": 0.388,
+    "calls": 5
+  },
+  "gu-IN": {
+    "tracks": [
+      {
+        "audio": "/audition/gu-IN/0.wav",
+        "seconds": 7.68,
+        "voiced": 59,
+        "times": [
+          0
+        ]
+      },
+      {
+        "audio": "/audition/gu-IN/1.wav",
+        "seconds": 8.73,
+        "voiced": 30,
+        "times": [
+          0,
+          1.43,
+          3.82,
+          6.79
+        ]
+      }
+    ],
+    "speaker": "simran_hi_latenight",
+    "ms": 3168,
+    "rupees": 0.42,
+    "calls": 5
+  },
+  "kn-IN": {
+    "tracks": [
+      {
+        "audio": "/audition/kn-IN/0.wav",
+        "seconds": 8.56,
+        "voiced": 67,
+        "times": [
+          0
+        ]
+      },
+      {
+        "audio": "/audition/kn-IN/1.wav",
+        "seconds": 7.52,
+        "voiced": 25,
+        "times": [
+          0,
+          1.85,
+          4.14,
+          6.33
+        ]
+      }
+    ],
+    "speaker": "ritu_hi_conversation",
+    "ms": 3214,
+    "rupees": 0.412,
+    "calls": 5
+  },
+  "ml-IN": {
+    "tracks": [
+      {
+        "audio": "/audition/ml-IN/0.wav",
+        "seconds": 8.16,
+        "voiced": 63,
+        "times": [
+          0
+        ]
+      },
+      {
+        "audio": "/audition/ml-IN/1.wav",
+        "seconds": 8.36,
+        "voiced": 41,
+        "times": [
+          0,
+          2.14,
+          4.63,
+          6.82
+        ]
+      }
+    ],
+    "speaker": "ritu_hi_conversation",
+    "ms": 3303,
+    "rupees": 0.412,
+    "calls": 5
+  },
+  "pa-IN": {
+    "tracks": [
+      {
+        "audio": "/audition/pa-IN/0.wav",
+        "seconds": 7.12,
+        "voiced": 37,
+        "times": [
+          0
+        ]
+      },
+      {
+        "audio": "/audition/pa-IN/1.wav",
+        "seconds": 6.74,
+        "voiced": 18,
+        "times": [
+          0,
+          1.55,
+          3.23,
+          5.3
+        ]
+      }
+    ],
+    "speaker": "ritu_hi_conversation",
+    "ms": 2945,
+    "rupees": 0.38,
+    "calls": 5
+  },
+  "od-IN": {
+    "tracks": [
+      {
+        "audio": "/audition/od-IN/0.wav",
+        "seconds": 9.2,
+        "voiced": 27,
+        "times": [
+          0
+        ]
+      },
+      {
+        "audio": "/audition/od-IN/1.wav",
+        "seconds": 7.98,
+        "voiced": 13,
+        "times": [
+          0,
+          1.75,
+          3.85,
+          6.34
+        ]
+      }
+    ],
+    "speaker": "ritu_hi_conversation",
+    "ms": 3301,
+    "rupees": 0.428,
+    "calls": 5
+  }
+}

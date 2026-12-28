@@ -431,7 +431,7 @@ export function Recast() {
                     <li key={i}>
                       <span className="time">{clock(Math.floor(work.said[i].from))}</span>
                       <div className="part">
-                        {directed && <p className="aside">Speaker {work.said[i].who ? "B" : "A"} · {s.duration.toFixed(2)} s · {s.pause.toFixed(2)} s pause {s.relative !== null && <>· {s.relative > 0 ? "+" : ""}{s.relative} dB</>}</p>}
+                        {directed && <p className="aside">Speaker {work.said[i].who ? "B" : "A"}, {s.duration.toFixed(2)} s, then {s.pause.toFixed(2)} s pause{s.relative !== null && <>, {s.relative > 0 ? "+" : ""}{s.relative} dB</>}</p>}
                         {directed && <div className="controls">
                           {pcm.current && <button type="button" className="tool" disabled={busy} onClick={()=>audition(i,false)}>Hear original</button>}
                           {review && <button type="button" className="tool" disabled={busy} onClick={()=>audition(i,true)}>Hear fitted line</button>}
@@ -440,8 +440,8 @@ export function Recast() {
                         {work.said[i].text !== line.text && <p className="meaning">{work.said[i].text}</p>}
                         <Pick label="Feeling" hint={`Feeling of line ${i + 1}`} value={line.emotion} disabled={busy} onChange={(emotion) => edit(i, { emotion })} options={emotions.map((value) => ({ value, name: feelings[value] }))} />
                         {directed && placed && risk && <div className="dub-check" data-risk={risk.review || !review?.aligned[i] || review?.backup[i]}>
-                          <p><strong>{flags[i] ? "Check this line" : "Timing OK"}</strong> · {placed.speed.toFixed(2)}× speed</p>
-                          <p>{Math.round(Math.abs(risk.drift)*1000) === 0 ? "Starts on time" : `${Math.round(Math.abs(risk.drift)*1000)} ms ${risk.drift < 0 ? "early" : "late"}`}{risk.over > 0 && ` · ${Math.ceil(risk.over*1000)} ms over`}</p>
+                          <p><strong>{flags[i] ? "Check this line" : "Timing OK"}</strong> at {placed.speed.toFixed(2)}× speed</p>
+                          <p>{Math.round(Math.abs(risk.drift)*1000) === 0 ? "Starts on time" : `${Math.round(Math.abs(risk.drift)*1000)} ms ${risk.drift < 0 ? "early" : "late"}`}{risk.over > 0 && `, ${Math.ceil(risk.over*1000)} ms over`}</p>
                           {!review?.aligned[i] && <p>Estimated alignment. Check the words.</p>}
                           {review?.backup[i] && <p>Backup voice used. Emotion cues were unavailable.</p>}
                           {risk.review && <button className="tool" type="button" disabled={busy} onClick={()=>shorten(i)}>Suggest shorter wording</button>}

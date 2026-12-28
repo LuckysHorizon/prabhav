@@ -774,7 +774,7 @@ export function Editor() {
             if (seen) (hands.current?.gone() ?? Promise.resolve()).then(() => setSheet((now) => now || "agent"));
           }} /></div>
           {side === "adjust" && <div inert={isBusy}><Adjust name={pickedItem && pickedItem.kind !== "text" ? library.get(pickedItem.item.media)?.name : undefined} project={project} picked={picked} at={still} room={(id) => { const hit = e.find(project, id); return hit && hit.kind !== "text" ? library.get(hit.item.media)?.seconds || Infinity : Infinity; }} onChange={commit} onSeek={seek} onRemove={() => remove()}>
-            {line && <CharacterPanel key={line.id + line.media} project={project} line={line} apply={castLines} />}
+            {line && <CharacterPanel key={`character-${line.id}${line.media}`} project={project} line={line} apply={castLines} />}
             {line && <Direct library={library} onStart={pause} key={`${line.id}${line.media}`} line={line} busy={busy === "Performing the line"} lost={Boolean(line.by?.own && !lent.current)} onPerform={(how) => perform(line.id, how)} onHear={() => hearLine(line.id)}
               onTake={(n) => { commit(e.putTake(latest.current, line.id, e.takesOf(line)[n])); setTimeout(() => { hearLine(line.id); focusOn(".ed-takes :checked"); }, 80); }} onLend={() => { setTool("voice"); setOwn(true); if (small()) setSheet("voice"); }} />}
           </Adjust></div>}

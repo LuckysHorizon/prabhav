@@ -6,6 +6,7 @@ import { Bar } from "./bar.tsx";
 import { Bench } from "./bench.tsx";
 import { Compare } from "./compare.tsx";
 import { Connect } from "./connect.tsx";
+import { Costs } from "./costs.tsx";
 import { Alphabets } from "./alphabets.tsx";
 import { Cut } from "./cut.tsx";
 import { Features } from "./features.tsx";
@@ -307,6 +308,7 @@ export default function Home() {
             </ul>
           </div>
         </section>
+        <Costs />
         <Motion />
       </main>
 
@@ -314,7 +316,7 @@ export default function Home() {
         <nav className="sitemap" aria-label="All pages">
           {groups.map((g) => <div key={g.name}><h2>{g.name}</h2><ul>{g.places.map((p) => <li key={p.id}><Link href={`/${p.id}`}>{p.name}</Link></li>)}</ul></div>)}
           <div><h2>For agents</h2><ul><li><Link href="/agents">Connect your agent</Link></li><li><Link href="/skills">Skills library</Link></li><li><a href="/llms.txt">llms.txt</a></li></ul></div>
-          <div><h2>Prabhav</h2><ul><li><Link href="/demo">Watch the demo</Link></li><li><a href="https://github.com/LuckysHorizon/prabhav">GitHub</a></li><li><a href="https://github.com/LuckysHorizon/prabhav/blob/main/docs/GUIDE.md">Guide</a></li></ul></div>
+          <div><h2>Prabhav</h2><ul><li><Link href="/demo">Watch the demo</Link></li><li><Link href="/lab">Voice Lab</Link></li><li><a href="https://github.com/LuckysHorizon/prabhav">GitHub</a></li><li><a href="https://github.com/LuckysHorizon/prabhav/blob/main/docs/GUIDE.md">Guide</a></li></ul></div>
         </nav>
         <p>
           Prabhav means &ldquo;impact&rdquo; in Hindi. In Telugu, it&rsquo;s{" "}

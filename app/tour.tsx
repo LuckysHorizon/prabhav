@@ -1,8 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { Here } from "./places.ts";
-import { tours, type Stop } from "./tours.ts";
+import { shouldStartTour, tours, type TourPage, type Stop } from "./tours.ts";
 import "./tour.css";
 
 /** Starts the walk again. The editor also calls it when the first video is in. */
@@ -48,7 +47,7 @@ function Typed({ text }: { text: string }) {
  * A cursor walks a new user through the tool, one card at a time. It starts by itself the first time, and again from Help.
  * On Saathi it lies over the page without taking any taps, since the people it's for may never see it.
  */
-export function Tour({ here }: { here: Exclude<Here, "home" | "agents"> }) {
+export function Tour({ here }: { here: TourPage }) {
   const [walk, setWalk] = useState<{ stops: Stop[]; n: number; key: string; language?: string } | null>(null);
   const box = useRef<HTMLDivElement & HTMLDialogElement>(null), card = useRef<HTMLDivElement>(null), hole = useRef<HTMLDivElement>(null), hand = useRef<HTMLDivElement>(null), next = useRef<HTMLButtonElement>(null);
   const gentle = here === "saathi", stop = walk?.stops[walk.n];
@@ -70,7 +69,7 @@ export function Tour({ here }: { here: Exclude<Here, "home" | "agents"> }) {
     const begin = (again: boolean) => {
       const part = here === "editor" && around(".ed-blank") ? "blank" : here, key = `prabhav-tour-${part}`;
       // Without storage it would come back on every visit, so then it only starts from Help.
-      try { if (!again && localStorage.getItem(key)) return; } catch { if (!again) return; }
+      if (!shouldStartTour(key, again, k => localStorage.getItem(k))) return;
       if (!again && document.querySelector("dialog[open]:not(.tour), :popover-open:not(.tour)")) return;
       const stops = tours[part].filter((s) => around(s.at));
       if (stops.length) setWalk({ stops, n: 0, key });

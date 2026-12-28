@@ -6,8 +6,17 @@ import { Meter } from "../lib/sarvam.ts";
 import { recorded } from "../lib/voice.ts";
 import { measure } from "../lib/listen.ts";
 
-test("the recorded pair is playable mono PCM with matched active levels and accurate timing", () => {
-  const pair: Pair = JSON.parse(readFileSync("public/audition/pair.json", "utf8"));
+import { languageCodes } from "../lib/types.ts";
+import { voices } from "../lib/voices.ts";
+import { prompts } from "../lib/lab-lines.ts";
+import catalog from "../public/audition/catalog.json" with { type: "json" };
+
+for (const language of languageCodes) test(language + " has a matched, four-sentence beta comparison", () => {
+  const pair: Pair = catalog[language];
+  assert.equal(pair.speaker, voices[language].woman[0].id);
+  assert.equal(pair.calls, 5);
+  assert.ok(pair.rupees <= 0.7);
+  assert.equal([...new Intl.Segmenter(language, {granularity:"sentence"}).segment(prompts[language])].length, 4);
   assert.deepEqual(pair.tracks.map(t => t.times.length), [1,4]);
   const levels = pair.tracks.map(t => {
     const pcm = recorded(readFileSync("public" + t.audio), 24000, 1, 30);

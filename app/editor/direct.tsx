@@ -16,7 +16,7 @@ export const wayName = (t: e.Way, own = false) => {
   const label = way && pace ? `${way}, ${pace.toLowerCase()}` : way || pace || "Natural";
   if (own) return label;
   if (t.backup) return "Backup voice";
-  return t.sound && t.sound !== "none" ? `${label} · ${t.sound}` : label;
+  return t.sound && t.sound !== "none" ? `${label}, ${t.sound}` : label;
 };
 export type How = { text: string; emotion: Emotion; delivery: Delivery; sound: CueSound | "auto" };
 
@@ -34,7 +34,7 @@ export function Direct({ library, onStart, line, busy, lost, onPerform, onHear, 
   return (
     <div role="group" className="ed-direct" aria-labelledby="direct-title">
       <div className="ed-direct-top"><h2 id="direct-title">Direct this line</h2><button type="button" className="tool" onClick={onHear}><Icon name="play" solid />Hear it</button></div>
-      <p className="ed-current" role="status">Take {now + 1} of {takes.length} · {e.lengthOf(line).toFixed(1)} s · {wayName(line, own)}
+      <p className="ed-current" role="status">Take {now + 1} of {takes.length}, {e.lengthOf(line).toFixed(1)} s, {wayName(line, own)}
         {line.backup && <span>Bulbul read this take without emotion or sound cues. Try again for the directed voice.</span>}
       </p>
       <label className="field"><span>Words</span><textarea rows={2} maxLength={300} lang={languages[language].html} value={text} onChange={(event) => setText(event.target.value)} /></label>
@@ -82,9 +82,9 @@ function CompareTakes({ library, takes, now, onStart, keep }: { library: Library
   }, [a,b,library]);
   return <details onToggle={event => { if (!event.currentTarget.open) setOpen(false); else setOpen(true); }}>
     <summary>Compare saved takes</summary>
-    <label className="ed-cue">A · Take {now + 1}
+    <label className="ed-cue">A, take {now + 1}
       <select aria-label="Take B" value={other} onChange={e => choose(Number(e.target.value))}>
-        {takes.map((t,i) => i !== now && <option key={t.media} value={i}>B · Take {i+1}{t.backup ? " (backup)" : ""}</option>)}
+        {takes.map((t,i) => i !== now && <option key={t.media} value={i}>B, take {i+1}{t.backup ? " (backup)" : ""}</option>)}
       </select>
     </label>
     {open && tracks.length === 2 && <Player key={other} tracks={tracks} onStart={onStart} />}

@@ -37,21 +37,31 @@ It's open to everyone. No account, key or files needed.
 
 ## Voice Director
 
-After [local setup](#run-it-locally), start with the [recorded whisper comparison](http://localhost:3000/lab). You can hear the difference before spending any API credits.
+Start with the [recorded whisper comparison](https://prabhav-studio.vercel.app/lab). You can hear the difference before spending any API credits.
 
 | Try this | What to listen for |
 | --- | --- |
-| [Editor](http://localhost:3000/editor) → Adjust | Select a generated voice line. Change its emotion, pace or opening sound and listen to the new take. |
-| [Listening lab](http://localhost:3000/lab) | Switch between two Telugu whispers at the same relative position. Finish both to rate them, or skip to reveal how each was made. **Generate a live pair** uses five Beta TTS requests. |
+| [Editor](https://prabhav-studio.vercel.app/editor) → Adjust | Select a generated voice line. Change its emotion, pace or opening sound and listen to the new take. |
+| [Voice Lab](https://prabhav-studio.vercel.app/lab) | Choose any of 11 languages and switch between two whispers at the same relative position. Finish both to rate them, or skip to reveal how each was made. **Generate a live pair** uses five live requests. |
 | Editor → Character & pronunciation | Set a voice per language. Enter the on-screen spelling under **Written** and its pronunciation under **Say as**. Preview before recording the selected lines. |
-| [Re-voice](http://localhost:3000/revoice) → Direct the dub | Check each speaker and emotion. Choose **Record & check timing**, listen to marked lines, then render the reviewed dub. |
-| [Describe](http://localhost:3000/describe) | Switch between neutral, warm and energetic narration. Preview with the original audio and check how long the picture waits. |
+| [Re-voice](https://prabhav-studio.vercel.app/revoice) → Direct the dub | Check each speaker and emotion. Choose **Record & check timing**, listen to marked lines, then render the reviewed dub. |
+| [Describe](https://prabhav-studio.vercel.app/describe) | Switch between neutral, warm and energetic narration. Preview with the original audio and check how long the picture waits. |
 
-For a presentation, use the [one-minute walkthrough](docs/DEMO.md) and the [recorded Hindi comparison](http://localhost:3000/demo#narration). The recorded examples work when the speech service is unavailable.
+For a presentation, use the [one-minute walkthrough](docs/DEMO.md) and the [recorded Hindi comparison](https://prabhav-studio.vercel.app/demo#narration). The recorded examples work when the speech service is unavailable.
+
+### Voice Lab in 11 languages
+
+On your first visit, a short animated walkthrough shows how to choose a language, compare takes, rate them and generate a new pair. Skip or finish it to dismiss it on this browser. Select **Show me around** to replay it.
+
+[Voice Lab](https://prabhav-studio.vercel.app/lab) includes recorded and live pairs in Telugu, Hindi, Tamil, Indian English, Bengali, Marathi, Gujarati, Kannada, Malayalam, Punjabi and Odia. Switching languages loads a recorded pair without spending credits. The same speaker reads the same script at the same pace in both takes. One uses a single request and the other uses four. Playback order is randomized and levels are matched. Save a rating before changing language. Reports include the language and speaker without the script or recording.
+
+In one run, splitting reduced detectable pitch in 10 of 11 pairs. Marathi went from 9% to 15% voiced. Saaras aligned all 22 takes, with possible word differences in Marathi and Kannada. Ask fluent listeners to judge pronunciation and naturalness. These measurements are for one script per language.
+
+To replace the recorded set, run `node --env-file=.env.local scripts/audition.ts` (55 paid TTS calls). Run `node --env-file=.env.local scripts/check-lab.ts` for a paid speech recognition check of all 22 tracks.
 
 ### Verify the voice pipeline
 
-Run `pnpm test` and `pnpm build` first. The following optional checks use paid requests and require a server-side `SARVAM_API_KEY` and a distinct `SARVAM_TTS_MODEL` with beta access in `.env.local`.
+Run `pnpm test` and `pnpm build` first. The following optional checks use paid requests and require a server-side `SARVAM_API_KEY` and a distinct `SARVAM_TTS_MODEL` for Sarvam's latest TTS model in `.env.local`.
 
 ```sh
 node --env-file=.env.local scripts/check-direction.ts
@@ -295,6 +305,8 @@ flowchart TB
 
 ## What we measured
 
+The [cost section on the home page](https://prabhav-studio.vercel.app/#costs) shows one task per tool. Expand a row to see how it saves API calls. [Cost examples](lib/tool-costs.ts) distinguish local work, measured samples and estimates for individual steps. These figures describe shared API spending, not user fees or guaranteed minimum prices.
+
 From our own test runs on a laptop. Your times will vary with the connection and the length of the video.
 
 | Task | Time | Sarvam cost |
@@ -421,7 +433,7 @@ The server routes are listed in [the guide](docs/GUIDE.md#server-routes).
 
 ## Testing
 
-`pnpm test` runs 229 tests without calling Sarvam. The [live voice checks](#verify-the-voice-pipeline) run separately.
+`pnpm test` runs 242 tests without calling Sarvam. The [live voice checks](#verify-the-voice-pipeline) run separately.
 
 | What is covered | Tests |
 |---|---|

@@ -42,14 +42,14 @@ export default function Page() {
           </p>
         </div>
         <section id="narration" aria-labelledby="compare">
-          <p>Recorded demo · Hindi · Sarvam Beta TTS</p>
+          <p>Recorded in Hindi with Sarvam&rsquo;s latest TTS model</p>
           <h2 id="compare">One scene, three readings</h2>
           <p>Listen for the change in pace. Each narrator has one second before the next speaker. The picture waits just long enough to keep both voices clear.</p>
           <div className="readings">
             {narrations.map(style => <article key={style}>
               <h3>{style}</h3>
               <audio controls preload="none" aria-label={style + " Hindi narration and dialogue"} src={`/narration/${style}.wav`} />
-              <p>Picture hold · {holds[style].toFixed(2)} s</p>
+              <p>Picture waits {holds[style].toFixed(2)} s</p>
             </article>)}
           </div>
           <p lang="hi">दीदी मेज़ पर दो कप रखती हैं। “आपकी चाय तैयार है।”</p>
