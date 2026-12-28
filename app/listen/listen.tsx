@@ -74,6 +74,7 @@ export function Listen() {
           ))}</tbody>
         </table>
       </section>
+      <p className="listen-note" data-private>This page is not part of Prabhav’s public site. We made it only for the Sarvam team. No page or menu on Prabhav leads here, and it is hidden from search engines, so you need this link to reach it.</p>
     </div>
   );
 }
