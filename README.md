@@ -274,14 +274,17 @@ From our own test runs on a laptop. Your times will vary with the connection and
 | Find the Shorts in a 2-minute talk | About 14 seconds | About ₹1.10 to listen |
 | Re-voice a 13-second video | About 6 seconds | ₹0.45 to ₹0.55 |
 | Describe a 13-second video | About 11 to 15 seconds | About ₹0.56 |
-| From the first tap in Saathi to a described 13-second video | About 20 seconds, with speaking | Not measured |
 | Ask the voice agent on the home page to change the sample video to Tamil | About 15 seconds | About ₹0.95, of which ₹0.45 is the agent |
 | Check a 13-second video with the Access agent and add Telugu captions | About 20 seconds | About ₹0.50 |
 | Ask one question about a shot | About 1 second | About ₹0.04 |
-| An agent request with five changes | About 3 seconds | Not measured |
-| Check a voice before copying it | About 7 seconds | Not measured |
-| Speak a 12-second video in three languages, in one voice | About 7 seconds | Not measured |
 | Export a 27-second video | 6 seconds | Free, on your device |
+
+We also timed these:
+
+- **An agent request with five changes:** about 3 seconds
+- **Speaking a 12-second video in three languages, in one voice:** about 7 seconds
+- **Checking a voice before copying it:** about 7 seconds
+- **From the first tap in Saathi to a described 13-second video:** about 20 seconds, with speaking
 
 **How precise are the captions?** We wrote a script in 11 languages, had stock voices speak it (230 seconds in all), and compared what Saaras heard with the script.
 

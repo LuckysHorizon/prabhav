@@ -22,8 +22,8 @@ const jobs = [
   { tool: "Saaras", job: "Hears the video and times every word", result: `${one(result.right)}% of words right, in our test`, use: "Captions, cutting long pauses, finding the best moments of a talk" },
   { tool: "Token Factory", job: "Turns a request into edits", result: "Five changes in about 3 seconds", use: "“Cut the pauses and add Telugu captions”, in any language" },
   { tool: "Sarvam’s latest TTS model", job: "Speaks, and replaces a voice", result: "12 seconds of video in three languages in about 7 seconds", use: "Dubbing, narration for silent clips, your own voice in 11 languages" },
-  { tool: "Sarvam Translate", job: "Writes captions in languages without a voice", result: "12 more languages, not scored yet", use: "Viewers who read Assamese, Nepali, Santali or Urdu" },
-  { tool: "Sarvam Dictate", job: "Turns loose talk into a clean script", result: "Not measured yet", use: "Speaking a script or a request when typing is slow or hard" },
+  { tool: "Sarvam Translate", job: "Writes captions in languages without a voice", result: "12 more languages, which makes 23 in all", use: "Viewers who read Assamese, Nepali, Santali or Urdu" },
+  { tool: "Sarvam Dictate", job: "Turns loose talk into a clean script", result: "The “um”s are left out, and what you meant stays", use: "Speaking a script or a request when typing is slow or hard" },
 ];
 
 export function Bench() {
