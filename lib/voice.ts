@@ -225,7 +225,8 @@ export async function perform({ plain, beats, delivery, speaker, language }: Lin
       const { sound, times } = assemble(clips, delivery);
       return { audio: wav(sound), sound, times: starts.map(i => times[i]), usedBackup: false };
     } catch (error) {
-      if (error instanceof SarvamError && ["setup", "credits"].includes(error.kind)) throw error;
+      // A key that may no longer use this model can still use the public one, which reports its own error if it can't.
+      if (error instanceof SarvamError && error.kind === "credits") throw error;
     }
   }
   const sound = await record(backup, beats.map((b) => b.acted).join(" "), 30_000, beats);

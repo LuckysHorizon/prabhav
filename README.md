@@ -9,9 +9,9 @@
 Live site: <https://prabhav-studio.vercel.app><br>
 Demo video: <https://prabhav-studio.vercel.app/demo>
 
-<a href="https://prabhav-studio.vercel.app/demo"><img src="docs/demo.jpg" alt="Play the 45-second Prabhav demo, with the editor, Re-voice and Dialogue studios on screen" width="97%"></a>
+<a href="https://prabhav-studio.vercel.app/demo"><img src="docs/demo.jpg" alt="Play the Prabhav demo, 3 minutes 20 seconds" width="97%"></a>
 
-**[Prabhav at work, in 45 seconds](https://prabhav-studio.vercel.app/demo).** Every screen is a real recording of the app: the editor changes a video on request, a Hindi clip gets two Telugu voices, a long talk becomes Shorts, and a scene is scanned, spoken, performed and rehearsed.
+**[Every tool at work, in 3 minutes 20 seconds](https://prabhav-studio.vercel.app/demo).** Every screen is a real recording of the app. One tea stall clip becomes a finished video, gets a Telugu voice from the editor’s agent, speaks Tamil, and is described for people who can’t see it. You also hear what we learned about long whispers.
 
 </div>
 
@@ -21,10 +21,10 @@ Prabhav (ప్రభావ్, प्रभाव) means *impact*. It is a crea
 
 It's open to everyone. No account, key or files needed.
 
-1. Open the [home page](https://prabhav-studio.vercel.app) and press **Try our sample**. It opens in the editor, and the clip speaks Hindi.
-2. Ask: *"Give it a new Telugu voice, a title and captions, and make it punchy"*. Watch each step land on the timeline, then press play.
-3. Ask: *"Whisper the first line"*. Only that line is performed again.
-4. In **Captions**, choose **Urdu** and press **Generate again**.
+1. Open the [home page](https://prabhav-studio.vercel.app) and press **Try our sample**. A clip of someone speaking Hindi comes back finished: the quiet is cut, captions are on and it has a title.
+2. Press **Get it ready to post** for a cover, titles and the words that go with it.
+3. Press **Open in the full editor** and ask: *"Give it a new Telugu voice and make it punchy"*. Watch each step land on the timeline, then press play.
+4. Ask: *"Whisper the first line"*. Only that line is performed again.
 5. Press **Export**. Your device makes an MP4 when it can encode H.264 and AAC, or WebM when it supports VP9 or VP8 with Opus instead.
 
 **Or just say it.** Press **Talk to Saathi** on any page and say "Change the sample video to Tamil". Saathi opens the right tool, presses the buttons where you can see it, and tells you when it is ready.

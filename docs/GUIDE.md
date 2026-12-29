@@ -24,7 +24,7 @@ Each tool shows you around the first time you open it. A cursor moves to one par
 - **The editor has two parts.** With no video open, one card shows how to add one. When the first clip is in, the rest covers the agent, the panels, playback, the timeline and Export.
 - **Saathi's cards don't get in the way.** They take no taps except on their own buttons and never move the focus, because the people Saathi is for may not see them. Using Saathi closes them.
 - **Help** is beside the menu on every tool. It has the first steps, what to know before you start, and quick answers you can search. **Show me around** plays the walkthrough again.
-- **The sample is safe to try.** **Try our sample** on the home page opens a clip in the editor. If you already have a project there, it's left as it is.
+- **The sample is safe to try.** **Try our sample** on the home page turns a clip into a finished video on the Make my video page. A project you already have in the editor is left as it is.
 - **What next?** appears under a finished video of up to 90 seconds. It hands the file to another tool inside your browser.
 
 The steps are in [app/tours.ts](../app/tours.ts), and the menu and quick answers are in [app/places.ts](../app/places.ts).

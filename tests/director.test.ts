@@ -72,3 +72,15 @@ test("two silent attempts switch to an audible plain reading", async t => {
   assert.equal(result.usedBackup, true);
   assert.deepEqual(models, ["primary", "primary", "backup"]);
 });
+
+test("a key that can no longer use the latest model still gets a voice", async t => {
+  const models: string[] = [];
+  t.mock.method(globalThis, "fetch", async (_: unknown, init: RequestInit) => {
+    const { model } = JSON.parse(String(init.body));
+    models.push(model);
+    return model === "backup" ? response(audible) : new Response("{}", { status: 403 });
+  });
+  const result = await perform({ ...line, beats: [beats[1]] }, "test", new Meter());
+  assert.equal(result.usedBackup, true);
+  assert.deepEqual(models, ["primary", "backup"]);
+});
