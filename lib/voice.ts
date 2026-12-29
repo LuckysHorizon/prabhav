@@ -8,7 +8,7 @@ import type { Beat, Delivery, Emotion, Language } from "./types.ts";
 // The model understands only its own tags. Cold has none: the angry tag raised a voice by five semitones, and a threat
 // is low. So a cold beat is said plainly, lower and slower, and only the last of several hardens.
 const tags: Record<Emotion, string> = {
-  cold: "", warm: "happy", joyful: "happy", sad: "sad", angry: "angry",
+  calm: "", cold: "", warm: "happy", joyful: "happy", sad: "sad", angry: "angry",
   afraid: "fear", unsure: "confused", whisper: "whisper", shout: "shout",
 };
 const soundTags = { none: "", laugh: "[LAUGH] ", cry: "[CRY] ", sigh: "[SIGH] " };
@@ -100,13 +100,13 @@ export function settings(beats: Beat[], delivery: Delivery, speaker: "man" | "wo
 
 type Line = { plain?: boolean; beats: Beat[]; delivery: Delivery; speaker: "man" | "woman"; language: Language };
 
-/** Below this a recording sounds read, not acted. Set from 190 of our own recordings. A cold voice is meant to hold still. */
+/** Below this a recording sounds read, not acted. Set from 190 of our own recordings. A cold or calm voice is meant to hold still. */
 const alive = 4.2, steady = 3.4;
 /** Above this share of voiced sound, a whisper has become talking. */
 const talking = 0.55;
 
 type Kind = "whisper" | "cold" | "acted";
-const kindOf = (beats: Beat[]): Kind => beats.every((b) => b.emotion === "whisper") ? "whisper" : beats.every((b) => b.emotion === "cold") ? "cold" : "acted";
+const kindOf = (beats: Beat[]): Kind => beats.every((b) => b.emotion === "whisper") ? "whisper" : beats.every((b) => b.emotion === "cold" || b.emotion === "calm") ? "cold" : "acted";
 
 /** False for a recording that doesn't do what was asked, or is so long that the voice must have wandered off the script. */
 export const good = (sound: Buffer, letters: number, kind: Kind = "acted") => {

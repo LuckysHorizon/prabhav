@@ -82,8 +82,9 @@ You don't need to have edited a video before, or to read this page first.
 - **Start from what you want to make.** The home page asks, and each answer opens one tool.
 - **A walkthrough in every tool.** The first time you open one, a cursor moves to each part while a short card says what it does. Skip it at any point.
 - **Help on every tool.** It holds the first steps for that tool, quick answers you can search, and **Show me around** to see the walkthrough again.
+- **Voice message:** write a message the way you text, and send it in a voice that means it, on WhatsApp or anywhere. [Try it](https://prabhav-studio.vercel.app/message).
 - **Make my video:** add what you filmed and get a finished video back, with the quiet cut, captions, a title, a cover and words to post it with. [Try it](https://prabhav-studio.vercel.app/make).
-- **All nine tools in one menu,** each with a line on what it does.
+- **All ten tools in one menu,** each with a line on what it does.
 - **From one tool to the next.** When a video of up to 90 seconds is finished, **What next?** sends it on to get another language, a spoken description or an access check, with no download in between.
 
 The walkthrough and Help are in English for now. They never call Sarvam, so they cost nothing.
@@ -315,6 +316,7 @@ From our own test runs on a laptop. Your times will vary with the connection and
 | Write a scene in Dialogue | About 4 seconds | About ₹0.21 |
 | Make a Short, from click to video | About 10 seconds | About ₹0.71 to ₹1.00 |
 | Find the Shorts in a 2-minute talk | About 14 seconds | About ₹1.10 to listen |
+| Say a message of two or three sentences | 2 to 4 seconds | ₹0.17 to ₹0.60 |
 | Re-voice a 13-second video | About 6 seconds | ₹0.45 to ₹0.55 |
 | Describe a 13-second video | About 11 to 15 seconds | About ₹0.56 |
 | Ask the voice agent on the home page to change the sample video to Tamil | About 15 seconds | About ₹0.95, of which ₹0.45 is the agent |
@@ -415,6 +417,7 @@ app/
   editor/               timeline, captions, voices, agent and export
   shorts/               clips, templates and storyboard
   film/, demo/          the launch film, the demo and their player
+  message/              a written message, said with feeling
   revoice/              a new voice for a finished video
   describe/             a voice that says what a video shows, and questions about a shot
   access/               the agent that checks a video, and its tools in the browser
@@ -442,6 +445,7 @@ The server routes are listed in [the guide](docs/GUIDE.md#server-routes).
 | Direction, A/B playback data, character rules, dub timing and recorded narration | [director](tests/director.test.ts), [audition](tests/audition.test.ts), [character](tests/character.test.ts), [performance](tests/performance.test.ts), [narration](tests/narration.test.ts) |
 | Lines, voices, permission and signatures | [core](tests/core.test.ts), [same](tests/same.test.ts) |
 | Timeline edits, versions, takes and the agent's steps | [editor](tests/editor.test.ts), [agent](tests/agent.test.ts) |
+| Voice messages: feelings, languages, permission and the check that listens back | [message](tests/message.test.ts) |
 | Fitting speech to a video, scripts and captions in English letters | [revoice](tests/revoice.test.ts), [script](tests/script.test.ts), [letters](tests/letters.test.ts) |
 | How loud a finished video is, and that its peaks never crackle | [loud](tests/loud.test.ts) |
 | Finding pauses, placing descriptions and holding the picture | [describe](tests/describe.test.ts) |

@@ -65,9 +65,17 @@ const scripts: Record<Language, { /** The same permission, for the speaker's own
 };
 
 /** What the voice may be used for. Permission for one is not permission for the other. */
-export const uses = ["scene", "video"] as const;
+export const uses = ["scene", "video", "message"] as const;
 export type Use = (typeof uses)[number];
-const ask = (language: Language, use: Use, words: string[]) => scripts[language][use === "video" ? "video" : "say"](words);
+/** The same permission, said for messages in place of videos. */
+const forMessages: Record<Language, [string, string]> = {
+  "te-IN": ["నా వీడియోల కోసం", "నా మెసేజ్‌ల కోసం"], "hi-IN": ["मेरे वीडियो के लिए", "मेरे मैसेज के लिए"], "ta-IN": ["என் வீடியோக்களுக்காக", "என் மெசேஜ்களுக்காக"],
+  "bn-IN": ["আমার ভিডিওর জন্য", "আমার মেসেজের জন্য"], "mr-IN": ["माझ्या व्हिडिओंसाठी", "माझ्या मेसेजसाठी"], "gu-IN": ["મારા વીડિયો માટે", "મારા મેસેજ માટે"],
+  "kn-IN": ["ನನ್ನ ವೀಡಿಯೊಗಳಿಗಾಗಿ", "ನನ್ನ ಮೆಸೇಜ್‌ಗಳಿಗಾಗಿ"], "ml-IN": ["എന്റെ വീഡിയോകൾക്കു വേണ്ടി", "എന്റെ മെസേജുകൾക്കു വേണ്ടി"], "pa-IN": ["ਮੇਰੇ ਵੀਡੀਓ ਲਈ", "ਮੇਰੇ ਮੈਸੇਜ ਲਈ"],
+  "od-IN": ["ମୋ ଭିଡିଓ ପାଇଁ", "ମୋ ମେସେଜ୍ ପାଇଁ"], "en-IN": ["for my videos", "for my messages"],
+};
+const ask = (language: Language, use: Use, words: string[]) =>
+  use === "scene" ? scripts[language].say(words) : use === "video" ? scripts[language].video(words) : scripts[language].video(words).replace(...forMessages[language]);
 
 /** What to read, and a ticket that proves we asked for exactly these words. "language.use.words.expiry.signature" */
 export function invite(language: Language, use: Use = "scene", now = Date.now()) {
@@ -90,7 +98,7 @@ export function readTicket(ticket: string, now = Date.now()) {
   return { language, use, words: chosen, text: ask(language, use, chosen) };
 }
 
-const plain = (text: string) =>
+export const plain = (text: string) =>
   text.normalize("NFC").toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, " ").trim();
 
 function distance(a: string, b: string) {
@@ -104,7 +112,7 @@ function distance(a: string, b: string) {
   }
   return row[b.length];
 }
-const near = (a: string, b: string) => distance(a, b) <= Math.floor(Math.max(a.length, b.length) / 4);
+export const near = (a: string, b: string) => distance(a, b) <= Math.floor(Math.max(a.length, b.length) / 4);
 
 /** True when the recording really says the permission and all three words. Small mishearings are allowed. */
 export function agrees(heard: string, asked: { words: string[]; text: string }) {

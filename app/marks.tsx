@@ -12,6 +12,8 @@ const marks: Record<string, [string, ReactNode]> = {
   shorts: [saffron, <><rect x="21" y="9" width="17" height="28" rx="4.5" fill={ink} transform="rotate(12 29.5 23)" /><rect x="11" y="10" width="18" height="29" rx="4.5" fill={white} /><path d="M17 19.2v10.6a.9.9 0 0 0 1.4.8l7.6-5.3a1 1 0 0 0 0-1.6l-7.6-5.3a.9.9 0 0 0-1.4.8Z" fill={saffron} /></>],
   // One voice answers in another.
   revoice: [indigo, <><path d="M25 8h10a6 6 0 0 1 6 6v8a6 6 0 0 1-6 6h-1v5l-6-5h-3a6 6 0 0 1-6-6v-8a6 6 0 0 1 6-6Z" fill={saffron} /><path d="M13 14h14a6 6 0 0 1 6 6v8a6 6 0 0 1-6 6h-6l-7 6v-6h-1a6 6 0 0 1-6-6v-8a6 6 0 0 1 6-6Z" fill={white} /><path d="M14 22.5v3M20 19v10M26 21.5v5" stroke={indigo} strokeWidth="3.2" strokeLinecap="round" /></>],
+  // A message that beats with a voice.
+  message: [peach, <><path d="M14 10h20a7 7 0 0 1 7 7v10a7 7 0 0 1-7 7H24l-9 7v-7h-1a7 7 0 0 1-7-7V17a7 7 0 0 1 7-7Z" fill={saffron} /><path d="M24 29.500c-5-3.400-7.500-6-7.500-9a3.900 3.900 0 0 1 7.500-1.600 3.900 3.900 0 0 1 7.500 1.600c0 3-2.500 5.600-7.500 9Z" fill={white} /></>],
   // Opening quotation marks.
   studio: [sky, <><path d="M21 12v5c-3 .6-4.6 2.6-4.8 6H18a3.5 3.5 0 0 1 3.5 3.500V32a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4v-6.500C8 17.5 12.5 12.5 21 12Z" fill={indigo} /><path d="M39.5 12v5c-3 .6-4.6 2.6-4.8 6h1.800a3.5 3.5 0 0 1 3.5 3.500V32a4 4 0 0 1-4 4h-5.500a4 4 0 0 1-4-4v-6.500c0-8 4.5-13 13-13.500Z" fill={saffron} /></>],
   // A theatre mask, half you and half your partner.

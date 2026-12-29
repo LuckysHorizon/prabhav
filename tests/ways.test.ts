@@ -5,7 +5,7 @@ import { shouldStartTour, tours } from "../app/tours.ts";
 import { find, guides, places, quick } from "../app/places.ts";
 
 test("every tool in the menu has a page and its own first steps", () => {
-  assert.equal(new Set(places.map((p) => p.id)).size, 9);
+  assert.equal(new Set(places.map((p) => p.id)).size, 10);
   for (const p of places) {
     assert.ok(existsSync(new URL(`../app/${p.id}/page.tsx`, import.meta.url)), p.id);
     assert.ok(guides[p.id].steps.length >= 3 && guides[p.id].steps.length <= 4, p.id);
@@ -35,6 +35,7 @@ test("help finds an answer from a whole question or one word", () => {
   assert.equal(first("how do I add captions to my video?"), "How do I add captions?");
   assert.equal(first("subtitles"), "How do I add captions?");
   assert.equal(first("dubbing"), "How do I change a video’s language?");
+  assert.equal(first("send whatsapp voice note"), "How do I send a voice message on WhatsApp?");
   assert.equal(first("undo"), "How do I undo something?");
   assert.equal(first("rate limit"), "Why does it say Rate limit hit?");
   assert.equal(find("  ").length, quick.length);

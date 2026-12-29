@@ -1,6 +1,6 @@
 /**
  * The agents people already use, with their makers' own logos, unchanged. They're in public/agents, from LobeHub's icons (MIT)
- * and Devicon (MIT). Sarvam's is from its own site. Each logo belongs to its owner.
+ * and Devicon (MIT). The messaging apps' are in public/apps, from gilbarbara/logos (CC0). Sarvam's is from its own site. Each logo belongs to its owner.
  */
 export const agents = [
   { name: "Cowork", by: "Sarvam", logo: "/tools/token-factory.svg" },

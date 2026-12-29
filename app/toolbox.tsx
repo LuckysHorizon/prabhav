@@ -58,6 +58,18 @@ export const toolbox: Tool[] = [
     bring: "A video of up to 90 seconds where someone speaks", get: "The same video in a new language, and its captions", know: "Lips don’t move to match the new voice, so it suits demos and lessons better than close-ups.",
   },
   {
+    id: "message", name: "Voice message", href: "/message", go: "Write a voice message", line: "Send your words in a voice that means them",
+    can: [
+      ["Write the way you text", "Any mix of languages, with emoji. Telugu or Hindi typed in English letters is read as Telugu or Hindi."],
+      ["Let it find the feeling", "It reads what you mean, sentence by sentence: loving, sad, worried, happy with a laugh, or simply calm."],
+      ["Choose the voice", "Hear every voice for free, or read a few lines aloud and use your own."],
+      ["Say it in another language", "Write in English, and your grandmother hears Tamil. It speaks 11 languages."],
+      ["Change how it’s said", "Give any sentence another feeling, or make it slower or quicker."],
+      ["Send it", "Share it to WhatsApp or anywhere, or download it."],
+    ],
+    bring: "A message of up to 800 characters, typed or spoken", get: "A voice message as a small sound file", know: "It listens back to check that your words are all there. Listen once yourself before you send it.",
+  },
+  {
     id: "studio", name: "Dialogue", href: "/studio", go: "Write a dialogue", line: "Describe a scene, and hear its lines performed",
     can: [
       ["Start your way", "Type the scene, say it, or scan up to five pages of a script, printed or handwritten."],

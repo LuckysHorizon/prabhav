@@ -48,7 +48,7 @@ export async function POST(request: Request) {
     const ticket = request.headers.get("x-ticket") ?? "";
     const asked = readTicket(ticket);
     if (!asked) return problem("These words have expired. Start again to get new ones.", 400);
-    const longest = asked.use === "video" ? 25 : 15, clip = recorded(file, rate, 5, longest);
+    const longest = asked.use === "scene" ? 15 : 25, clip = recorded(file, rate, 5, longest);
     if (!clip) return problem(`The recording needs to be 5 to ${longest} seconds long. Try once more.`, 400);
     if (film && asked.use !== "video") return problem("These words are for something else. Start again to get new ones.", 400);
     pass = await enter(request, film ? "same" : "voice");

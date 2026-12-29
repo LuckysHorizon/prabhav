@@ -7,6 +7,7 @@ How each part works, in detail. For the short version, start with the [README](.
 - [Direct every line](#direct-every-line)
 - [Your own voice, in every language](#your-own-voice-in-every-language)
 - [Shorts: clips and a template in, a finished video out](#shorts-clips-and-a-template-in-a-finished-video-out)
+- [Voice message: your words, said the way you mean them](#voice-message-your-words-said-the-way-you-mean-them)
 - [Re-voice: the same video, another language](#re-voice-the-same-video-another-language)
 - [Describe: hear what a video shows](#describe-hear-what-a-video-shows)
 - [Voice agent: say it, and watch it happen](#voice-agent-say-it-and-watch-it-happen)
@@ -164,6 +165,24 @@ Bring a talk, a podcast or a lesson. The video stays on your device, and only th
 5. **Finish.** Start or end a sentence sooner or later, change the title, choose captions in 23 languages or a new voice in 11, then download the Short or open it in the editor.
 
 There is no "viral score", because nobody can honestly promise one.
+
+## Voice message: your words, said the way you mean them
+
+A screen reader says "I miss you" and "the meeting is at four" in the same voice. This tool is for sending the feeling too, to someone who can't see the screen, can't read, or would rather hear you.
+
+1. **Write it the way you text.** Up to 800 characters, typed or spoken, with emoji. Telugu or Hindi in English letters is read as Telugu or Hindi, and written in its own script before it is spoken.
+2. **Choose a voice.** Every voice for the language is on the page, each with a free recording to hear. The last choice is your own voice.
+3. **Press Make my voice message.** Then send it with WhatsApp, Telegram, Gmail or any app, or download it. On a phone the file goes through the share list. On a computer it is saved, and the app opens for you to attach it.
+
+**How the feeling is found.** A model hosted by Sarvam reads the whole message, emoji included, and gives each sentence one of the feelings Sarvam's latest TTS model can really perform, with a laugh, a sigh or tears only when the words call for it. Plain news stays calm. It may change the punctuation, never a word. You can change the feeling of any sentence, and the pace.
+
+**Checked before you hear it.** Saaras listens to the recording. If words are missing, it is recorded once more, and if they still can't be heard clearly, the page tells you.
+
+**Your own voice.** You read a passage that says you allow it, for your messages. A copied voice keeps the mood you read in, and it can't laugh, whisper or shout on request. A voice lent here can't be used in any other tool, and the page forgets it when you close it.
+
+**What it won't say.** Messages that read as a scam, a threat or harassment are refused. That check is a model's judgement and can be wrong both ways.
+
+No native speaker has judged these readings yet.
 
 ## Re-voice: the same video, another language
 
@@ -421,6 +440,7 @@ The page ends a scene after 80 seconds, and its whole price is set aside before 
 
 ### Voices
 
+- **In Voice message, a copied voice says what its owner writes.** The permission they read aloud is for their messages, and it works only there.
 - **In the dialogue studio and Shorts, a copied voice only says our own lines.** Each line carries a signature, so a person's voice can't be used there to read out other text. Re-voice only uses Sarvam's voices.
 - **In the editor, your copied voice says your own words,** so it needs a different permission, read aloud, that names videos and other languages. Permission for one use doesn't work for the other.
 - **A voice from a video is copied only for the person in it.** The server compares the permission with the video, and refuses if it hears two people or can't be sure. In our tests with Sarvam's stock voices it refused all 15 comparisons between different people of the same gender, and accepted all 9 of the same person. With heavy noise added it wrongly refused the right person in 3 of 6, who can then read a sample instead. It isn't proof of identity, and it can't tell a live person from a good recording of them.
@@ -451,6 +471,7 @@ The page ends a scene after 80 seconds, and its whole price is set aside before 
 | `/api/mcp` | Offers Prabhav's caption tools to other people's agents |
 | `/api/revoice/script` | Writes a script for a video with no speech |
 | `/api/voice` | Gives the permission passage, and checks the recording |
+| `/api/message` | Reads the feeling of a message, sentence by sentence, or changes it |
 | `/api/voice/speak`, `/api/revoice/own` | Perform lines in a lent voice |
 | `/api/edit` | Turns an editing request into steps |
 

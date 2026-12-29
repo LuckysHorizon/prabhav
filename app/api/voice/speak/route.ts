@@ -1,6 +1,8 @@
 import { enter, refuse } from "../../../../lib/gate.ts";
 import { audio, note, problem, readBody, sorry } from "../../../../lib/http.ts";
+import { isMessage } from "../../../../lib/feelings.ts";
 import { kinds } from "../../../../lib/limits.ts";
+import { listened } from "../../../../lib/message.ts";
 import { isOurs, passFits } from "../../../../lib/sign.ts";
 import { take } from "../../../../lib/types.ts";
 import { performAs, rate, recorded } from "../../../../lib/voice.ts";
@@ -24,13 +26,15 @@ export async function POST(request: Request) {
   let pass: Awaited<ReturnType<typeof enter>> | undefined;
   try {
     if (!isOurs(line)) return problem("Only lines written in Prabhav can be played.", 403);
-    if (!clip || !passFits(String(form.get("pass")), clip)) return problem("This voice needs the actor's permission again. Record it once more.", 403);
+    const message = isMessage(line);
+    if (!clip || !passFits(String(form.get("pass")), clip, message ? "message" : "scene")) return problem("This voice needs the actor's permission again. Record it once more.", 403);
     // Room for a second recording of a long line.
-    pass = await enter(request, "clone", Math.max(0, (line.text.length * 4) / 1000 - kinds.clone.most));
+    pass = await enter(request, "clone", Math.max(0, (line.text.length * (message ? 8 : 4)) / 1000 + (message ? 1.2 : 0) - kinds.clone.most));
     const { meter } = pass;
-    const result = await performAs(clip, line, meter);
+    const voice = clip, make = () => performAs(voice, line, meter);
+    const result = message ? await listened(line, meter, make) : { ...await make(), sure: true };
     note("clone", meter, { language: line.language });
-    return audio(result.audio, { "X-Beat-Times": result.times.join(",") });
+    return audio(result.audio, { "X-Beat-Times": result.times.join(","), "X-Words": result.sure ? "clear" : "check" });
   } catch (error) {
     return sorry(error, "This voice couldn't say the line. Record the voice again in a quieter place.");
   } finally {

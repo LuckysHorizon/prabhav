@@ -33,6 +33,10 @@ export const costs: Record<Place["id"] | "lab" | "agents", Example> = {
     task: "Dub a 13-second clip", cost: 0.45, high: 0.55, basis: "Test run",
     saving: "We group lines by speaker and reuse unchanged recordings. Adjusting captions alone needs no new voice.",
   },
+  message: {
+    task: "Say a message of two or three sentences", cost: 0.17, high: 0.60, basis: "Test run",
+    saving: "A message is read once. Trying another voice pays only for the voice, and going back to one you heard is free.",
+  },
   studio: {
     task: "Write one scene, before audio", cost: writing.now, basis: "Test run",
     saving: "Two writers start the scene. A third runs only if fewer than three lines pass review. Typing also avoids the ₹0.50 per page scan.",

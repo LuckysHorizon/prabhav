@@ -95,7 +95,7 @@
 .f-pitch span { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: var(--paper); color: var(--ink); }
 
 @media (max-width: 22.5rem) { .f-show { padding: 0.9rem 0.8rem; font-size: 0.875rem; } .f-cuts, .f-clips { gap: 0.3rem; } .f-clips img { width: 3.6rem; height: 6.4rem; } }
-@media (min-width: 40rem) { .features > ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } .features li:is(:first-child, :last-child) { grid-column: span 2; } }
+@media (min-width: 40rem) { .features > ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } .features li:is(:first-child, :last-child) { grid-column: span 2; } .features li[data-size="full"][data-size] { grid-column: 1 / -1; } }
 @media (min-width: 64rem) {
   .features > ul { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1.25rem; }
   .features li, .features li:is(:first-child, :last-child) { grid-column: span 4; }

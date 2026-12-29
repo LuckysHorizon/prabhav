@@ -78,7 +78,7 @@ main:focus { outline: none; }
   -webkit-backdrop-filter: blur(22px) saturate(1.7); backdrop-filter: blur(22px) saturate(1.7);
   box-shadow: inset 0 1.5px 0 rgb(255 255 255 / 0.95), inset 0 0 0 1px rgb(255 255 255 / 0.5), 0 18px 44px -20px rgb(30 32 60 / 0.55);
 }
-.bar.float { position: fixed; inset: 0.9rem max(1rem, 50% - 41rem) auto; z-index: 4; gap: 1rem; padding: 0.4rem 0.45rem 0.4rem 1.5rem; border-radius: 99px; }
+.bar.float { position: fixed; inset: 0.9rem max(1rem, 50% - 45rem) auto; z-index: 4; gap: 1rem; padding: 0.4rem 0.45rem 0.4rem 1.5rem; border-radius: 99px; }
 /* The opening carries the name itself, so the bar waits until it has scrolled away. */
 .bar.float { visibility: hidden; opacity: 0; transform: translateY(-130%); transition: transform 320ms var(--settle), opacity 200ms, visibility 0s 320ms; }
 .bar.float[data-shown] { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; background: rgb(255 255 255 / 0.93); box-shadow: 0 0 0 1px #d3d8ea, 0 16px 36px -14px rgb(30 32 60 / 0.42); }
@@ -190,7 +190,7 @@ main:focus { outline: none; }
 .tile { display: grid; place-items: center; }
 .tile img { width: 28px; height: 28px; }
 .bar .ways-open { display: none; }
-@media (max-width: 84rem) { .bar .links { display: none; } .bar .ways-open { display: inline-flex; } .bar .ways-end { margin-left: auto; } }
+@media (max-width: 94rem) { .bar .links { display: none; } .bar .ways-open { display: inline-flex; } .bar .ways-end { margin-left: auto; } }
 @media (max-width: 40rem) { .bar .button.enter { display: none; } }
 li[data-live] { box-shadow: 0 0 0 3px var(--saffron); }
 /* Raised tiles that float a little, until the page is told to hold still. */

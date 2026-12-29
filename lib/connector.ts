@@ -25,6 +25,7 @@ const pages = {
   editor: "Add the video, then type or say what to change. It can caption, cut, title and style it, and add voices.",
   shorts: "Add clips, or choose One long video at the top, then press the button at the end.",
   revoice: "Add a video of up to 90 seconds where someone speaks, choose the new language, and press Make my video.",
+  message: "Write the message, choose a voice, and press Make my voice message. Then share or download it.",
   studio: "Describe the scene and press Write the lines. Then listen to three takes.",
   rehearse: "Set the scene, allow the microphone, and say the first line.",
   describe: "Add a video of up to 90 seconds and press Describe my video.",
@@ -113,7 +114,7 @@ const tools = {
   },
   open_tool: {
     title: "Open a Prabhav tool",
-    description: "Makes a link to the right Prabhav tool for a person: editor (cut, caption, style), shorts (clips or a long video into Shorts), revoice (a video in another language), studio (film lines, written and performed), rehearse (practise a scene aloud), describe (hear what a video shows), access (find who a video leaves out), saathi (everything by talking). Their video stays on their device, so you can't add it or see the result.",
+    description: "Makes a link to the right Prabhav tool for a person: editor (cut, caption, style), shorts (clips or a long video into Shorts), revoice (a video in another language), message (a written message as a voice message with feeling), studio (film lines, written and performed), rehearse (practise a scene aloud), describe (hear what a video shows), access (find who a video leaves out), saathi (everything by talking). Their video stays on their device, so you can't add it or see the result.",
     input: z.object({ tool: z.enum(Object.keys(pages) as [Page, ...Page[]]) }), costs: false,
     async run({ tool }: { tool: Page }) { return { link: `${site}/${tool}`, tell_them: pages[tool] }; },
   },

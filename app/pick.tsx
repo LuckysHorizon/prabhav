@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { captionOnly, captionOnlyCodes, languageCodes, languages, type CaptionOnly, type Language } from "../lib/types.ts";
 import { Icon } from "./studio/icons.tsx";
 import "./pick.css";
 
-export type Choice<T extends string> = { value: T; name: string; /** Said quietly at the end of the row. */ note?: string; /** The name's own language, for its letters and for screen readers. */ lang?: string; /** Choices with the same heading sit together. */ group?: string };
+export type Choice<T extends string> = { value: T; name: string; /** Said quietly at the end of the row. */ note?: string; /** The name's own language, for its letters and for screen readers. */ lang?: string; /** Choices with the same heading sit together. */ group?: string; /** A picture for the row. Lists that have them are roomier. */ mark?: ReactNode };
 type Props<T extends string> = {
   label: string; value: T; options: Choice<T>[]; onChange: (value: T) => void; disabled?: boolean;
   /** For screen readers, when the label alone doesn't say what it changes. */
@@ -45,7 +45,7 @@ function Either<T extends string>({ label, value, options, onChange, disabled, h
 function Menu<T extends string>({ label, value, options, onChange, disabled, hint, wide }: Props<T>) {
   const id = useId(), trigger = useRef<HTMLButtonElement>(null), layer = useRef<HTMLDivElement>(null), sheet = useRef<HTMLDivElement>(null), list = useRef<HTMLDivElement>(null), search = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState<"" | "pointer" | "keys">(""), [query, setQuery] = useState(""), [active, setActive] = useState(0), typed = useRef({ text: "", at: 0 });
-  const long = options.length > 9, asked = plain(query.trim()), shown = asked ? options.filter((o) => plain(full(o)).includes(asked)) : options;
+  const roomy = options.some((o) => o.mark), long = options.length > 9, asked = plain(query.trim()), shown = asked ? options.filter((o) => plain(full(o)).includes(asked)) : options;
   const chosen = options.find((o) => o.value === value) ?? options[0], here = Math.min(active, shown.length - 1);
 
   const show = (how: "pointer" | "keys") => { if (disabled) return; setQuery(""); setActive(Math.max(0, options.findIndex((o) => o.value === value))); setOpen(how); };
@@ -59,9 +59,9 @@ function Menu<T extends string>({ label, value, options, onChange, disabled, hin
       const view = window.visualViewport, high = view?.height ?? innerHeight, from = view?.offsetTop ?? 0;
       box.style.cssText = "";
       if (matchMedia("(max-width: 34rem)").matches) { box.style.bottom = `${Math.max(0, innerHeight - high - from)}px`; box.style.maxHeight = `${high * 0.72}px`; return; }
-      const at = trigger.current!.getBoundingClientRect(), below = high - at.bottom - 18, above = at.top - 18, wanted = Math.min(box.scrollHeight, 384), up = below < wanted && above > below;
-      const width = Math.min(Math.max(at.width, options.some((o) => o.note) ? 272 : 200), innerWidth - 24);
-      box.style.width = `${width}px`; box.style.maxHeight = `${Math.min(384, Math.max(160, up ? above : below))}px`;
+      const at = trigger.current!.getBoundingClientRect(), below = high - at.bottom - 18, above = at.top - 18, tall = roomy ? 440 : 384, wanted = Math.min(box.scrollHeight, tall), up = below < (roomy ? Math.min(wanted, 300) : wanted) && above > below;
+      const width = Math.min(Math.max(at.width, roomy ? 312 : options.some((o) => o.note) ? 272 : 200), innerWidth - 24);
+      box.style.width = `${width}px`; box.style.maxHeight = `${Math.min(tall, Math.max(160, up ? above : below))}px`;
       box.style.left = `${Math.min(Math.max(12, at.left), innerWidth - width - 12)}px`;
       if (up) box.style.bottom = `${innerHeight - at.top + 6}px`; else box.style.top = `${at.bottom + 6}px`;
       box.dataset.up = String(up);
@@ -98,17 +98,17 @@ function Menu<T extends string>({ label, value, options, onChange, disabled, hin
     const i = shown.indexOf(o);
     return (
       <div key={o.value} id={`${id}${i}`} role="option" aria-selected={o.value === value} aria-label={full(o)} data-active={i === here || undefined} onPointerMove={() => { if (i !== here) setActive(i); }} onClick={() => take(o)}>
-        <span lang={o.lang}>{o.name}</span>{o.note && <small>{o.note}</small>}{o.value === value && <Icon name="done" />}
+        {o.mark}<span lang={o.lang}>{o.name}</span>{o.note && <small>{o.note}</small>}{o.value === value && <Icon name="done" />}
       </div>
     );
   };
   const groups = [...new Set(shown.map((o) => o.group))], current = shown.length ? `${id}${here}` : undefined;
   return (
-    <div className="pick" data-wide={wide || undefined}>
+    <div className="pick" data-wide={wide || undefined} data-roomy={roomy || undefined}>
       <span aria-hidden="true">{label}</span>
       <button ref={trigger} type="button" className="pick-open" aria-haspopup="listbox" aria-expanded={Boolean(open)} aria-label={`${hint ?? label}: ${full(chosen)}`} disabled={disabled}
         onClick={(event) => show(event.detail ? "pointer" : "keys")} onKeyDown={(event) => { if (event.key === "ArrowDown" || event.key === "ArrowUp") { event.preventDefault(); event.stopPropagation(); show("keys"); } }}>
-        <span lang={chosen.lang}>{chosen.name}</span>{chosen.note && <small>{chosen.note}</small>}
+        {chosen.mark}<span lang={chosen.lang}>{chosen.name}</span>{chosen.note && <small>{chosen.note}</small>}
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="m7 10 5 5 5-5" /></svg>
       </button>
       {open && (

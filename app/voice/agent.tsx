@@ -31,6 +31,7 @@ const ideas: Record<string, string[]> = {
   "/editor": ["Add captions in Telugu", "Cut the pauses", "Export it"],
   "/shorts": ["Use the sample clips and make a film pitch", "Make it in Hindi"],
   "/revoice": ["Use the sample and make it speak Tamil", "Use a man’s voice"],
+  "/message": ["Write: I reached home, don’t worry", "Say it in Tamil", "Make it"],
   "/studio": ["Write a scene where two brothers meet after ten years", "Make it Tamil"],
   "/rehearse": ["Set up the last bus scene in Hindi"],
   "/describe": ["Use the sample and describe it in Tamil"],

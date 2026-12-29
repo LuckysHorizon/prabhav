@@ -36,6 +36,7 @@ export const kinds = {
   connector: { most: 0.15, writes: 2 },
   rehearse: { most: 5.7, writes: 1 },
   scan: { most: 0.7, writes: 0 },
+  message: { most: 0.2, writes: 2 },
 } as const;
 export type Kind = keyof typeof kinds;
 

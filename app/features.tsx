@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { Icon } from "./studio/icons.tsx";
 import "./features.css";
 
-type Feature = { name: string; what: string; href: string; size?: "wide" | "broad"; show: ReactNode };
+type Feature = { name: string; what: string; href: string; size?: "wide" | "broad" | "full"; show: ReactNode };
 
 const wave = [5, 9, 16, 24, 14, 30, 20, 36, 26, 14, 32, 22, 38, 18, 28, 12, 22, 32, 16, 26, 10, 18, 8];
 const Wave = ({ tone }: { tone: string }) => <span className="f-wave" data-tone={tone}>{wave.map((h, i) => <i key={i} style={{ height: `${tone === "new" ? wave[(i + 6) % wave.length] : h}px` }} />)}</span>;
@@ -49,6 +49,10 @@ export const features: Feature[] = [
   {
     name: "Captions in 23 languages", href: "/editor", size: "wide", what: "Timed to every word, in six styles and 13 open-source fonts, or in English letters.",
     show: <p className="f-words"><span lang="te">చాయ్</span><span lang="hi">चाय</span><span lang="ta">டீ</span><strong>chai</strong><span lang="bn">চা</span><span lang="pa">ਚਾਹ</span><span lang="gu">ચા</span><span lang="kn">ಚಹಾ</span><span lang="ml">ചായ</span></p>,
+  },
+  {
+    name: "Send a voice message that means it", href: "/message", size: "full", what: "Write it like a text. It finds the feeling, says it in the voice you choose, and you share it.",
+    show: <div className="f-talk"><p>Amma, I reached safely ❤️</p><p lang="te">అమ్మా, నేను సేఫ్‌గా చేరుకున్నా.</p></div>,
   },
   {
     name: "Clips into a Short", href: "/shorts", what: "Drop in your clips. Prabhav writes the words, voices them and cuts to the voice.",

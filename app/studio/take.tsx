@@ -9,7 +9,7 @@ import { getSound, type Voice } from "./sound.ts";
 import { explain } from "./stream.ts";
 
 const feelings = {
-  cold: "cold", warm: "warm", joyful: "joyful", sad: "sad", angry: "angry",
+  calm: "calm", cold: "cold", warm: "warm", joyful: "joyful", sad: "sad", angry: "angry",
   afraid: "afraid", unsure: "unsure", whisper: "whispered", shout: "shouted",
 };
 const techniqueNames = {

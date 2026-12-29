@@ -1,0 +1,165 @@
+/* Voice message. On a laptop: write on the left, choose who says it on the right. On a phone, one after the other. */
+.vm { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.4rem; }
+.vm > form { display: contents; }
+.vm-head h1 { font-size: clamp(2.2rem, 4.6vw, 3.5rem); font-weight: 450; letter-spacing: -0.035em; line-height: 1.08; }
+.vm-head p { max-width: 32rem; margin-top: 0.7rem; text-wrap: pretty; }
+.vm .composer textarea { min-height: 8.5rem; }
+.vm .tools { gap: 0.5rem; border-top: 1px solid var(--line); }
+.vm-left { margin-left: auto; padding-right: 0.5rem; color: var(--slate); font-size: 0.9375rem; }
+
+/* Messages to start from, shown as messages. */
+.vm-tries { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; margin-top: 1rem; }
+.vm-tries button { display: grid; align-content: start; gap: 0.15rem; padding: 0.75rem 1rem; border: 0; border-radius: 20px 20px 20px 6px; background: #fff1e3; text-align: left; cursor: pointer; transition: background-color 160ms, transform 140ms var(--settle); }
+.vm-tries button:active { transform: scale(0.98); }
+.vm-tries strong { font-weight: 550; }
+.vm-tries span { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; color: #56464a; font-family: var(--any); font-size: 0.9375rem; line-height: 1.45; }
+
+/* Choosing who says it. */
+.studio .vm-voices { align-self: start; padding: 1.2rem 0.7rem 0.7rem; border: 1px solid var(--line); border-radius: 28px; background: var(--paper); box-shadow: 0 24px 60px -36px rgb(30 32 80 / 0.4); }
+.vm-voices legend { float: left; width: 100%; padding: 0 0.7rem; font-size: 1.375rem; font-weight: 550; letter-spacing: -0.02em; }
+.vm-voices > p { clear: both; padding: 0 0.7rem; color: var(--slate); font-size: 1rem; }
+.vm-voices h2 { margin: 0.7rem 0.7rem 0.15rem; color: var(--slate); font-size: 0.9375rem; font-weight: 500; }
+.vm-voices :is(li, .vm-own) { position: relative; display: flex; align-items: center; gap: 0.75rem; min-height: 54px; padding: 0 0.7rem; border-radius: 18px; transition: background-color 160ms; }
+.vm-voices :is(li, .vm-own)[data-on] { background: #e9edff; }
+.vm-voices :is(li, .vm-own):has(input:focus-visible) { outline: 3px solid var(--indigo); outline-offset: -1px; }
+.studio .vm-hear { position: relative; display: grid; flex: none; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: var(--mist); color: var(--indigo); cursor: pointer; transition: background-color 160ms, transform 140ms var(--settle); }
+.vm-hear::after { content: ""; position: absolute; inset: -6px; }
+.vm-hear:active { transform: scale(0.94); }
+.vm-hear .icon { width: 20px; height: 20px; }
+[data-on] > .vm-hear { background: var(--paper); }
+.studio .vm-hear[data-live] { background: var(--saffron); color: var(--ink); }
+.vm-voices label { display: flex; flex: 1; align-items: center; gap: 0.8rem; min-width: 0; min-height: 54px; cursor: pointer; }
+.vm-voices label input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; }
+.vm-voices label > span { display: grid; flex: 1 1 6rem; min-width: 0; line-height: 1.25; }
+.vm-voices strong { font-weight: 550; }
+.vm-voices small { color: var(--slate); font-size: 0.9375rem; }
+.vm-print { flex: 0 1 8.5rem; min-width: 0; height: 26px; fill: #b9c0e0; transition: fill 160ms; }
+[data-on] .vm-print { fill: #8f9be0; }
+.vm-heard { fill: var(--saffron); animation: vm-heard linear both; }
+@keyframes vm-heard { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+.vm-voices label > i { display: grid; flex: none; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--indigo); color: var(--paper); opacity: 0; transform: scale(0.7); transition: opacity 140ms, transform 180ms var(--settle); }
+.vm-voices label > i .icon { width: 16px; height: 16px; stroke-width: 2.6; }
+.vm-voices [data-on] label > i, .vm-own[data-on] label > i { opacity: 1; transform: none; }
+.vm-voices .vm-own { min-height: 68px; margin-top: 0.7rem; background: linear-gradient(100deg, #ffe6d1, #fff4ea); }
+.vm-own > .vm-hear { background: var(--saffron); color: var(--ink); cursor: default; }
+.vm-voices .vm-own[data-on] { background: #ffe0c6; }
+.vm-lend { display: grid; flex: 1; min-height: 68px; align-content: center; padding: 0.6rem 0; border: 0; background: none; text-align: left; line-height: 1.3; cursor: pointer; }
+.vm-lend::after { content: ""; position: absolute; inset: 0; border-radius: 18px; }
+.studio .vm-lend:focus-visible { outline: none; }
+.vm-lend:focus-visible::after { outline: 3px solid var(--indigo); }
+.vm-own small { color: #56464a; }
+.vm-own .tool { flex: none; background: var(--paper); }
+.vm-voices .actor { margin-top: 0.8rem; padding: 1.2rem; }
+
+.vm-go { display: grid; justify-items: start; gap: 0.6rem; }
+.studio .button.vm-big { min-height: 60px; padding: 0 2rem; font-size: 1.1875rem; font-weight: 600; }
+.vm-turn { width: 18px; height: 18px; border: 2.5px solid rgb(255 255 255 / 0.35); border-top-color: var(--saffron); border-radius: 50%; animation: vm-turn 700ms linear infinite; }
+@keyframes vm-turn { to { rotate: 1turn; } }
+
+/* What came out. */
+.vm .vm-made { max-width: none; margin: 0; padding: clamp(0.7rem, 2vw, 1rem); border: 1px solid var(--line); border-radius: 30px; background: var(--paper); box-shadow: 0 24px 60px -32px rgb(30 32 80 / 0.4); scroll-margin: 1rem; }
+.vm-made > :is(p, header, ol) { margin-inline: 0.6rem; }
+.vm-player { display: flex; align-items: center; gap: 1.1rem; padding: 1.1rem 1.3rem 1.1rem 1.1rem; border-radius: 22px; background: var(--ink); color: var(--paper); transition: opacity 160ms; }
+.vm-made[data-old] .vm-player { opacity: 0.72; }
+.vm-player > div { flex: 1; min-width: 0; }
+.vm-player p { display: flex; justify-content: space-between; gap: 0.8rem; }
+.vm-player strong { min-width: 0; font-weight: 550; overflow-wrap: anywhere; }
+.vm-player .clock { flex: none; color: #c9cdea; font-size: 0.9375rem; }
+.studio .vm-play { display: grid; flex: none; place-items: center; width: 68px; height: 68px; padding: 0; border: 0; border-radius: 50%; background: var(--saffron); color: var(--ink); cursor: pointer; transition: transform 140ms var(--settle); }
+.vm-play:active { transform: scale(0.96); }
+.vm-play .icon { width: 32px; height: 32px; }
+.vm-play:focus-visible { outline: 3px solid var(--periwinkle); outline-offset: 3px; }
+.vm-wave { position: relative; display: flex; align-items: center; gap: 2px; height: 52px; margin-top: 0.3rem; border-radius: 10px; }
+.vm-wave i { flex: 1; min-width: 1px; max-width: 5px; margin-inline: auto; border-radius: 9px; background: var(--tone); opacity: 0.38; }
+.vm-wave i[data-done] { opacity: 1; }
+.studio .vm-wave input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.vm-wave:has(input:focus-visible) { outline: 3px solid var(--periwinkle); outline-offset: 3px; }
+
+.vm-send { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.8rem 0 0; }
+.vm-send > button { display: inline-flex; align-items: center; gap: 0.6rem; min-height: 50px; padding: 0 1.1rem 0 0.8rem; border: 1px solid var(--line); border-radius: 16px; background: var(--paper); font-weight: 500; cursor: pointer; transition: background-color 160ms, transform 140ms var(--settle); }
+.vm-send > button:active { transform: scale(0.98); }
+.vm-send img { width: 26px; height: 26px; object-fit: contain; }
+.vm-send > button { flex: 1 1 auto; justify-content: center; }
+.studio .vm-send .button { flex: 1 1 100%; min-height: 50px; border-radius: 16px; }
+.vm-note:not(:empty) { margin-top: 0.7rem; font-size: 1rem; }
+.vm-made > header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem 1rem; margin-top: 1.4rem; margin-bottom: 0.3rem; }
+.vm-made h2 { font-size: 1.375rem; font-weight: 550; letter-spacing: -0.02em; }
+.vm-pace { display: flex; padding: 3px; border-radius: 99px; background: #e9edff; }
+.vm-pace label { position: relative; cursor: pointer; }
+.vm-pace input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
+.vm-pace span { display: grid; place-items: center; min-height: 40px; padding: 0 1rem; border-radius: 99px; transition: background-color 160ms, color 160ms; }
+.vm-pace :checked + span { background: var(--ink); color: var(--paper); }
+.vm-pace :focus-visible + span { outline: 3px solid var(--indigo); outline-offset: 2px; }
+.vm-made ol { display: grid; gap: 0.4rem; margin-top: 0.8rem; }
+.vm-made li { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; padding: 0.5rem 0.5rem 0.5rem 1rem; border-radius: 20px; background: var(--mist); transition: background-color 160ms; }
+.vm-made li[data-now] { background: #ffe9d6; }
+.vm-made li > p { min-width: 0; font-family: var(--any); font-size: 1.125rem; line-height: 1.55; overflow-wrap: anywhere; }
+.vm-made li > div { flex: none; }
+.studio .vm-again { margin: 0.9rem 0.6rem 0; }
+.vm-made .vm-ai { margin-block: 1rem 0.4rem; color: var(--slate); font-size: 0.9375rem; }
+
+/* Sarvam's own logos, beside what each product does here. */
+.vm-team { display: grid; gap: 0.9rem 2rem; margin-top: clamp(1.2rem, 4vw, 2.6rem); }
+.vm-team li { display: flex; align-items: center; gap: 0.9rem; }
+.vm-team li > span { display: grid; flex: none; place-items: center; width: 54px; height: 54px; border-radius: 17px; background: linear-gradient(#fff, #f1f3fb); box-shadow: inset 0 1px 0 #fff, 0 0 0 1px var(--line), 0 12px 20px -12px rgb(30 32 60 / 0.45); }
+.vm-team p { font-size: 1rem; line-height: 1.4; text-wrap: pretty; }
+.vm-team strong { display: block; font-weight: 550; }
+
+/* The lists on this page: a filled button to open them, and a picture on every row. */
+.vm .pick > span:first-child { display: none; }
+.vm .pick-open { min-width: 0; min-height: 44px; padding: 0 0.8rem 0 0.4rem; border: 0; border-radius: 99px; background: var(--mist); font-weight: 500; }
+.vm .pick-open small { display: none; }
+.vm .pick-open[aria-expanded="true"] { background: #dfe5ff; box-shadow: none; }
+.vm .pick-open :is(.vm-letter, .vm-face) { width: 32px; height: 32px; font-size: 1rem; }
+.vm .pick-open small + svg { margin-left: auto; }
+.vm .pick-open :is(.vm-face, .vm-letter svg) { rotate: none; stroke-width: 0; }
+.vm .pick-open .vm-letter svg { stroke: currentColor; stroke-width: 2; }
+.vm-made .pick-open { min-width: 10.5rem; background: var(--paper); box-shadow: 0 0 0 1px var(--line); }
+.vm-face { flex: none; }
+.vm-letter { display: grid; flex: none; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--periwinkle); color: #23238f; font-size: 1.1875rem; font-weight: 600; line-height: 1; }
+.vm-letter .icon { width: 18px; height: 18px; stroke: currentColor; margin: 0; }
+.vm .pick-sheet { border: 0; border-radius: 24px; box-shadow: 0 0 0 1px rgb(30 32 81 / 0.08), 0 28px 60px -18px rgb(30 32 81 / 0.42); }
+.vm .pick-sheet .pick-search { min-height: 46px; margin: 0.6rem 0.6rem 0.2rem; padding: 0 1rem; border: 0; border-radius: 99px; background: var(--mist); }
+.vm .pick-sheet .pick-search:focus-visible { box-shadow: inset 0 0 0 2px var(--indigo); }
+.vm .pick-list { padding: 0.4rem 0.5rem 0.6rem; }
+.vm .pick-list [role="option"] { position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr) 24px; gap: 0 0.8rem; min-height: 56px; padding: 0.3rem 0.7rem 0.3rem 0.5rem; border-radius: 16px; }
+.vm .pick-list [role="option"] > :is(.vm-letter, .vm-face) { grid-row: 1 / span 2; width: 40px; height: 40px; line-height: 1; }
+.vm .pick-list [role="option"] > span:not(.vm-letter) { align-self: end; font-weight: 550; line-height: 1.35; }
+.vm .pick-list small { grid-column: 2; align-self: start; margin: 0; line-height: 1.3; }
+.vm .pick-list [role="option"] > .icon { grid-column: 3; grid-row: 1 / span 2; box-sizing: border-box; width: 24px; height: 24px; margin: 0; padding: 4px; border-radius: 50%; background: var(--indigo); stroke: var(--paper); stroke-width: 3; }
+.vm .pick-list [aria-selected="true"] .vm-letter { background: var(--indigo); color: var(--paper); }
+
+@media (hover: hover) {
+  .vm-tries button:hover { background: #ffe5cd; }
+  .vm-voices li:not([data-on]):hover { background: var(--mist); }
+  .vm-voices li:hover .vm-hear:not([data-live]) { background: #dfe5ff; }
+  .vm-send > button:hover { background: var(--mist); }
+  .vm .pick-open:hover:not(:disabled) { background: #dfe5ff; }
+}
+@media (min-width: 62rem) {
+  .vm { grid-template: "head voices" auto "write voices" auto "go voices" auto "made voices" auto "team voices" 1fr / minmax(0, 1fr) minmax(0, 27rem); gap: 1.3rem clamp(1.5rem, 3.5vw, 3rem); }
+  .studio:has(.vm) main { padding-top: clamp(5.5rem, 11vh, 7rem); }
+  .vm-head { grid-area: head; } .vm-write { grid-area: write; } .vm-voices { grid-area: voices; } .vm-go { grid-area: go; } .vm-made { grid-area: made; } .vm-team { grid-area: team; align-content: start; }
+}
+@media (max-width: 40rem) {
+  .vm-tries { display: flex; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: var(--gutter); scrollbar-width: none; }
+  .vm-tries button { flex: 0 0 72%; scroll-snap-align: start; }
+  .vm .tools .pick { max-width: 100%; }
+  /* The voices are a long list on a phone, so the button stays within reach of a thumb. */
+  .vm-go[data-near] { position: sticky; bottom: max(0.7rem, env(safe-area-inset-bottom)); z-index: 2; }
+  .vm-go > .button { width: 100%; }
+  .vm-go > p { padding: 0.6rem 1rem; border-radius: 16px; background: var(--paper); box-shadow: 0 0 0 1px var(--line); }
+  .vm-voices li { scroll-margin-bottom: 6rem; }
+  .vm-voices label > span { flex: 1 0 auto; }
+  .vm-voices .vm-own label > span { flex: 1 1 6rem; }
+  .vm-print { flex-basis: 5.5rem; }
+  .vm-made li { display: grid; padding: 0.7rem; }
+  .vm-made li > p { padding-left: 0.3rem; }
+  .vm-send { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .studio .vm-send .button { grid-column: 1 / -1; margin: 0; }
+  .vm-player { gap: 0.9rem; padding: 0.9rem; }
+  .studio .vm-play { width: 58px; height: 58px; }
+}
+@media (prefers-reduced-motion: reduce) { .vm-heard { animation: none; } .vm-turn { animation-duration: 2s; } }
+/* The voice guide waits at the end of this page, so it never lies over a voice or a button. */
+body:has(.vm) .va-start { position: static; width: fit-content; margin: 0 auto 2rem; }

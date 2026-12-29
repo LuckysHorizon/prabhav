@@ -1,6 +1,6 @@
 
 /** Every tool, by the name people see, with what it does in one line. Menus, help and the home page all read from here, so a tool is called the same thing everywhere. */
-export type Here = "home" | "make" | "editor" | "shorts" | "revoice" | "studio" | "rehearse" | "describe" | "access" | "saathi" | "agents";
+export type Here = "home" | "make" | "editor" | "shorts" | "revoice" | "message" | "studio" | "rehearse" | "describe" | "access" | "saathi" | "agents";
 export type Place = { id: Exclude<Here, "home" | "agents">; name: string; what: string };
 export const groups: { name: string; places: Place[] }[] = [
   { name: "Make a video", places: [
@@ -10,6 +10,7 @@ export const groups: { name: string; places: Place[] }[] = [
   ] },
   { name: "Give it a voice", places: [
     { id: "revoice", name: "Re-voice", what: "Make a video speak another language" },
+    { id: "message", name: "Voice message", what: "Send your words in a voice that means them" },
     { id: "studio", name: "Dialogue", what: "Describe a scene and hear its lines performed" },
     { id: "rehearse", name: "Rehearse", what: "Practise a scene with an AI partner" },
   ] },
@@ -30,6 +31,7 @@ export const guides: Record<Here, Guide> = {
   editor: { title: "Edit your first video", steps: ["Choose a video, or open our sample.", "Choose an idea such as Add captions, or ask for a change in your own words.", "Watch it happen. Undo takes it back.", "Press Export to save the video to your device."], know: ["Your project stays in this browser, so you can close the page and come back.", "There’s one project at a time. To start another, open Media and choose Start a new project at the end.", "Your files stay on your device. Sound and words go to Sarvam when you ask for captions or a voice."] },
   shorts: { title: "Make your first Short", steps: ["Add your clips, or choose One long video at the top.", "Pick a template and say what it’s about.", "Press the button at the end and wait while it’s written, voiced and cut.", "Change any line, then download it."], know: ["You can add up to 12 videos or pictures.", lost] },
   revoice: { title: "Give a video a new language", steps: ["Add a video where someone speaks.", "Pick the new language and voice.", "Press Make my video.", "Change any line, then download it."], know: [short, stays, "The lips don’t move to match the new voice."] },
+  message: { title: "Send your first voice message", steps: ["Write your message, or press Speak it.", "Choose a voice. Hear plays each one for free.", "Press Make my voice message, then listen.", "Press Share or Download."], know: ["Change how any sentence feels, and it’s said again.", "Your words go to Sarvam to be read and spoken. Nothing is kept after you close the page."] },
   studio: { title: "Write your first line", steps: ["Say what’s happening in your scene. Type it, speak it or scan a page.", "Press Write the lines, and answer a question or two if it asks.", "Play the three takes and pick one.", "Push it further, change its language or turn it into a pitch video."], know: ["Examples under the box show how much to write.", "Your scenes are kept in this browser."] },
   rehearse: { title: "Rehearse a scene", steps: ["Pick a language and set the scene.", "Let the page use your microphone when it asks.", "Say your line. Your partner answers in character."], know: ["Find a quiet place, or use earphones, so it hears only you.", "Your partner is an AI voice."] },
   describe: { title: "Hear what a video shows", steps: ["Add a video.", "Ask what’s in the picture, or choose a language for the descriptions.", "Press Describe my video.", "Change any line, then download it."], know: [short, stays, "It can be wrong about what it sees, so check before you share."] },
@@ -45,6 +47,7 @@ export const quick: Quick[] = [
   { ask: "How do I add captions?", answer: "Open your video in the Editor and choose Add captions. They follow the voice, word by word.", also: "subtitles text srt words", to: ["/editor", "Open the Editor"] },
   { ask: "How do I change a video’s language?", answer: "Re-voice gives a video of up to 90 seconds a new voice in any of 11 languages.", also: "dub dubbing translate hindi telugu tamil voice", to: ["/revoice", "Open Re-voice"] },
   { ask: "Can it speak in my voice?", answer: "Yes. Read a short passage aloud, and it can perform your lines in your own voice.", also: "clone own copy record", to: ["/#voice", "Lend your voice"] },
+  { ask: "How do I send a voice message on WhatsApp?", answer: "Write it in Voice message, choose a voice and press Share. If your browser can’t share, press Download and attach the file in your chat.", also: "voice note audio send text speech emotion feeling telegram friend family", to: ["/message", "Write a voice message"] },
   { ask: "How do I save my video?", answer: "Press Export in the Editor, or Download in any other tool. The file goes to your device’s downloads.", also: "export download save share mp4 instagram whatsapp" },
   { ask: "How do I undo something?", answer: "In the Editor, use the Undo arrow above the timeline. After the agent edits, Undo all of this takes back everything it did.", also: "back mistake wrong redo" },
   { ask: "How do I start a new project?", answer: "In the Editor, open Media and choose Start a new project at the end. It replaces the one you have, so export that first.", also: "delete remove clear new another", to: ["/editor", "Open the Editor"] },

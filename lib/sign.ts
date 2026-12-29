@@ -1,5 +1,6 @@
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { SarvamError } from "./sarvam.ts";
+import type { Use } from "./consent.ts";
 import type { Draft, Take } from "./types.ts";
 
 function secret() {
@@ -33,11 +34,11 @@ export const isOurDraft = ({ signature, ...d }: Draft) => sealed(signature, "dra
 
 /** Proof that this exact recording passed the permission check. "expiry.signature" */
 const print = (clip: Buffer) => createHash("sha256").update(clip).digest("hex");
-export function passFor(clip: Buffer, use: "scene" | "video" = "scene", now = Date.now()) {
+export function passFor(clip: Buffer, use: Use = "scene", now = Date.now()) {
   const until = now + 12 * 60 * 60_000;
   return `${until}.${seal("voice", use, print(clip), until)}`;
 }
-export function passFits(pass: string, clip: Buffer, use: "scene" | "video" = "scene", now = Date.now()) {
+export function passFits(pass: string, clip: Buffer, use: Use = "scene", now = Date.now()) {
   const [until, signature = ""] = pass.split(".");
   return Number(until) > now && sealed(signature, "voice", use, print(clip), Number(until));
 }

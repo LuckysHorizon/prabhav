@@ -70,7 +70,8 @@ export const techniqueIds = Object.keys(techniques) as [Technique, ...Technique[
 
 /** Our words for a delivery. voice.ts turns them into what the model understands. */
 export const emotions = ["cold", "warm", "joyful", "sad", "angry", "afraid", "unsure", "whisper", "shout"] as const;
-export type Emotion = (typeof emotions)[number];
+/** Calm is for voice messages: plain news said plainly. A film line is never offered it, or it would only be read. */
+export type Emotion = (typeof emotions)[number] | "calm";
 
 export const sounds = ["none", "laugh", "cry", "sigh"] as const;
 export type CueSound = typeof sounds[number];
@@ -82,7 +83,7 @@ export const beat = z.object({
   text: z.string().min(1).max(300),
   /** The same words, punctuated for the actor. */
   acted: z.string().min(1).max(340),
-  emotion: z.enum(emotions),
+  emotion: z.enum([...emotions, "calm"]),
   sound: z.enum(sounds),
 });
 export type Beat = z.infer<typeof beat>;

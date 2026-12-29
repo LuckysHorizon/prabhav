@@ -22,7 +22,7 @@ type Work = { said: Said[]; from: Heard | undefined; lines: Spoken[]; language: 
 type Made = { url: string; file: File; placed: Placed[]; cues: Cue[] };
 
 const feelings: Record<Emotion, string> = {
-  warm: "Warm", joyful: "Joyful", cold: "Cold", sad: "Sad", angry: "Angry", afraid: "Afraid", unsure: "Unsure", whisper: "Whisper", shout: "Shout",
+  calm: "Calm", warm: "Warm", joyful: "Joyful", cold: "Cold", sad: "Sad", angry: "Angry", afraid: "Afraid", unsure: "Unsure", whisper: "Whisper", shout: "Shout",
 };
 
 /** Voices made on this page, so the same words are never paid for twice. */

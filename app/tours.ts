@@ -47,6 +47,11 @@ export const tours: Record<TourPage | "blank", Stop[]> = {
     { at: ".step:nth-of-type(3) .pick:nth-child(n+2):nth-child(-n+3)", title: "Choose who says it", text: "Pick a man or a woman, then the voice that performs it." },
     { at: go, title: "Hear it in a new language", text: "Each new line starts where the old one did. Change any line and make it again." },
   ],
+  message: [
+    { at: ".vm .composer textarea", title: "Write what you want to say", text: "Text it the way you always do. Telugu or Hindi in English letters is fine, and emoji help it feel right.", say: "Amma, nenu safe ga cherukunna ❤️" },
+    { at: ".vm-voices", title: "Choose who says it", text: "Press Hear to try a voice for free. The last choice is your own voice." },
+    { at: ".vm-go .button", title: "Hear it with feeling", text: "Each sentence gets its own feeling. You can change any of them, then share or download it." },
+  ],
   studio: [
     { at: "#scene", title: "Describe the moment", text: "Who’s there, what just happened, and what should people feel? Mix languages freely.", say: "He comes home after ten years. His father only asks if he has eaten." },
     { at: ".composer .speak, .composer .tools > .tool", title: "You don’t have to type", text: "Speak it aloud, scan a page with your camera, or upload pages you already have." },

@@ -10,7 +10,7 @@ import { languageCodes, languages, type Language } from "./types.ts";
  * and the browser uses them. It sees names and numbers, never the video, and it can do nothing that a person on that page couldn't.
  */
 export const moves = ["go", "press", "type", "choose", "open", "scroll", "play", "pause", "folder", "language", "sleep"] as const;
-const tools = ["home", "make", "editor", "shorts", "revoice", "studio", "rehearse", "describe", "access", "saathi", "back"] as const;
+const tools = ["home", "make", "editor", "shorts", "revoice", "message", "studio", "rehearse", "describe", "access", "saathi", "back"] as const;
 const control = z.object({
   kind: z.enum(["button", "link", "box", "list", "choice", "switch", "slider", "files"]),
   name: z.string().max(90), now: z.string().max(700).optional(), off: z.boolean().optional(),
@@ -51,6 +51,7 @@ The tools, for "go":
 - editor: cut, caption, title and style a video, add voices and music. It has its own editing agent.
 - shorts: turn clips, or one long video, into Shorts. Anything they call a Short or a reel belongs here, a film pitch too.
 - revoice: make a whole video speak another language, or give it another voice. The right tool for "change my video to Tamil", unless they are already editing it in the editor.
+- message: turn a written message into a voice message with the right feeling, in any of 11 languages, to share on WhatsApp or download. The right tool for "send a voice message" or "say this to my mother".
 - studio: write film dialogue from a described scene, hear takes, make a pitch video. Also called Dialogue.
 - rehearse: practise a scene aloud with an AI partner.
 - describe: add spoken descriptions of what a video shows.

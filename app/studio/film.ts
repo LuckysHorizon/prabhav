@@ -12,7 +12,7 @@ const opening = 1.8, lead = 0.45, hold = 1.1, closing = 1.8;
 
 /** The same idea as on the page: how the letters look shows how the line is said. */
 export const look: Record<Emotion, { weight: number; size: number }> = {
-  cold: { weight: 420, size: 1 }, warm: { weight: 480, size: 1 }, joyful: { weight: 640, size: 1.06 },
+  calm: { weight: 450, size: 1 }, cold: { weight: 420, size: 1 }, warm: { weight: 480, size: 1 }, joyful: { weight: 640, size: 1.06 },
   sad: { weight: 300, size: 0.96 }, angry: { weight: 760, size: 1.1 }, afraid: { weight: 330, size: 0.94 },
   unsure: { weight: 360, size: 0.96 }, whisper: { weight: 230, size: 0.88 }, shout: { weight: 800, size: 1.2 },
 };
