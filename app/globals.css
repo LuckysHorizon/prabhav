@@ -67,7 +67,7 @@ main:focus { outline: none; }
   display: flex; align-items: center; justify-content: space-between;
   padding: 1rem var(--gutter);
 }
-.bar a { color: var(--ink); text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; }
+.bar a { color: var(--ink); text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; white-space: nowrap; }
 .bar a:hover { text-decoration: underline; }
 .bar nav { display: flex; gap: clamp(1.25rem, 3vw, 2.25rem); }
 .name { font-size: 1.6rem; font-weight: 750; font-stretch: 118%; letter-spacing: -0.03em; }
