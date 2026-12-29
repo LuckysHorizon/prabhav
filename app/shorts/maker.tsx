@@ -13,6 +13,7 @@ import { voices } from "../../lib/voices.ts";
 import { shoot } from "../studio/film.ts";
 import { ActorVoice } from "../studio/actor.tsx";
 import { Pick, tongues } from "../pick.tsx";
+import { Extras } from "../studio/extras.tsx";
 import { Icon } from "../studio/icons.tsx";
 import { setMine, useMine } from "../studio/mine.ts";
 import { quiet } from "../studio/record.ts";
@@ -21,6 +22,8 @@ import { explain } from "../studio/stream.ts";
 import { contactSheets, high, mostClips, readClip, readTiming, tall, type Clip } from "./clips.ts";
 import { edit } from "./edit.ts";
 import { lengthOf, Rhythm } from "./track.tsx";
+import { ShortsShow } from "../show/show.tsx";
+import { Making } from "../show/making.tsx";
 
 const stages = { looking: "Looking through your clips", writing: "Choosing shots and writing the words", voicing: "Recording the voice", cutting: "Cutting your Short" };
 type Stage = keyof typeof stages;
@@ -219,7 +222,7 @@ export function Maker() {
     try { await navigator.share({ files: [video.file] }); kept(); }
     catch (error) { if (!(error instanceof Error && error.name === "AbortError")) setProblem({ at: "make", text: "Sharing didn't open. Download the Short and share it from there." }); }
   }
-  const kept = useLeave(video?.url ?? (work ? "words" : undefined));
+  const kept = useLeave(video?.url ?? (work || idea.trim() && idea !== sample.idea || clips.some((c) => !sample.files.some((name) => c.name.startsWith(name))) ? "words" : undefined));
   const canShare = Boolean(video && typeof navigator !== "undefined" && navigator.canShare?.({ files: [video.file] }));
   const stillAt = (pick: Shot) => clips[pick.clip]?.stills.find((s) => s.at === pick.at) ?? clips[pick.clip]?.stills[0];
   const limited = problem?.at === "make" && problem.text.startsWith("Rate limit hit. ");
@@ -231,6 +234,7 @@ export function Maker() {
         <h1>Drop in your clips. Get a finished Short.</h1>
         <p id="hint">Pick a template. Prabhav chooses the shots, writes the words, performs them and makes every cut.</p>
       </div>
+      <ShortsShow />
 
       <div className="frame maker">
         <div className="composer">
@@ -257,7 +261,8 @@ export function Maker() {
             )}
             <input ref={picker} type="file" accept="video/*,image/*" multiple hidden onChange={(e) => { add([...e.target.files ?? []]); e.target.value = ""; }} />
             <div className="controls">
-              {clips.length < mostClips && <button type="button" id="add-clips" className="button light" disabled={busy} onClick={() => picker.current?.click()}><Icon name="add" />{clips.length ? "Add more" : "Add clips"}</button>}
+              {!clips.length && !reading && <p className="drop-say"><span><Icon name="film" /></span>Drag your clips here, or</p>}
+              {clips.length < mostClips && <button type="button" id="add-clips" className={clips.length ? "button light" : "button first"} disabled={busy} onClick={() => picker.current?.click()}><Icon name="add" />{clips.length ? "Add more" : "Add clips"}</button>}
               {!clips.length && !reading && <button type="button" className="tool" data-sample disabled={busy} onClick={trySample}>Try it with our sample clips</button>}
             </div>
             <p className="message" role="status">{reading ? "Looking through your video…" : ""}</p>
@@ -322,13 +327,14 @@ export function Maker() {
                 {ideas.map((text) => <button type="button" key={text} className="tool" aria-pressed={idea === text} disabled={busy} onClick={() => tapIdea(text)}>{text}</button>)}
               </div>
             )}
-            <p id="idea-help" className="aside">Use any language. Names, prices and places are used only if you give them here or they show in your clips.</p>
+            <p id="idea-help" className="aside">Any language works. Add names and prices if you want them said.</p>
             <div className="setup">
               <Pick label="Language" wide value={language} options={tongues} disabled={busy} onChange={(code) => { setLanguage(code); setPlace("everyday"); }} />
+              <Pick label="Voice" value={speaker} disabled={busy} onChange={setSpeaker} options={[{ value: "man", name: "Man" }, { value: "woman", name: "Woman" }]} />
+              <Extras says="Way of speaking, and your own voice"><div className="setup">
               {placesIn[language].length > 0 && (
                 <Pick<PlaceId> label="Speech" wide value={place} disabled={busy} onChange={setPlace} options={[{ value: "everyday", name: `Everyday ${languages[language].name}` }, ...placesIn[language].map((value) => ({ value, name: places[value].name }))]} />
               )}
-              <Pick label="Voice" value={speaker} disabled={busy} onChange={setSpeaker} options={[{ value: "man", name: "Man" }, { value: "woman", name: "Woman" }]} />
               <div className="lend">
                 {mine
                   ? <>
@@ -337,6 +343,7 @@ export function Maker() {
                     </>
                   : !lending && <button type="button" ref={lend} className="button light" disabled={busy} onClick={() => { quiet(); setLending(true); }}><Icon name="mic" />Use your own voice</button>}
               </div>
+              </div></Extras>
               <button type="button" className="button go" aria-disabled={busy || reading > 0} aria-busy={reading > 0} onClick={() => write()}>{busy ? "Working…" : work ? "Make a new one" : "Make my Short"}</button>
             </div>
             {lending && <ActorVoice start={language}
@@ -357,7 +364,7 @@ export function Maker() {
           <div className="phone">
             <canvas ref={canvas} hidden={stage !== "cutting"} role="img" aria-label="Your Short, being cut" />
             {stage !== "cutting" && video && <video key={video.url} src={video.url} controls playsInline aria-label="Your finished Short" />}
-            {stage !== "cutting" && !video && <div className="phone-wait">{busy && <span className="working" aria-hidden="true" />}</div>}
+            {stage !== "cutting" && !video && <div className="phone-wait">{stage && <Making now={stages[stage]} next={Object.values(stages).slice(Object.keys(stages).indexOf(stage) + 1)} />}</div>}
             {stage === "cutting" && <progress value={part} max={1} aria-label="Cutting your Short" />}
             <div className="controls">
               {busy ? <button type="button" className="tool" onClick={() => { control.current?.abort(); control.current = null; setStage(""); }}><Icon name="stop" solid />Stop</button> : (

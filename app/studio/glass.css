@@ -1,0 +1,58 @@
+/* One look for every tool: white, navy to press, indigo for what's chosen, and one sunrise panel. Glass and light sit on top. */
+body:has(.studio:not([data-here="editor"], .inset)) {
+  --deep: #1e2033; --act: #3333cc; --on: #1e2033;
+  --bar: #fff; --bar-back: #fff0e2; --bar-wait: #ffd9b8; --bar-said: #1e2033;
+  --rim: inset 0 1px 0 #fff, inset 0 0 0 1px rgb(255 255 255 / 0.6);
+  --float: 0 0 0 1px rgb(40 44 110 / 0.07), 0 14px 30px -18px rgb(40 44 110 / 0.35);
+  --glow: linear-gradient(#4a5078, #2a2d49 48%, #1b1d30);
+  --glass: linear-gradient(rgb(255 255 255 / 0.86), rgb(255 255 255 / 0.68));
+  --sea: radial-gradient(120% 78% at 50% -8%, #ff7a1a 0%, #ff8b3a 34%, #fbb088 62%, #cfd2f6 88%, #dfe5ff 100%);
+  --sun: radial-gradient(130% 90% at 50% 108%, #e85a06 0%, #ff7a1a 36%, #ff9a55 68%, #ffc79e 100%);
+}
+.studio:not(.inset, :has(.ed)) {
+  --ink: #1e2033; --slate: #555870; --indigo: #3333cc; --accent: #3333cc;
+  --line: #e2e5f1; --edge: #868aa3; --mist: #f3f4fc; --tint: #e8eafb; --periwinkle: #c7d2fe;
+  isolation: isolate; min-height: 100svh; background: none;
+}
+.studio:not(.inset, :has(.ed))::before { content: ""; position: fixed; z-index: -1; inset: 0; background: radial-gradient(70% 55% at 100% 0%, #fff3e8, transparent), linear-gradient(#f6f7fd, #eff1fb); }
+.studio:not(.inset, :has(.ed)) ::selection { background: #ffd9ba; }
+
+.studio:not([data-here="editor"], .s-page, .inset) h1 { animation: settle 620ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+@keyframes settle { from { transform: translateY(14px); opacity: 0; filter: blur(6px); } }
+
+/* Glossy where it's pressed. */
+.studio:not(.inset, :has(.ed)) .button:not(.light) { border-color: transparent; background: var(--glow); color: #fff; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.38), inset 0 0 0 1px rgb(255 255 255 / 0.08), 0 14px 26px -14px rgb(30 32 70 / 0.85); transition: filter 160ms, transform 260ms cubic-bezier(0.22, 1, 0.36, 1); }
+.studio:not(.inset, :has(.ed)) .button:not(.light):hover { background: var(--glow); filter: brightness(1.14); }
+.studio:not(.inset, :has(.ed)) .button:active { transform: scale(0.97); transition-duration: 160ms, 90ms; }
+.studio:not(.inset, :has(.ed)) .button.light, .studio:not(.inset, :has(.ed)) .tries .tool, .studio:not([data-here="editor"], .s-page, .inset) :is(.ways-open, .ways-help), .studio:has(.show) .controls:has(> .drop-say) > .tool { border-color: transparent; background: linear-gradient(#fff, #f5f6fd); color: var(--ink); box-shadow: var(--float); }
+.studio:not(.inset, :has(.ed)) :is(.button.light, .tries .tool, .ways-open, .ways-help):hover { background: #fff; }
+.studio .vm-tries button { border-color: transparent; background: linear-gradient(#fff4e9, #ffeedd); color: var(--ink); box-shadow: inset 0 1px 0 #fff, 0 12px 24px -18px rgb(190 90 20 / 0.6); }
+.studio .vm-tries button:hover { background: #fff1e2; }
+.studio .vm-tries button span { color: var(--slate); }
+.studio:not(.inset, :has(.ed)) :is(textarea, input)::placeholder { color: #666a82; }
+
+/* The sheet you work on. */
+.studio:not([data-here="editor"], .s-page, .inset) .frame, .studio .vm-voices, .studio .vm .vm-made, .studio .clients { border-color: transparent; background: #fff; box-shadow: 0 0 0 1px rgb(40 44 110 / 0.08), 0 2px 3px rgb(40 44 110 / 0.03), 0 36px 64px -44px rgb(40 44 110 / 0.5); }
+.studio:not([data-here="editor"], .s-page, .inset) .frame > .composer { background: none; }
+.studio:not([data-here="editor"], .s-page, .inset) .frame:focus-within:has(> .composer > textarea:focus) { box-shadow: 0 0 0 2.5px var(--act), 0 36px 64px -44px rgb(40 44 110 / 0.5); }
+.studio .drop-say { color: var(--slate); }
+.studio .clients label span { background: #fff; box-shadow: 0 0 0 1px var(--line); } .studio .clients :checked + span { background: var(--tint); box-shadow: 0 0 0 2.5px var(--act); }
+.studio .setup .pill span, .studio .setup-open { background: #fff; }
+.studio:not(.inset, :has(.ed)) :is(.mk-tile, .vm-team li > span) { background: linear-gradient(#fff, #f1f3fc); box-shadow: var(--rim), var(--float); }
+
+/* What's chosen in a small row is the same navy gloss as the button. */
+.studio:not(.inset, :has(.ed)) :is(:is(.options, .option, .pill, .ways, .s-row, .vm-pace) input:checked + span:not(.template), .mk-tools button[aria-pressed="true"], .ideas .tool[aria-pressed="true"]) { border-color: transparent; background: var(--glow); color: #fff; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.32); }
+.studio .clients input:checked + span { background: var(--tint) !important; color: var(--ink) !important; box-shadow: 0 0 0 2.5px var(--act) !important; }
+
+.studio .vm-print { fill: #c3c8ec; } .studio [data-on] .vm-print { fill: #8d93dc; } .studio .vm-heard { fill: var(--act); }
+.studio .vm-voices label > i { background: var(--act); }
+.studio :is(.vm-own > .vm-hear, .vm-hear[data-live], .vm-play) { background: var(--act); color: #fff; }
+.studio:not(.inset, :has(.ed)) .templates .rhythm i { background: #a9afdf; }
+.studio:not(.inset, :has(.ed)) .templates input:checked + .template .rhythm i { background: #6a70d2; }
+.studio:not(.inset, :has(.ed)) .templates input:checked + .template .rhythm > span:first-child i { background: #f0660a; }
+.studio .mk-film progress::-webkit-progress-value { background: var(--act); } .studio .mk-film progress::-moz-progress-bar { background: var(--act); }
+.studio:not(.inset, :has(.ed)) .mk-did input:checked { background: var(--act); }
+body:has(.studio:not([data-here="editor"], .inset)) .va-start { --va: #1e2033; background: var(--glass); color: #1e2033; backdrop-filter: blur(22px) saturate(180%); box-shadow: var(--rim), 0 0 0 1px rgb(40 44 110 / 0.08), 0 16px 32px -14px rgb(40 44 110 / 0.5); }
+
+@media (prefers-reduced-motion: reduce) { .studio:not([data-here="editor"], .s-page, .inset) h1 { animation: none; } }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { body:has(.studio:not([data-here="editor"], .inset)) .va-start { background: #fff; backdrop-filter: none; } }

@@ -72,29 +72,3 @@ export function Sun({ size, mood }: { size: number; mood?: () => Mood }) {
   }, [size]);
   return <canvas ref={canvas} className="va-sun" style={{ width: size, height: size }} aria-hidden="true" />;
 }
-
-/** The voice as it comes in, moving left. The idea is adapted from Live Waveform by ElevenLabs UI (MIT). */
-export function Wave({ level }: { level: RefObject<number> }) {
-  const canvas = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
-    const c = canvas.current!, ink = c.getContext("2d")!, dots = Math.min(3, devicePixelRatio || 1), box = c.getBoundingClientRect();
-    c.width = box.width * dots; c.height = box.height * dots;
-    const step = 6 * dots, wide = 3 * dots, bars: number[] = Array(Math.ceil(c.width / step)).fill(0.05);
-    let id = 0, last = 0;
-    const draw = (now: number) => {
-      id = requestAnimationFrame(draw);
-      if (now - last < 45) return;
-      last = now;
-      bars.push(Math.max(0.07, Math.min(1, level.current * (0.75 + Math.random() * 0.35)))); bars.shift();
-      ink.clearRect(0, 0, c.width, c.height);
-      bars.forEach((b, i) => {
-        const tall = Math.max(wide, b * c.height);
-        ink.fillStyle = `rgba(255, 255, 255, ${0.25 + 0.75 * i / bars.length})`;
-        ink.beginPath(); ink.roundRect(i * step, (c.height - tall) / 2, wide, tall, wide / 2); ink.fill();
-      });
-    };
-    id = requestAnimationFrame(draw);
-    return () => cancelAnimationFrame(id);
-  }, [level]);
-  return <canvas ref={canvas} className="va-wave" aria-hidden="true" />;
-}

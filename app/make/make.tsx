@@ -11,6 +11,7 @@ import { openMedia, type Media } from "../editor/media.ts";
 import { readWork, saveFile, saveWork } from "../editor/store.ts";
 import { carryLong, leave, useCarried, useLeave } from "../finish.tsx";
 import { Pick, tongues } from "../pick.tsx";
+import { Ring } from "../studio/extras.tsx";
 import { Icon, type IconName } from "../studio/icons.tsx";
 import { quiet } from "../studio/record.ts";
 import { Speak } from "../studio/speak.tsx";
@@ -19,6 +20,8 @@ import { askPost, carryOut, drawn, firstTalking, firstWritten, listen, newVoice,
 import { AskFor, LookChoice, MusicChoice, VoiceChoice, Words } from "./panels.tsx";
 import { Player, type PlayerHandle } from "./player.tsx";
 import { Ready } from "./ready.tsx";
+import { MakeShow } from "../show/show.tsx";
+import { Making } from "../show/making.tsx";
 
 type Phase = "start" | "working" | "long" | "ask" | "view" | "ready";
 type Tool = "words" | "voice" | "look" | "music" | "ask";
@@ -48,7 +51,7 @@ export function Make() {
   const latest = useRef<Work | null>(null), past = useRef<Work[]>([]), mark = useRef({ key: "", at: 0 }), ears = useRef<Ears>({ parts: {}, spoken: {} });
   useEffect(() => { setLanguage(firstLanguage()); return () => { control.current?.abort(); for (const m of library.values()) m.close(); library.clear(); }; }, [library]);
 
-  const version = useRef(0), kept = useLeave(work ? `made-${version.current}` : undefined);
+  const version = useRef(0), kept = useLeave(work ? `made-${version.current}` : idea.trim() || told.trim() || clips.some((c) => !c.name.startsWith("Tea stall")) ? "begun" : undefined);
   const show = (next: Phase) => { setPhase(next); requestAnimationFrame(() => { window.scrollTo({ top: 0 }); heading.current?.focus({ preventScroll: true }); }); };
   const put = (next: Work) => { latest.current = next; version.current++; setWork(next); setUndos(past.current.length); };
   /** Every change goes through here, so every change can be undone. Typing in one box undoes together. */
@@ -192,6 +195,7 @@ export function Make() {
       <button type="button" id="add-video" className="button mk-big" disabled={Boolean(busy)} onClick={() => picker.current?.click()}><Icon name="add" />Choose clips</button>
       <p className="mk-or">Nothing filmed yet? <button type="button" data-sample disabled={Boolean(busy)} onClick={sample}>{busy || "Try it with our sample"}</button></p>
       {trouble}
+      <MakeShow />
       <ul className="mk-gets">
         {gets.map((g) => <li key={g.name}><span className="mk-tile"><img src={`/tools/${g.icon}.svg`} alt="" width={34} height={34} /></span><h2>{g.name}</h2><p>{g.what}</p><small>With {g.by}</small></li>)}
       </ul>
@@ -203,8 +207,7 @@ export function Make() {
   if (phase === "working") return (
     <div className="mk-wait">
       {title("Making your video")}
-      {thumb && <img src={thumb} alt="" />}
-      <ol aria-live="polite">{steps.map((s, i) => <li key={s} data-now={i === steps.length - 1 || undefined}><i aria-hidden="true">{i < steps.length - 1 && <Icon name="done" />}</i>{s}</li>)}</ol>
+      <Making now={steps.at(-1) ?? "Getting ready"} live />
       <button type="button" className="tool" onClick={() => control.current?.abort()}>Stop</button>
     </div>
   );
@@ -228,7 +231,7 @@ export function Make() {
       <p id="hint">Nobody talks in {clips.length > 1 ? "these clips" : "this clip"}, so an AI voice will tell the story. Say it in your own words.</p>
       <div className="mk-strip" aria-hidden="true">{clips.slice(0, 6).map((m) => <img key={m.id} src={m.still} alt="" />)}</div>
       <form onSubmit={(event) => { event.preventDefault(); written(idea); }}>
-        <label className="field"><span className="hidden">What your video is about</span><textarea rows={3} maxLength={600} dir="auto" value={idea} placeholder="My mother’s pickle shop in Guntur. Open on Sundays." onChange={(event) => setIdea(event.target.value)} /></label>
+        <label className="field"><span className="hidden">What your video is about</span><span className="ring-box"><Ring /><textarea rows={3} maxLength={600} dir="auto" value={idea} placeholder="My mother’s pickle shop in Guntur. Open on Sundays." onChange={(event) => setIdea(event.target.value)} /></span></label>
         <Speak label="Say it" limit={60} onText={(heard) => setIdea((now) => (now ? `${now} ${heard}` : heard).slice(0, 600))} />
         <div className="mk-pair">
           <Pick label="Language" value={language} options={tongues} onChange={setLanguage} />
@@ -273,6 +276,7 @@ export function Make() {
           <button type="button" className="tool" disabled={!undos || Boolean(busy)} onClick={undo}><Icon name="undo" />Undo</button>
         </div>
         {trouble}
+        <div className="mk-sheet">
         <nav className="mk-tools" aria-label="Change your video">
           {tools.map(([id, label, icon]) => <button key={id} type="button" aria-pressed={tool === id} aria-controls="mk-panel" onClick={() => { const next = tool === id ? "" : id; setTool(next); if (next && innerWidth < 900) requestAnimationFrame(() => panel.current?.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })); }}><Icon name={icon} /><span>{label}</span></button>)}
         </nav>
@@ -284,6 +288,7 @@ export function Make() {
           {tool === "ask" && <AskFor busy={Boolean(busy)} said={said} onAsk={ask} />}
           {!tool && <Did work={w} library={library} shots={w.way === "written" ? p.clips.length : 0} from={clips.length} onChange={commit} />}
         </section>
+        </div>
         <div className="mk-more">
           {asking ? <><p className="aside" role="status">The full editor already has a project. This one would replace it.</p><button type="button" className="tool" onClick={() => { setAsking(false); toEditor(true); }}>Replace it</button><button type="button" className="tool" onClick={() => setAsking(false)}>Keep it</button></>
             : <><button type="button" className="tool" disabled={Boolean(busy)} onClick={() => toEditor(false)}>Open in the full editor</button><button type="button" className="tool" disabled={Boolean(busy)} onClick={again}>Choose other clips</button></>}
@@ -298,22 +303,22 @@ export function Make() {
 function Did({ work: w, library, shots, from, onChange }: { work: Work; library: Library; shots: number; from: number; onChange: (next: Work) => void }) {
   const p = w.project, now = spokenNow(w), voiced = p.sounds.some(e.stands), track = (t: e.Track) => onChange({ ...w, project: e.switchTrack(p, t) });
   const stills = useMemo(() => new Set([...library.values()].filter((m) => m.kind === "image").map((m) => m.id)), [library, w.ears]); // eslint-disable-line react-hooks/exhaustive-deps
-  const rows: { name: string; more?: string; on: boolean; off?: string; flip?: () => void }[] = [];
+  const rows: { icon: IconName; name: string; more?: string; on: boolean; off?: string; flip?: () => void }[] = [];
   const at = stamp(p.clips), taken = w.full ? w.full.reduce((sum, c) => sum + e.lengthOf(c), 0) : 0, tight = at === w.cut;
-  if (shots) rows.push({ name: `Chose ${shots} moments`, more: from > 1 ? `From your ${from} clips` : "From your clip", on: true });
-  if (w.full && (tight || at === stamp(w.full))) rows.push({ name: "Cut the quiet parts", more: tight ? `${spell(taken - e.mainLength(p))} taken out` : "All of it is back in", on: tight, off: voiced ? "Go back to your own voice to change this" : undefined, flip: () => onChange({ ...w, project: tight ? putBack(p, w.full!) : tidyUp(p, heardOf(w.ears), stills) }) });
-  if (w.framed.length) { const on = p.clips.some((c) => w.framed.includes(c.media) && !c.whole); rows.push({ name: "Filled the phone screen", more: on ? "You stay in the middle" : "The whole picture shows", on, flip: () => onChange({ ...w, project: { ...p, clips: p.clips.map((c) => w.framed.includes(c.media) ? { ...c, whole: on } : c) } }) }); }
+  if (shots) rows.push({ icon: "film", name: `Chose ${shots} moments`, more: from > 1 ? `From your ${from} clips` : "From your clip", on: true });
+  if (w.full && (tight || at === stamp(w.full))) rows.push({ icon: "split", name: "Cut the quiet parts", more: tight ? `${spell(taken - e.mainLength(p))} taken out` : "All of it is back in", on: tight, off: voiced ? "Go back to your own voice to change this" : undefined, flip: () => onChange({ ...w, project: tight ? putBack(p, w.full!) : tidyUp(p, heardOf(w.ears), stills) }) });
+  if (w.framed.length) { const on = p.clips.some((c) => w.framed.includes(c.media) && !c.whole); rows.push({ icon: "fit", name: "Filled the phone screen", more: on ? "You stay in the middle" : "The whole picture shows", on, flip: () => onChange({ ...w, project: { ...p, clips: p.clips.map((c) => w.framed.includes(c.media) ? { ...c, whole: on } : c) } }) }); }
   const captions = p.texts.filter((t) => t.role === "caption"), titles = p.texts.filter((t) => t.role === "title");
-  if (captions.length) rows.push({ name: "Added captions", more: p.latin ? `${heardIn[now]}, in English letters` : `In ${heardIn[now]}`, on: !p.off?.caption, flip: () => track("caption") });
-  if (titles.length) rows.push({ name: titles.length > 1 ? `Added ${titles.length} titles` : "Added a title", more: titles[0].text, on: !p.off?.title, flip: () => track("title") });
-  if (w.way === "written") rows.push({ name: "Wrote and recorded a voice", more: `AI voice in ${heardIn[now]}`, on: !p.off?.voice, flip: () => track("voice") });
-  else if (w.voice && e.versionFits(p, w.voice.language)) rows.push({ name: `Changed the voice to ${heardIn[w.voice.language as Heard]}`, more: voiced ? "AI voice" : "Your own voice is back", on: voiced, flip: () => onChange(withHook({ ...w, project: e.showVersion(p, voiced ? "own" : w.voice!.language) })) });
-  if (p.sounds.some((s) => s.role === "music")) rows.push({ name: "Added your music", on: !p.off?.music, flip: () => track("music") });
+  if (captions.length) rows.push({ icon: "caption", name: "Added captions", more: p.latin ? `${heardIn[now]}, in English letters` : `In ${heardIn[now]}`, on: !p.off?.caption, flip: () => track("caption") });
+  if (titles.length) rows.push({ icon: "title", name: titles.length > 1 ? `Added ${titles.length} titles` : "Added a title", more: titles[0].text, on: !p.off?.title, flip: () => track("title") });
+  if (w.way === "written") rows.push({ icon: "mic", name: "Wrote and recorded a voice", more: `AI voice in ${heardIn[now]}`, on: !p.off?.voice, flip: () => track("voice") });
+  else if (w.voice && e.versionFits(p, w.voice.language)) rows.push({ icon: "sound", name: `Changed the voice to ${heardIn[w.voice.language as Heard]}`, more: voiced ? "AI voice" : "Your own voice is back", on: voiced, flip: () => onChange(withHook({ ...w, project: e.showVersion(p, voiced ? "own" : w.voice!.language) })) });
+  if (p.sounds.some((s) => s.role === "music")) rows.push({ icon: "music", name: "Added your music", on: !p.off?.music, flip: () => track("music") });
   return (
     <>
       <h2>What we did</h2>
       <ul className="mk-did">
-        {rows.map((r) => <li key={r.name}>{r.flip ? <label><span><strong>{r.name}</strong>{(r.off ?? r.more) && <small dir="auto">{r.off ?? r.more}</small>}</span><input type="checkbox" role="switch" checked={r.on} disabled={Boolean(r.off)} onChange={r.flip} /></label> : <div><span><strong>{r.name}</strong>{r.more && <small>{r.more}</small>}</span></div>}</li>)}
+        {rows.map((r) => <li key={r.name}>{r.flip ? <label><i aria-hidden="true"><Icon name={r.icon} /></i><span><strong>{r.name}</strong>{(r.off ?? r.more) && <small dir="auto">{r.off ?? r.more}</small>}</span><input type="checkbox" role="switch" checked={r.on} disabled={Boolean(r.off)} onChange={r.flip} /></label> : <div><i aria-hidden="true"><Icon name={r.icon} /></i><span><strong>{r.name}</strong>{r.more && <small>{r.more}</small>}</span></div>}</li>)}
       </ul>
     </>
   );

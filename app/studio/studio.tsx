@@ -13,12 +13,15 @@ import { forget, keep, list as listScenes, type Saved, type Version } from "./li
 import { Questions, type Answers } from "./questions.tsx";
 import { quiet } from "./record.ts";
 import { useScanner, type Picked } from "./scan.tsx";
+import { Extras, Ring } from "./extras.tsx";
 import { Icon } from "./icons.tsx";
 import { Speak } from "./speak.tsx";
 import { explain, follow } from "./stream.ts";
 import { Shelf } from "./shelf.tsx";
 import type { Voice } from "./sound.ts";
 import { Versions } from "./versions.tsx";
+import { DialogueShow } from "../show/show.tsx";
+import { Making } from "../show/making.tsx";
 
 type Scene = Omit<SceneInput, "answers" | "reading">;
 
@@ -227,6 +230,7 @@ export function Studio() {
         <p id="hint">Who is there, what just happened, and what should the audience feel? Mix languages freely.</p>
 
         <div className="frame">
+          <Ring />
           <div
             className="composer" data-over={over || undefined}
             onDragOver={(e) => { if (e.dataTransfer.types.includes("Files")) { e.preventDefault(); setOver(true); } }}
@@ -257,10 +261,12 @@ export function Studio() {
         <div className="setup" id="setup" data-open={choosing || undefined}>
           <Pick label="Lines in" wide value={language} options={tongues} onChange={speakIn} />
           <Pick label="Spoken by" wide value={speaker} onChange={setSpeaker} options={[{ value: "man", name: "A man" }, { value: "woman", name: "A woman" }]} />
+          <Extras says="Way of speaking and kind of film"><div className="setup">
           {placesIn[language].length > 0 && (
             <Pick<PlaceId> label="Speech" wide value={place} onChange={setPlace} options={[{ value: "everyday", name: `Everyday ${languages[language].name}` }, ...placesIn[language].map((value) => ({ value, name: places[value].name }))]} />
           )}
           <Pick label="Kind of film" value={mood} onChange={setMood} options={moodIds.map((value) => ({ value, name: moods[value].name }))} />
+          </div></Extras>
         </div>
 
         {heard && !step && !questions.length && (
@@ -273,8 +279,8 @@ export function Studio() {
           </p>
         )}
         {before && <p className="hint-place">Your unfinished scene is safe. <button type="button" className="tool" onClick={() => { put(before); setBefore(null); field.current?.focus(); }}>Bring it back</button></p>}
-        <p className="message" role="status">{step ? steps[step] : message}</p>
-        {step && <span className="working" aria-hidden="true" />}
+        <p className={step ? "hidden" : "message"} role="status">{step ? steps[step] : message}</p>
+        {step && <Making now={steps[step]} next={step === "asking" ? [] : Object.values(steps).slice(Object.keys(steps).indexOf(step) + 1)} word="Writing" />}
         {error && <p className="problem" id="problem" role="alert">{error}</p>}
         {scanner.panel}
         {!result && !step && !questions.length && (
@@ -291,6 +297,7 @@ export function Studio() {
           </div>
         )}
       </form>
+      <DialogueShow />
 
       {questions.length > 0 && <Questions list={questions} reading={reading} onDone={(answers, read) => write({ scene: scene.trim(), language, speaker, place, mood }, answers, read)} />}
       {result && <Results key={result.saved.id} saved={result.saved} fresh={result.fresh} actor={actor} onPatch={(update) => patch(result.saved.id, update)} />}

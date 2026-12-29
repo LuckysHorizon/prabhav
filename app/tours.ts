@@ -42,9 +42,9 @@ export const tours: Record<TourPage | "blank", Stop[]> = {
   ],
   revoice: [
     { at: add, title: "Add a video with someone talking", text: "Up to 90 seconds. The video stays on your device, and its sound goes to Sarvam." },
-    { at: ".step:nth-of-type(2) textarea", title: "Have the script already?", text: "Paste it here. If not, leave this empty and Prabhav listens for the words itself." },
+    { at: ".step:nth-of-type(2) summary, .step:nth-of-type(2) textarea", title: "Have the script already?", text: "Open this and paste it. If not, leave this empty and Prabhav listens for the words itself." },
     { at: ".step:nth-of-type(3) .pick:first-child", title: "Choose the new language", text: "Your video can speak any of 11 languages." },
-    { at: ".step:nth-of-type(3) .pick:nth-child(n+2):nth-child(-n+3)", title: "Choose who says it", text: "Pick a man or a woman, then the voice that performs it." },
+    { at: ".step:nth-of-type(3) .setup > .pick:nth-child(2)", title: "Choose who says it", text: "Pick a man or a woman. More voices are under More choices." },
     { at: go, title: "Hear it in a new language", text: "Each new line starts where the old one did. Change any line and make it again." },
   ],
   message: [
@@ -68,9 +68,8 @@ export const tours: Record<TourPage | "blank", Stop[]> = {
   ],
   describe: [
     { at: add, title: "Add your video", text: "Up to 90 seconds. Only its sound and a few small stills go to Sarvam." },
-    { at: "#about", title: "Names it should get right", text: "Tell it who and what is in the video, so it doesn’t have to guess.", say: "Ammamma, our shop in Guntur, the red scooter" },
-    { at: ".step:nth-of-type(2) .pick:nth-child(-n+3)", title: "Choose the voice", text: "Pick the language and who reads the descriptions." },
-    { at: ".step:nth-of-type(2) .pick:nth-child(4)", title: "When nobody pauses", text: "The picture can wait while it’s described, or descriptions can stay inside the pauses." },
+    { at: ".extras > summary", title: "Names it should get right", text: "Open More choices to say who and what is in the video, so it doesn’t have to guess." },
+    { at: ".step:nth-of-type(2) .setup > .pick", title: "Choose the voice", text: "Pick the language and who reads the descriptions." },
     { at: go, title: "Hear what it shows", text: "A voice describes the picture. Change any line, then download it." },
   ],
   access: [

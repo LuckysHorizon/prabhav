@@ -38,7 +38,7 @@ export function look(): Sight {
     }
     if (type === "hidden" || el.matches("a[target=_blank], .skip") || !seen(type === "radio" || type === "checkbox" ? el.closest("label") ?? el : el)) continue;
     // Other tools are reached by name, so their links are left out.
-    if (el.closest(".bar nav, #tools, .ed-top .ways-open") || el.matches(".ways-open, [aria-label^='Prabhav, ']")) continue;
+    if (el.closest(".bar nav, .dock, #tools, .ed-top .ways-open") || el.matches(".ways-open, [aria-label^='Prabhav, ']")) continue;
     const name = nameOf(el);
     if (!name) continue;
     const off = input.disabled || el.getAttribute("aria-disabled") === "true" || undefined;

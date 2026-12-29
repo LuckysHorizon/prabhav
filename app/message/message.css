@@ -163,3 +163,9 @@
 @media (prefers-reduced-motion: reduce) { .vm-heard { animation: none; } .vm-turn { animation-duration: 2s; } }
 /* The voice guide waits at the end of this page, so it never lies over a voice or a button. */
 body:has(.vm) .va-start { position: static; width: fit-content; margin: 0 auto 2rem; }
+
+/* The chosen voice, standing up: the shape of its own recording. */
+.vm-show { position: relative; clear: both; height: 11.5rem; margin: 0.9rem 0.2rem 0.4rem; overflow: hidden; border-radius: 22px; }
+.vm-show > p { position: absolute; left: 0.8rem; bottom: 0.7rem; padding: 0.25rem 0.85rem; border-radius: 99px; background: var(--paper); font-size: 1rem; line-height: 1.4; }
+.studio .vm-voices { box-shadow: 0 30px 60px -44px rgb(30 32 80 / 0.55); border-color: #d9dded; }
+@media (max-width: 40rem) { .vm-show { height: 9rem; } }

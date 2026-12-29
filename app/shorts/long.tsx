@@ -15,6 +15,7 @@ import { Icon } from "../studio/icons.tsx";
 import { quiet } from "../studio/record.ts";
 import { explain } from "../studio/stream.ts";
 import { buildShort, listen, lookAt, openLong, sendToEditor, slide, spanOf, unheard, type Frame, type Heard, type Long as Video, type Made, type Wish } from "./long.ts";
+import { ShortsShow } from "../show/show.tsx";
 
 type Card = Moment & { id: string; frame: Frame; still: string };
 type Result = { url: string; file: File; of: string; made: Made; span: { from: number; to: number } };
@@ -135,7 +136,7 @@ export function Long() {
     } catch (error) { fail(c.id, error); setDoing(null); }
   }
 
-  useLeave(Object.values(results).at(-1)?.url ?? (cards.length ? "moments" : undefined));
+  useLeave(Object.values(results).at(-1)?.url ?? (cards.length || (video && !video.file.name.startsWith("Tea stall")) ? "moments" : undefined));
   const cost = video ? price(unheard(video, from, to)) : 0;
   const lang = heard?.language, spoken = lang && lang in languages ? languages[lang as Language] : lang && lang in captionOnly ? captionOnly[lang as CaptionOnly] : null;
   const wide = video ? video.width / video.height > 0.62 : false;
@@ -146,6 +147,7 @@ export function Long() {
         <h1>One long video. Its best moments, as Shorts.</h1>
         <p>Sarvam listens and picks the parts that stand on their own. You choose, and your browser cuts, frames and captions them.</p>
       </div>
+      <ShortsShow />
 
       <div className="frame maker">
         <div className="composer">
@@ -172,8 +174,9 @@ export function Long() {
             )}
             <input ref={picker} type="file" accept="video/*,.mkv" hidden onChange={(e) => { open(e.target.files?.[0]); e.target.value = ""; }} />
             <div className="controls">
+              {!video && <p className="drop-say"><span><Icon name="film" /></span>Drag your video here, or</p>}
               {video && <button type="button" className="button" aria-disabled={busy} onClick={find}>{stage ? "Working…" : cards.length ? "Look again" : "Find the moments"}</button>}
-              <button type="button" className={video ? "tool" : "button light"} disabled={busy || opening} onClick={() => picker.current?.click()}>{video ? "Choose another" : <><Icon name="add" />Choose a video</>}</button>
+              <button type="button" className={video ? "tool" : "button first"} disabled={busy || opening} onClick={() => picker.current?.click()}>{video ? "Choose another" : <><Icon name="add" />Choose a video</>}</button>
               {!video && <button type="button" className="tool" data-sample disabled={busy || opening} onClick={sample}>Try our sample talk</button>}
             </div>
             <p className="message" role="status">

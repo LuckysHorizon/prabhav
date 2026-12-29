@@ -23,8 +23,8 @@ export function Start() {
           <label key={w}><input type="radio" name="way" checked={way === w} onChange={() => { setWay(w); history.replaceState(null, "", w === "long" ? "#long" : location.pathname); }} /><span>{ways[w]}</span></label>
         ))}
       </div>
-      <div hidden={way !== "clips"}><Maker /></div>
-      <div hidden={way !== "long"}><Long /></div>
+      <div className="desk" hidden={way !== "clips"}><Maker /></div>
+      <div className="desk" hidden={way !== "long"}><Long /></div>
     </>
   );
 }

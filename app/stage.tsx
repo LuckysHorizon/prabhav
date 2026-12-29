@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { heroLanguages, heroLines, type HeroDelivery, type HeroLanguage } from "../lib/hero.ts";
 import { languages } from "../lib/types.ts";
+import { Ring } from "./studio/extras.tsx";
 import { Icon } from "./studio/icons.tsx";
 import { playFile, quiet, takeOver } from "./studio/record.ts";
 import { tools } from "./tools.ts";
@@ -77,6 +78,13 @@ export function Stage({ children }: { children: React.ReactNode }) {
     return () => clearInterval(timer);
   }, [moving, playing, shown, show]);
 
+  // Once a line has arrived the one before it is let go, so nothing is left to move again when a performance ends.
+  useEffect(() => {
+    if (!leaving) return;
+    const timer = setTimeout(() => setLeaving(null), 1500);
+    return () => clearTimeout(timer);
+  }, [leaving]);
+
   async function play(next: Shown) {
     const again = playing && same(now.current, next);
     quiet();
@@ -111,6 +119,7 @@ export function Stage({ children }: { children: React.ReactNode }) {
       </picture>
       {children}
       <div className="performance">
+        <Ring />
         <div className="performing">
         <div className="lines">
           {leaving && <Line key={`${leaving.language}-${leaving.delivery}-out`} shown={leaving} state="out" />}

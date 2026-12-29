@@ -4,7 +4,7 @@
 .s-bar .name { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); text-decoration: none; }
 .saathi { display: contents; }
 
-.s-stage { position: relative; display: grid; place-items: center; min-height: calc(100svh - 4.5rem); overflow: hidden; isolation: isolate; background: #fff1e6; transition: background-color 240ms ease; }
+.s-stage { position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr) clamp(6.5rem, 15svh, 9rem); place-items: center; min-height: calc(100svh - 4.5rem); overflow: hidden; isolation: isolate; background: #fff1e6; transition: background-color 240ms ease; }
 .saathi[data-mode="listening"] .s-stage { background: var(--saffron); }
 .saathi:is([data-mode="working"], [data-mode="thinking"]) .s-stage { background: var(--indigo); color: var(--paper); }
 .saathi[data-mode="playing"] .s-stage { background: var(--ink); color: var(--paper); }
@@ -25,17 +25,19 @@
 .s-tongues button:active { transform: scale(0.97); }
 .s-tongues button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 
-/* The sun swells with the voice it hears, and fills as the video is made. */
-.s-sun { --level: 0; --part: 0; position: absolute; z-index: -1; left: 50%; top: 100%; width: max(120vw, 90svh); aspect-ratio: 1; translate: -50% -30svh; border-radius: 50%; background: #ffc08c; scale: calc(1 + var(--level) * 0.35); transition: scale 90ms linear, background-color 240ms ease; }
-.saathi[data-mode="listening"] .s-sun { background: #ff9d57; }
-.saathi:is([data-mode="working"], [data-mode="thinking"]) .s-sun { background: #5252de; scale: calc(1 + var(--part) * 0.8); transition-duration: 300ms; }
-.saathi[data-mode="playing"] .s-sun { background: none; }
+/* The orb swells with the voice it hears and the one it speaks in, and fills out as the video is made. After the Voice Orb on 21st.dev. */
+.s-orb { --level: 0; --said: 0; --part: 0; position: relative; z-index: 0; grid-row: 2; width: min(62vw, 34svh, 21rem); max-height: 100%; aspect-ratio: 1; scale: calc(1 + max(var(--level), var(--said)) * 0.16 + var(--part) * 0.12); transition: scale 110ms linear; filter: drop-shadow(0 26px 34px rgb(6 48 90 / 0.4)); }
+.s-orb::before { content: ""; position: absolute; inset: 0; border-radius: 47% 53% 52% 48% / 52% 47% 53% 48%; background: radial-gradient(40% 30% at 34% 22%, rgb(255 255 255 / 0.95), transparent 72%), radial-gradient(55% 50% at 74% 74%, #ff8a34, transparent 76%), radial-gradient(60% 56% at 24% 62%, #2f36e0, transparent 78%), radial-gradient(50% 46% at 72% 26%, #59d3f5, transparent 76%), linear-gradient(140deg, #8fa6ff, #ffc49a); animation: s-turn 11s linear infinite, s-melt 7s ease-in-out infinite alternate; }
+.s-orb > i { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(26% 15% at 36% 17%, rgb(255 255 255 / 0.95), transparent), radial-gradient(60% 30% at 56% 94%, rgb(255 255 255 / 0.5), transparent); }
+.saathi:is([data-mode="asking"], [data-mode="playing"]) .s-orb { display: none; }
+@keyframes s-turn { to { rotate: 1turn; } }
+@keyframes s-melt { to { border-radius: 53% 47% 46% 54% / 46% 54% 48% 52%; } }
 
-.s-words { position: relative; z-index: 1; align-self: start; width: 100%; max-width: 48rem; max-height: calc(100% - 7rem); overflow: hidden; padding: clamp(1.5rem, 7svh, 5rem) var(--gutter) 0; }
+.s-words { grid-row: 1; position: relative; z-index: 1; align-self: start; width: 100%; max-width: 48rem; max-height: calc(100svh - 21rem); overflow: hidden; padding: clamp(1.5rem, 7svh, 5rem) var(--gutter) 0; }
 .s-said { font-family: var(--any); font-size: clamp(1.75rem, 6.6vw, 3.1rem); font-weight: 600; line-height: 1.38; text-wrap: pretty; }
 .s-heard { margin-bottom: 0.9rem; font-family: var(--any); font-size: 1.25rem; font-weight: 500; }
 .saathi[data-mode="playing"] .s-words { display: none; }
-.s-stage video { max-width: 100%; height: 100%; max-height: calc(100svh - 11rem); align-self: start; margin-top: 1rem; border-radius: 18px; }
+.s-stage video { grid-row: 1 / -1; max-width: 100%; height: 100%; max-height: calc(100svh - 11rem); align-self: start; margin-top: 1rem; border-radius: 18px; }
 
 .s-more { display: grid; justify-items: center; gap: 1.25rem; padding: 1.75rem var(--gutter) 3rem; }
 .s-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.75rem 1.25rem; }
@@ -47,6 +49,6 @@
 .s-type .button:disabled { opacity: 0.6; cursor: default; }
 .s-more .aside { max-width: 42rem; text-align: center; }
 
-@media (prefers-reduced-motion: reduce) { .s-sun, .saathi[data-mode] .s-sun { scale: 1; transition: none; } }
-@media (prefers-contrast: more) { .s-stage { background: var(--paper); } .saathi:not([data-mode="working"], [data-mode="thinking"], [data-mode="playing"]) .s-sun { display: none; } }
-@media (forced-colors: active) { .s-sun { display: none; } .s-tap span { border: 2px solid ButtonText; } }
+@media (prefers-reduced-motion: reduce) { .s-orb { scale: 1; transition: none; } .s-orb::before { animation: none; } }
+@media (prefers-contrast: more) { .s-stage { background: var(--paper); } }
+@media (forced-colors: active) { .s-orb { display: none; } .s-tap span { border: 2px solid ButtonText; } }

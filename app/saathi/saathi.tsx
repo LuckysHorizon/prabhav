@@ -588,6 +588,9 @@ export function Saathi() {
     else if (s.mode !== "start") arm().then((yes) => { if (!yes) { s.free = false; setFree(false); say({ id: "micBlocked" }); } });
   }
 
+  // The orb moves with Saathi's own voice too.
+  useEffect(() => { const id = setInterval(() => { if (!document.hidden) sun.current?.style.setProperty("--said", (sounds.current?.level() ?? 0).toFixed(2)); }, 70); return () => clearInterval(id); }, []);
+
   const busy = mode === "working" || mode === "thinking", html = languages[language].html;
   return (
     <div className="saathi" data-mode={mode} data-tour={touring || undefined}>
@@ -596,7 +599,7 @@ export function Saathi() {
         <button ref={button} type="button" className="s-tap" aria-label={taps[mode].name} aria-describedby={mode === "start" ? "s-hint" : undefined} onClick={tap}>
           <span aria-hidden="true">{mode === "talk" && awake ? "Just talk" : mode === "pick" && awake && opensFolders() && !now.current.single ? "Tap to show your videos" : taps[mode].shown}</span>
         </button>
-        <span className="s-sun" ref={sun} aria-hidden="true" style={{ "--part": part } as CSSProperties} />
+        <span className="s-orb" ref={sun} aria-hidden="true" style={{ "--part": part } as CSSProperties}><i /></span>
         {mode === "asking" && <div className="s-tongues">{languageCodes.map((l) => <button key={l} type="button" lang={languages[l].html} onClick={() => { now.current.ear?.reset(); chosen(l); }}>{languages[l].own}</button>)}</div>}
         {film && <video ref={video} src={film.url} playsInline preload="auto" hidden={mode !== "playing"} aria-hidden="true" tabIndex={-1} onEnded={() => { if (now.current.mode === "playing") { go("talk"); say({ id: "after" }); } }} />}
         {awake && <p className="s-ear" aria-hidden="true">Microphone on. Nothing is sent until you speak.</p>}

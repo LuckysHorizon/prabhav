@@ -4,12 +4,16 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { languages, type Language } from "../../lib/types.ts";
 import { Pick, tongues } from "../pick.tsx";
+import { useLeave } from "../finish.tsx";
+import { Ring } from "../studio/extras.tsx";
 import { Icon } from "../studio/icons.tsx";
 import { quiet, takeOver } from "../studio/record.ts";
 import { explain } from "../studio/stream.ts";
 import { openMic, startCall, type Mic, type Start, type Turn } from "./line.ts";
 import { join, type Said } from "./script.ts";
 import "./rehearse.css";
+import { RehearseShow } from "../show/show.tsx";
+import { Making } from "../show/making.tsx";
 
 type Part = { scene: string; you: string; partner: string; language: Language; line: string };
 type Ready = Start & { line: string; meaning: string; seconds: number };
@@ -31,6 +35,7 @@ export function Rehearse({ open, seconds }: { open: boolean; seconds: number }) 
   const [turn, setTurn] = useState<Turn>("partner");
   const [left, setLeft] = useState(seconds);
   const [hush, setHush] = useState(false), [error, setError] = useState(""), [copied, setCopied] = useState(false);
+  const kept = useLeave(script.length ? `said-${script.length}` : part.scene.trim() ? "scene" : undefined);
   const call = useRef<{ end: () => void } | null>(null), mic = useRef<Mic | null>(null), gone = useRef(false), attempt = useRef(0);
   const meter = useRef<HTMLDivElement>(null), page = useRef<HTMLDivElement>(null), title = useRef<HTMLHeadingElement>(null);
   const set = (change: Partial<Part>) => setPart((p) => ({ ...p, ...change }));
@@ -102,7 +107,7 @@ export function Rehearse({ open, seconds }: { open: boolean; seconds: number }) 
 
   async function copy() {
     const text = script.map((s) => `${s.who === "you" ? part.you : part.partner}: ${s.text}`).join("\n\n");
-    try { await navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { setError("Copying isn't allowed here. Select the script and copy it instead."); }
+    try { await navigator.clipboard.writeText(text); kept(); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { setError("Copying isn't allowed here. Select the script and copy it instead."); }
   }
 
   if (!open) return <div className="opening"><h1>Rehearsals open soon</h1><p>Your scene partner isn&rsquo;t connected yet. Until then, <Link href="/studio">write a scene and hear it</Link>.</p></div>;
@@ -143,11 +148,13 @@ export function Rehearse({ open, seconds }: { open: boolean; seconds: number }) 
   );
 
   return (
+    <>
     <form className="opening" onSubmit={begin}>
         <h1>Say your lines to someone who answers</h1>
         <p id="hint">Set the scene and speak. Your AI scene partner replies aloud, in character, and changes with how you play it.</p>
         <div className="setup"><Pick label="Rehearse in" wide value={part.language} onChange={(language) => set({ language, line: "" })} options={tongues} disabled={busy} /></div>
         <div className="frame">
+          <Ring />
           <div className="composer">
             <textarea aria-label="The scene" value={part.scene} rows={3} maxLength={600} disabled={busy} placeholder="What's happening, and where?" aria-describedby="hint" onChange={(e) => set({ scene: e.target.value })} />
             <div className="roles">
@@ -159,7 +166,7 @@ export function Rehearse({ open, seconds }: { open: boolean; seconds: number }) 
           </div>
         </div>
         <p className="message" role="status">{busy ? "Your partner is getting into character." : ""}</p>
-        {busy && <span className="working" aria-hidden="true" />}
+        {busy && <Making now="Your partner is getting into character" word="Rehearsing" />}
         {error && <p className="problem" role="alert">{error}</p>}
         {!busy && (
           <div className="tries">
@@ -169,5 +176,7 @@ export function Rehearse({ open, seconds }: { open: boolean; seconds: number }) 
         )}
         <p className="fine">Each scene lasts up to {seconds} seconds. Your voice goes to Sarvam for the call, and what is said may be kept in our Sarvam account. Say &ldquo;cut&rdquo; for a note on your delivery. Earphones work best.</p>
       </form>
+      <RehearseShow />
+    </>
   );
 }

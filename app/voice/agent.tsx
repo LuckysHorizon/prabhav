@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { letGo, unsaved } from "../finish.tsx";
 import { useEffect, useRef, useState } from "react";
 import type { Move, Plan } from "../../lib/pilot.ts";
 import { spoken } from "../../lib/shelf.ts";
@@ -16,7 +17,8 @@ import { Icon } from "../studio/icons.tsx";
 import { quiet } from "../studio/record.ts";
 import { clearWalk, halt, noteSaves, playing, risky, showMade, still, take, wouldLose } from "./hands.ts";
 import { look, type Sight } from "./sight.ts";
-import { Sun, Wave } from "./orb.tsx";
+import { Sun } from "./orb.tsx";
+import { SiriWave } from "../show/waves.tsx";
 
 type Phrase = keyof (typeof phrases)["en-IN"];
 /** ready: waiting for a voice. hearing: someone is talking. off: the microphone is closed, and typing still works. */
@@ -244,10 +246,10 @@ export function Agent({ path, onClose }: { path: string; onClose: () => void }) 
           if (step.do === "language") { speaksIn(step.text as Language); s.done.push(`Now speaking ${languages[step.text as Language].name}.`); continue; }
           if (step.do === "sleep") { await s.talking; if (!signal.aborted) sleep(); return; }
           if (step.do === "folder") { await s.talking; if (signal.aborted) return; go("folder"); fixed(opensFolders() ? "folder" : "files"); return; }
-          const control = sight.controls[step.at], losing = step.do === "go" && wouldLose();
+          const control = sight.controls[step.at], losing = step.do === "go" && (wouldLose() || unsaved());
           if (allowed <= 0 && (losing || step.do === "press" && control && risky(control, location.pathname))) {
             const left = { ...plan, say: "", steps: plan.steps.slice(at) }, was = sight;
-            setWhat(losing ? "Leave this page? The video you made isn’t downloaded." : control.name);
+            setWhat(losing ? "Leave this page? Your work here isn’t saved." : control.name);
             s.asked = { yes: () => { const next = new AbortController(); s.task = next; go("acting"); run(left, was, next.signal, 1); } };
             await s.talking;
             if (signal.aborted) return;
@@ -260,7 +262,7 @@ export function Agent({ path, onClose }: { path: string; onClose: () => void }) 
           const end = mark(told(step, sight), "now");
           try {
             s.done.push(await take(step, sight.controls, {
-              go: (to) => router.push(to), back: () => router.back(),
+              go: (to) => { letGo(); router.push(to); }, back: () => { letGo(); router.back(); },
               file: async (n) => { const item = (s.shelf ?? practice).items[n]; if (!item) throw new Error("That video isn't in the list."); return item.file(); },
               onPoint: (box) => setSpot(box && { x: box.left, y: box.top, w: box.width, h: box.height, key: ++s.count }),
             }));
@@ -350,7 +352,7 @@ export function Agent({ path, onClose }: { path: string; onClose: () => void }) 
           <Sun size={52} mood={() => { const s = now.current; return { heard: s.mode === "hearing" ? voice.current : 0, said: s.sounds?.level() ?? 0, busy: ["waking", "thinking", "acting", "working"].includes(s.mode), asleep: s.mode === "off" }; }} />
           <div className="va-words">
             <p className="va-state" role="status">{shown[mode]}{heard && mode !== "off" && mode !== "asking" && <span>: “{heard}”</span>}</p>
-            {mode === "hearing" ? <Wave level={voice} /> : <p className="va-line" lang={line && languages[language].html}>{line || (working ? "On it." : "Say what you want to make.")}</p>}
+            {mode === "hearing" ? <SiriWave level={() => voice.current} /> : <p className="va-line" lang={line && languages[language].html}>{line || (working ? "On it." : "Say what you want to make.")}</p>}
           </div>
           <div className="va-end">
             {working ? <button type="button" aria-label="Stop" title="Stop" onClick={stopAll}><Icon name="stop" /></button>

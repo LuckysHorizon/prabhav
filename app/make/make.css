@@ -1,30 +1,24 @@
 /* Make my video: one thing to do on each screen, in sizes a thumb can hit. */
-.studio :is(.mk-start, .mk-wait, .mk-ask) { max-width: 40rem; margin: clamp(1.5rem, 5vh, 3.5rem) auto 0; text-align: center; }
-.studio :is(.mk-start, .mk-wait, .mk-ask) h1 { font-size: clamp(2rem, 5vw, 3.2rem); font-weight: 450; letter-spacing: -0.03em; }
+.studio :is(.mk-wait, .mk-ask) { max-width: 40rem; margin: clamp(1.5rem, 5vh, 3.5rem) auto 0; text-align: center; }
+.studio :is(.mk-wait, .mk-ask) h1 { font-size: clamp(2rem, 5vw, 3.2rem); font-weight: 450; letter-spacing: -0.03em; }
 :is(.mk-start, .mk-wait, .mk-ask, .mk-view, .mk-ready) h1:focus { outline: none; }
-:is(.mk-start, .mk-ask) > p#hint { margin: 0.8rem auto 0; max-width: 30rem; text-wrap: balance; }
+.mk-ask > p#hint { margin: 0.8rem auto 0; max-width: 30rem; text-wrap: balance; }
 .studio .button.mk-big { min-height: 60px; padding: 0 2rem; font-size: 1.1875rem; font-weight: 600; }
 .studio .button:disabled, .tool:disabled { opacity: 0.45; cursor: default; }
-.mk-start > .mk-big { margin-top: 1.9rem; }
+
 .mk-start[data-over] > .mk-big { outline: 3px dashed var(--saffron); outline-offset: 8px; }
 .mk-or { margin-top: 0.9rem; }
 .mk-or button, .mk-about button { min-height: 44px; padding: 0 0.15rem; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
 .mk-about button { min-height: 0; margin: -0.6rem 0; padding: 0.6rem 0.15rem; }
-.studio .mk-start { max-width: 66rem; }
+
 .mk-gets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.5rem, 3.5vw, 3rem); margin: clamp(2.2rem, 6vh, 3.5rem) 0 2.2rem; text-align: left; }
 .mk-gets li { display: grid; align-content: start; }
 .mk-tile { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 18px; background: linear-gradient(#fff, #f1f3fb); box-shadow: inset 0 1px 0 #fff, 0 0 0 1px var(--line), 0 14px 22px -12px rgb(30 32 60 / 0.45); }
 .studio .mk-gets h2 { margin: 1rem 0 0; font-size: 1.25rem; font-weight: 600; letter-spacing: -0.015em; line-height: 1.25; text-wrap: balance; }
 .mk-gets p { margin: 0.4rem 0 0; }
 .mk-gets small { margin-top: 0.5rem; color: var(--slate); font-size: 0.9375rem; }
-:is(.mk-start, .mk-ask) > .aside { margin-inline: auto; }
+.mk-ask > .aside { margin-inline: auto; }
 
-.mk-wait > img { display: block; width: 9rem; aspect-ratio: 9 / 16; margin: 1.6rem auto 0; object-fit: cover; border-radius: 20px; background: #14162a; }
-.mk-wait ol { display: grid; gap: 0.15rem; width: fit-content; margin: 1.6rem auto; text-align: left; }
-.mk-wait li { display: flex; align-items: center; gap: 0.8rem; min-height: 36px; color: var(--slate); }
-.mk-wait li[data-now] { color: var(--ink); font-weight: 550; }
-.mk-wait li > i { display: grid; place-items: center; width: 20px; height: 20px; color: var(--ink); }
-.mk-wait li[data-now] > i::after, .mk-busy > i { content: ""; width: 18px; height: 18px; border: 2.5px solid var(--periwinkle); border-top-color: var(--saffron); border-radius: 50%; animation: mk-turn 700ms linear infinite; }
 @keyframes mk-turn { to { rotate: 1turn; } }
 
 .mk-ask form { display: grid; gap: 1rem; margin-top: 1.4rem; text-align: left; }
@@ -55,7 +49,7 @@ body:has(.mk-ask, .mk-view, .mk-ready) .va-start { position: static; width: fit-
 .mk-play:active { transform: scale(0.96); }
 .mk-play .icon { width: 34px; height: 34px; }
 .mk-busy { position: absolute; display: flex; align-items: center; gap: 0.7rem; max-width: 88%; padding: 0.7rem 1.1rem; border-radius: 99px; background: var(--paper); font-weight: 550; line-height: 1.3; }
-.mk-busy > i { flex: none; }
+.mk-busy > i { flex: none; width: 18px; height: 18px; border: 2.5px solid var(--periwinkle); border-top-color: var(--saffron); border-radius: 50%; animation: mk-turn 700ms linear infinite; }
 .mk-line { display: flex; align-items: center; gap: 0.6rem; margin-top: 0.5rem; }
 .mk-small { display: grid; flex: none; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--mist); color: var(--ink); cursor: pointer; }
 .mk-line input { flex: 1; min-width: 0; height: 44px; margin: 0; accent-color: var(--ink); cursor: pointer; }
@@ -153,4 +147,4 @@ body:has(.mk-ask, .mk-view, .mk-ready) .va-start { position: static; width: fit-
   .mk-film { position: static; }
   .mk-film :is(canvas:not([hidden]), video) { max-height: 48svh; }
 }
-@media (prefers-reduced-motion: reduce) { .mk-wait li[data-now] > i::after, .mk-busy > i { animation-duration: 2.4s; } }
+@media (prefers-reduced-motion: reduce) { .mk-busy > i { animation-duration: 2.4s; } }

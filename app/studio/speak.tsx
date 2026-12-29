@@ -1,35 +1,20 @@
 "use client";
 
 import { useEffect, useRef, useState, type RefObject } from "react";
+import { SiriWave } from "../show/waves.tsx";
 import { Icon } from "./icons.tsx";
 import { clock, useRecorder } from "./record.ts";
 import { explain } from "./stream.ts";
 
 /** The last few seconds of the voice as bars, newest on the right. Says so when nothing is heard for a while. */
 function Wave({ loud }: { loud: RefObject<number> }) {
-  const canvas = useRef<HTMLCanvasElement>(null), [lost, setLost] = useState(false);
+  const [lost, setLost] = useState(false);
   useEffect(() => {
-    const c = canvas.current!, ink = c.getContext("2d"), dots = Math.min(3, devicePixelRatio || 1), bars: number[] = [];
     let heard = performance.now();
-    const id = setInterval(() => {
-      const wide = Math.round(c.clientWidth * dots), high = Math.round(c.clientHeight * dots), step = 5 * dots, now = performance.now();
-      if (c.width !== wide || c.height !== high) { c.width = wide; c.height = high; }
-      bars.push(loud.current);
-      while (bars.length > wide / step) bars.shift();
-      if (loud.current > 0.06) heard = now;
-      setLost(now - heard > 4000);
-      if (!ink) return;
-      ink.clearRect(0, 0, wide, high);
-      ink.lineWidth = 2.5 * dots; ink.lineCap = "round";
-      bars.forEach((v, i) => {
-        const x = wide - (bars.length - i - 0.5) * step, tall = Math.max(dots, v * (high / 2 - 2 * dots));
-        ink.strokeStyle = v > 0.06 ? "#ff7a1a" : "#8d92b8";
-        ink.beginPath(); ink.moveTo(x, high / 2 - tall); ink.lineTo(x, high / 2 + tall); ink.stroke();
-      });
-    }, 60);
+    const id = setInterval(() => { const now = performance.now(); if (loud.current > 0.06) heard = now; setLost(now - heard > 4000); }, 60);
     return () => clearInterval(id);
   }, [loud]);
-  return <><canvas ref={canvas} className="wave" aria-hidden="true" /><span className="wave-note" role="status">{lost ? "We can’t hear you. Check your microphone." : ""}</span></>;
+  return <><SiriWave level={() => loud.current} /><span className="wave-note" role="status">{lost ? "We can’t hear you. Check your microphone." : ""}</span></>;
 }
 
 type Props = {

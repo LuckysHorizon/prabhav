@@ -6,10 +6,12 @@ import { needs, type AccessEvent, type AccessInput, type Call, type Need, type R
 import { useCarried, useLeave, WhatNext } from "../finish.tsx";
 import { longest } from "../../lib/revoice.ts";
 import { openVideo, type Source } from "../revoice/video.ts";
+import { Ring } from "../studio/extras.tsx";
 import { Icon } from "../studio/icons.tsx";
 import { quiet, takeOver } from "../studio/record.ts";
 import { explain, follow } from "../studio/stream.ts";
 import { use, type Bench, type Made } from "./tools.ts";
+import { AccessShow } from "../show/show.tsx";
 
 type Entry =
   | { id: number; kind: "you" | "agent"; text: string }
@@ -187,7 +189,7 @@ export function Access() {
   }
 
   const shape = source ? { aspectRatio: `${source.width} / ${source.height}` } : undefined, wide = source ? source.width > source.height : false;
-  const kept = useLeave(made?.url);
+  const kept = useLeave(made?.url ?? (log.length || wish.trim() || (source && !source.name.startsWith("Tea stall,")) ? "words" : undefined));
   const canShare = Boolean(made && navigator.canShare?.({ files: [made.video] }));
 
   return (
@@ -196,6 +198,7 @@ export function Access() {
         <h1>Make your video work for everyone</h1>
         <p id="hint">An agent checks it for people who can&rsquo;t hear it or can&rsquo;t see it, then adds what&rsquo;s missing.</p>
       </div>
+      <AccessShow />
       <p className="hidden" role="status">{news}</p>
 
       <div className="frame maker">
@@ -226,7 +229,8 @@ export function Access() {
               </div>
             )}
             <div className="controls">
-              <button type="button" id="add-video" className={source ? "tool" : "button light"} disabled={busy || opening} onClick={() => picker.current?.click()}><Icon name="add" />{source ? "Use another video" : "Add a video"}</button>
+              {!source && <p className="drop-say"><span><Icon name="film" /></span>Drag your video here, or</p>}
+              <button type="button" id="add-video" className={source ? "tool" : "button first"} disabled={busy || opening} onClick={() => picker.current?.click()}><Icon name="add" />{source ? "Use another video" : "Add a video"}</button>
               {!source && <button type="button" className="tool" data-sample disabled={busy || opening} onClick={trySample}>Try it with our sample</button>}
             </div>
             <p className="message" role="status">{opening ? "Opening your video…" : ""}</p>
@@ -267,8 +271,8 @@ export function Access() {
             {problem?.at === "talk" && <p className="problem" role="alert">{problem.text}</p>}
             <form className="chat-form" onSubmit={submit}>
               <label className="hidden" htmlFor="wish">{waiting ? "Your answer" : "What you need"}</label>
-              <textarea id="wish" ref={box} rows={1} value={wish} maxLength={500} placeholder={waiting ? "Or answer in your own words" : log.length ? "Ask for something else" : "Any language. For example: my mother is blind, tell her what it shows"}
-                onChange={(e) => setWish(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) submit(e); }} />
+              <span className="ring-box"><Ring /><textarea id="wish" ref={box} rows={1} value={wish} maxLength={500} placeholder={waiting ? "Or answer in your own words" : log.length ? "Ask for something else" : "Any language. For example: my mother is blind, tell her what it shows"}
+                onChange={(e) => setWish(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) submit(e); }} /></span>
               {busy && !waiting ? <button type="button" className="button light" onClick={stop}><Icon name="stop" solid />Stop</button> : <button type="submit" className="button">{waiting ? "Answer" : "Send"}</button>}
               {waiting && <button type="button" className="tool" onClick={stop}><Icon name="stop" solid />Stop</button>}
             </form>
@@ -276,7 +280,7 @@ export function Access() {
           </section>
         </div>
       </div>
-      <p className="aside access-note">It checks three things: captions, spoken descriptions and flashing. It can miss something, so watch the result before you post it. If you&rsquo;d rather talk than type, <Link href="/saathi">use Saathi</Link>.</p>
+      <p className="aside access-note">It can miss something, so watch the result before you post it. If you&rsquo;d rather talk than type, <Link href="/saathi">use Saathi</Link>.</p>
     </>
   );
 }

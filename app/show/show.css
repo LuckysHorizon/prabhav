@@ -1,0 +1,200 @@
+/* The stage beside each tool: the same sunrise everywhere, with something real standing in it. */
+.show {
+  --lift: 0 30px 54px -24px rgb(50 20 40 / 0.7);
+  position: relative; isolation: isolate; overflow: hidden; min-width: 0; height: clamp(27rem, 100svh - 12.5rem, 40rem); border-radius: 36px; color: var(--on); background: var(--sea); --lean-x: 0; --lean-y: 0;
+}
+.show :is(button, p, ul) { margin: 0; font: inherit; }
+.show button { color: inherit; cursor: pointer; }
+.show img { display: block; }
+.show :focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+.show-film { position: relative; height: 82%; aspect-ratio: 9 / 16; border-radius: 26px; background: #14162a; box-shadow: var(--lift); }
+.show-film video { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+.show-play { display: grid; flex: none; place-items: center; width: 64px; height: 64px; padding: 0; border: 0; border-radius: 50%; background: #fff; color: var(--act) !important; box-shadow: 0 14px 30px -12px rgb(30 20 40 / 0.7); transition: transform 140ms var(--settle), opacity 180ms; }
+.show-play .icon { width: 28px; height: 28px; }
+.show-play:active { transform: scale(0.95); }
+.show-film .show-play { position: absolute; inset: 0; margin: auto; }
+.show-film .show-play[data-on]:not(:focus-visible) { opacity: 0; }
+@media (hover: hover) { .show-film:hover .show-play[data-on] { opacity: 1; } }
+
+.show-choose { display: flex; gap: 2px; width: fit-content; max-width: 100%; padding: 4px; border-radius: 99px; background: var(--glass); color: var(--deep); backdrop-filter: blur(20px) saturate(180%); box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px rgb(255 255 255 / 0.55), 0 16px 30px -18px rgb(60 24 40 / 0.75); }
+.show-choose button { flex: 1 1 auto; min-height: 44px; padding: 0 1.05rem; border: 0; border-radius: 99px; background: none; font-family: var(--any); font-size: 1rem; font-weight: 550; line-height: 1.2; white-space: nowrap; transition: background-color 160ms, color 160ms; }
+.show-choose button[aria-pressed="true"] { color: #fff; }
+@media (hover: hover) { .show-choose button:not([aria-pressed="true"]):hover { background: rgb(255 255 255 / 0.5); } }
+.show-tag { position: absolute; z-index: 3; padding: 0.4rem 0.9rem; border-radius: 99px; background: var(--glass); color: var(--deep); backdrop-filter: blur(20px) saturate(180%); box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px rgb(255 255 255 / 0.55), 0 16px 30px -18px rgb(60 24 40 / 0.75); font-size: 1rem; font-weight: 600; line-height: 1.35; }
+
+/* What was filmed, behind what came back. */
+.show[data-kind="make"] { display: grid; grid-template-rows: 100%; place-items: center; }
+.show[data-kind="make"] .show-film { z-index: 2; translate: 24% 0; }
+.show-raw { position: absolute; left: 50%; top: 50%; width: auto; height: 50%; margin: 0; aspect-ratio: 9 / 16; object-fit: cover; border-radius: 18px; box-shadow: var(--lift); }
+.show-raw:nth-of-type(1) { translate: -178% -78%; rotate: -9deg; }
+.show-raw:nth-of-type(2) { translate: -118% -44%; rotate: 4deg; z-index: 1; }
+.show-raw:nth-of-type(3) { translate: -186% -8%; rotate: -4deg; }
+.show-tag[data-at="before"] { left: 1.4rem; bottom: 1.4rem; }
+.show-tag[data-at="after"] { right: 1.4rem; bottom: 1.4rem; }
+
+/* Three finished looks. The chosen one comes forward. */
+.show[data-kind="shorts"] { display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; padding: 2rem 1rem 1.4rem; gap: 1.2rem; }
+.show-looks { position: relative; width: 100%; perspective: 1200px; }
+.show .show-look { position: absolute; inset: 0 auto 0 50%; height: 100%; aspect-ratio: 9 / 16; padding: 0; border: 0; background: none; transform-origin: 50% 60%; transition: transform 520ms var(--settle), filter 520ms; }
+.show-look img { width: 100%; height: 100%; object-fit: cover; border-radius: 24px; box-shadow: var(--lift); }
+.show-look[data-place="0"] { z-index: 3; transform: translateX(-50%); }
+.show-look[data-place="1"] { z-index: 2; transform: translateX(2%) scale(0.82) rotateY(-24deg); filter: brightness(0.82); }
+.show-look[data-place="2"] { z-index: 1; transform: translateX(-102%) scale(0.82) rotateY(24deg); filter: brightness(0.82); }
+
+.show[data-kind="revoice"] { display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; gap: 1.2rem; padding: 2rem 1rem 1.4rem; }
+.show[data-kind="revoice"] .show-film { height: 100%; }
+
+
+/* A line and the shape of its recording. */
+.vm-show, .show:is([data-kind="dialogue"], [data-kind="rehearse"]) { background: var(--sun); }
+.show[data-kind="dialogue"] { display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 0.9rem; padding: 1.4rem; }
+.show[data-kind="dialogue"] > .show-choose button { padding: 0 0.95rem; }
+.show-line { min-height: 9rem; padding: 0.6rem 0.4rem 0; }
+.show-line > p:first-child { font-size: clamp(1.7rem, 2.7vw, 2.35rem); font-weight: 600; line-height: 1.32; letter-spacing: -0.01em; }
+.show-line > p:first-child:lang(ta) { font-size: clamp(1.4rem, 2.1vw, 1.85rem); }
+.show-line > p:first-child span { display: block; }
+.show-line > p[data-delivery="whisper"] { font-weight: 350; }
+.show-line > p[data-delivery="shout"] { font-weight: 800; }
+.show-line > p + p { margin-top: 0.4rem; font-size: 1.0625rem; font-weight: 500; }
+.show-bar { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; }
+
+.show[data-kind="rehearse"] { display: grid; grid-template-rows: auto minmax(0, 1fr); padding: 1.4rem; }
+.show-turns { display: grid; gap: 0.6rem; }
+.show-turn { display: flex; align-items: center; gap: 0.6rem; width: fit-content; padding: 0.75rem 1.2rem 0.75rem 0.9rem; border-radius: 22px 22px 22px 6px; background: var(--glass); color: var(--deep); backdrop-filter: blur(20px) saturate(180%); box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px rgb(255 255 255 / 0.55), 0 16px 30px -18px rgb(60 24 40 / 0.75); font-size: 1.0625rem; line-height: 1.3; transition: background-color 320ms, color 320ms, scale 420ms cubic-bezier(0.3, 1.5, 0.5, 1); }
+.show-turn + .show-turn { justify-self: end; border-radius: 22px 22px 6px 22px; }
+.show-turn[data-on] { background: var(--glow); color: #fff; }
+.show-turn strong { font-weight: 650; }
+
+/* A picture, and the words for it. */
+.show-still { width: auto; border-radius: 26px; object-fit: cover; box-shadow: var(--lift); }
+.show[data-kind="describe"] { display: grid; grid-template-rows: minmax(0, 1fr) auto auto; gap: 0.9rem; padding: 0 1.4rem 1.4rem; }
+.show[data-kind="describe"] .show-still { width: calc(100% + 2.8rem); height: 100%; margin: 0 -1.4rem; border-radius: 0; box-shadow: none; object-position: 50% 24%; }
+.show-says { display: flex; align-items: start; gap: 0.8rem; z-index: 1; margin: -5.4rem 0 0.4rem; color: var(--deep); padding: 1rem 1.2rem; border-radius: 20px; background: linear-gradient(rgb(255 255 255 / 0.98), rgb(255 255 255 / 0.9)); color: var(--deep); backdrop-filter: blur(24px) saturate(180%); box-shadow: inset 0 1px 0 #fff, var(--lift); font-size: 1.1875rem; font-weight: 550; line-height: 1.4; }
+.show-says .icon { width: 26px; height: 26px; }
+.show-track { display: flex; gap: 4px; height: 30px; }
+.show-track i, .show-key b { border-radius: 9px; background: rgb(30 32 51 / 0.2); }
+.show-track i[data-voice], .show-key b[data-voice] { background: #1e2033; }
+.show .show-key { display: flex; flex-wrap: wrap; gap: 0.2rem 1.4rem; grid-row: 4; font-size: 1rem; line-height: 1.4; }
+.show-key span { display: inline-flex; align-items: center; gap: 0.5rem; }
+.show-key b { width: 18px; height: 12px; border-radius: 4px; }
+
+.show[data-kind="access"] { display: grid; align-items: end; padding: 1.4rem; }
+.show[data-kind="access"] .show-still { position: absolute; z-index: 0; inset: 0; width: 100%; height: 100%; border-radius: 0; box-shadow: none; object-position: 50% 42%; }
+.show-checks { z-index: 1; display: grid; gap: 0; border-radius: 24px; background: linear-gradient(rgb(255 255 255 / 0.98), rgb(255 255 255 / 0.9)); color: var(--deep); backdrop-filter: blur(24px) saturate(180%); box-shadow: inset 0 1px 0 #fff, var(--lift); }
+.show-checks li { display: flex; align-items: center; gap: 0.85rem; margin: 0 1rem; padding: 0.75rem 0; line-height: 1.35; }
+.show-checks li + li { border-top: 1px solid var(--line); }
+.show-checks li > span { display: grid; flex: none; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: #ffe7d3; color: #a84300; }
+.show-checks p { font-size: 1rem; color: var(--slate); }
+.show-checks strong { display: block; color: var(--deep); font-size: 1.0625rem; font-weight: 600; }
+
+/* Every agent, wired to one place. */
+
+/* On a phone the stage is a wide picture, not a second page. */
+@media (max-width: 64rem) {
+  .show { height: 21rem; border-radius: 28px; }
+  .show[data-kind="dialogue"] { height: 27rem; }
+  .show[data-kind="access"] { height: 26rem; }
+  .show-film { border-radius: 18px; }
+  .show-raw { border-radius: 12px; }
+  .show-look img { border-radius: 16px; }
+}
+@media (max-width: 40rem) {
+  .show { height: 15.5rem; }
+  .show[data-kind="revoice"] { grid-template: "film choose" minmax(0, 1fr) / auto minmax(0, 1fr); align-items: center; gap: 1rem; padding: 1rem; }
+  .show[data-kind="revoice"] .show-choose { display: grid; width: 100%; padding: 6px; border-radius: 26px; }
+  .show[data-kind="revoice"] .show-choose button { padding: 0 0.5rem; font-size: 1.0625rem; }
+  .show[data-kind="shorts"] { padding: 1.1rem 0.6rem 0.9rem; gap: 0.9rem; }
+  .show[data-kind="make"] .show-film { height: 88%; translate: 46% 0; }
+  .show-raw:nth-of-type(1) { translate: -168% -82%; } .show-raw:nth-of-type(2) { translate: -96% -58%; } .show-raw:nth-of-type(3) { translate: -160% -14%; }
+  .show-tag { font-size: 0.9375rem; }
+  .show-tag[data-at="before"] { left: 0.8rem; bottom: 0.8rem; }
+  .show-tag[data-at="after"] { right: 0.8rem; bottom: 0.8rem; }
+  .show[data-kind="dialogue"] { height: 26.5rem; padding: 1rem; }
+  .show[data-kind="dialogue"] > .show-choose { width: 100%; }
+  .show[data-kind="dialogue"] .show-choose button { padding: 0 0.4rem; }
+  .show-line { min-height: 7.5rem; }
+  .show-bar .show-choose { flex: 1; }
+  .show-play { width: 56px; height: 56px; }
+  .show[data-kind="rehearse"] { padding: 1rem; }
+  .show[data-kind="describe"] { padding: 0 1rem 1rem; }
+  .show[data-kind="describe"] { height: 14.5rem; }
+  .show[data-kind="describe"] .show-key { display: none; }
+  .show[data-kind="shorts"] { height: 13.2rem; align-content: end; grid-template-rows: auto; }
+  /* Big enough to read, and cut by the edge of the screen. */
+  .show-looks { position: absolute; inset: 0.8rem 0 auto; height: 17.5rem; }
+  .show[data-kind="shorts"] .show-choose { z-index: 4; }
+  .show-says { padding: 0.8rem 1rem; font-size: 1.0625rem; }
+  .show-track { height: 22px; }
+  .show[data-kind="access"] { height: 18rem; padding: 0.7rem; }
+  .show-checks li { gap: 0.75rem; padding: 0.5rem 0; }
+  .show-checks li > span { width: 38px; height: 38px; border-radius: 12px; }
+  .show[data-kind="agents"] { height: 22rem; }
+  .show[data-kind="make"] { height: 18.5rem; }
+  .show[data-kind="access"] .show-still { object-position: 50% 58%; }
+}
+@media (max-width: 23.5rem) { .show[data-kind="access"] { height: 19rem; } .show-checks p { font-size: 0.9375rem; line-height: 1.3; } }
+@media (prefers-reduced-motion: reduce) { .show .show-look { transition: none; } }
+@media (forced-colors: active) { .show, .show-choose, .show-checks li { border: 1px solid; } .show-choose button[aria-pressed="true"] { outline: 2px solid Highlight; } }
+@media (max-width: 40rem) { .show-turn { gap: 0.4rem; padding-inline: 0.8rem; font-size: 1rem; } .show-turn strong { white-space: nowrap; } }
+
+/* Things on the stage lean towards the mouse, each by its own amount. */
+.show-film { transform: translate(calc(var(--lean-x) * 12px), calc(var(--lean-y) * 9px)) perspective(900px) rotateY(calc(var(--lean-x) * 7deg)) rotateX(calc(var(--lean-y) * -5deg)); }
+.show-raw { transform: translate(calc(var(--lean-x) * -14px), calc(var(--lean-y) * -11px)); background: #14162a; }
+.show-raw:nth-of-type(1) { transform: translate(calc(var(--lean-x) * 7px), calc(var(--lean-y) * 6px)); }
+.show-looks { transform: translate(calc(var(--lean-x) * 10px), calc(var(--lean-y) * 7px)); }
+.show[data-kind="describe"] .show-still, .show[data-kind="access"] .show-still { transform: scale(1.06) translate(calc(var(--lean-x) * -10px), calc(var(--lean-y) * -8px)); }
+
+/* The name of the language, as big as the stage, behind the film that speaks it. */
+
+/* A whispered line drifts in, a cold one is set down, a shouted one hits. */
+.show-line b, .show-says b { display: inline-block; font-weight: inherit; white-space: pre; animation: say-cold 340ms cubic-bezier(0.2, 0.9, 0.25, 1) calc(var(--i) * 80ms) backwards; }
+.show-line [data-delivery="whisper"] b { animation: say-whisper 900ms ease-out calc(var(--i) * 170ms) backwards; }
+.show-line [data-delivery="shout"] b { animation: say-shout 380ms cubic-bezier(0.2, 1.7, 0.4, 1) calc(var(--i) * 95ms) backwards; }
+@keyframes say-cold { from { transform: translateY(0.6em); opacity: 0; } }
+@keyframes say-whisper { from { transform: translateX(-0.35em); opacity: 0; } }
+@keyframes say-shout { from { transform: scale(1.9) rotate(-5deg); opacity: 0; } }
+.show-turn[data-on] { scale: 1.03; }
+
+/* The description is said when the playhead reaches the pause. */
+.show-says b { animation-delay: calc(1500ms + var(--i) * 130ms); }
+.show-track { position: relative; }
+.show-head { position: absolute; inset: -6px 0; pointer-events: none; animation: play-head 7s linear 700ms 2 both; }
+.show-head b { position: absolute; left: -2px; top: 0; bottom: 0; width: 4px; border-radius: 4px; background: #fff; }
+@keyframes play-head { from { transform: translateX(0); } to { transform: translateX(100%); } }
+
+/* The agent goes down its list. */
+.show-tick { flex: none; width: 30px; height: 30px; margin-left: auto; fill: var(--act); animation: tick-in 420ms cubic-bezier(0.2, 1.7, 0.4, 1) calc(1000ms + var(--i) * 480ms) backwards; }
+.show-tick path { fill: none; stroke: #1e2033; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; animation: tick-draw 300ms ease-out calc(1160ms + var(--i) * 480ms) backwards; }
+@keyframes tick-in { from { transform: scale(0.3); opacity: 0; } }
+@keyframes tick-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+/* Each agent's request travels in to Prabhav. */
+
+@media (max-width: 40rem) { .show-tick { width: 26px; height: 26px; } }
+@media (prefers-reduced-motion: reduce) { .show :is(.show-line b, .show-says b, .show-tick, .show-tick path) { animation: none; } .show .show-head { display: none; } .show-turn { transition: none; } }
+
+/* Light along the top of the glass, and round its edge. */
+.show::after { content: ""; position: absolute; z-index: 5; inset: 0; border-radius: inherit; box-shadow: inset 0 1.5px 0 rgb(255 255 255 / 0.6), inset 0 0 0 1px rgb(255 255 255 / 0.22); pointer-events: none; }
+.show::before { content: ""; position: absolute; z-index: -1; left: -20%; right: -20%; top: -42%; height: 78%; border-radius: 50%; background: radial-gradient(closest-side, rgb(255 255 255 / 0.2), transparent); pointer-events: none; }
+.show { box-shadow: 0 50px 80px -50px rgb(120 70 90 / 0.7); }
+.show-film::after, .show-look::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.34), inset 0 2px 1px rgb(255 255 255 / 0.4); pointer-events: none; }
+.show-look::after { border-radius: 24px; }
+
+/* The white thumb slides to what you choose. */
+.show-choose { position: relative; }
+.show-choose > i { position: absolute; z-index: 0; left: 0; top: 0; border-radius: 99px; background: var(--glow); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.36), 0 6px 14px -6px rgb(30 32 60 / 0.8); }
+.show-choose[data-moves] > i { transition: transform 420ms cubic-bezier(0.22, 1.12, 0.36, 1), width 420ms cubic-bezier(0.22, 1, 0.36, 1); }
+.show-choose > button { position: relative; z-index: 1; }
+@media (prefers-reduced-motion: reduce) { .show-choose[data-moves] > i { transition: none; } }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { .show :is(.show-choose, .show-tag, .show-turn:not([data-on])) { background: #fff; backdrop-filter: none; } .show :is(.show-says, .show-checks) { background: #fff; backdrop-filter: none; } }
+@media (max-width: 64rem) { .show-look::after { border-radius: 16px; } }
+
+/* The looks are held like a hand of cards. The one you choose is drawn up out of it. After Ruixen's Card Hand Gallery. */
+.show .show-look { transform-origin: 50% 130%; transition: transform 620ms cubic-bezier(0.25, 1.2, 0.4, 1), filter 420ms; }
+.show-look[data-place="0"] { z-index: 3; transform: translate(-50%, -3%) scale(0.98); }
+.show-look[data-place="1"] { z-index: 2; transform: translate(-32%, 9%) rotate(15deg) scale(0.86); filter: brightness(0.86); }
+.show-look[data-place="2"] { z-index: 1; transform: translate(-68%, 9%) rotate(-15deg) scale(0.86); filter: brightness(0.86); }
+@media (hover: hover) { .show-look[data-place="1"]:hover { transform: translate(-28%, 4%) rotate(15deg) scale(0.88); filter: none; } .show-look[data-place="2"]:hover { transform: translate(-72%, 4%) rotate(-15deg) scale(0.88); filter: none; } }
+.show[data-kind="shorts"] .show-choose { z-index: 4; }
+@media (prefers-reduced-motion: reduce) { .show .show-look { transition: none; } }

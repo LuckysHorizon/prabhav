@@ -1,0 +1,194 @@
+/* Black, white and the greys between. Colour comes from what people film. */
+.studio:not(.inset, :has(.ed)) { --ink: #171718; --slate: #55555b; --line: #e6e6e8; --edge: #85858c; --mist: #f4f4f5; --tint: #ebebed; --periwinkle: #d9d9dd; --indigo: #171718; --accent: #171718; color: var(--ink); }
+.studio:not(.inset, :has(.ed)) ::selection { background: #d9d9dd; }
+.studio:not(.inset, :has(.ed)) .button { background: var(--ink); box-shadow: none; transition: background-color 160ms, transform 140ms var(--settle); }
+.studio:not(.inset, :has(.ed)) .button:hover { background: #333336; }
+.studio:not(.inset, :has(.ed)) .button:active { transform: scale(0.98); }
+.studio:not(.inset, :has(.ed)) .button.light { background: var(--paper); border-color: #cfcfd4; }
+.studio:not(.inset, :has(.ed)) .button.light:hover { background: var(--mist); }
+.studio:not(.inset, :has(.ed)) .button[aria-disabled="true"] { background: var(--slate); }
+.studio:not(.inset, :has(.ed)) :is(.button, .tool[data-live]) .icon { color: inherit; }
+.studio:not(.inset, :has(.ed)) .actor { background: var(--mist); }
+.studio:not(.inset, :has(.ed)) progress::-webkit-progress-value { background: var(--ink); }
+.studio:not(.inset, :has(.ed)) progress::-moz-progress-bar { background: var(--ink); }
+.studio:not(.inset, :has(.ed)) :is(.mk-tile, .vm-team li > span) { background: #fff; box-shadow: 0 0 0 1px var(--line); }
+.studio:not(.inset, :has(.ed)) .templates input:checked + .template .rhythm > span:first-child i { background: var(--ink); }
+.studio:not(.inset, :has(.ed)) .ways-menu .ways-first { box-shadow: inset 0 0 0 1.5px var(--ink); }
+.studio:not(.inset, :has(.ed)) .ways-steps li::before { background: var(--ink); color: #fff; }
+.studio:not(.inset, :has(.ed)) .tip { background: var(--tint); }
+.studio .vm-tries button { background: var(--mist); }
+.studio .vm-tries button span { color: var(--slate); }
+.studio .vm-voices :is(li, .vm-own)[data-on] { background: var(--tint); }
+.studio .vm-print { fill: #c3c3c9; } .studio [data-on] .vm-print { fill: #77777e; } .studio .vm-heard { fill: var(--ink); }
+.studio .vm-voices .vm-own { background: var(--mist); }
+.studio :is(.vm-own > .vm-hear, .vm-hear[data-live], .vm-play) { background: var(--ink); color: #fff; }
+.studio .vm-pace { background: var(--mist); } .studio .vm-made li[data-now] { background: var(--tint); } .studio .vm-letter { color: var(--ink); }
+.studio .dub-map button:not([data-risk="true"]) { background: var(--tint); }
+.studio .pair[data-turn="you"] [data-who="you"] .face { background: var(--ink); color: #fff; } .studio .pair[data-turn="you"] [data-who="you"] .face::before { background: var(--periwinkle); }
+body:has(.studio:not([data-here="editor"], .inset)) .va-start { --va: #171718; }
+.va-start .va-mic { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: rgb(255 255 255 / 0.14); }
+.studio:not(.inset, :has(.ed)) :is(input, textarea)::placeholder { color: #6c6c73; opacity: 1; }
+.studio .clients { background: var(--mist); }
+.studio .clients label span { background: #fff; }
+.studio .clients :checked + span { box-shadow: 0 0 0 2px var(--ink); }
+.studio .find { border-color: var(--edge); }
+
+/* A place to drop a file, with the two ways in. Dragging is only offered where there is a pointer to drag with. */
+.studio:has(.show) .controls:has(> .drop-say) { justify-content: center; margin-top: 1.1rem; padding: 1.6rem 1rem 1.7rem; border: 1.5px dashed #b9b9bf; border-radius: 20px; transition: background-color 180ms, border-color 180ms; }
+.studio:has(.show) [data-over] .controls:has(> .drop-say) { border-color: var(--ink); background: var(--mist); }
+.drop-say { display: grid; flex: 1 0 100%; justify-items: center; gap: 0.7rem; margin: 0 0 0.35rem; font-weight: 550; }
+.drop-say span { display: grid; place-items: center; width: 48px; height: 48px; border: 1px solid var(--line); border-radius: 50%; }
+.studio:has(.show) .controls:has(> .drop-say) > .tool { background: #fff; box-shadow: inset 0 0 0 1px #cfcfd4; }
+@media (hover: none) { .drop-say { display: none; } .studio:has(.show) .controls:has(> .drop-say) { padding: 0; border: 0; } }
+
+/* The tools within reach of a thumb. */
+
+/* The tools' shared layout: what you do on the left, what it makes on the right. The editor has its own. */
+.studio:not([data-here="editor"], .s-page, .inset) > .glow { display: none; }
+.studio:not([data-here="editor"], .s-page, .inset) main { max-width: calc(80rem + 2 * var(--gutter)); padding-top: clamp(6rem, 12vh, 7.5rem); }
+.studio:not([data-here="editor"], .s-page, .inset) > .bar { padding-block: 1.1rem; }
+.studio:not([data-here="editor"], .s-page, .inset) .bar nav { gap: 0.15rem; }
+.studio:not([data-here="editor"], .s-page, .inset) .bar nav a { min-height: 44px; padding: 0 0.8rem; border-radius: 99px; font-size: 1.0625rem; font-weight: 500; text-decoration: none; transition: background-color 160ms; }
+.studio:not([data-here="editor"], .s-page, .inset) .bar nav a[aria-current] { background: var(--ink); color: var(--paper); }
+@media (hover: hover) { .studio:not([data-here="editor"], .s-page, .inset) .bar nav a:not([aria-current]):hover { background: var(--mist); } }
+.studio:not([data-here="editor"], .s-page, .inset) :is(.ways-open, .ways-help) { background: var(--mist); }
+.studio:not([data-here="editor"], .s-page, .inset) :is(.ways-open, .ways-help):hover { background: var(--tint); }
+
+:is(.desk, .studio main):has(> .show) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 33rem); grid-template-rows: auto auto; gap: 0 clamp(2rem, 4.5vw, 4.5rem); align-items: start; }
+.desk[hidden] { display: none !important; }
+:is(.desk, main):has(> .show) > * { grid-column: 1 / -1; min-width: 0; }
+:is(.desk, main):has(> .show) > :is(.opening, .opening + .show + .frame, .hidden + .frame) { grid-column: 1; }
+:is(.desk, main) > .show { grid-column: 2; grid-row: 1 / span 2; position: sticky; top: 1.5rem; }
+/* A form that is the whole left side has one row. */
+main > form.opening + .show { grid-row: 1; }
+
+/* Headline and sentence: one left edge with everything under them. */
+.studio:has(.show) .opening { max-width: none; margin: 0; text-align: left; }
+.studio:has(.show) :is(.opening, .mk-start) h1, .studio .vm-head h1, .studio .agents-top h1 { font-size: clamp(2.5rem, 4.3vw, 4rem); font-weight: 580; letter-spacing: -0.042em; line-height: 1.02; text-wrap: balance; }
+.studio:has(.show) :is(.opening, .mk-start) > p#hint, .studio:has(.show) .opening > h1 + p, .studio .vm-head p { max-width: 35rem; margin: 1.1rem 0 0; color: var(--slate); font-size: 1.1875rem; line-height: 1.5; text-wrap: pretty; }
+.studio:has(.show) .opening > .frame, .studio:has(.show) .maker { margin: 1.9rem 0 0; }
+.studio:has(.show) .maker { max-width: none; }
+.studio:has(.show) .setup { justify-content: flex-start; margin: 1.4rem 0 0; }
+.studio:has(.show) .setup:has(+ .frame) { margin-bottom: -0.6rem; }
+.studio:has(.show) .tries, .studio:has(.show) .opening > :is(.message, .fine, .hint-place) { text-align: left; justify-content: flex-start; }
+.studio:has(.show) .tries ul { justify-content: flex-start; }
+.studio:has(.show) .opening > .fine { margin-inline: 0; }
+
+/* One left edge for the small print and the ways in, too. */
+.studio:has(.show) .opening > p { margin-inline: 0; text-align: left; }
+.studio:has(.show) main > .ways { margin: 0 0 1.8rem; }
+.checkup:not([data-open]) .access-talk { min-height: 0; }
+.checkup:not([data-open]) .access-talk > * { margin-top: 0; }
+
+/* The sheet you work on: one clean edge, no second ring around it. */
+.studio:not([data-here="editor"], .s-page, .inset) .frame { padding: 0; background: none; border-radius: 28px; box-shadow: 0 0 0 1px #e2e2e5, 0 30px 60px -44px rgb(0 0 0 / 0.28); }
+.studio:not([data-here="editor"], .s-page, .inset) .composer { border: 0; border-radius: 28px; }
+.studio:not([data-here="editor"], .s-page, .inset) .composer:focus-within { box-shadow: none; }
+.studio:not([data-here="editor"], .s-page, .inset) .frame:focus-within:has(> .composer > textarea:focus) { box-shadow: 0 0 0 2px var(--indigo), 0 30px 60px -40px rgb(0 0 0 / 0.28); }
+.studio:not([data-here="editor"], .s-page, .inset) .composer > textarea:focus-visible { outline: none; }
+.studio:has(.show) .step:first-child, .studio:has(.show) .access-video { border-radius: 28px 28px 0 0; }
+.studio:has(.show) .step h2, .studio:has(.show) .checkup h2 { font-size: 1.375rem; font-weight: 600; letter-spacing: -0.02em; }
+.studio:has(.show) .opening .composer textarea { min-height: 10rem; }
+
+/* Adding your video is the first thing to do, so it is the clearest thing on the sheet. */
+.studio:has(.show) :is(.step:first-child, .access-video) > .controls:has([data-sample]) { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+.studio .button.first { min-height: 58px; padding: 0 1.8rem; font-size: 1.125rem; font-weight: 600; }
+.studio:has(.show) .controls .button.first + .tool { min-height: 58px; padding: 0 1.4rem; font-weight: 550; }
+.studio:has(.show) .to-saathi { margin-top: 1.1rem; }
+
+/* The agent's sheet reads downwards until there is a video to put beside the talk. */
+.checkup:not([data-open]) { grid-template-columns: minmax(0, 1fr) !important; }
+.checkup:not([data-open]) .access-talk { border-top: 1px solid var(--line) !important; border-left: 0 !important; }
+.studio .access-note { max-width: none; margin-inline: 0; }
+
+/* Templates sit two by two beside the stage, and four across when they have the page. */
+@media (min-width: 64.01rem) {
+  .desk:has(> .show) .templates label:nth-of-type(n) { grid-column: span 6; }
+  .desk:has(> .show) .templates label:last-of-type { grid-column: 1 / -1; }
+}
+
+/* Your own video takes the stage's place once it's here. */
+:is(.desk, main):has(.clips li, .long-file, .original, .watch, .access-screen, .results) > .show { display: none; }
+:is(.desk, main):has(> .show):has(.clips li, .long-file, .original, .watch, .access-screen, .results) > :is(.opening, .frame) { grid-column: 1 / -1 !important; }
+.desk:has(.clips li, .long-file) .templates label:nth-of-type(n) { grid-column: span 4; }
+.desk:has(.clips li, .long-file) .templates label:nth-of-type(-n + 4) { grid-column: span 3; }
+
+/* Make my video opens on one action. */
+.studio main:has(.mk-start) { padding-top: clamp(5.5rem, 10vh, 7rem); }
+.studio .mk-start { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 35rem); grid-template-rows: 1fr repeat(5, auto) 1fr; gap: 0 clamp(2rem, 5vw, 5rem); max-width: none; margin: 0; text-align: left; }
+.mk-start > * { grid-column: 1; grid-row: 6; justify-self: start; }
+.mk-start > h1 { grid-row: 2; } .mk-start > p#hint { grid-row: 3; } .mk-start > .mk-big { grid-row: 4; } .mk-start > .mk-or { grid-row: 5; }
+.mk-start > .show { grid-column: 2; grid-row: 1 / span 7; justify-self: stretch; }
+.mk-start > input { display: none; }
+.studio .mk-start > h1 { font-size: clamp(2.7rem, 4vw, 4.4rem) !important; }
+.studio .mk-start > p#hint { max-width: 30rem; margin-inline: 0; text-wrap: pretty; }
+.studio .mk-start > .mk-big { min-height: 68px; margin-top: 2rem; padding: 0 2.3rem; font-size: 1.3125rem; }
+.studio .mk-start > .mk-or { margin-top: 0.9rem; }
+.studio .mk-start > .mk-gets { grid-column: 1 / -1; grid-row: 8; justify-self: stretch; margin: clamp(2.5rem, 7vh, 4.5rem) 0 1.8rem; padding-top: 2.2rem; border-top: 1px solid var(--line); }
+.studio .mk-start > .aside { grid-column: 1 / -1; grid-row: 9; margin: 0; }
+
+/* Agents opens the same way. */
+.studio .agents-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 35rem); align-items: center; gap: 0 clamp(2rem, 5vw, 5rem); }
+.studio .agents-top:not(:has(.show)) { display: block; }
+.agents-top > .show { grid-column: 2; grid-row: 1 / span 4; height: 30rem; }
+.agents-top:has(.show) > h1 { align-self: end; } .agents-top:has(.show) > p { align-self: start; }
+
+@media (max-width: 64rem) {
+  :is(.desk, .studio main):has(> .show) { grid-template-columns: minmax(0, 1fr); }
+  :is(.desk, main):has(> .show) > * { grid-column: 1 !important; }
+  :is(.desk, main) > .show { position: relative; top: 0; grid-row: auto; margin-top: 1.4rem; }
+  main > form.opening + .show { grid-row: auto; margin-top: 2.5rem; }
+  .studio:has(.show) .maker { margin-top: 1.2rem; }
+  .studio .mk-start { display: flex; flex-direction: column; align-items: flex-start; }
+  .mk-start > .show { order: 1; align-self: stretch; margin-top: 1.4rem; }
+  .studio .mk-start > .mk-gets { order: 2; align-self: stretch; }
+  .mk-start > .aside { order: 3; }
+  .studio .agents-top { display: block; }
+  .agents-top > .show { margin-top: 1.8rem; height: 24rem; }
+}
+
+@media (max-width: 40rem) {
+  .studio:not([data-here="editor"], .s-page, .inset) main { padding-top: 5.4rem; }
+  .studio:not([data-here="editor"], .s-page, .inset) main { --gutter: 1.1rem; }
+  .studio:has(.show) :is(.opening, .mk-start) h1, .studio .vm-head h1, .studio .agents-top h1 { font-size: clamp(2.15rem, 10vw, 2.75rem) !important; }
+  .studio:has(.show) :is(.opening, .mk-start) > p#hint, .studio:has(.show) .opening > h1 + p, .studio .vm-head p { margin-top: 0.75rem; font-size: 1.125rem; line-height: 1.45; }
+  .studio .mk-start > .mk-big { width: 100%; min-height: 64px; margin-top: 1.4rem; }
+  .studio .mk-start > .mk-or { align-self: center; margin-top: 0.5rem; }
+  .mk-start > .show { margin-top: 0.8rem; }
+  .studio:has(.show) :is(.step:first-child, .access-video) > .controls:has([data-sample]) { display: grid; grid-template-columns: minmax(0, 1fr); justify-content: stretch; gap: 0.5rem; }
+  .studio:has(.show) :is(.step:first-child, .access-video) > .controls:has([data-sample]) > * { justify-content: center; width: 100%; min-height: 56px; }
+  .studio:not([data-here="editor"], .s-page, .inset) :is(.frame, .composer) { border-radius: 24px; }
+
+  /* Saathi waits in the header, where it can never lie over a button. Its name is still read aloud. */
+  body:has(.studio:not([data-here="editor"], .s-page, .inset)) .va-start[data-voice]:not([data-dark]) { position: absolute; inset: 1.1rem 1rem auto auto; width: 44px; height: 44px; min-height: 44px; margin: 0; padding: 0; justify-content: center; border-radius: 50%; box-shadow: none; }
+  .va-start .va-mic { background: none; }
+  body:has(.studio:not([data-here="editor"], .s-page, .inset)) .va-start[data-voice]:not([data-dark]) > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .studio:not([data-here="editor"], .s-page, .inset) > .bar { padding: 1.1rem calc(1rem + 44px + 0.35rem) 1.1rem 1.1rem; gap: 0.4rem; }
+  .studio:not([data-here="editor"], .s-page, .inset) > .bar .name { font-size: 1.4rem; }
+  .studio:not([data-here="editor"], .s-page, .inset) > .bar .ways-open { padding-inline: 0.8rem 0.5rem; font-size: 1.0625rem; gap: 0.2rem; }
+  .studio:not([data-here="editor"], .s-page, .inset) .bar .ways-end { gap: 0.3rem; }
+  .studio:not([data-here="editor"], .s-page, .inset) .bar .ways-help { width: 44px; justify-content: center; padding: 0; }
+  .studio:not([data-here="editor"], .s-page, .inset) .bar .ways-help span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+  /* The button comes first, and what happens to the file sits right under it. */
+  .studio:has(.show) .composer > section:has(.drop-say) { display: flex; flex-direction: column; }
+  .studio:has(.show) .composer > section:has(.drop-say) > .controls { margin-top: 0.8rem; }
+  .studio:has(.show) .composer > section:has(.drop-say) > .controls > .button { flex: 1 1 100%; }
+  .studio:has(.show) .composer > section:has(.drop-say) > .controls > .tool { flex: 1 1 auto; justify-content: center; }
+  .studio:has(.show) .composer > section:has(.drop-say) > p.aside { order: 1; margin-top: 0.9rem; }
+  /* Out of the way of typing, of Saathi's own bar and of screens with their own bar. */
+  /* It comes back a moment after a box is left. At once, it would land under the finger and take the tap meant for a button. */
+  /* Also with animations turned off, since nothing moves here. */
+  .dock { transition: visibility 0s 500ms !important; }
+  body:has(:is(textarea, input:not([type="radio"], [type="checkbox"], [type="range"], [type="file"])):focus, .va, .mk-ask, .mk-wait) .dock { visibility: hidden; transition: none !important; }
+  .studio:not([data-here="editor"], .s-page, .inset) main { padding-bottom: 7rem; }
+  .studio .vm-go[data-near] { bottom: calc(max(0.8rem, env(safe-area-inset-bottom)) + 84px); }
+}
+@media (max-width: 23.5rem) { .studio:not([data-here="editor"], .s-page, .inset) > .bar { padding-inline: 0.9rem calc(0.8rem + 44px + 0.25rem); gap: 0.2rem; } body:has(.studio:not([data-here="editor"], .s-page, .inset)) .va-start[data-voice]:not([data-dark]) { right: 0.8rem; } .studio:not([data-here="editor"], .s-page, .inset) .bar .ways-end { gap: 0.15rem; } .studio:not([data-here="editor"], .s-page, .inset) > .bar .name { font-size: 1.2rem; } .studio:not([data-here="editor"], .s-page, .inset) > .bar .ways-open { padding-inline: 0.65rem 0.4rem; font-size: 1rem; } }
+/* On a small phone the way in comes first and the picture follows it. */
+@media (max-width: 40rem) and (max-height: 46rem) {
+  .studio:is([data-here="revoice"], [data-here="shorts"], [data-here="describe"], [data-here="access"]) :is(.desk, main) > .show { order: 1; margin-top: 1rem; }
+}
+.studio:not(.inset, :has(.ed)) .templates .rhythm i { background: #c3c3c9; }
+.studio:not(.inset, :has(.ed)) .templates input:checked + .template .rhythm i { background: #85858c; }
+.studio:not(.inset, :has(.ed)) .templates input:checked + .template .rhythm > span:first-child i { background: var(--ink); }

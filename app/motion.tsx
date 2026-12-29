@@ -19,7 +19,8 @@ export function Motion() {
       if (calm) return;
 
       // The valley falls behind the words as the page leaves it.
-      gsap.to(".valley img", { yPercent: 9, ease: "none", scrollTrigger: { trigger: ".stage", start: "top top", end: "bottom top", scrub: true } });
+      // Not on phones, where the picture is masked and the address bar changes the height mid-scroll, which made it jump.
+      if (matchMedia("(hover: hover) and (pointer: fine)").matches) gsap.to(".valley img", { yPercent: 9, ease: "none", scrollTrigger: { trigger: ".stage", start: "top top", end: "bottom top", scrub: true } });
       gsap.from(".film .screen", { scale: 0.93, ease: "none", scrollTrigger: { trigger: ".film .screen", start: "top 98%", end: "top 45%", scrub: true } });
 
       edit(roomy);

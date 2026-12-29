@@ -32,9 +32,6 @@
 .client li + li { margin-top: 0.3rem; }
 .client p { margin-bottom: 1.1rem; }
 
-.asks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 2rem clamp(2rem, 5vw, 4rem); }
-.asks q { display: block; font-size: clamp(1.25rem, 2vw, 1.5rem); font-weight: 550; line-height: 1.3; letter-spacing: -0.015em; text-wrap: balance; }
-.asks p { margin-top: 0.5rem; color: var(--slate); }
 
 .agent-tools > div { display: grid; grid-template-columns: minmax(0, 17rem) minmax(0, 1fr); gap: 0.3rem 2rem; padding: 1.1rem 0; border-top: 1px solid var(--line); }
 .agent-tools dt { font-weight: 600; }

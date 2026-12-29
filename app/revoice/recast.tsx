@@ -9,11 +9,14 @@ import { stretch, fit, batches, fastest, heardCodes, heardIn, longest, spread, t
 import { emotions, languages, type Emotion, type Language } from "../../lib/types.ts";
 import { voices } from "../../lib/voices.ts";
 import { shoot } from "../studio/film.ts";
+import { Extras } from "../studio/extras.tsx";
 import { Icon } from "../studio/icons.tsx";
 import { Pick, tongues } from "../pick.tsx";
 import { clock, quiet, wavOf, takeOver } from "../studio/record.ts";
 import { explain } from "../studio/stream.ts";
 import { clipsOf, openVideo, recast, soundOf, type Clip, type Source, type Under } from "./video.ts";
+import { RevoiceShow } from "../show/show.tsx";
+import { Making } from "../show/making.tsx";
 
 const stages = { listening: "Listening to your video", writing: "Fitting the words to your video", voicing: "Recording the new voice", making: "Putting it all together" };
 type Stage = keyof typeof stages;
@@ -287,7 +290,7 @@ export function Recast() {
     try { await navigator.share({ files: [video.file] }); kept(); }
     catch (error) { if (!(error instanceof Error && error.name === "AbortError")) setProblem({ at: "make", text: "Sharing didn't open. Download the video and share it from there." }); }
   }
-  const kept = useLeave(video?.url ?? (work ? "words" : undefined));
+  const kept = useLeave(video?.url ?? (work || said || typed.trim() || (source && !source.name.startsWith("Tea stall,")) ? "words" : undefined));
   const canShare = Boolean(video && typeof navigator !== "undefined" && navigator.canShare?.({ files: [video.file] }));
   const limited = problem?.text.startsWith("Rate limit hit. ");
   const says = (at: string) => problem?.at === at && <p className="problem" role="alert">{at === "make" && limited ? problem.text.slice(16) : problem.text}</p>;
@@ -304,6 +307,7 @@ export function Recast() {
         <h1>Give your video a new voice</h1>
         <p id="hint">Any video, in any of 11 languages. The new voice says each line where the old one did.</p>
       </div>
+      <RevoiceShow />
 
       <div className="frame maker">
         <div className="composer">
@@ -311,7 +315,7 @@ export function Recast() {
             onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)}
             onDrop={(e) => { e.preventDefault(); setOver(false); add(e.dataTransfer.files[0]); }}>
             <h2 id="video-title">Your video</h2>
-            <p className="aside">Up to {longest} seconds. The video never leaves your device. Only its sound and words go to Sarvam. Use one you made, or have permission to change.</p>
+            <p className="aside">Up to {longest} seconds. The video stays on your device. Only its sound and words go to Sarvam. Use one you’re allowed to change.</p>
             {source && (
               <div className="original" data-wide={source.width > source.height || undefined}>
                 <video src={source.url} controls playsInline style={shape} aria-label={`Your video, ${source.name}`} />
@@ -320,7 +324,8 @@ export function Recast() {
             )}
             <input ref={picker} type="file" accept="video/*" hidden onChange={(e) => { add(e.target.files?.[0]); e.target.value = ""; }} />
             <div className="controls">
-              <button type="button" id="add-video" className="button light" disabled={busy || opening} onClick={() => picker.current?.click()}><Icon name="add" />{source ? "Use another video" : "Add a video"}</button>
+              {!source && <p className="drop-say"><span><Icon name="film" /></span>Drag your video here, or</p>}
+              <button type="button" id="add-video" className={source ? "button light" : "button first"} disabled={busy || opening} onClick={() => picker.current?.click()}><Icon name="add" />{source ? "Use another video" : "Add a video"}</button>
               {!source && <button type="button" className="tool" data-sample disabled={busy || opening} onClick={trySample}>Try it with our sample</button>}
             </div>
             <p className="message" role="status">{opening ? "Opening your video…" : ""}</p>
@@ -348,7 +353,8 @@ export function Recast() {
               </>
             ) : (
               <>
-                <p className="aside" id="words-help">Leave this empty and Prabhav listens to the video. Or type it yourself, in any language.</p>
+                <p className="aside" id="words-help">Nothing to do here. Prabhav listens to your video and writes the words.</p>
+                <Extras name="Type or check the words" says="If you have a script, or two people talk" needed={problem?.at === "words" || /Type what/.test(problem?.text ?? "")}>
                 <textarea value={typed} maxLength={4000} disabled={busy} aria-labelledby="words-title" aria-describedby="words-help" placeholder="One sentence after another, in the order they&rsquo;re said" onChange={(e) => { setTyped(e.target.value); setWork(null); setVideo(null); inspect(null); suggest(null); }} />
                 {!typed.trim() && (
                   <div className="setup">
@@ -358,6 +364,7 @@ export function Recast() {
                     <button type="button" className="button light" disabled={busy || !source} onClick={() => source && run("words", async (signal) => { await listen(source, signal); })}><Icon name="mic" />{stage === "listening" ? "Listening…" : "Listen now and show me"}</button>
                   </div>
                 )}
+                </Extras>
               </>
             )}
             {says("words")}
@@ -368,16 +375,18 @@ export function Recast() {
             <div className="setup">
               <Pick label="Speaks" wide value={language} options={tongues} disabled={busy} onChange={(code) => cast(code, speaker)} />
               <Pick label={people === "2" ? "First person" : "Voice of"} value={speaker} disabled={busy} onChange={(who) => cast(language, who)} options={[{ value: "man", name: "A man" }, { value: "woman", name: "A woman" }]} />
-              <VoicePick label="Performed by" language={language} speaker={speaker} value={voice} disabled={busy} onChange={(id) => { setVoice(id); inspect(null); suggest(null); setChanged(true); }} />
               {people === "2" && <>
                 <Pick label="Second person" value={second.speaker} disabled={busy} onChange={(who) => castSecond(who)} options={[{ value: "man", name: "A man" }, { value: "woman", name: "A woman" }]} />
                 <VoicePick label="Performed by" hint="Who performs the second person" language={language} speaker={second.speaker} value={second.voice} disabled={busy} onChange={(id) => { setSecond({ ...second, voice: id }); inspect(null); suggest(null); setChanged(true); }} />
               </>}
+              <Extras says="Voice, captions and background sound" needed={/distinct voices/.test(problem?.text ?? "")}><div className="setup">
+              <VoicePick label="Performed by" language={language} speaker={speaker} value={voice} disabled={busy} onChange={(id) => { setVoice(id); inspect(null); suggest(null); setChanged(true); }} />
               <Pick<Under> label="Original sound" wide value={under} disabled={busy} onChange={(way) => { setUnder(way); setChanged(true); }}
                 options={[{ value: "between", name: "Between the lines" }, { value: "under", name: "Quietly underneath" }, { value: "off", name: "Off" }]} />
               <label className="tick"><input type="checkbox" checked={captioned} disabled={busy} onChange={(e) => { setCaptioned(e.target.checked); setChanged(true); }} /><span>Captions</span></label>
               <label className="tick"><input type="checkbox" checked={directed} disabled={busy} onChange={e => { direct(e.target.checked); inspect(null); suggest(null); setChanged(true); }}/><span>Direct the dub</span></label>
               {directed && <p className="aside">Review each speaker’s delivery and timing before rendering. Your feelings follow the lines when you switch languages.</p>}
+              </div></Extras>
               <button type="button" className="button go" disabled={busy || opening} onClick={() => work ? update() : make()}>{busy ? "Working…" : action}</button>
             </div>
           </section>
@@ -394,7 +403,7 @@ export function Recast() {
           <div className="phone">
             <canvas ref={canvas} hidden={stage !== "making"} style={shape} role="img" aria-label="Your video, being made" />
             {stage !== "making" && video && !changed && <video key={video.url} src={video.url} style={shape} controls playsInline aria-label="Your video with its new voice" />}
-            {stage !== "making" && (!video || changed) && directed && work && !busy && source ? <video src={source.url} style={shape} controls playsInline aria-label="Original video for comparison" /> : stage !== "making" && (!video || changed) && <div className="phone-wait" style={shape}>{busy && <span className="working" aria-hidden="true" />}</div>}
+            {stage !== "making" && (!video || changed) && directed && work && !busy && source ? <video src={source.url} style={shape} controls playsInline aria-label="Original video for comparison" /> : stage !== "making" && (!video || changed) && <div className="phone-wait" style={shape}>{stage && <Making now={stages[stage]} word="Voicing" beside={Boolean(source && source.width > source.height)} />}</div>}
             {stage === "making" && <progress value={part} max={1} aria-label="Making your video" />}
             <div className="controls">
               {busy ? <button type="button" className="tool" onClick={stop}><Icon name="stop" solid />Stop</button> : (

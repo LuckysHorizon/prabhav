@@ -10,6 +10,7 @@ import { GradePicture, LookPicture } from "../editor/panels.tsx";
 import { gradeNames, styles } from "../looks/looks.ts";
 import { letters } from "../looks/letters.ts";
 import { Pick, tongues } from "../pick.tsx";
+import { Ring } from "../studio/extras.tsx";
 import { Icon } from "../studio/icons.tsx";
 import { Speak } from "../studio/speak.tsx";
 
@@ -103,7 +104,7 @@ export function AskFor({ busy, said, onAsk }: { busy: boolean; said: { ask: stri
   return (
     <form onSubmit={(event) => { event.preventDefault(); go(text); }}>
       {last && <div className="mk-said" role="status"><p dir="auto"><strong>{last.ask}</strong></p><p dir="auto">{last.say}</p></div>}
-      <label className="field"><span>What should change?</span><textarea rows={2} maxLength={1000} dir="auto" value={text} placeholder="Say it in any language" onChange={(event) => setText(event.target.value)} /></label>
+      <label className="field"><span>What should change?</span><span className="ring-box"><Ring /><textarea rows={2} maxLength={1000} dir="auto" value={text} placeholder="Say it in any language" onChange={(event) => setText(event.target.value)} /></span></label>
       <div className="mk-send"><Speak label="Speak" limit={60} onText={(heard) => setText((now) => (now ? `${now} ${heard}` : heard).slice(0, 1000))} /><button type="submit" className="button" disabled={busy || !text.trim()}>Change it</button></div>
       <div className="mk-ideas">{ideas.map((i) => <button key={i} type="button" className="tool" disabled={busy} onClick={() => go(i)}>{i}</button>)}</div>
     </form>

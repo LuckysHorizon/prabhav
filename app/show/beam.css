@@ -1,0 +1,22 @@
+.beam { position: absolute; inset: 0 0 1.2rem; height: min(100% - 2.4rem, 27rem); aspect-ratio: 1; margin: auto; transform: translate(calc(var(--lean-x) * 7px), calc(var(--lean-y) * 6px)); }
+.beam > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.beam :is(circle, path) { fill: none; stroke: rgb(30 32 51 / 0.3); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.beam circle { stroke-dasharray: 4 4; }
+.beam .beam-light { stroke: #1e2033; stroke-width: 3.5; stroke-linecap: round; stroke-dasharray: 16 200; stroke-dashoffset: 16; animation: beam-flow 6s linear calc(var(--i) * 1s) infinite; }
+/* Each beam travels in its own short slot of the cycle. */
+@keyframes beam-flow { 0% { stroke-dashoffset: 16; } 15%, 100% { stroke-dashoffset: -100; } }
+
+.beam-hub { position: absolute; inset: 0; display: grid; place-items: center; width: 6rem; height: 6rem; margin: auto; border-radius: 50%; background: #fff; box-shadow: inset 0 1px 0 #fff, var(--lift); }
+.beam-hub i { position: absolute; inset: 0; border: 2px solid rgb(255 255 255 / 0.9); border-radius: 50%; opacity: 0; animation: beam-ring 1s ease-out 0.6s infinite; }
+@keyframes beam-ring { 0% { opacity: 0.8; transform: scale(1); } 100% { opacity: 0; transform: scale(1.35); } }
+
+.beam ul { margin: 0; padding: 0; list-style: none; }
+.beam li { position: absolute; display: grid; place-items: center; width: 4rem; height: 4rem; margin: -2rem 0 0 -2rem; padding: 0; border-radius: 50%; background: #fff; box-shadow: inset 0 1px 0 #fff, var(--lift); }
+/* The name sits on glass under its own logo. The line passes behind it. */
+.beam li > span { position: absolute; top: calc(100% + 0.25rem); padding: 0.05rem 0.55rem; border-radius: 99px; background: var(--glass); color: var(--deep); font-size: 0.9375rem; font-weight: 600; line-height: 1.4; white-space: nowrap; backdrop-filter: blur(14px) saturate(180%); box-shadow: inset 0 1px 0 #fff; }
+
+@media (max-width: 64rem) { .beam li { width: 3.4rem; height: 3.4rem; margin: -1.7rem 0 0 -1.7rem; } .beam-hub { width: 5rem; height: 5rem; } }
+@media (max-width: 40rem) { .beam li { width: 3.1rem; height: 3.1rem; margin: -1.55rem 0 0 -1.55rem; } .beam li > span { top: calc(100% + 0.1rem); } }
+@media (prefers-reduced-motion: reduce) { .beam { transform: none; } .beam .beam-light { animation: none; stroke-dasharray: none; opacity: 0.4; } .beam-hub i { display: none; } }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { .beam li > span { background: #fff; backdrop-filter: none; } }
+@media (forced-colors: active) { .beam :is(li, .beam-hub) { border: 1px solid; } }

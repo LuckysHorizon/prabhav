@@ -6,6 +6,10 @@ import { Owners } from "../logos.tsx";
 import { Shell } from "../studio/shell";
 import { Clients, Copy, type Client } from "./copy.tsx";
 import "./agents.css";
+import { AgentsShow } from "../show/show.tsx";
+import { Icon } from "../studio/icons.tsx";
+import { Bento } from "./bento.tsx";
+import { Names } from "./lead.tsx";
 
 export const metadata: Metadata = {
   title: "Connect your agent | Prabhav",
@@ -40,8 +44,10 @@ export default function Page() {
     <Shell here="agents">
       <div className="agents">
         <header className="agents-top">
-          <h1>Let your agent use Prabhav</h1>
-          <p>Connect it once. It can check captions, find a voice and direct a line for you, with no key and no account.</p>
+          <h1>Let your agent use <img className="chip" src="/icon.svg" alt="" width={64} height={64} /> Prabhav</h1>
+          <Names />
+          <ul className="branches" aria-label="What it can do for you">{([["caption", "Check your captions"], ["sound", "Find the right voice"], ["mic", "Direct how a line is said"]] as const).map(([icon, what]) => <li key={what}><span><Icon name={icon} /></span>{what}</li>)}</ul>
+          <AgentsShow />
         </header>
 
         <section aria-labelledby="connect-title">
@@ -52,7 +58,7 @@ export default function Page() {
 
         <section aria-labelledby="ask-title">
           <h2 id="ask-title">Then ask for something</h2>
-          <ul className="asks">{asks.map((a) => <li key={a.ask}><q>{a.ask}</q><p>{a.uses}</p></li>)}</ul>
+          <Bento list={asks} />
         </section>
 
         <section aria-labelledby="tools-title">

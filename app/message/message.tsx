@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { feelingIds, feelingOf, feelings, guess, longest, type Feeling } from "../../lib/feelings.ts";
 import { languages, type Language, type Take } from "../../lib/types.ts";
 import prints from "../../lib/voice-prints.json";
@@ -11,12 +11,15 @@ import { useLeave } from "../finish.tsx";
 import { Pick, tongues, type Choice } from "../pick.tsx";
 import { ActorVoice, type Actor } from "../studio/actor.tsx";
 import { Owners } from "../logos.tsx";
+import { Extras, Ring } from "../studio/extras.tsx";
 import { Icon } from "../studio/icons.tsx";
 import { clock, quiet, takeOver } from "../studio/record.ts";
 import { Speak } from "../studio/speak.tsx";
 import { explain } from "../studio/stream.ts";
 import { colourOf, Face } from "./faces.tsx";
 import { pack, shapeOf } from "./file.ts";
+import { VoiceShape } from "../show/show.tsx";
+import { Making } from "../show/making.tsx";
 
 const own = "mine";
 type Speaker = "man" | "woman";
@@ -26,7 +29,7 @@ type Made = Spoken & { shape: number[]; url: string; file: File; take: Take; voi
 
 const tries = [
   { name: "I reached home", lang: "te-Latn", text: "Amma, nenu safe ga cherukunna. Nuvvu tension padaku, sarena? Miss you ❤️" },
-  { name: "Good news", lang: "hi", text: "भाई, तू पास हो गया! 😂 मैंने कहा था ना? आज शाम पार्टी पक्की!" },
+  { name: "Good news", lang: "hi", text: "भाई, तू पास हो गया! मैंने कहा था ना? आज शाम पार्टी पक्की!" },
   { name: "An apology", lang: "en", text: "I'm sorry I shouted yesterday. I was scared, not angry. Can we talk tonight?" },
 ];
 /** What each feeling is good for. */
@@ -115,13 +118,17 @@ export function Message() {
   const [read, setRead] = useState<Read | null>(null), [made, setMade] = useState<Made | null>(null), [busy, setBusy] = useState<"" | "reading" | "voicing">(""), [problem, setProblem] = useState("");
   const [draft, setDraft] = useState<{ moods: Feeling[]; pace: Take["delivery"] } | null>(null), [part, setPart] = useState(-1), [canShare, setCanShare] = useState(false), [note, setNote] = useState("");
   const kept = useRef(new Map<string, Spoken>()), turn = useRef(0);
-  const saved = useLeave(made?.url);
+  const saved = useLeave(made?.url ?? (text.trim() ? "words" : undefined));
 
   const fresh = read && read.text === text && read.to === to;
   const language = to || (fresh ? read.take.language : guess(text)?.language) || "te-IN";
   const all = [...voices[language].woman, ...voices[language].man];
   // A voice from another language stays only if it is at home here too.
   const chosen = voice === own || all.some((v) => v.id === voice) ? voice : voices[language][genderOf("hi-IN", voice)][0].id;
+  // How far a free recording has played, for the ribbon.
+  const began = useRef(0);
+  useEffect(() => { began.current = performance.now(); }, [playing]);
+  const heardAt = useCallback(() => { const long = playing && (prints as unknown as Record<string, Record<string, [string, number]>>)[language][playing]?.[1]; return long ? Math.min(1, (performance.now() - began.current) / 1000 / long) : -1; }, [playing, language]);
   const speaker: Speaker = chosen === own ? mySpeaker : genderOf(language, chosen);
 
   useEffect(() => { if (made) setCanShare(Boolean(navigator.canShare?.({ files: [made.file] }))); }, [made]);
@@ -180,6 +187,9 @@ export function Message() {
   // Words, voice or language that no longer match what can be heard.
   const old = made && (made.voice !== chosen || !fresh), shown = made?.take;
   const now = draft ?? (shown ? { moods: shown.beats.map(feelingOf), pace: shown.delivery } : null);
+  // On a phone the button is at the bottom, so what it started comes into view.
+  const stage = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (busy && !made && matchMedia("(max-width: 40rem)").matches) { box.current?.blur(); stage.current?.scrollIntoView({ block: "center" }); } }, [busy, made]);
   const label = busy === "reading" ? "Reading the feeling…" : busy ? "Making the voice…" : made && !old ? "Make another take" : "Make my voice message";
   const row = (v: Voice) => (
     <li key={v.id} data-on={chosen === v.id || undefined}>
@@ -196,6 +206,7 @@ export function Message() {
       <form onSubmit={(e) => { e.preventDefault(); if (made && !old) kept.current.delete(`${made.take.id}|${made.voice}`); make(); }}>
         <div className="vm-write">
           <div className="frame">
+            <Ring />
             <div className="composer">
               <textarea ref={box} id="message" aria-label="Your message" aria-describedby="hint" maxLength={longest} value={text} placeholder="Type it the way you’d text it. Any language, English letters and emoji are fine." onChange={(e) => { setText(e.target.value); setProblem(""); }} />
               <div className="tools">
@@ -210,10 +221,15 @@ export function Message() {
         <fieldset className="vm-voices">
           <legend>Who says it?</legend>
           <p>Press play to hear a voice. It’s free.</p>
+          <div className="vm-show" ref={stage}>{busy ? <Making now={busy === "reading" ? "Reading the feeling" : "Making the voice"} next={busy === "reading" ? ["Making the voice"] : []} word="Voicing" beside /> : <><VoiceShape language={language} voice={playing || chosen} heard={heardAt} /><p><strong>{chosen === own && !playing ? "Your own voice" : all.find((v) => v.id === (playing || chosen))?.name}</strong></p></>}</div>
           <div>
-            <h2>Women</h2><ul>{voices[language].woman.map(row)}</ul>
-            <h2>Men</h2><ul>{voices[language].man.map(row)}</ul>
+            <h2>Women</h2><ul>{voices[language].woman.slice(0, 2).map(row)}</ul>
+            <h2>Men</h2><ul>{voices[language].man.slice(0, 2).map(row)}</ul>
           </div>
+          {voices[language].woman.length + voices[language].man.length > 4 && <Extras name="More voices" says={[...voices[language].woman.slice(2), ...voices[language].man.slice(2)].some((v) => v.id === chosen) ? `${nameOf(chosen)} is chosen` : `${Math.max(0, voices[language].woman.length - 2) + Math.max(0, voices[language].man.length - 2)} more to hear`}>
+            {voices[language].woman.length > 2 && <><h2>Women</h2><ul>{voices[language].woman.slice(2).map(row)}</ul></>}
+            {voices[language].man.length > 2 && <><h2>Men</h2><ul>{voices[language].man.slice(2).map(row)}</ul></>}
+          </Extras>}
           <div className="vm-own" data-on={chosen === own || undefined}>
             <span className="vm-hear" aria-hidden="true"><Icon name="mic" /></span>
             {mine ? <>
@@ -259,10 +275,10 @@ export function Message() {
           <p className="vm-ai">This is an AI voice. If someone could mistake it for a real person, tell them.</p>
         </section>
       )}
-      <ul className="vm-team" aria-label="What does the work">
+      <Extras name="How it works" says="The Sarvam models behind it"><ul className="vm-team" aria-label="What does the work">
         {team.map((t) => <li key={t.by}><span><img src={`/tools/${t.logo}.svg`} alt="" width={30} height={30} /></span><p><strong>{t.by}</strong> {t.what}</p></li>)}
         <li><Owners /></li>
-      </ul>
+      </ul></Extras>
     </div>
   );
 }

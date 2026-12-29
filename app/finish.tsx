@@ -14,13 +14,47 @@ let leaving = false;
 /** Goes to another page on purpose, without asking whether to lose the work here. */
 export function leave(to: string) { leaving = true; location.assign(to); }
 
+const holding = new Set<() => boolean>();
+/** The address of the second copy of this page that the Back button meets first. One is enough, however many tools share the page. */
+let guard = "";
+/** True while the page holds work that leaving would lose. */
+export const unsaved = () => !leaving && [...holding].some((held) => held());
+
+let asking: Promise<boolean> | null = null;
+/** The question itself. Staying is the first choice, and what Escape does. */
+function ask() {
+  return asking ??= new Promise<boolean>((done) => {
+    const box = document.createElement("dialog"), make = <K extends keyof HTMLElementTagNameMap>(tag: K, more: Partial<HTMLElementTagNameMap[K]>) => Object.assign(document.createElement(tag), more);
+    const title = make("h2", { id: "leave-title", textContent: "Leave without saving?" }), text = make("p", { id: "leave-text", textContent: "Your work on this page isn’t saved. If you leave now, you’ll lose it." });
+    const stay = make("button", { type: "button", className: "button", textContent: "Stay here" }), go = make("button", { type: "button", className: "button light", textContent: "Leave anyway" }), row = make("div", {});
+    box.className = "leave"; box.setAttribute("aria-labelledby", title.id); box.setAttribute("aria-describedby", text.id);
+    row.append(stay, go); box.append(title, text, row); document.body.append(box);
+    let answer = false;
+    stay.onclick = () => box.close(); go.onclick = () => { answer = true; box.close(); };
+    box.onclick = (e) => { if (e.target === box) box.close(); };
+    box.onclose = () => { box.remove(); asking = null; done(answer); };
+    box.showModal(); stay.focus();
+  });
+}
+/** For Saathi, who has already asked aloud: the page is left without a second question. */
+export const letGo = () => { leaving = true; };
+/** True when the page can be left: nothing is unsaved, or the person said to go. */
+export async function mayLeave() {
+  if (!unsaved()) return true;
+  const yes = await ask();
+  if (yes) leaving = true;
+  return yes;
+}
+
 /** Asks before a page with unsaved work is closed or left. `work` names the latest version of it. Downloading or sharing it counts as saved. */
 export function useLeave(work: string | undefined) {
   const saved = useRef<string>(undefined), now = useRef(work);
   now.current = work;
   useEffect(() => {
     leaving = false;
-    const unsaved = () => !leaving && now.current !== undefined && now.current !== saved.current;
+    const held = () => now.current !== undefined && now.current !== saved.current;
+    holding.add(held);
+    // Closing or reloading the tab: only the browser's own question is allowed there.
     const close = (e: BeforeUnloadEvent) => { if (unsaved()) e.preventDefault(); };
     const click = (e: MouseEvent) => {
       const link = (e.target as Element | null)?.closest?.("a");
@@ -28,13 +62,24 @@ export function useLeave(work: string | undefined) {
       if (link.download) { saved.current = now.current; return; }
       const away = link.origin === location.origin && link.pathname !== location.pathname && !link.target && !e.ctrlKey && !e.metaKey && !e.shiftKey;
       if (!away || !unsaved()) return;
-      if (confirm("You haven't downloaded your work here. Leave this page and lose it?")) leaving = true;
-      else { e.preventDefault(); e.stopImmediatePropagation(); }
+      e.preventDefault(); e.stopImmediatePropagation();
+      mayLeave().then((yes) => { if (yes) link.isConnected ? link.click() : location.assign(link.href); });
     };
-    addEventListener("beforeunload", close);
+    // The Back button: it first meets a second copy of this page, and is asked there.
+    const back = (e: PopStateEvent) => {
+      // A jump within the page, such as "Skip to content", ends here too. Nobody is leaving then.
+      if (!guard || e.state?.held || location.href !== guard) return;
+      guard = "";
+      mayLeave().then((yes) => { if (yes) history.back(); else { history.pushState({ held: true }, "", location.href); guard = location.href; } });
+    };
+    addEventListener("beforeunload", close); addEventListener("popstate", back);
     document.addEventListener("click", click, true);
-    return () => { removeEventListener("beforeunload", close); document.removeEventListener("click", click, true); };
+    return () => { holding.delete(held); if (!holding.size) guard = ""; removeEventListener("beforeunload", close); removeEventListener("popstate", back); document.removeEventListener("click", click, true); };
   }, []);
+  useEffect(() => {
+    if (work === undefined || work === saved.current || guard) return;
+    history.pushState({ held: true }, "", location.href); guard = location.href;
+  }, [work]);
   return () => { saved.current = now.current; };
 }
 

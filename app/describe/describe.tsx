@@ -12,11 +12,14 @@ import Link from "next/link";
 import { Pick, tongues } from "../pick.tsx";
 import { voiced } from "../revoice/recast.tsx";
 import { openVideo, type Source } from "../revoice/video.ts";
+import { Extras } from "../studio/extras.tsx";
 import { Icon } from "../studio/icons.tsx";
 import { clock, quiet, takeOver, wavOf } from "../studio/record.ts";
 import { explain } from "../studio/stream.ts";
 import { stillsAt } from "./film.ts";
 import { hearVideo, makeVideo, newId, previewMix, recordCues, writeCues, type Cue, type Heard } from "./work.ts";
+import { DescribeShow } from "../show/show.tsx";
+import { Making } from "../show/making.tsx";
 
 const stages = { listening: "Listening for the pauses", looking: "Looking at the picture", voicing: "Recording the descriptions", making: "Putting it all together" };
 type Stage = keyof typeof stages;
@@ -231,7 +234,7 @@ export function Describe() {
     catch (error) { if (!(error instanceof Error && error.name === "AbortError")) setProblem({ at: "make", text: "Sharing didn't open. Download the video and share it from there." }); }
   }
 
-  const kept = useLeave(made?.url ?? (work ? "words" : undefined));
+  const kept = useLeave(made?.url ?? (work || about.trim() || (source && !source.name.startsWith("Tea stall,")) ? "words" : undefined));
   const canShare = Boolean(made && navigator.canShare?.({ files: [made.file] }));
   const limited = problem?.text.startsWith("Rate limit hit. "), wide = source ? source.width > source.height : false;
   const says = (where: Place) => problem?.at === where && <p className="problem" role="alert">{problem.text}</p>;
@@ -246,6 +249,7 @@ export function Describe() {
         <p id="hint">A voice says what&rsquo;s on screen, in the pauses. For people who can&rsquo;t see it, and people who can&rsquo;t look right now.</p>
         <Link className="button light to-saathi" href="/saathi"><Icon name="mic" />Do it by talking, with Saathi</Link>
       </div>
+      <DescribeShow />
       <p className="hidden" role="status">{news}</p>
 
       <div className="frame maker">
@@ -274,7 +278,8 @@ export function Describe() {
             )}
             <input ref={picker} type="file" accept="video/*" hidden onChange={(e) => { add(e.target.files?.[0]); e.target.value = ""; }} />
             <div className="controls">
-              <button type="button" id="add-video" className="button light" disabled={busy || opening} onClick={() => picker.current?.click()}><Icon name="add" />{source ? "Use another video" : "Add a video"}</button>
+              {!source && <p className="drop-say"><span><Icon name="film" /></span>Drag your video here, or</p>}
+              <button type="button" id="add-video" className={source ? "button light" : "button first"} disabled={busy || opening} onClick={() => picker.current?.click()}><Icon name="add" />{source ? "Use another video" : "Add a video"}</button>
               {!source && <button type="button" className="tool" data-sample disabled={busy || opening} onClick={trySample}>Try it with our sample</button>}
             </div>
             <p className="message" role="status">{opening ? "Opening your video…" : ""}</p>
@@ -306,11 +311,13 @@ export function Describe() {
 
           <section aria-labelledby="voice-title" className="step">
             <h2 id="voice-title">The descriptions</h2>
-            <label className="about" htmlFor="about">Names and details to get right <small>Optional</small></label>
-            <textarea id="about" className="about-text" rows={1} value={about} maxLength={400} disabled={busy} placeholder="My sister Rekha makes filter coffee at our shop in Mysuru" onChange={(e) => { setAbout(e.target.value); }} />
             <div className="setup">
               <Pick label="Language" wide value={language} options={tongues} disabled={busy} onChange={(code) => cast(code, speaker)} />
               <Pick label="Voice of" wide value={speaker} disabled={busy} onChange={(who) => cast(language, who)} options={[{ value: "man", name: "A man" }, { value: "woman", name: "A woman" }]} />
+              <Extras says="Names, reading voice and pauses" needed={/Picture waits/.test(problem?.text ?? "")}>
+            <label className="about" htmlFor="about">Names and details to get right <small>Optional</small></label>
+            <textarea id="about" className="about-text" rows={1} value={about} maxLength={400} disabled={busy} placeholder="My sister Rekha makes filter coffee at our shop in Mysuru" onChange={(e) => { setAbout(e.target.value); }} />
+              <div className="setup">
               <VoicePick label="Read by" language={language} speaker={speaker} value={voice} disabled={busy} onChange={(id) => { setVoice(id); invalidate(); }} />
               <Pick<Narration> label="Narration" wide value={narration} disabled={busy} onChange={value => { setNarration(value); invalidate(); }} options={[
                 { value: "neutral", name: "Neutral", note: "Plain reading" },
@@ -318,6 +325,7 @@ export function Describe() {
                 { value: "energetic", name: "Energetic", note: "Brisk" }
               ]} />
               <Pick label="If there’s no pause" wide value={holds} disabled={busy} onChange={(way) => { setHolds(way); invalidate(); }} options={[{ value: "wait", name: "Picture waits" }, { value: "pauses", name: "Pauses only" }]} />
+              </div></Extras>
               <button type="button" className="button go" aria-disabled={busy || opening} onClick={() => work ? update() : make()}>{busy ? "Working…" : work ? "Update my video" : "Describe my video"}</button>
             </div>
           </section>
@@ -342,7 +350,7 @@ export function Describe() {
           <div className="phone">
             <canvas ref={canvas} hidden={stage !== "making"} style={shape} role="img" aria-label="Your video, being made" />
             {stage !== "making" && made && !changed && <video key={made.url} src={made.url} style={shape} controls playsInline aria-label="Your video with descriptions" onPlay={(e) => { const v = e.currentTarget; takeOver(() => v.pause()); }} />}
-            {stage !== "making" && changed && source && !busy ? <video src={source.url} controls playsInline style={shape} aria-label="Original video before updates" onPlay={e => { const video = e.currentTarget; takeOver(() => video.pause()); }} /> : stage !== "making" && (!made || changed) && <div className="phone-wait" style={shape}>{busy && <span className="working" aria-hidden="true" />}</div>}
+            {stage !== "making" && changed && source && !busy ? <video src={source.url} controls playsInline style={shape} aria-label="Original video before updates" onPlay={e => { const video = e.currentTarget; takeOver(() => video.pause()); }} /> : stage !== "making" && (!made || changed) && <div className="phone-wait" style={shape}>{stage && <Making now={stages[stage]} word="Describing" beside={wide} />}</div>}
             {stage === "making" && <progress value={part} max={1} aria-label="Making your video" />}
             {made && !busy && !changed && waits > 0.1 && <p className="aside waits">{aloud(waits)} longer than before, because the picture waits for the voice.</p>}
             {changed && made && !busy && <p className="aside">Showing the original. Update the video to apply your changes.</p>}

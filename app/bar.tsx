@@ -5,16 +5,19 @@ import { useEffect, useRef, useState } from "react";
 import { places } from "./places.ts";
 import { HelpButton, ToolsButton, Ways } from "./ways.tsx";
 
-/** The home page's header: hidden over the opening and while reading down, back as soon as you scroll up. On small screens the tools move into a menu. Make my video is the button, so it isn't a link as well. */
+/** The home page's header: hidden over the opening and while you scroll down, back as soon as you stop or scroll up. On small screens the tools move into a menu. Make my video is the button, so it isn't a link as well. */
 export function Bar({ open }: { open: boolean }) {
   const bar = useRef<HTMLElement>(null);
   const [shown, setShown] = useState(false);
   useEffect(() => {
-    let last = window.scrollY;
+    let last = window.scrollY, rest = 0;
     const move = () => {
       const now = Math.max(0, window.scrollY);
-      const stage = document.querySelector(".stage");
-      const past = !stage || stage.getBoundingClientRect().bottom < 90;
+      // The opening carries the name itself, so nothing is missing until that has gone.
+      const name = document.querySelector(".stage .brand");
+      const past = !name || name.getBoundingClientRect().bottom < 0;
+      clearTimeout(rest);
+      if (past) rest = window.setTimeout(() => setShown(true), 170);
       // Small wobbles of a finger or a trackpad don't count as a change of direction.
       if (past && Math.abs(now - last) < 8) return;
       const using = document.querySelector("#tools:popover-open") || bar.current?.querySelector(":focus-visible");
@@ -22,7 +25,7 @@ export function Bar({ open }: { open: boolean }) {
       last = now;
     };
     window.addEventListener("scroll", move, { passive: true });
-    return () => window.removeEventListener("scroll", move);
+    return () => { window.removeEventListener("scroll", move); clearTimeout(rest); };
   }, []);
   return (
     <>
