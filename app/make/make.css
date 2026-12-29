@@ -10,11 +10,13 @@
 .mk-or { margin-top: 0.9rem; }
 .mk-or button, .mk-about button { min-height: 44px; padding: 0 0.15rem; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
 .mk-about button { min-height: 0; margin: -0.6rem 0; padding: 0.6rem 0.15rem; }
-.mk-gets { display: grid; gap: 0.1rem; margin: 2rem 0 1.5rem; text-align: left; border-block: 1px solid var(--line); }
-.mk-gets li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 0.9rem; align-items: start; padding: 0.8rem 0; }
-.mk-gets li + li { border-top: 1px solid var(--line); }
-.mk-gets .icon { margin-top: 0.2rem; }
-.mk-gets strong { display: block; font-weight: 600; }
+.studio .mk-start { max-width: 66rem; }
+.mk-gets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.5rem, 3.5vw, 3rem); margin: clamp(2.2rem, 6vh, 3.5rem) 0 2.2rem; text-align: left; }
+.mk-gets li { display: grid; align-content: start; }
+.mk-tile { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 18px; background: linear-gradient(#fff, #f1f3fb); box-shadow: inset 0 1px 0 #fff, 0 0 0 1px var(--line), 0 14px 22px -12px rgb(30 32 60 / 0.45); }
+.studio .mk-gets h2 { margin: 1rem 0 0; font-size: 1.25rem; font-weight: 600; letter-spacing: -0.015em; line-height: 1.25; text-wrap: balance; }
+.mk-gets p { margin: 0.4rem 0 0; }
+.mk-gets small { margin-top: 0.5rem; color: var(--slate); font-size: 0.9375rem; }
 :is(.mk-start, .mk-ask) > .aside { margin-inline: auto; }
 
 .mk-wait > img { display: block; width: 9rem; aspect-ratio: 9 / 16; margin: 1.6rem auto 0; object-fit: cover; border-radius: 20px; background: #14162a; }
@@ -136,6 +138,10 @@ body:has(.mk-ask, .mk-view, .mk-ready) .va-start { position: static; width: fit-
 .studio .mk-pack a.tool { color: var(--ink); text-decoration: none; }
 
 @media (max-width: 56rem) {
+  .mk-gets { grid-template-columns: minmax(0, 1fr); gap: 1.6rem; }
+  .mk-gets li { grid-template-columns: 60px minmax(0, 1fr); column-gap: 1rem; }
+  .mk-tile { grid-row: 1 / span 3; }
+  .studio .mk-gets h2 { margin: 0; }
   .mk-view { grid-template: "head" auto "player" auto "side" auto / minmax(0, 1fr); gap: 0.9rem; max-width: 34rem; margin-top: 0; }
   .mk-player { position: static; }
   .mk-screen canvas { max-height: 46svh; border-radius: 20px; }

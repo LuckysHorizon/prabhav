@@ -358,10 +358,10 @@ footer p { max-width: 82rem; margin-inline: auto; }
 }
 
 /* On a computer the whole opening fits in the window, whatever the screen or browser zoom: it is drawn
-   850 high and scaled to the height there is. Zoom of about 150% and up leaves this rule, so text can still be made bigger. */
+   915 high and scaled to the height there is. Zoom of about 150% and up leaves this rule, so text can still be made bigger. */
 @media (min-width: 60rem) and (hover: hover) and (pointer: fine) {
   /* In a squarer window the row of tools would reach Talk to Saathi, so everything is lifted clear of it. */
-  .stage { --lift: clamp(0px, (122svh + 412px - 100vw) * 99, 4.6rem); --fit: clamp(0.6, tan(atan2(min(100svh - var(--lift), 76vw), 850px)), 1.7); height: 100svh; min-height: 0; padding-block: 0 var(--lift); gap: 0; align-content: space-evenly; }
+  .stage { --lift: clamp(0px, (122svh + 412px - 100vw) * 99, 4.6rem); --fit: clamp(0.6, tan(atan2(min(100svh - var(--lift), 76vw), 915px)), 1.7); height: 100svh; min-height: 0; padding-block: 0 var(--lift); gap: 0; align-content: space-evenly; }
   .stage > :is(.brand, .offer, .performance, .made) { zoom: var(--fit); }
   .brand { margin-bottom: 0; }
   .offer { max-width: none; }
@@ -392,6 +392,8 @@ footer p { max-width: 82rem; margin-inline: auto; }
   .bar { flex-wrap: wrap; row-gap: 0; padding-top: 0.5rem; }
 }
 
-/* The first button is the one for people who have never edited. */
-.choose .button.first { min-height: 60px; padding: 0 2.2rem; font-size: 1.2rem; font-weight: 600; }
-.choose .button.light { min-height: 60px; }
+/* The first row is for people who have never edited, so it's the brightest thing in the opening. */
+.choose .first .button { min-height: 60px; padding: 0 2.1rem; font-size: 1.2rem; font-weight: 600; }
+.choose .first .button:not(.light) { background: linear-gradient(#ff9a4d, var(--saffron) 60%, #f56d0c); color: var(--ink); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), 0 0 0 1px #e8660a, 0 14px 26px -12px rgb(190 80 10 / 0.7); }
+.choose .first .button.light { font-weight: 500; }
+@media (max-width: 40rem) { .choose .first .button { padding: 0 0.4rem; font-size: 1.0625rem; } }

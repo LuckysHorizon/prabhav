@@ -23,6 +23,12 @@ import { Ready } from "./ready.tsx";
 type Phase = "start" | "working" | "long" | "ask" | "view" | "ready";
 type Tool = "words" | "voice" | "look" | "music" | "ask";
 const tools: [Tool, string, IconName][] = [["words", "Words", "words"], ["voice", "Voice", "sound"], ["look", "Look", "look"], ["music", "Music", "music"], ["ask", "Ask", "agent"]];
+/** What comes back, each with the Sarvam product that does it and its own logo. */
+const gets = [
+  { icon: "saaras", by: "Saaras", name: "The quiet is cut and captions are on", what: "Long pauses go, your words stay, and they show in the language you speak." },
+  { icon: "voice", by: "Sarvam’s latest TTS model", name: "A voice, if nobody talks", what: "Say what your clips are about, and an AI voice tells the story in 11 languages." },
+  { icon: "token-factory", by: "Sarvam Token Factory", name: "It’s ready to post", what: "With a cover, titles and hashtags, written from what you said." },
+];
 /** Longer than this and most of it won't be watched, so finding its best parts is offered first. */
 const longest = 90, most = 12;
 
@@ -187,9 +193,7 @@ export function Make() {
       <p className="mk-or">Nothing filmed yet? <button type="button" data-sample disabled={Boolean(busy)} onClick={sample}>{busy || "Try it with our sample"}</button></p>
       {trouble}
       <ul className="mk-gets">
-        <li><Icon name="split" /><span><strong>The quiet is cut</strong> Long pauses go, your words stay.</span></li>
-        <li><Icon name="caption" /><span><strong>Captions are on</strong> In the language you speak.</span></li>
-        <li><Icon name="title" /><span><strong>It&rsquo;s ready to post</strong> With a cover, titles and hashtags.</span></li>
+        {gets.map((g) => <li key={g.name}><span className="mk-tile"><img src={`/tools/${g.icon}.svg`} alt="" width={34} height={34} /></span><h2>{g.name}</h2><p>{g.what}</p><small>With {g.by}</small></li>)}
       </ul>
       <p className="aside">Your clips stay on this device. The sound goes to Sarvam to be understood, and small stills too if nobody talks.</p>
       {files}

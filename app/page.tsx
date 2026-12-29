@@ -131,12 +131,18 @@ export default function Home() {
             </p>
             {open && (
               <nav className="choose" aria-labelledby="choose">
-                <p id="choose">Never edited before? Start here.</p>
-                <div className="start">
-                  <Link className="button first" href="/make">Make my video</Link>
+                <p id="choose">What do you want to make?</p>
+                <div className="start first">
+                  <Link className="button" href="/make">Make my video</Link>
                   <Link className="button light" href="/make#sample">Try our sample</Link>
                 </div>
-                <p className="also"><Link href="/editor">Edit a video</Link> <Link href="/shorts">Make a Short</Link> <Link href="/revoice">Change language</Link> <Link href="/studio">Write a dialogue</Link> <Link href="/lab">Voice Lab</Link> <button type="button" popoverTarget="tools">See every tool</button></p>
+                <div className="start">
+                  <Link className="button" href="/editor">Edit a video</Link>
+                  <Link className="button light" href="/shorts">Make a Short</Link>
+                  <Link className="button light" href="/revoice">Change language</Link>
+                  <Link className="button light" href="/studio">Write a dialogue</Link>
+                </div>
+                <p className="also"><Link href="/lab">Voice Lab</Link> <button type="button" popoverTarget="tools">See every tool</button></p>
               </nav>
             )}
           </div>
