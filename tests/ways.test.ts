@@ -5,7 +5,7 @@ import { shouldStartTour, tours } from "../app/tours.ts";
 import { find, guides, places, quick } from "../app/places.ts";
 
 test("every tool in the menu has a page and its own first steps", () => {
-  assert.equal(new Set(places.map((p) => p.id)).size, 8);
+  assert.equal(new Set(places.map((p) => p.id)).size, 9);
   for (const p of places) {
     assert.ok(existsSync(new URL(`../app/${p.id}/page.tsx`, import.meta.url)), p.id);
     assert.ok(guides[p.id].steps.length >= 3 && guides[p.id].steps.length <= 4, p.id);

@@ -11,7 +11,7 @@ type Way = keyof typeof ways;
 export function Start() {
   const [way, setWay] = useState<Way>("clips");
   useEffect(() => {
-    const read = () => setWay(location.hash === "#long" ? "long" : "clips");
+    const read = () => setWay(location.hash.startsWith("#long") ? "long" : "clips");
     read();
     addEventListener("hashchange", read);
     return () => removeEventListener("hashchange", read);

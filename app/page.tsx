@@ -126,19 +126,17 @@ export default function Home() {
           <div className="offer">
             <h1 id="title">The creator studio that speaks your language</h1>
             <p>
-              Edit videos, make Shorts and write film dialogue, then hear it all in 11 languages, even in your own
-              voice.{open ? "" : " We’re building it this week."}
+              Add what you filmed and get a video that’s ready to post. Then edit it, dub it or write its dialogue, in 11
+              languages.{open ? "" : " We’re building it this week."}
             </p>
             {open && (
               <nav className="choose" aria-labelledby="choose">
-                <p id="choose">What do you want to make?</p>
+                <p id="choose">Never edited before? Start here.</p>
                 <div className="start">
-                  <Link className="button" href="/editor">Edit a video</Link>
-                  <Link className="button light" href="/shorts">Make a Short</Link>
-                  <Link className="button light" href="/revoice">Change language</Link>
-                  <Link className="button light" href="/studio">Write a dialogue</Link>
+                  <Link className="button first" href="/make">Make my video</Link>
+                  <Link className="button light" href="/make#sample">Try our sample</Link>
                 </div>
-                <p className="also"><Link className="new-here" href="/editor#sample"><strong>New here?</strong> Start with our sample video</Link> <Link href="/lab">Voice Lab</Link> <button type="button" popoverTarget="tools">See every tool</button></p>
+                <p className="also"><Link href="/editor">Edit a video</Link> <Link href="/shorts">Make a Short</Link> <Link href="/revoice">Change language</Link> <Link href="/studio">Write a dialogue</Link> <Link href="/lab">Voice Lab</Link> <button type="button" popoverTarget="tools">See every tool</button></p>
               </nav>
             )}
           </div>

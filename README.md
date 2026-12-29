@@ -82,7 +82,8 @@ You don't need to have edited a video before, or to read this page first.
 - **Start from what you want to make.** The home page asks, and each answer opens one tool.
 - **A walkthrough in every tool.** The first time you open one, a cursor moves to each part while a short card says what it does. Skip it at any point.
 - **Help on every tool.** It holds the first steps for that tool, quick answers you can search, and **Show me around** to see the walkthrough again.
-- **All eight tools in one menu,** each with a line on what it does.
+- **Make my video:** add what you filmed and get a finished video back, with the quiet cut, captions, a title, a cover and words to post it with. [Try it](https://prabhav-studio.vercel.app/make).
+- **All nine tools in one menu,** each with a line on what it does.
 - **From one tool to the next.** When a video of up to 90 seconds is finished, **What next?** sends it on to get another language, a spoken description or an access check, with no download in between.
 
 The walkthrough and Help are in English for now. They never call Sarvam, so they cost nothing.

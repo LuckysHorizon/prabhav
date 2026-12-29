@@ -134,7 +134,7 @@ export function spanOf(lines: Line[], m: { first: number; last: number }, second
 }
 
 /** Looks at a few frames for the person speaking. With nobody, or people too far apart for a tall frame, the whole picture is shown. */
-export async function lookAt(long: Long, from: number, to: number): Promise<{ frame: Frame; still: string }> {
+export async function lookAt(long: Pick<Long, "width" | "height" | "track" | "first">, from: number, to: number): Promise<{ frame: Frame; still: string }> {
   const m = await import("mediabunny"), wide = long.width / long.height, tall = 9 / 16;
   const high = 480, sink = new m.CanvasSink(long.track, { width: Math.max(2, Math.round((high * wide) / 2) * 2), height: high, fit: "fill" });
   const times = [0.06, 0.28, 0.5, 0.72, 0.94].map((part) => long.first + from + (to - from) * part), centres: number[] = [];

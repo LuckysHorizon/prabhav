@@ -1,0 +1,150 @@
+/* Make my video: one thing to do on each screen, in sizes a thumb can hit. */
+.studio :is(.mk-start, .mk-wait, .mk-ask) { max-width: 40rem; margin: clamp(1.5rem, 5vh, 3.5rem) auto 0; text-align: center; }
+.studio :is(.mk-start, .mk-wait, .mk-ask) h1 { font-size: clamp(2rem, 5vw, 3.2rem); font-weight: 450; letter-spacing: -0.03em; }
+:is(.mk-start, .mk-wait, .mk-ask, .mk-view, .mk-ready) h1:focus { outline: none; }
+:is(.mk-start, .mk-ask) > p#hint { margin: 0.8rem auto 0; max-width: 30rem; text-wrap: balance; }
+.studio .button.mk-big { min-height: 60px; padding: 0 2rem; font-size: 1.1875rem; font-weight: 600; }
+.studio .button:disabled, .tool:disabled { opacity: 0.45; cursor: default; }
+.mk-start > .mk-big { margin-top: 1.9rem; }
+.mk-start[data-over] > .mk-big { outline: 3px dashed var(--saffron); outline-offset: 8px; }
+.mk-or { margin-top: 0.9rem; }
+.mk-or button, .mk-about button { min-height: 44px; padding: 0 0.15rem; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
+.mk-about button { min-height: 0; margin: -0.6rem 0; padding: 0.6rem 0.15rem; }
+.mk-gets { display: grid; gap: 0.1rem; margin: 2rem 0 1.5rem; text-align: left; border-block: 1px solid var(--line); }
+.mk-gets li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 0.9rem; align-items: start; padding: 0.8rem 0; }
+.mk-gets li + li { border-top: 1px solid var(--line); }
+.mk-gets .icon { margin-top: 0.2rem; }
+.mk-gets strong { display: block; font-weight: 600; }
+:is(.mk-start, .mk-ask) > .aside { margin-inline: auto; }
+
+.mk-wait > img { display: block; width: 9rem; aspect-ratio: 9 / 16; margin: 1.6rem auto 0; object-fit: cover; border-radius: 20px; background: #14162a; }
+.mk-wait ol { display: grid; gap: 0.15rem; width: fit-content; margin: 1.6rem auto; text-align: left; }
+.mk-wait li { display: flex; align-items: center; gap: 0.8rem; min-height: 36px; color: var(--slate); }
+.mk-wait li[data-now] { color: var(--ink); font-weight: 550; }
+.mk-wait li > i { display: grid; place-items: center; width: 20px; height: 20px; color: var(--ink); }
+.mk-wait li[data-now] > i::after, .mk-busy > i { content: ""; width: 18px; height: 18px; border: 2.5px solid var(--periwinkle); border-top-color: var(--saffron); border-radius: 50%; animation: mk-turn 700ms linear infinite; }
+@keyframes mk-turn { to { rotate: 1turn; } }
+
+.mk-ask form { display: grid; gap: 1rem; margin-top: 1.4rem; text-align: left; }
+.mk-ask .controls { justify-content: center; margin-top: 1rem; }
+.mk-ask > .tool { margin-top: 1.4rem; }
+.mk-strip { display: flex; justify-content: center; gap: 0.4rem; margin-top: 1.2rem; }
+.mk-strip img { width: 3.6rem; aspect-ratio: 9 / 16; object-fit: cover; border-radius: 10px; background: #14162a; }
+.mk-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.9rem; }
+
+/* Here the voice guide waits at the end of the page, so it never lies over a button. */
+body:has(.mk-ask, .mk-view, .mk-ready) .va-start { position: static; width: fit-content; margin: 0 auto 2rem; }
+
+/* The video on one side, and what can be done with it on the other. On a phone, one under the other. */
+.mk-view, .mk-ready { display: grid; grid-template-columns: minmax(0, 23rem) minmax(0, 32rem); justify-content: center; gap: 0 clamp(2rem, 5vw, 4.5rem); max-width: 66rem; margin: 1rem auto 0; }
+:is(.mk-view, .mk-ready) h1 { font-size: clamp(1.75rem, 3vw, 2.4rem); font-weight: 500; letter-spacing: -0.03em; }
+.mk-view { grid-template-areas: "player head" "player side"; grid-template-rows: auto 1fr; }
+.mk-view > header { grid-area: head; }
+.mk-player { grid-area: player; position: sticky; top: 1rem; align-self: start; }
+.mk-side { grid-area: side; min-width: 0; }
+.mk-about { margin-top: 0.3rem; text-wrap: pretty; }
+.mk-tell { display: grid; gap: 0.7rem; margin-top: 0.8rem; padding: 1rem; border-radius: 20px; background: var(--mist); }
+.mk-send { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem; }
+.mk-send .speak:not([data-on]) { margin-right: auto; }
+
+.mk-screen { position: relative; display: grid; place-items: center; }
+.mk-screen canvas { display: block; max-width: 100%; max-height: min(74svh, 44rem); border-radius: 24px; background: #14162a; }
+.mk-play { position: absolute; display: grid; place-items: center; width: 76px; height: 76px; padding: 0; border: 0; border-radius: 50%; background: var(--paper); color: var(--ink); box-shadow: 0 16px 40px -10px rgb(20 22 60 / 0.6); cursor: pointer; transition: transform 140ms ease-out; }
+.mk-play:active { transform: scale(0.96); }
+.mk-play .icon { width: 34px; height: 34px; }
+.mk-busy { position: absolute; display: flex; align-items: center; gap: 0.7rem; max-width: 88%; padding: 0.7rem 1.1rem; border-radius: 99px; background: var(--paper); font-weight: 550; line-height: 1.3; }
+.mk-busy > i { flex: none; }
+.mk-line { display: flex; align-items: center; gap: 0.6rem; margin-top: 0.5rem; }
+.mk-small { display: grid; flex: none; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--mist); color: var(--ink); cursor: pointer; }
+.mk-line input { flex: 1; min-width: 0; height: 44px; margin: 0; accent-color: var(--ink); cursor: pointer; }
+.mk-clock { font-size: 0.9375rem; font-variant-numeric: tabular-nums; color: var(--slate); }
+
+.mk-go { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin-top: 1.2rem; }
+.mk-tools { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.4rem; margin-top: 1.2rem; }
+.mk-tools button { display: grid; justify-items: center; align-content: center; gap: 0.3rem; min-height: 68px; padding: 0; border: 0; border-radius: 18px; background: var(--mist); color: var(--ink); font: inherit; font-size: 1rem; font-weight: 550; cursor: pointer; transition: background-color 160ms, transform 140ms ease-out; }
+.mk-tools button:active { transform: scale(0.97); }
+.mk-tools button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.mk-tools button[aria-pressed="true"] .icon { color: var(--saffron); }
+@media (hover: hover) { .mk-tools button:not([aria-pressed="true"]):hover { background: var(--tint); } }
+.studio section.mk-panel { max-width: none; margin: 0; padding: 1.4rem 0 0; scroll-margin: 1rem; }
+.mk-panel[inert] { opacity: 0.55; }
+.mk-panel > * + * { margin-top: 0.8rem; }
+.mk-panel :is(h2, h3) { font-size: 1.125rem; font-weight: 600; letter-spacing: -0.01em; line-height: 1.3; }
+.mk-panel h3:not(:first-child) { margin-top: 1.6rem; }
+.mk-did { border-top: 1px solid var(--line); }
+.mk-did li { border-bottom: 1px solid var(--line); }
+.mk-did li > * { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 60px; padding: 0.5rem 0; }
+.mk-did label { cursor: pointer; }
+.mk-did strong { display: block; font-weight: 550; line-height: 1.35; }
+.mk-did small { display: block; font-size: 1rem; line-height: 1.35; color: var(--slate); overflow-wrap: anywhere; }
+.mk-did input { flex: none; position: relative; width: 50px; height: 30px; margin: 0; appearance: none; border-radius: 99px; background: var(--edge); cursor: pointer; transition: background-color 160ms; }
+.mk-did input::after { content: ""; position: absolute; inset: 3px auto auto 3px; width: 24px; height: 24px; border-radius: 50%; background: var(--paper); transition: transform 180ms var(--settle); }
+.mk-did input:checked { background: var(--ink); }
+.mk-did input:checked::after { transform: translateX(20px); }
+.mk-did input:disabled { opacity: 0.4; cursor: default; }
+.mk-more { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 1.6rem; }
+
+.mk-panel > .tick { margin-top: 1.1rem; }
+.mk-lines { display: grid; gap: 0.5rem; max-height: 24rem; overflow-y: auto; scrollbar-width: none; }
+.mk-lines::-webkit-scrollbar { display: none; }
+.mk-lines li { display: grid; grid-template-columns: 3.2rem minmax(0, 1fr); align-items: center; }
+.mk-at { min-height: 44px; padding: 0; border: 0; background: none; color: var(--slate); font: inherit; font-size: 0.9375rem; font-variant-numeric: tabular-nums; text-align: left; cursor: pointer; }
+.mk-lines textarea { width: 100%; min-height: 48px; padding: 0.65rem 0.9rem; border: 1px solid var(--edge); border-radius: 14px; background: var(--paper); font: inherit; font-family: var(--any); font-size: 1.0625rem; line-height: 1.4; field-sizing: content; resize: none; }
+.mk-styles { display: grid; gap: 0.6rem; border: 0; }
+.mk-styles legend { grid-column: 1 / -1; margin-bottom: 0.5rem; font-weight: 600; }
+.mk-styles[data-kind="letters"], .mk-styles[data-kind="grades"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.mk-styles[data-kind="looks"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.mk-panel > .mk-styles + .mk-styles { margin-top: 1.5rem; }
+.mk-styles label { position: relative; display: grid; gap: 0.3rem; font-size: 1rem; line-height: 1.3; text-align: center; cursor: pointer; }
+.mk-styles input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.mk-styles canvas { display: block; width: 100%; height: auto; border-radius: 14px; }
+.mk-styles input:checked + canvas { outline: 3px solid var(--ink); outline-offset: 2px; }
+.mk-styles input:focus-visible + canvas { outline: 3px solid var(--indigo); outline-offset: 2px; }
+.mk-styles input:checked ~ span { font-weight: 600; }
+.mk-song { display: flex; align-items: center; gap: 0.6rem; font-weight: 550; overflow-wrap: anywhere; }
+.mk-volume { display: grid; gap: 0.2rem; }
+.mk-volume input { width: 100%; height: 44px; margin: 0; accent-color: var(--ink); }
+.mk-panel form { display: grid; gap: 0.8rem; }
+.mk-said { padding: 0.9rem 1.1rem; border-radius: 18px; background: var(--mist); }
+.mk-said strong { font-weight: 600; }
+.mk-ideas { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+.mk-ready { grid-template-areas: "film head" "film pack"; grid-template-rows: auto 1fr; }
+.mk-ready > header { grid-area: head; display: grid; justify-items: start; gap: 0.6rem; }
+.mk-film { grid-area: film; position: sticky; top: 1rem; align-self: start; display: grid; gap: 0.8rem; justify-items: center; }
+.mk-film :is(canvas:not([hidden]), video) { display: block; max-width: 100%; max-height: min(66svh, 40rem); border-radius: 24px; background: #14162a; }
+.mk-film canvas:not([hidden]) { width: auto; height: auto; }
+.mk-film progress { width: 100%; height: 8px; appearance: none; border: 0; border-radius: 9px; overflow: hidden; background: var(--periwinkle); }
+.mk-film progress::-webkit-progress-bar { background: var(--periwinkle); }
+.mk-film progress::-webkit-progress-value { background: var(--saffron); }
+.mk-film progress::-moz-progress-bar { background: var(--saffron); }
+.mk-film .aside { text-align: center; text-wrap: balance; }
+.mk-post { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; width: 100%; }
+.mk-post .button { flex: 1 1 9rem; min-height: 60px; text-decoration: none; }
+.mk-pack { grid-area: pack; min-width: 0; }
+.studio .mk-pack section { max-width: none; margin: 0; padding: 1.5rem 0; border-bottom: 1px solid var(--line); }
+.mk-pack section > * + * { margin-top: 0.7rem; }
+.mk-pack h2 { font-size: 1.25rem; font-weight: 600; letter-spacing: -0.01em; }
+.mk-covers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.6rem; min-height: 9rem; }
+.mk-covers label { position: relative; cursor: pointer; }
+.mk-covers input { position: absolute; inset: 0; opacity: 0; margin: 0; }
+.mk-covers img { display: block; width: 100%; border-radius: 14px; }
+.mk-covers input:checked + img { outline: 3px solid var(--ink); outline-offset: 2px; }
+.mk-covers input:focus-visible + img { outline: 3px solid var(--indigo); outline-offset: 2px; }
+.mk-choice { display: flex; align-items: center; gap: 0.8rem; min-height: 48px; line-height: 1.4; cursor: pointer; }
+.mk-choice input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--ink); }
+.studio .mk-pack a.tool { color: var(--ink); text-decoration: none; }
+
+@media (max-width: 56rem) {
+  .mk-view { grid-template: "head" auto "player" auto "side" auto / minmax(0, 1fr); gap: 0.9rem; max-width: 34rem; margin-top: 0; }
+  .mk-player { position: static; }
+  .mk-screen canvas { max-height: 46svh; border-radius: 20px; }
+  .mk-go { margin-top: 0; }
+  .mk-go .mk-big { flex: 1; padding: 0 1rem; }
+  .mk-tools { margin-top: 0.9rem; }
+  .mk-pair { grid-template-columns: minmax(0, 1fr); }
+  .mk-ready { grid-template: "head" auto "film" auto "pack" auto / minmax(0, 1fr); gap: 1rem; max-width: 34rem; margin-top: 0; }
+  .mk-film { position: static; }
+  .mk-film :is(canvas:not([hidden]), video) { max-height: 48svh; }
+}
+@media (prefers-reduced-motion: reduce) { .mk-wait li[data-now] > i::after, .mk-busy > i { animation-duration: 2.4s; } }

@@ -1,9 +1,10 @@
 
 /** Every tool, by the name people see, with what it does in one line. Menus, help and the home page all read from here, so a tool is called the same thing everywhere. */
-export type Here = "home" | "editor" | "shorts" | "revoice" | "studio" | "rehearse" | "describe" | "access" | "saathi" | "agents";
+export type Here = "home" | "make" | "editor" | "shorts" | "revoice" | "studio" | "rehearse" | "describe" | "access" | "saathi" | "agents";
 export type Place = { id: Exclude<Here, "home" | "agents">; name: string; what: string };
 export const groups: { name: string; places: Place[] }[] = [
   { name: "Make a video", places: [
+    { id: "make", name: "Make my video", what: "Add your clips and get a finished video back" },
     { id: "editor", name: "Editor", what: "Cut, caption and style a video by asking" },
     { id: "shorts", name: "Shorts", what: "Turn clips or one long video into Shorts" },
   ] },
@@ -24,7 +25,8 @@ type Guide = { title: string; steps: string[]; know: string[] };
 const short = "Videos can be up to 90 seconds long.", stays = "The video stays on your device. Its sound and a few small stills go to Sarvam.", lost = "Nothing here is kept after you close the page, so download what you like.";
 /** What to do on each page, in order, then what's worth knowing before you start. */
 export const guides: Record<Here, Guide> = {
-  home: { title: "Start here", steps: ["Choose what you want to make. Each choice opens one tool.", "No video with you? Open our sample and try things on it.", "Not sure which tool? Open Tools, where each one says what it does."], know: ["It’s free, and there’s no account to make."] },
+  home: { title: "Start here", steps: ["Press Make my video and add what you filmed.", "No video with you? Try it with our sample.", "Want something else? Open Tools, where each one says what it does."], know: ["It’s free, and there’s no account to make."] },
+  make: { title: "Make your first video", steps: ["Choose one clip of you talking, or a few clips of anything.", "Wait while the quiet is cut and captions and a title go on.", "Change what you like, or switch off anything we did.", "Press Get it ready to post, then share or download it."], know: ["Your clips stay on your device. Their sound goes to Sarvam, and small stills too when nobody talks.", "You can add up to 12 clips. A long video can be cut into its best parts instead.", lost] },
   editor: { title: "Edit your first video", steps: ["Choose a video, or open our sample.", "Choose an idea such as Add captions, or ask for a change in your own words.", "Watch it happen. Undo takes it back.", "Press Export to save the video to your device."], know: ["Your project stays in this browser, so you can close the page and come back.", "There’s one project at a time. To start another, open Media and choose Start a new project at the end.", "Your files stay on your device. Sound and words go to Sarvam when you ask for captions or a voice."] },
   shorts: { title: "Make your first Short", steps: ["Add your clips, or choose One long video at the top.", "Pick a template and say what it’s about.", "Press the button at the end and wait while it’s written, voiced and cut.", "Change any line, then download it."], know: ["You can add up to 12 videos or pictures.", lost] },
   revoice: { title: "Give a video a new language", steps: ["Add a video where someone speaks.", "Pick the new language and voice.", "Press Make my video.", "Change any line, then download it."], know: [short, stays, "The lips don’t move to match the new voice."] },
@@ -39,6 +41,7 @@ export const guides: Record<Here, Guide> = {
 /** Short answers to what people ask first. `also` holds other words someone might look for. */
 export type Quick = { ask: string; answer: string; also: string; to?: [string, string] };
 export const quick: Quick[] = [
+  { ask: "I’ve never edited before. Where do I start?", answer: "Press Make my video and add what you filmed. You get a finished one back, with a title, a cover and words to post it with.", also: "beginner new first easy simple youtube instagram reel", to: ["/make", "Make my video"] },
   { ask: "How do I add captions?", answer: "Open your video in the Editor and choose Add captions. They follow the voice, word by word.", also: "subtitles text srt words", to: ["/editor", "Open the Editor"] },
   { ask: "How do I change a video’s language?", answer: "Re-voice gives a video of up to 90 seconds a new voice in any of 11 languages.", also: "dub dubbing translate hindi telugu tamil voice", to: ["/revoice", "Open Re-voice"] },
   { ask: "Can it speak in my voice?", answer: "Yes. Read a short passage aloud, and it can perform your lines in your own voice.", also: "clone own copy record", to: ["/#voice", "Lend your voice"] },

@@ -26,6 +26,7 @@ export const kinds = {
   script: { most: 0.25, writes: 2 },
   edit: { most: 0.6, writes: 2 },
   moments: { most: 0.5, writes: 2 },
+  post: { most: 0.15, writes: 1 },
   describe: { most: 0.9, writes: 2 },
   look: { most: 0.2, writes: 1 },
   saathi: { most: 0.25, writes: 1 },

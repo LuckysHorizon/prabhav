@@ -10,7 +10,7 @@ import "./ways.css";
 
 /** Opens the list of tools. It says which one you're in. */
 export const ToolsButton = ({ here }: { here: Here }) => (
-  <button type="button" className="ways-open" popoverTarget="tools">{places.find((p) => p.id === here)?.name ?? "Tools"}<Icon name="open" /></button>
+  <button type="button" className="ways-open" data-long={(places.find((p) => p.id === here)?.name.length ?? 0) > 10 || undefined} popoverTarget="tools">{places.find((p) => p.id === here)?.name ?? "Tools"}<Icon name="open" /></button>
 );
 /** Always the last thing beside the tools, on every page. */
 export const HelpButton = () => (
@@ -32,7 +32,7 @@ export function Ways({ here }: { here: Here }) {
   return (
     <>
       <nav id="tools" className="ways-menu" data-here={here} popover="auto" aria-label="Tools" ref={menu}>
-        <Link className="ways-first" href="/editor#sample" onClick={() => menu.current?.hidePopover()}><Mark tool="editor" /><span><strong>New here? Start with this</strong> <span>Open our sample video and we’ll show you around</span></span></Link>
+        <Link className="ways-first" href="/make#sample" onClick={() => menu.current?.hidePopover()}><Mark tool="make" /><span><strong>New here? Start with this</strong> <span>Watch our sample turn into a finished video</span></span></Link>
         {groups.map((g) => (
           <section key={g.name} aria-label={g.name}>
             <p aria-hidden="true">{g.name}</p>
@@ -48,7 +48,7 @@ export function Ways({ here }: { here: Here }) {
           <header><h2 id="help-title">{guide.title}</h2><button type="button" className="ways-close" aria-label="Close help" onClick={close}><Icon name="close" /></button></header>
           <ol className="ways-steps">{guide.steps.map((s) => <li key={s}>{s}</li>)}</ol>
           <div className="ways-go">
-            {here === "home" ? <Link className="button" href="/editor#sample">Try our sample video</Link> : here !== "agents" && <button type="button" className="button" onClick={() => { close(); showAround(); }}>Show me around</button>}
+            {here === "home" ? <Link className="button" href="/make#sample">Try our sample video</Link> : here !== "agents" && <button type="button" className="button" onClick={() => { close(); showAround(); }}>Show me around</button>}
             {here !== "home" && sample && <button type="button" className="button light" onClick={() => { const b = trial(); close(); b?.scrollIntoView({ block: "center" }); b?.click(); }}>Try our sample</button>}
           </div>
           <h3>Good to know</h3>

@@ -77,7 +77,8 @@ export function Tour({ here }: { here: TourPage }) {
     const ask = (event: Event) => begin(Boolean((event as CustomEvent).detail));
     addEventListener("prabhav-tour", ask);
     // The sample is on its way, and the editor says when it's in.
-    const id = location.hash === "#sample" ? 0 : setTimeout(() => begin(false), 900);
+    // The first page a newcomer opens has one button, so nothing is explained there until they ask.
+    const id = location.hash === "#sample" || here === "make" ? 0 : setTimeout(() => begin(false), 900);
     return () => { clearTimeout(id); removeEventListener("prabhav-tour", ask); };
   }, [here, gentle]);
 

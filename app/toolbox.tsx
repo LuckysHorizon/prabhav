@@ -10,6 +10,18 @@ type Tool = { id: string; name: string; href: string; go: string; line: string; 
 /** Every tool with all it can do. Each line is something the tool does today: change it here when the tool changes. */
 export const toolbox: Tool[] = [
   {
+    id: "make", name: "Make my video", href: "/make", go: "Make my video", line: "Add your clips and get a finished video back",
+    can: [
+      ["Start with what you filmed", "One clip of you talking, or up to 12 clips and photos of anything. There’s no timeline to learn."],
+      ["Get a finished video", "Long pauses go, captions and a title go on, and a wide video is framed to fill a phone."],
+      ["Have it narrated", "If nobody talks, it asks what your clips are about. Then an AI voice tells the story in any of 11 languages."],
+      ["Switch things off", "See a list of what was done, and turn off anything you don’t like."],
+      ["Change it five ways", "Words, Voice, Look, Music and Ask. Say what you want in any language, and it’s done."],
+      ["Post it", "Pick a cover and a title, and copy the post and hashtags, written from what you said."],
+    ],
+    bring: "Phone clips, photos, or both", get: "A tall video, a cover picture, titles and a post", know: "Titles are written from what is said, and a machine can mishear. Read them before you post.",
+  },
+  {
     id: "editor", name: "Editor", href: "/editor", go: "Open the editor", line: "Edit a video by asking, or by hand",
     can: [
       ["Ask for any edit", "Say “cut the pauses and make it punchy” in any language. The agent does it on the timeline while you watch, and one press undoes it all."],

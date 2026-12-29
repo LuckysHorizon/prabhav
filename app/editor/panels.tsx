@@ -118,7 +118,7 @@ export function Adjust({ project, picked, at, room, onChange, onSeek, onRemove, 
 const sample = (words: string[], role: Line["role"]): Line => ({ text: words.join(" "), language: "hi-IN", role, now: 0.75, length: 3, words: words.map((text, i) => ({ text, start: i * 0.5, end: i * 0.5 + 0.5 })) });
 
 /** Each look, drawn by the same code that draws the video. */
-function LookPicture({ look, thumb }: { look: e.Look; thumb: string }) {
+export function LookPicture({ look, thumb }: { look: e.Look; thumb: string }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     let gone = false;
@@ -180,7 +180,7 @@ function JoinPicture({ join, from, to, play }: { join: Exclude<e.Join, "look">; 
   }, [join, from, to, play]);
   return <canvas ref={canvas} width={192} height={120} aria-hidden="true" />;
 }
-function GradePicture({ grade, thumb }: { grade: e.Grade; thumb: string }) {
+export function GradePicture({ grade, thumb }: { grade: e.Grade; thumb: string }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     let gone = false;

@@ -17,6 +17,10 @@ type Example = {
 };
 
 export const costs: Record<Place["id"] | "lab" | "agents", Example> = {
+  make: {
+    task: "Finish a 13-second talking clip", cost: 0.15, basis: "Test run",
+    saving: "Cuts, captions and the finished file are made in your browser. We listen once, and one request writes the title, the post and the tags together.",
+  },
   editor: {
     task: "Manual cuts and export", cost: 0, basis: "Local",
     saving: "Your browser cuts and renders the video. AI edits, captions and new voices use the shared budget.",

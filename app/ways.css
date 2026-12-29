@@ -5,6 +5,8 @@
 .ways-open:hover, .ways-help:hover { background: #fff; }
 .ways-open:active, .ways-help:active, .ways-close:active { transform: scale(0.97); }
 :is(.ways-open, .ways-help, .ways-close, .ways-menu a, .ways-sheet summary, .ways-sheet a, .tip button):focus-visible { outline: 3px solid var(--indigo); outline-offset: 2px; }
+/* A long tool name leaves no room for the word on a small phone. The icon stays, and so does its name. */
+@media (max-width: 27rem) { .ways-open { white-space: nowrap; } .ways-open[data-long] + .ways-help { padding: 0 0.75rem; } .ways-open[data-long] + .ways-help span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 .ways-end { display: flex; align-items: center; gap: 0.5rem; }
 
 .ways-menu { position: fixed; inset: 5rem auto auto 50%; --x: -50%; translate: var(--x) 0; width: min(62rem, 100vw - 2rem); max-height: calc(100dvh - 6rem); margin: 0; padding: 1.1rem; overflow: auto; overscroll-behavior: contain; visibility: visible;

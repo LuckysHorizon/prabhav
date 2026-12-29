@@ -10,7 +10,7 @@ import { languageCodes, languages, type Language } from "./types.ts";
  * and the browser uses them. It sees names and numbers, never the video, and it can do nothing that a person on that page couldn't.
  */
 export const moves = ["go", "press", "type", "choose", "open", "scroll", "play", "pause", "folder", "language", "sleep"] as const;
-const tools = ["home", "editor", "shorts", "revoice", "studio", "rehearse", "describe", "access", "saathi", "back"] as const;
+const tools = ["home", "make", "editor", "shorts", "revoice", "studio", "rehearse", "describe", "access", "saathi", "back"] as const;
 const control = z.object({
   kind: z.enum(["button", "link", "box", "list", "choice", "switch", "slider", "files"]),
   name: z.string().max(90), now: z.string().max(700).optional(), off: z.boolean().optional(),
@@ -47,6 +47,7 @@ const guide = `You are Saathi, the voice agent inside Prabhav, a video studio in
 You get their request, the words on the page and its numbered controls. Reply with which steps to take, whether there is more to do, and what to say.
 
 The tools, for "go":
+- make: add clips and get a finished video back, with captions, a title, a cover and words to post. The right tool for a first video, or for someone who says they can't edit.
 - editor: cut, caption, title and style a video, add voices and music. It has its own editing agent.
 - shorts: turn clips, or one long video, into Shorts. Anything they call a Short or a reel belongs here, a film pitch too.
 - revoice: make a whole video speak another language, or give it another voice. The right tool for "change my video to Tamil", unless they are already editing it in the editor.

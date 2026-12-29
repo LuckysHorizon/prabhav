@@ -18,6 +18,11 @@ export const tours: Record<TourPage | "blank", Stop[]> = {
     { at: ".vl fieldset:first-of-type", title: "Trust your ears", text: "Finish both takes to rate them. Save your votes on this device or skip to see how each whisper was made." },
     { at: ".vl article footer .vl-main", title: "Try a fresh comparison", text: "A live pair makes five requests. Save your votes first. Replay the example anytime for free." },
   ],
+  make: [
+    { at: "#add-video", title: "Add what you filmed", text: "One clip of you talking, or a few clips of anything. A finished video comes back." },
+    { at: ".mk-or", title: "Nothing filmed yet?", text: "Our sample shows you the whole thing in a minute, and nothing of yours is used." },
+    { at: ".mk-gets", title: "What you get", text: "The quiet cut, captions on, and a cover, titles and words to post it with. You can change any of it." },
+  ],
   blank: [
     { at: ".ed-blank .controls", title: "Start with a video", text: "Choose one of yours, or open our sample to try things safely. Once it’s in, I’ll show you the rest." },
   ],

@@ -4,6 +4,8 @@ const ink = "#1E2033", saffron = "#FF7A1A", indigo = "#3333CC", sky = "#C7D2FE",
 
 /** A logo for each tool: flat shapes in Prabhav's own colours, drawn to read at 32 pixels. [tile, drawing] on a 48 by 48 grid. */
 const marks: Record<string, [string, ReactNode]> = {
+  // A clip with a spark of work already done to it: play, and a tick.
+  make: [saffron, <><rect x="8" y="10" width="26" height="28" rx="6" fill={white} /><path d="M17.500 18.600v10.800a.9.9 0 0 0 1.400.8l8.300-5.400a1 1 0 0 0 0-1.600l-8.300-5.400a.9.9 0 0 0-1.400.8Z" fill={ink} /><circle cx="34" cy="34" r="8.500" fill={indigo} /><path d="m30.300 34.200 2.700 2.700 4.800-5.300" fill="none" stroke={white} strokeWidth="2.800" strokeLinecap="round" strokeLinejoin="round" /></>],
   // Clips on a timeline, and the playhead.
   editor: [ink, <><rect x="8" y="16" width="19" height="8" rx="3" fill={sky} /><rect x="17" y="28" width="23" height="8" rx="3" fill={white} /><path d="M24 8.5h6v4L27 15.5l-3-3Z" fill={saffron} stroke={saffron} strokeWidth="3" strokeLinejoin="round" /><path d="M27 14v26" stroke={saffron} strokeWidth="3.4" strokeLinecap="round" /></>],
   // One tall video in front of another.

@@ -27,7 +27,7 @@ const chat: Record<Language, string> = {
 const loop = 2.6;
 
 /** One style, drawn by the same code that draws the video. It plays once when pointed at or chosen. */
-function LetterPicture({ lettering, font, thumb, text, language, play }: { lettering: e.Lettering; font?: e.Font; thumb: string; text: string; language: Drawn; play: number }) {
+export function LetterPicture({ lettering, font, thumb, text, language, play }: { lettering: e.Lettering; font?: e.Font; thumb: string; text: string; language: Drawn; play: number }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     let frame = 0, gone = false;

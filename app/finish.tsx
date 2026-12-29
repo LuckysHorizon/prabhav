@@ -114,14 +114,17 @@ export function WhatNext({ file, here, edits = here !== "editor" }: { file: File
   );
 }
 
-/** Opens a video handed over by another tool, once. */
-export function useCarried(add: (file: File) => void) {
+/** Hands one long video to the tool that finds its best moments. */
+export async function carryLong(file: File) { await saveFile({ id: parcel, file }); leave(`/shorts#long-${parcel}`); }
+
+/** Opens a video handed over by another tool, once. `after` is the address to leave behind when the page has more than one way in. */
+export function useCarried(add: (file: File) => void, hash: string = parcel, after = "") {
   const open = useRef(add), taken = useRef(false);
   open.current = add;
   useEffect(() => {
-    if (location.hash !== `#${parcel}` || taken.current) return;
+    if (location.hash !== `#${hash}` || taken.current) return;
     taken.current = true;
-    history.replaceState(null, "", location.pathname);
+    history.replaceState(null, "", location.pathname + after);
     readFile(parcel).then((file) => { if (file) open.current(file instanceof File ? file : new File([file], "Your video.mp4", { type: "video/mp4" })); return dropFile(parcel); }).catch((error) => console.warn("The video couldn't be handed over", error));
-  }, []);
+  }, [hash, after]);
 }

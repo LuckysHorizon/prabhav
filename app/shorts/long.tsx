@@ -6,7 +6,7 @@ import { lengthOf, longest, longestListen, shortest, type Moment } from "../../l
 import { captionOnly, languages, type CaptionOnly, type Language } from "../../lib/types.ts";
 import { filmOf } from "../editor/engine.ts";
 import { json, send } from "../editor/jobs.ts";
-import { Captions, leave, useLeave, WhatNext } from "../finish.tsx";
+import { Captions, leave, useCarried, useLeave, WhatNext } from "../finish.tsx";
 import { readWork } from "../editor/store.ts";
 import { letters } from "../looks/letters.ts";
 import { captionTongues, Pick, tongues } from "../pick.tsx";
@@ -67,6 +67,7 @@ export function Long() {
     } catch (error) { fail("video", error); }
     finally { setOpening(false); }
   }
+  useCarried(open, "long-carried", "#long");
   async function sample() {
     setProblem(null); setOpening(true);
     try {
