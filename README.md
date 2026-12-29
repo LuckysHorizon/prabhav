@@ -375,6 +375,7 @@ Open http://localhost:3000. The home page works without a key; the studios need 
 | `SARVAM_TTS_MODEL` | No | The ID of Sarvam's latest TTS model. Without it, Bulbul is used |
 | `SARVAM_AGENTS_KEY`, `SARVAM_ORG_ID`, `SARVAM_WORKSPACE_ID`, `SARVAM_AGENT_ID` | No | For rehearsals, from an agent made in [Sarvam's dashboard](https://indus.sarvam.ai/samvaad). Without them, that page says it opens soon |
 | `TOTAL_BUDGET_INR` | No | The most the app may ever spend, in rupees. 500 if left out |
+| `SPENDING_LIMITS` | No | `off` lifts the total and the daily shares. The connector keeps its own |
 | `KV_REST_API_URL`, `KV_REST_API_TOKEN` | On a public site | Shared counters for the limits (Upstash Redis). Without them a public site stays closed |
 
 ### Commands

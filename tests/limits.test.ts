@@ -68,6 +68,21 @@ test("the budget is 500 rupees in all: it holds for judges, never resets, and op
   }
 });
 
+test("with the spending limits off, nobody runs out, spending is still counted, and the connector keeps its share", async () => {
+  const s = memory(() => at);
+  process.env.SPENDING_LIMITS = "off";
+  try {
+    for (let i = 0; i < 1500; i++) await (await admit(s, "takes", person(1), 0, at + i * 60_000))(0.45);
+    assert.equal((await s.add([{ key: "rupees:total", by: 0, seconds: 9 }]))[0], 675_000);
+    const app = { device: "connector", network: "connector", judge: false };
+    await assert.rejects(async () => { for (let i = 0; i < 200; i++) await admit(s, "connector", app, 0, at + i * 60_000); }, refused(/today's share/));
+  } finally {
+    delete process.env.SPENDING_LIMITS;
+  }
+  assert.equal(caps().total, 500);
+  assert.equal(caps().device, 12);
+});
+
 test("floods are slowed, and the writing model is shared out", async () => {
   const s = memory(() => at);
   await assert.rejects(async () => { for (let i = 0; i < 61; i++) await admit(s, "questions", person(1), 0, at); }, refused(/at once/));

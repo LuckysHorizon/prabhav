@@ -178,7 +178,7 @@ export function Long() {
             </div>
             <p className="message" role="status">
               {opening ? "Opening your video…" : stage === "listening" ? `Listening. ${clock(done)} of ${clock(to - from)} heard.` : stage === "finding" ? "Reading every sentence and picking the best parts…" : stage === "framing" ? "Finding who is speaking in each one…"
-                : video ? cost < 0.01 ? "This part has been heard already, so looking again costs almost nothing." : `Listening costs about ₹${cost.toFixed(2)}. Everyone gets ₹12 a day.` : ""}
+                : video ? cost < 0.01 ? "This part has been heard already, so looking again costs almost nothing." : `Listening costs about ₹${cost.toFixed(2)}.` : ""}
             </p>
             {stage && <div className="long-wait"><progress value={stage === "listening" ? done : undefined} max={to - from} aria-label="Finding the moments" /><button type="button" className="tool" onClick={() => control.current?.abort()}><Icon name="stop" solid />Stop</button></div>}
             {says("video")}{says("find")}

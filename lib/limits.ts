@@ -43,11 +43,16 @@ const setting = (name: string, normal: number) => {
   const value = Number(process.env[name]);
   return process.env[name]?.trim() && value >= 0 ? value : normal;
 };
-/** `total` is for good: it never starts again by itself. Raise TOTAL_BUDGET_INR to allow more. `device` and `network` are rupees a day. */
-export const caps = () => ({
-  total: setting("TOTAL_BUDGET_INR", 500),
-  device: 12,
-  network: 40,
+/** SPENDING_LIMITS=off lifts every limit in rupees for people using the site. What they spend is still counted. */
+const lifted = () => process.env.SPENDING_LIMITS?.trim().toLowerCase() === "off";
+/**
+ * `total` is for good: it never starts again by itself. Raise TOTAL_BUDGET_INR to allow more. `device` and `network` are rupees a day.
+ * The connector keeps its daily share even when the rest are lifted, because programs can call it without a bot check.
+ */
+export const caps = (kind?: Kind) => ({
+  total: lifted() ? Infinity : setting("TOTAL_BUDGET_INR", 500),
+  device: lifted() && kind !== "connector" ? Infinity : 12,
+  network: lifted() && kind !== "connector" ? Infinity : 40,
   requestsPerMinute: 60,
   writesPerMinute: 45,
 });
@@ -73,7 +78,7 @@ const units = (rupees: number) => Math.round(rupees * 1000);
  * means many requests at the same moment can't all slip past a limit. Returns how to record the real cost.
  */
 export async function admit(store: Store, kind: Kind, visitor: Visitor, extra = 0, now = Date.now()) {
-  const cap = caps();
+  const cap = caps(kind);
   const day = Math.floor((now + india) / dayLength);
   const minute = Math.floor(now / 60_000);
   const nextDay = Math.ceil(((day + 1) * dayLength - india - now) / 1000);
