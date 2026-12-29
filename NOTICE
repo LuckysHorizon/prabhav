@@ -26,3 +26,6 @@ Libraries installed by pnpm keep their own licences, among them:
 - Baloo Bhaijaan 2 by Ek Type, SIL Open Font License 1.1, https://github.com/EkType/Baloo2
 - Noto Sans Arabic, Noto Nastaliq Urdu, Noto Sans Meetei Mayek and Noto Sans Ol Chiki by Google, SIL Open Font License 1.1, https://github.com/notofonts
 - Anek typefaces by Ek Type, SIL Open Font License 1.1, https://github.com/EkType/Anek
+
+The WhatsApp, Telegram and Gmail logos in public/apps come from gilbarbara/logos (CC0 1.0).
+The logos belong to their owners, who do not endorse Prabhav.

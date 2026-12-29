@@ -29,6 +29,8 @@ It's open to everyone. No account, key or files needed.
 
 **Or just say it.** Press **Talk to Saathi** on any page and say "Change the sample video to Tamil". Saathi opens the right tool, presses the buttons where you can see it, and tells you when it is ready.
 
+**Send a voice message:** open [Voice message](https://prabhav-studio.vercel.app/message), press **An apology**, then **Make my voice message**. Each sentence gets its own feeling, and you can change any of them.
+
 **Then try:** let the [Access agent](https://prabhav-studio.vercel.app/access) open a video to people who can't hear or see it, do it all by talking with [Saathi](https://prabhav-studio.vercel.app/saathi), hear a video described aloud in [Describe](https://prabhav-studio.vercel.app/describe), a film scene in [Dialogue](https://prabhav-studio.vercel.app/studio), or your own clips in [Shorts](https://prabhav-studio.vercel.app/shorts).
 
 <p align="center">
@@ -96,6 +98,7 @@ Filming is easy now. Making the video speak is not.
 - **One video, one language.** Reaching the next audience means recording, captioning and cutting all over again.
 - **Flat voices.** Most synthetic voices read a line. They don't whisper it, hold it back or throw it.
 - **Translated words lose their punch.** The meaning survives, but the rhythm and the echo don't.
+- **A message loses its feeling when a machine reads it.** A screen reader says "I miss you" and "the meeting is at four" in the same voice.
 - **Not everyone can use their voice.** Some creators can't speak, or would rather not.
 - **A video says little to someone who can't see it.** What happens on screen is rarely said aloud, least of all in an Indian language.
 
@@ -126,9 +129,9 @@ flowchart LR
 |---|---|---|---|
 | **Sarvam's latest TTS model** | Performs every line with emotion, in 11 languages | `POST /text-to-speech` | [lib/voice.ts](lib/voice.ts) |
 | **Bulbul** | Reads Prabhav's questions, Saathi's fixed phrases and the voice agent's replies, and takes over if the main voice is busy | `POST /text-to-speech` | [lib/voice.ts](lib/voice.ts) |
-| **Saaras** | Times every word of a video in 23 languages, hears what you ask Saathi or the voice agent for, and checks spoken permission before a voice is copied | `POST /speech-to-text`, `/speech-to-text/job/v1` | [lib/hear.ts](lib/hear.ts), [lib/same.ts](lib/same.ts) |
+| **Saaras** | Times every word of a video in 23 languages, hears what you ask Saathi or the voice agent for, checks that a voice message says every word, and checks spoken permission before a voice is copied | `POST /speech-to-text`, `/speech-to-text/job/v1` | [lib/hear.ts](lib/hear.ts), [lib/same.ts](lib/same.ts) |
 | **Sarvam 105B** | Reads a film scene, and asks only what it leaves out | `POST /v1/chat/completions` | [lib/talk.ts](lib/talk.ts) |
-| **Token Factory** (DeepSeek V4.1 Flash) | Plans edits, writes and directs lines, picks shots and describes videos from stills, understands requests to Saathi, plans each step of the voice agent, and carries words between languages | `POST /v2/chat/completions` | [lib/agent.ts](lib/agent.ts), [lib/writing.ts](lib/writing.ts), [lib/short.ts](lib/short.ts), [lib/describe.ts](lib/describe.ts), [lib/saathi.ts](lib/saathi.ts), [lib/pilot.ts](lib/pilot.ts), [lib/moments.ts](lib/moments.ts), [lib/recast.ts](lib/recast.ts) |
+| **Token Factory** (DeepSeek V4.1 Flash) | Plans edits, writes and directs lines, picks shots and describes videos from stills, understands requests to Saathi, plans each step of the voice agent, reads the feeling of a message, and carries words between languages | `POST /v2/chat/completions` | [lib/agent.ts](lib/agent.ts), [lib/writing.ts](lib/writing.ts), [lib/short.ts](lib/short.ts), [lib/describe.ts](lib/describe.ts), [lib/saathi.ts](lib/saathi.ts), [lib/pilot.ts](lib/pilot.ts), [lib/moments.ts](lib/moments.ts), [lib/recast.ts](lib/recast.ts) |
 | **Sarvam Prism** | Scores 16 drafts, so only the best are performed, and ranks the moments of a long video | `POST /v2/systemone` | [lib/writing.ts](lib/writing.ts), [lib/moments.ts](lib/moments.ts) |
 | **Document AI** | Reads a script page from your camera, a photo or a PDF | `POST /doc-ai/v1/job/parse` | [lib/scan.ts](lib/scan.ts) |
 | **Dictate** | Turns natural talking into a script, a scene or an editing request | `POST /v2/dictate` | [lib/dictate.ts](lib/dictate.ts) |
@@ -184,6 +187,7 @@ We are testing it as beta users, so Prabhav is built to find its range.
 - **Feelings are recorded together, and whispers alone.** Joining separate clips made the pitch jump, as if two people were speaking. A whisper is the exception: by its second sentence the voice starts talking again, so each whispered sentence is recorded on its own and joined. It has no pitch to jump.
 - **Cold isn't angry.** Played as anger, quiet threats came out about five semitones higher than plain speech. Now they are said low and slow, and only the last words harden.
 - **Louds and quiets are put back.** The model makes everything but a whisper about equally loud. We lift whispers so a phone can play them, and lower the lines around a shout.
+- **Voice messages use only what the model really performs.** We tried many feeling tags. Seven work (happy, sad, angry, fear, confused, whisper and shout), and so do three sounds: a laugh, a sob and a sigh. The rest were read aloud as words, so Voice message never sends them. A copied voice reads every tag aloud, so it keeps the mood its owner recorded in.
 - **Weak takes are caught by code.** We measure how much the pitch and loudness move, and whether a whisper is still a whisper. In Dialogue, a weak take is recorded once more and the better one is kept.
 - **It doesn't stop when the model is busy.** The same speaker carries on with Bulbul, the public model.
 
@@ -192,6 +196,10 @@ We are testing it as beta users, so Prabhav is built to find its range.
 Pick a card to open that part of the app.
 
 <table>
+<tr>
+<td width="33%" valign="middle"><a href="https://prabhav-studio.vercel.app/message"><img src="docs/cards/19.jpg" alt="" width="100%"></a></td>
+<td colspan="2" valign="middle"><a href="https://prabhav-studio.vercel.app/message"><b>New: send a voice message that means it</b></a><br>Write it the way you text, with emoji, even Telugu or Hindi in English letters. Sarvam reads the feeling of each sentence, and the voice you choose says it that way: loving, sad, whispered, with a laugh. Change any feeling, then send it with WhatsApp, Telegram or Gmail, or download it. It can be your own voice, once you have given permission aloud.</td>
+</tr>
 <tr>
 <td width="33%" valign="middle"><a href="https://prabhav-studio.vercel.app/agents"><img src="docs/cards/18.jpg" alt="" width="100%"></a></td>
 <td colspan="2" valign="middle"><a href="https://prabhav-studio.vercel.app/agents"><b>New: connect your own agent, and give it 24 skills</b></a><br>Add one address to Cowork, Claude, Cursor or another agent. It checks captions, finds a voice you can hear first, and directs a line for you. No key and no account.</td>
@@ -259,6 +267,7 @@ Pick a card to open that part of the app.
 | **An ad writer or audio storyteller** | Compare the same line whispered, cold or shouted, and keep the take that works |
 | **A blind or low-vision creator** | Ask whether your face is in frame or the shot is too dark, and hear the answer. The page is built for a keyboard and a screen reader |
 | **Anyone whose viewers can't see the screen** | Add a spoken description, and get a short text to use as the post's alt text |
+| **Anyone writing to someone who can't see or read the screen** | Send a voice message that carries the feeling, not only the words |
 | **Someone who can't speak, or prefers not to** | Do every step by typing and tapping, and let a voice perform your words |
 
 ## Languages
@@ -438,7 +447,7 @@ The server routes are listed in [the guide](docs/GUIDE.md#server-routes).
 
 ## Testing
 
-`pnpm test` runs 242 tests without calling Sarvam. The [live voice checks](#verify-the-voice-pipeline) run separately.
+`pnpm test` runs 263 tests without calling Sarvam. The [live voice checks](#verify-the-voice-pipeline) run separately.
 
 | What is covered | Tests |
 |---|---|
@@ -475,6 +484,7 @@ On the page, the lettering follows the delivery. A whisper is thin and narrow, a
 
 - Re-voicing doesn't change lip movements. It suits narration, demos and lessons better than close-ups.
 - Everything was tested with Sarvam's own voices. A copied voice hasn't been tried with a real person's recording yet.
+- Voice messages were tested with 11 messages of our own, in Telugu, Hindi, Tamil, Bengali, Marathi and English, and with a stock voice in place of a real person's own. No native speaker has judged them, no blind person has tried the page, and sending from a real phone to WhatsApp still needs a check. On a computer the file is saved and you attach it yourself.
 - Rehearsals were tested in Hindi, Telugu and Tamil with recorded AI voices as the actor. The other languages, and real actors, still need a check. The partner hangs up after a few quiet seconds.
 - Descriptions are written by a model from stills, so they can miss something quick or get a detail wrong. A second pass checks each line and marks the ones it doubts. No blind person has tried this part yet, and we would like to hear from anyone who does.
 - The Access agent checks captions, spoken descriptions and flashing, and nothing else. It isn't a certificate or a legal check. It was tested on short drawn videos, with requests in English and Hindi. It can't remove flashing, and it doesn't make sign language, which needs a Deaf signer. Its flash count covers brightness, not flashes of deep red. Nobody who is blind or Deaf has tried it yet.
@@ -501,6 +511,7 @@ On the page, the lettering follows the delivery. A whisper is thin and narrow, a
 - [x] **Access agent:** checks who a video leaves out, and fixes it with your say
 - [x] **Cowork connector:** check, mend and translate captions from a Cowork chat
 - [x] **Voice agent:** works every tool from any page, by voice or typing
+- [x] **Voice message:** your words with a feeling for each sentence, ready for WhatsApp, Telegram or Gmail
 - [x] **Saathi:** a voice guide for making a described video without looking
 - [x] **Describe:** what a video shows, spoken in its pauses, and answers about a shot
 - [x] **Long video to Shorts:** up to five moments, framed, captioned, and in another language if you like
